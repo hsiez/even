@@ -54,6 +54,11 @@
           "$type": "dimension",
           "$value": "{options.dimension.384}",
           "$description": "Preferred width, not a fixed or minimum viewport width."
+        },
+        "wide": {
+          "$type": "dimension",
+          "$value": "{options.dimension.768}",
+          "$description": "Preferred width for broad structured inspection panes; allow narrower containers to constrain it."
         }
       },
       "navigation": {

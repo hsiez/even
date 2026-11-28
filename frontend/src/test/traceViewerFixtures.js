@@ -201,6 +201,27 @@ export const partialViewerTrace = {
     })),
   ],
 };
+export const tracePageTrace = {
+  ...longViewerTrace,
+  label: "Investigate deployment failure",
+  agentId: "support",
+  agentNames: ["Support", "Research", "Source checking"],
+  startedAt: new Date(Number(origin / 1000000n)).toISOString(),
+  durationMs: 4800,
+  spanCount: longViewerTrace.spans.length,
+  modelCalls: longViewerTrace.spans.filter(
+    (entry) => entry.attributes["gen_ai.operation.name"] === "chat",
+  ).length,
+  toolCalls: longViewerTrace.spans.filter(
+    (entry) => entry.attributes["gen_ai.operation.name"] === "execute_tool",
+  ).length,
+  errorSpanCount: 1,
+  complete: false,
+  contentCaptured: true,
+  toolNames: longViewerTrace.spans
+    .map((entry) => entry.attributes["gen_ai.tool.name"])
+    .filter(Boolean),
+};
 export const rootPathSpans = viewerTrace.spans.filter((entry) =>
   [
     "support",

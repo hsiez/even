@@ -6,11 +6,15 @@ import {
   Notice,
   Sidebar,
   ThemeToggle,
+  Timestamp,
+  TraceStatus,
+  TraceViewer,
   WorkbenchLayout,
   WorkbenchTabs,
 } from "../../components";
 import { TraceExplorer } from "./TraceExplorer";
 import { createWorkspace, workspaceReducer } from "./workspaceState";
+import { useTraceDetail } from "./useTraceData";
 import "./HomePage.css";
 
 export function HomePage({
@@ -24,6 +28,7 @@ export function HomePage({
   initialQuery = "",
   initialAgentId = "",
   allowAllAgents = true,
+  tracePresentation = "inspector",
   ...explorerProps
 }) {
   const agentsLabel = useId();
@@ -67,6 +72,17 @@ export function HomePage({
   function closeTab(id) {
     focusRequested.current = true;
     dispatch({ type: "close", id });
+  }
+  function openTrace(trace, location, record) {
+    focusRequested.current = true;
+    dispatch({
+      type: "open-trace",
+      trace,
+      selectedSpanId: location?.spanId,
+      initialActivationId: location?.activationId,
+      record,
+      id: `tab-${++nextId.current}`,
+    });
   }
   return (
     <WorkbenchLayout
@@ -184,9 +200,19 @@ export function HomePage({
                 traces={traces}
                 agentId={item.agentId}
                 tabId={tab.id}
+                onOpenTrace={
+                  tracePresentation === "tab" ? openTrace : undefined
+                }
                 initialQuery={tab.initialQuery}
                 header={<ViewHeader title={tab.label} dataLabel={dataLabel} />}
                 active={item.agentId === agentId && item.activeTabId === tab.id}
+              />
+            ) : tab.kind === "trace" ? (
+              <TraceTab
+                key={tab.id}
+                tab={tab}
+                dataLabel={dataLabel}
+                dataSource={explorerProps.dataSource}
               />
             ) : (
               <WorkbenchTabs.Panel
@@ -216,6 +242,56 @@ export function HomePage({
         </WorkbenchTabs>
       ))}
     </WorkbenchLayout>
+  );
+}
+
+function TraceTab({ tab, dataLabel, dataSource }) {
+  const detail = useTraceDetail(
+    tab.record ? undefined : dataSource,
+    tab.trace.agentId,
+    tab.trace.traceId,
+  );
+  const trace = tab.record
+    ? { ...tab.trace, ...tab.record }
+    : dataSource
+      ? { ...tab.trace, spans: detail.trace?.spans ?? [] }
+      : tab.trace;
+  return (
+    <WorkbenchTabs.Panel value={tab.id}>
+      <section className="even-home-trace-page" aria-label="Trace details">
+        <header className="even-home-trace-page-header">
+          <div className="even-home-trace-page-title">
+            <h1>{trace.label ?? "Recorded execution"}</h1>
+            <TraceStatus
+              errorCount={trace.errorSpanCount}
+              complete={trace.complete}
+            />
+            {dataLabel && (
+              <span className="even-home-data-label">{dataLabel}</span>
+            )}
+          </div>
+          <div className="even-home-trace-page-metadata">
+            <Timestamp value={trace.startedAt} />
+            <span className="even-home-trace-page-id">
+              Trace {trace.traceId}
+            </span>
+          </div>
+        </header>
+        <TraceViewer
+          className="even-home-trace-page-viewer"
+          trace={trace}
+          initialActivationId={tab.initialActivationId}
+          defaultSelectedSpanId={tab.selectedSpanId}
+          loading={detail.loading}
+          error={detail.error}
+          onRetry={detail.refresh}
+        >
+          <TraceViewer.Breadcrumbs />
+          <TraceViewer.Path categoryAppearance="label" />
+          <TraceViewer.Raw />
+        </TraceViewer>
+      </section>
+    </WorkbenchTabs.Panel>
   );
 }
 

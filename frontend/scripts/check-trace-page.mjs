@@ -1,0 +1,370 @@
+import assert from "node:assert/strict";
+
+export async function checkTracePage(page, base, theme, axe) {
+  await page.setViewportSize({ width: 1920, height: 1000 });
+  await page.goto(
+    `${base}/iframe.html?id=pages-homepage--full-trace-walkthrough&viewMode=story&globals=theme:${theme}`,
+  );
+  const columns = page.locator(".even-trace-table thead th");
+  await columns.last().waitFor();
+  const closedResults = await page.locator(".even-home-results").boundingBox();
+  const closedRows = await page
+    .getByRole("region", { name: "Recorded trace results" })
+    .boundingBox();
+  assert.ok(Math.abs(closedRows.x - closedResults.x) <= 1);
+  assert.ok(Math.abs(closedRows.width - closedResults.width) <= 1);
+  const before = await columns.evaluateAll((nodes) =>
+    nodes.map((node) => {
+      const { x, width } = node.getBoundingClientRect();
+      return { x, width };
+    }),
+  );
+  await page
+    .getByRole("button", {
+      name: "Investigate deployment failure",
+      exact: true,
+    })
+    .click();
+  const after = await columns.evaluateAll((nodes) =>
+    nodes.map((node) => {
+      const { x, width } = node.getBoundingClientRect();
+      return { x, width };
+    }),
+  );
+  for (const [index, column] of before.entries()) {
+    assert.ok(Math.abs(after[index].x - column.x) <= 1);
+    assert.ok(Math.abs(after[index].width - column.width) <= 1);
+  }
+  await page.getByRole("button", { name: "Close trace inspector" }).click();
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const search = page.getByRole("combobox", { name: "Search traces" });
+  await search.fill("deployment");
+  await page.keyboard.press("Escape");
+  const resize = page.getByRole("separator", {
+    name: "Resize Operation column",
+  });
+  await resize.focus();
+  await page.keyboard.press("End");
+  const width = await resize.getAttribute("aria-valuenow");
+  const table = page.getByRole("region", {
+    name: "Recorded trace results",
+    includeHidden: true,
+  });
+  const left = await table.evaluate((node) => {
+    node.scrollLeft = 80;
+    node.dispatchEvent(new Event("scroll"));
+    return node.scrollLeft;
+  });
+  assert.ok(left > 0, "Resized table exercises horizontal restoration");
+  const operation = table.getByRole("button", {
+    name: /Investigate deployment failure/,
+  });
+  await operation.evaluate((node) => node.focus({ preventScroll: true }));
+  await page.keyboard.press("Enter");
+  const preview = page.getByRole("complementary", {
+    name: "Trace inspector",
+    exact: true,
+  });
+  await preview.waitFor();
+  assert.equal(
+    await page.getByRole("tab").count(),
+    1,
+    "Inspection keeps the table tab active",
+  );
+  assert.ok(await page.getByRole("table").isVisible());
+  assert.ok(await preview.evaluate((node) => node === document.activeElement));
+  let inspectionLeft = await table.evaluate((node) => node.scrollLeft);
+  assert.equal(inspectionLeft, left, "Opening does not shift the table scroll");
+  await page.getByRole("button", { name: "Close trace inspector" }).click();
+  assert.equal(
+    await table.evaluate((node) => node.scrollLeft),
+    inspectionLeft,
+    "Closing returns focus without scrolling the table to the operation",
+  );
+  assert.ok(
+    await operation.evaluate((node) => node === document.activeElement),
+  );
+  await operation.press("Enter");
+  for (const viewport of [
+    { width: 1600, height: 1000 },
+    { width: 1280, height: 900 },
+    { width: 390, height: 900 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await preview.evaluate(async (node) => {
+      await Promise.all(node.getAnimations().map((motion) => motion.finished));
+    });
+    const frame = await preview.boundingBox();
+    const bounds = await table.boundingBox();
+    const results = await page.locator(".even-home-results").boundingBox();
+    assert.ok(
+      Math.abs(bounds.x - results.x) <= 1,
+      "Rows reach the table area's left edge",
+    );
+    const controls = await page
+      .locator(".even-home-explorer .even-home-control-area")
+      .boundingBox();
+    assert.ok(Math.abs(frame.y - results.y) <= 1);
+    assert.ok(
+      Math.abs(frame.y + frame.height - results.y - results.height) <= 1,
+    );
+    assert.ok(controls.y + controls.height <= frame.y + 1);
+    assert.ok(Math.abs(controls.x + controls.width - viewport.width) <= 1);
+    assert.equal(await preview.locator("header").count(), 1);
+    const panelHeader = preview.locator("header");
+    const heading = await panelHeader.boundingBox();
+    const tableHeading = await page
+      .locator(".even-trace-table thead")
+      .boundingBox();
+    assert.ok(Math.abs(heading.y - tableHeading.y) <= 1);
+    assert.ok(
+      Math.abs(heading.height - tableHeading.height) <= 1,
+      "Drawer and table headers share one height and divider alignment",
+    );
+    assert.ok(
+      await panelHeader
+        .getByRole("navigation", { name: "Agent execution ancestry" })
+        .isVisible(),
+    );
+    const actions = panelHeader.getByRole("toolbar", {
+      name: "Trace panel actions",
+    });
+    assert.equal(await actions.getByRole("button").count(), 2);
+    assert.equal(
+      await actions.getByRole("button", { name: "Open in tab" }).innerText(),
+      "",
+    );
+    assert.equal(
+      await actions
+        .getByRole("button", { name: "Close trace inspector" })
+        .innerText(),
+      "",
+    );
+    if (viewport.width > 768) {
+      assert.ok(
+        bounds.width > 0 && Math.abs(bounds.x + bounds.width - frame.x) <= 1,
+        "Table meets the drawer divider without an inset gap",
+      );
+      assert.ok(
+        frame.x > bounds.x && frame.x + frame.width <= viewport.width + 1,
+      );
+      assert.ok(
+        await table.evaluate((node) => node.scrollWidth > node.clientWidth),
+        "Drawer leaves horizontally scrollable table columns",
+      );
+    } else {
+      assert.equal(
+        await table.isVisible(),
+        false,
+        "Narrow drawer hides occluded table controls",
+      );
+    }
+    const json = await page
+      .getByRole("region", { name: "raw span JSON content" })
+      .boundingBox();
+    assert.ok(
+      json.width > 0 && json.height > 0,
+      "Drawer keeps JSON readable at either pane layout",
+    );
+    assert.ok(
+      await page
+        .getByRole("button", { name: "Close trace inspector", exact: true })
+        .isVisible(),
+    );
+    await page.addScriptTag({ content: axe });
+    assert.deepEqual(
+      await page.evaluate(async () =>
+        (
+          await window.axe.run(document.body, {
+            rules: { region: { enabled: false } },
+          })
+        ).violations.map(({ id }) => id),
+      ),
+      [],
+      `${theme} drawer accessibility at ${viewport.width}px`,
+    );
+  }
+  await preview.getByRole("treeitem", { name: /^Subagent Research\b/ }).click();
+  assert.match(
+    await preview.locator("header").getByRole("navigation").innerText(),
+    /Support[\s\S]*Research/,
+  );
+  assert.equal(
+    await preview.getByRole("button", { name: /^Back to/ }).count(),
+    0,
+  );
+  await preview
+    .locator("header")
+    .getByRole("button", { name: "Support", exact: true })
+    .click();
+  assert.equal(
+    await preview
+      .locator("header")
+      .getByRole("button", { name: /^Back to/ })
+      .count(),
+    0,
+  );
+  await page.getByRole("button", { name: "Close trace inspector" }).click();
+  assert.ok(await table.isVisible());
+  assert.ok(
+    await operation.evaluate((node) => node === document.activeElement),
+  );
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await operation.click();
+  inspectionLeft = await table.evaluate((node) => node.scrollLeft);
+  await preview.getByRole("treeitem", { name: "Tool read_logs" }).click();
+  await page.getByRole("button", { name: "Open in tab", exact: true }).click();
+  const title = page.getByRole("heading", {
+    name: "Investigate deployment failure",
+  });
+  await title.waitFor();
+  const traceTab = page.getByRole("tab", {
+    name: "Investigate deployment failure",
+    exact: true,
+  });
+  assert.ok(await traceTab.evaluate((node) => node === document.activeElement));
+  assert.equal(await page.getByRole("table").count(), 0);
+  assert.equal(
+    await page
+      .getByRole("complementary", { name: "Execution inspector" })
+      .count(),
+    0,
+  );
+  assert.equal(
+    await page
+      .getByRole("tab", { name: "Investigate deployment failure", exact: true })
+      .getAttribute("aria-selected"),
+    "true",
+  );
+  const raw = page.getByRole("region", { name: "raw span JSON content" });
+  assert.equal(JSON.parse(await raw.textContent()).spanId, "logs");
+  const geometry = await page
+    .locator(".even-home-trace-page")
+    .evaluate((node) => {
+      const header = node.querySelector("header");
+      const viewer = node.querySelector(".even-trace-viewer");
+      const probe = document.createElement("span");
+      probe.style.paddingInline = "var(--even-space-inset-spacious)";
+      probe.style.backgroundColor = "var(--even-surface-secondary)";
+      header.append(probe);
+      const expected = getComputedStyle(probe);
+      const actual = getComputedStyle(header);
+      const result = {
+        padding: actual.paddingInlineStart === expected.paddingInlineStart,
+        surface: actual.backgroundColor === expected.backgroundColor,
+        viewerHeight: viewer.clientHeight,
+        viewportHeight: innerHeight,
+        bottom: viewer.getBoundingClientRect().bottom,
+        border: getComputedStyle(viewer).borderTopWidth,
+      };
+      probe.remove();
+      return result;
+    });
+  assert.ok(
+    geometry.padding && geometry.surface,
+    "Page header follows inset and secondary-surface decisions",
+  );
+  assert.ok(
+    geometry.viewerHeight > geometry.viewportHeight / 2,
+    "Viewer occupies the main work area",
+  );
+  assert.ok(geometry.bottom <= geometry.viewportHeight + 1);
+  assert.equal(
+    geometry.border,
+    "0px",
+    "Page composition removes the floating card frame",
+  );
+  await page.getByRole("treeitem", { name: /^Subagent Research\b/ }).click();
+  const ancestry = page.getByRole("navigation", {
+    name: "Agent execution ancestry",
+  });
+  assert.match(await ancestry.innerText(), /Support[\s\S]*Research/);
+  await page.getByRole("button", { name: "Back to Support" }).waitFor();
+  await page.getByRole("tab", { name: "Traces", exact: true }).click();
+  await search.waitFor();
+  assert.equal(
+    await page
+      .getByRole("complementary", { name: "Execution inspector" })
+      .count(),
+    0,
+  );
+  assert.equal(await search.inputValue(), "deployment");
+  assert.equal(await resize.getAttribute("aria-valuenow"), width);
+  assert.equal(await table.evaluate((node) => node.scrollLeft), inspectionLeft);
+  assert.ok(
+    await page
+      .getByRole("tab", { name: "Traces", exact: true })
+      .evaluate((node) => node === document.activeElement),
+  );
+  await page.getByRole("button", { name: "Open in tab", exact: true }).click();
+  await title.waitFor();
+  assert.equal(
+    await page.getByRole("tab").count(),
+    2,
+    "Reopening an execution reuses its tab",
+  );
+  assert.match(await ancestry.innerText(), /Support[\s\S]*Research/);
+  assert.ok(await traceTab.evaluate((node) => node === document.activeElement));
+  for (const viewport of [
+    { width: 1280, height: 900 },
+    { width: 390, height: 900 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await page.waitForFunction(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    );
+    const viewer = await page
+      .locator(".even-home-trace-page-viewer")
+      .boundingBox();
+    assert.ok(
+      viewer.height > 0 && viewer.y + viewer.height <= viewport.height + 1,
+    );
+    const code = await raw.boundingBox();
+    assert.ok(
+      code.height > 0 && code.width > 0,
+      "Both layouts retain a usable JSON region",
+    );
+    await page.addScriptTag({ content: axe });
+    const violations = await page.evaluate(async () =>
+      (
+        await window.axe.run(document.body, {
+          rules: { region: { enabled: false } },
+        })
+      ).violations.map(({ id }) => id),
+    );
+    assert.deepEqual(
+      violations,
+      [],
+      `${theme} ${viewport.width}px full trace accessibility`,
+    );
+  }
+  await page.keyboard.press("Delete");
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await search.waitFor();
+  assert.equal(await page.getByRole("tab").count(), 1);
+  assert.ok(
+    await page
+      .getByRole("tab", { name: "Traces", exact: true })
+      .evaluate((node) => node === document.activeElement),
+  );
+  await page.setViewportSize({ width: 1600, height: 1000 });
+  await page.goto(
+    `${base}/iframe.html?id=pages-homepage--full-trace-view&viewMode=story&globals=theme:${theme}`,
+  );
+  await page.waitForFunction(() =>
+    document.querySelector(
+      '[role="treeitem"][data-span-id="logs"][aria-selected="true"]',
+    ),
+  );
+  assert.equal(
+    JSON.parse(
+      await page
+        .getByRole("region", { name: "raw span JSON content" })
+        .textContent(),
+    ).spanId,
+    "logs",
+  );
+  console.log(
+    `Verified ${theme} table-height trace drawer, full-width controls, table overflow, responsive pane layout, promotion with retained scope and span, focus return and design decisions.`,
+  );
+}

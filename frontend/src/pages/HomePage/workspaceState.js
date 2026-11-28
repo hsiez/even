@@ -35,6 +35,32 @@ export function workspaceReducer(state, action) {
         return space.tabs.some((tab) => tab.id === action.id)
           ? { ...space, activeTabId: action.id }
           : space;
+      if (action.type === "open-trace") {
+        const existing = space.tabs.find(
+          (tab) =>
+            tab.kind === "trace" &&
+            tab.trace.traceId === action.trace.traceId &&
+            tab.trace.agentId === action.trace.agentId,
+        );
+        return {
+          ...space,
+          activeTabId: existing?.id ?? action.id,
+          tabs: existing
+            ? space.tabs
+            : [
+                ...space.tabs,
+                {
+                  id: action.id,
+                  kind: "trace",
+                  label: action.trace.label ?? action.trace.traceId,
+                  trace: action.trace,
+                  selectedSpanId: action.selectedSpanId,
+                  initialActivationId: action.initialActivationId,
+                  record: action.record,
+                },
+              ],
+        };
+      }
       if (action.type === "open") {
         const isTrace = action.kind === "traces";
         return {

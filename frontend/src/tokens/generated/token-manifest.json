@@ -1717,6 +1717,13 @@
           "description": "Preferred width, not a fixed or minimum viewport width.",
           "type": "dimension"
         },
+        "decision.size.panel.wide": {
+          "value": "48rem",
+          "name": "even-size-panel-wide",
+          "reference": "options.dimension.768",
+          "description": "Preferred width for broad structured inspection panes; allow narrower containers to constrain it.",
+          "type": "dimension"
+        },
         "decision.size.navigation.preferred": {
           "value": "16rem",
           "name": "even-size-navigation-preferred",
@@ -3579,6 +3586,13 @@
           "name": "even-size-panel-preferred",
           "reference": "options.dimension.384",
           "description": "Preferred width, not a fixed or minimum viewport width.",
+          "type": "dimension"
+        },
+        "decision.size.panel.wide": {
+          "value": "48rem",
+          "name": "even-size-panel-wide",
+          "reference": "options.dimension.768",
+          "description": "Preferred width for broad structured inspection panes; allow narrower containers to constrain it.",
           "type": "dimension"
         },
         "decision.size.navigation.preferred": {
@@ -5447,6 +5461,13 @@
           "description": "Preferred width, not a fixed or minimum viewport width.",
           "type": "dimension"
         },
+        "decision.size.panel.wide": {
+          "value": "48rem",
+          "name": "even-size-panel-wide",
+          "reference": "options.dimension.768",
+          "description": "Preferred width for broad structured inspection panes; allow narrower containers to constrain it.",
+          "type": "dimension"
+        },
         "decision.size.navigation.preferred": {
           "value": "16rem",
           "name": "even-size-navigation-preferred",
@@ -7309,6 +7330,13 @@
           "name": "even-size-panel-preferred",
           "reference": "options.dimension.384",
           "description": "Preferred width, not a fixed or minimum viewport width.",
+          "type": "dimension"
+        },
+        "decision.size.panel.wide": {
+          "value": "48rem",
+          "name": "even-size-panel-wide",
+          "reference": "options.dimension.768",
+          "description": "Preferred width for broad structured inspection panes; allow narrower containers to constrain it.",
           "type": "dimension"
         },
         "decision.size.navigation.preferred": {

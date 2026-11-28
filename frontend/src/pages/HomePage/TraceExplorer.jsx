@@ -1,6 +1,8 @@
 import React, { useCallback, useRef, useState } from "react";
+import { Toolbar } from "@base-ui/react/toolbar";
 import {
   Button,
+  IconButton,
   InspectorPanel,
   Notice,
   ResultsState,
@@ -8,6 +10,7 @@ import {
   SpanWaterfall,
   Tabs,
   TraceSummary,
+  TraceViewer,
   TraceSearch,
   TraceTable,
   TraceToolbar,
@@ -21,6 +24,7 @@ import {
   removeQueryToken,
   matchExcerpt,
 } from "../../search/traceSearch";
+import { CloseIcon, ExpandTraceIcon } from "../../components/icons";
 import { useTraceData, useTraceDetail } from "./useTraceData";
 
 const startedAt = (trace) =>
@@ -39,6 +43,7 @@ export function TraceExplorer({
   active,
   tabId,
   header,
+  onOpenTrace,
 }) {
   const [query, setQuery] = useState(initialQuery);
   const [recentQueries, setRecentQueries] = useState([]);
@@ -47,15 +52,20 @@ export function TraceExplorer({
   const [selection, setSelection] = useState();
   const [requestedSpanId, setSpanId] = useState();
   const [requestedExpandedIds, setExpandedSpanIds] = useState();
+  const [previewLocation, setPreviewLocation] = useState();
   const [focusInspector, setFocusInspector] = useState(false);
   const operationRef = useRef(null);
-  const scroll = useRef({ top: 0, left: 0 });
+  const focusOnClose = useRef(null);
+  const scroll = useRef({ top: 0, left: 0, tableTop: 0 });
   if (!active && focusInspector) setFocusInspector(false);
   const attachView = useCallback((node) => {
     if (node) node.scrollTop = scroll.current.top;
   }, []);
   const attachTable = useCallback((node) => {
-    if (node) node.scrollLeft = scroll.current.left;
+    if (node) {
+      node.scrollLeft = scroll.current.left;
+      node.scrollTop = scroll.current.tableTop;
+    }
   }, []);
   const remote = useTraceData(dataSource, { agentId, query });
   const traces = dataSource
@@ -97,6 +107,19 @@ export function TraceExplorer({
     (dataSource
       ? { ...selectedSummary, spans: detail.trace?.spans ?? [] }
       : selectedSummary);
+  const attachContent = useCallback(
+    (node) => {
+      if (node && !selected?.traceId && focusOnClose.current) {
+        focusOnClose.current.focus({ preventScroll: true });
+        focusOnClose.current = null;
+      }
+    },
+    [selected?.traceId],
+  );
+  function closeDrawer() {
+    focusOnClose.current = operationRef.current;
+    setSelection(undefined);
+  }
   const spanId =
     requestedSpanId ??
     selected?.spans?.find((span) => !span.parentSpanId)?.spanId;
@@ -112,6 +135,7 @@ export function TraceExplorer({
     setExpandedSpanIds(undefined);
   }
   function changeFilter(update) {
+    setPreviewLocation(undefined);
     setSelection(undefined);
     setSpanId(undefined);
     update();
@@ -141,14 +165,15 @@ export function TraceExplorer({
         <>
           {header}
           <div
-            className="even-home-explorer"
+            className={`even-home-explorer${onOpenTrace ? " even-home-explorer-drawer-layout" : ""}`}
+            data-drawer-open={(onOpenTrace && !!selected) || undefined}
             ref={attachView}
             onScrollCapture={(event) => {
               if (event.target === event.currentTarget)
                 scroll.current.top = event.target.scrollTop;
             }}
           >
-            <div className="even-home-explorer-content">
+            <div className="even-home-explorer-content" ref={attachContent}>
               <div className="even-home-control-area">
                 <div className="even-home-controls">
                   <TraceToolbar
@@ -278,8 +303,11 @@ export function TraceExplorer({
                     <TraceTable
                       scrollRef={attachTable}
                       onScroll={(event) => {
-                        if (event.target === event.currentTarget)
+                        if (event.target === event.currentTarget) {
                           scroll.current.left = event.currentTarget.scrollLeft;
+                          scroll.current.tableTop =
+                            event.currentTarget.scrollTop;
+                        }
                       }}
                       traces={filtered}
                       reloads={dataSource ? remote.reloads : []}
@@ -311,6 +339,20 @@ export function TraceExplorer({
                       }
                       onSelectTrace={(id) => {
                         setFocusInspector(true);
+                        if (onOpenTrace) {
+                          const summary = filtered.find(
+                            (trace) => trace.traceId === id,
+                          );
+                          const matchedSpan = matchesByTrace
+                            .get(id)
+                            ?.find((match) => match.spanId)?.spanId;
+                          setSelection({ traceId: id, summary });
+                          if (selection?.traceId !== id) {
+                            setPreviewLocation(undefined);
+                            setSpanId(matchedSpan);
+                          }
+                          return;
+                        }
                         setSelection({
                           traceId: id,
                           summary: filtered.find(
@@ -346,117 +388,201 @@ export function TraceExplorer({
             </div>
             <InspectorPanel
               open={!!selected}
+              className={onOpenTrace ? "even-home-trace-drawer" : undefined}
+              label={onOpenTrace ? "Trace inspector" : undefined}
+              aria-description={onOpenTrace ? selected?.label : undefined}
               autoFocus={focusInspector}
               returnFocusRef={operationRef}
-              onClose={() => setSelection(undefined)}
+              onClose={
+                onOpenTrace ? closeDrawer : () => setSelection(undefined)
+              }
             >
-              <InspectorPanel.Header>
-                <h2>Inspect execution</h2>
-                <InspectorPanel.Close />
-              </InspectorPanel.Header>
-              <InspectorPanel.Body>
-                {selected && (
-                  <>
-                    <p className="even-home-inspector-title">
-                      {selected.label ?? selected.traceId}
-                    </p>
-                    {detail.loading && <Notice>Loading trace details…</Notice>}
-                    {detail.error && (
-                      <Notice
-                        urgent
-                        action={
-                          <Button onClick={detail.refresh}>
-                            Retry trace details
-                          </Button>
-                        }
-                      >
-                        {detail.error}
-                      </Notice>
-                    )}
-                    <SpanWaterfall
+              {onOpenTrace ? (
+                <InspectorPanel.Body className="even-home-trace-drawer-body">
+                  {selected && (
+                    <TraceViewer
                       key={selected.traceId}
-                      spans={selected.spans ?? []}
-                      selectedSpanId={spanId}
-                      onSelectSpan={setSpanId}
-                      expandedSpanIds={expandedSpanIds}
-                      onExpandedChange={setExpandedSpanIds}
+                      className="even-home-trace-drawer-viewer"
+                      trace={selected}
+                      initialActivationId={previewLocation?.activationId}
+                      defaultSelectedSpanId={
+                        previewLocation?.spanId ?? requestedSpanId
+                      }
+                      onLocationChange={setPreviewLocation}
+                      loading={detail.loading}
+                      error={detail.error}
+                      onRetry={detail.refresh}
                     >
-                      <Tabs value={detailTab} onValueChange={setDetailTab}>
-                        <Tabs.List label="Execution detail views">
-                          <Tabs.Trigger value="spans">Spans</Tabs.Trigger>
-                          <Tabs.Trigger value="timing">Timing</Tabs.Trigger>
-                          <Tabs.Trigger value="summary">Summary</Tabs.Trigger>
-                        </Tabs.List>
-                        <Tabs.Panel value="spans">
-                          {(selected.spans ?? []).length ? (
-                            <SpanWaterfall.Tree />
-                          ) : !detail.loading && !detail.error ? (
-                            <p>No spans were captured.</p>
-                          ) : null}
-                          {(matchesByTrace.get(selected.traceId) ?? []).some(
-                            (match) => match.spanId,
-                          ) && (
-                            <section
-                              className="even-home-match-evidence"
-                              aria-label="Search match evidence"
-                            >
-                              <h3>Why this trace matched</h3>
-                              <ul>
-                                {matchesByTrace
-                                  .get(selected.traceId)
-                                  .filter((match) => match.spanId)
-                                  .map((match, index) => (
-                                    <li
-                                      key={`${match.spanId}-${match.field}-${index}`}
-                                    >
-                                      <Button
-                                        size="compact"
-                                        variant="ghost"
-                                        aria-pressed={spanId === match.spanId}
-                                        onClick={() => {
-                                          setSpanId(match.spanId);
-                                          setExpandedSpanIds((previous) => [
-                                            ...new Set([
-                                              ...(previous ?? expandedSpanIds),
-                                              ...expandedAncestors(
-                                                selected.spans ?? [],
-                                                match.spanId,
-                                              ),
-                                            ]),
-                                          ]);
-                                        }}
-                                      >
-                                        {match.field} ·{" "}
-                                        {match.operation ?? "Recorded error"}
-                                      </Button>
-                                      <p>
-                                        <SearchExcerpt match={match} />
-                                      </p>
-                                      {match.source && (
-                                        <small>{match.source}</small>
-                                      )}
-                                    </li>
-                                  ))}
-                              </ul>
-                            </section>
-                          )}
-                          <SpanDetails
-                            span={selected.spans?.find(
-                              (span) => span.spanId === spanId,
-                            )}
-                          />
-                        </Tabs.Panel>
-                        <Tabs.Panel value="timing">
-                          <SpanWaterfall.Timeline />
-                        </Tabs.Panel>
-                        <Tabs.Panel value="summary">
-                          <TraceSummary trace={selected} />
-                        </Tabs.Panel>
-                      </Tabs>
-                    </SpanWaterfall>
-                  </>
-                )}
-              </InspectorPanel.Body>
+                      <header className="even-home-trace-drawer-header">
+                        <TraceViewer.Breadcrumbs showBack={false} />
+                        <Toolbar.Root
+                          className="even-home-trace-drawer-actions"
+                          aria-label="Trace panel actions"
+                        >
+                          <Toolbar.Button
+                            disabled={detail.loading}
+                            render={
+                              <IconButton
+                                label="Open in tab"
+                                title="Open in tab"
+                                variant="ghost"
+                                size="compact"
+                                pending={detail.loading}
+                              />
+                            }
+                            onClick={() =>
+                              onOpenTrace(
+                                selectedSummary,
+                                previewLocation ?? { spanId: requestedSpanId },
+                                dataSource ? detail.trace : selected,
+                              )
+                            }
+                          >
+                            <ExpandTraceIcon
+                              className="even-home-trace-expand-icon"
+                              aria-hidden="true"
+                              focusable="false"
+                            />
+                          </Toolbar.Button>
+                          <Toolbar.Button
+                            render={
+                              <IconButton
+                                label="Close trace inspector"
+                                title="Close trace inspector"
+                                variant="ghost"
+                                size="compact"
+                              />
+                            }
+                            onClick={closeDrawer}
+                          >
+                            <CloseIcon aria-hidden="true" focusable="false" />
+                          </Toolbar.Button>
+                        </Toolbar.Root>
+                      </header>
+                      <TraceViewer.Path categoryAppearance="label" />
+                      <TraceViewer.Raw />
+                    </TraceViewer>
+                  )}
+                </InspectorPanel.Body>
+              ) : (
+                <>
+                  <InspectorPanel.Header>
+                    <h2>Inspect execution</h2>
+                    <InspectorPanel.Close />
+                  </InspectorPanel.Header>
+                  <InspectorPanel.Body>
+                    {selected && (
+                      <>
+                        <p className="even-home-inspector-title">
+                          {selected.label ?? selected.traceId}
+                        </p>
+                        {detail.loading && (
+                          <Notice>Loading trace details…</Notice>
+                        )}
+                        {detail.error && (
+                          <Notice
+                            urgent
+                            action={
+                              <Button onClick={detail.refresh}>
+                                Retry trace details
+                              </Button>
+                            }
+                          >
+                            {detail.error}
+                          </Notice>
+                        )}
+                        <SpanWaterfall
+                          key={selected.traceId}
+                          spans={selected.spans ?? []}
+                          selectedSpanId={spanId}
+                          onSelectSpan={setSpanId}
+                          expandedSpanIds={expandedSpanIds}
+                          onExpandedChange={setExpandedSpanIds}
+                        >
+                          <Tabs value={detailTab} onValueChange={setDetailTab}>
+                            <Tabs.List label="Execution detail views">
+                              <Tabs.Trigger value="spans">Spans</Tabs.Trigger>
+                              <Tabs.Trigger value="timing">Timing</Tabs.Trigger>
+                              <Tabs.Trigger value="summary">
+                                Summary
+                              </Tabs.Trigger>
+                            </Tabs.List>
+                            <Tabs.Panel value="spans">
+                              {(selected.spans ?? []).length ? (
+                                <SpanWaterfall.Tree />
+                              ) : !detail.loading && !detail.error ? (
+                                <p>No spans were captured.</p>
+                              ) : null}
+                              {(
+                                matchesByTrace.get(selected.traceId) ?? []
+                              ).some((match) => match.spanId) && (
+                                <section
+                                  className="even-home-match-evidence"
+                                  aria-label="Search match evidence"
+                                >
+                                  <h3>Why this trace matched</h3>
+                                  <ul>
+                                    {matchesByTrace
+                                      .get(selected.traceId)
+                                      .filter((match) => match.spanId)
+                                      .map((match, index) => (
+                                        <li
+                                          key={`${match.spanId}-${match.field}-${index}`}
+                                        >
+                                          <Button
+                                            size="compact"
+                                            variant="ghost"
+                                            aria-pressed={
+                                              spanId === match.spanId
+                                            }
+                                            onClick={() => {
+                                              setSpanId(match.spanId);
+                                              setExpandedSpanIds((previous) => [
+                                                ...new Set([
+                                                  ...(previous ??
+                                                    expandedSpanIds),
+                                                  ...expandedAncestors(
+                                                    selected.spans ?? [],
+                                                    match.spanId,
+                                                  ),
+                                                ]),
+                                              ]);
+                                            }}
+                                          >
+                                            {match.field} ·{" "}
+                                            {match.operation ??
+                                              "Recorded error"}
+                                          </Button>
+                                          <p>
+                                            <SearchExcerpt match={match} />
+                                          </p>
+                                          {match.source && (
+                                            <small>{match.source}</small>
+                                          )}
+                                        </li>
+                                      ))}
+                                  </ul>
+                                </section>
+                              )}
+                              <SpanDetails
+                                span={selected.spans?.find(
+                                  (span) => span.spanId === spanId,
+                                )}
+                              />
+                            </Tabs.Panel>
+                            <Tabs.Panel value="timing">
+                              <SpanWaterfall.Timeline />
+                            </Tabs.Panel>
+                            <Tabs.Panel value="summary">
+                              <TraceSummary trace={selected} />
+                            </Tabs.Panel>
+                          </Tabs>
+                        </SpanWaterfall>
+                      </>
+                    )}
+                  </InspectorPanel.Body>
+                </>
+              )}
             </InspectorPanel>
           </div>
         </>

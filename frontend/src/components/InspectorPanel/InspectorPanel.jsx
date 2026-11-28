@@ -22,13 +22,13 @@ function Root({
       if (!panel) return;
       const document = panel.ownerDocument;
       const previous = returnFocusRef?.current ?? document.activeElement;
-      if (autoFocus) panel.focus();
+      if (autoFocus) panel.focus({ preventScroll: true });
       return () => {
         if (
           panel?.contains(document.activeElement) ||
           document.activeElement === document.body
         )
-          previous?.focus?.();
+          previous?.focus?.({ preventScroll: true });
       };
     },
     [returnFocusRef, autoFocus],
