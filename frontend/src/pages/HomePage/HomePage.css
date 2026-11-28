@@ -176,7 +176,8 @@
   padding: var(--even-space-inset-default) var(--even-space-inset-spacious);
   border-bottom: 0;
 }
-.even-home-header h1 {
+.even-home-header h1,
+.even-home-trace-page-title h1 {
   font-size: 1.75rem;
   letter-spacing: -0.035em;
 }
@@ -210,8 +211,7 @@
   padding: var(--even-space-inset-default) var(--even-space-inset-spacious);
 }
 .even-home-results {
-  padding: var(--even-space-inset-default) var(--even-space-inset-default)
-    var(--even-space-inset-spacious);
+  padding: var(--even-space-inset-default) 0 var(--even-space-inset-spacious);
   min-width: 0;
 }
 .even-home .even-trace-table caption {
@@ -245,6 +245,46 @@
   font-size: 1rem;
   font-weight: 600;
   overflow-wrap: anywhere;
+}
+.even-home-trace-page {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.even-home-trace-page-header {
+  display: grid;
+  gap: var(--even-space-gap-related);
+  padding: var(--even-space-inset-default) var(--even-space-inset-spacious);
+  background: var(--even-surface-secondary);
+}
+.even-home-trace-page-title,
+.even-home-trace-page-metadata {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--even-space-gap-group);
+  min-width: 0;
+}
+.even-home-trace-page-title h1 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.even-home-trace-page-metadata {
+  color: var(--even-text-secondary);
+  font-size: 0.75rem;
+}
+.even-home-trace-page-id {
+  font-family: var(--even-font-data);
+  overflow-wrap: anywhere;
+}
+.even-home-trace-page-viewer {
+  flex: 1;
+  height: auto;
+  border: 0;
+  border-radius: 0;
 }
 @media (max-width: 48rem) {
   .even-home {
@@ -294,6 +334,9 @@
   .even-home-header,
   .even-home-controls,
   .even-home-context {
+    padding: var(--even-space-inset-default);
+  }
+  .even-home-trace-page-header {
     padding: var(--even-space-inset-default);
   }
 }
@@ -363,5 +406,155 @@
   }
   .even-home-controls .even-trace-toolbar > .even-button {
     align-self: flex-start;
+  }
+}
+
+.even-home .even-home-explorer-drawer-layout {
+  position: relative;
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+  align-items: stretch;
+  overflow: hidden;
+  container-type: inline-size;
+}
+.even-home-explorer-drawer-layout[data-drawer-open] {
+  grid-template-columns: minmax(0, 1fr) min(var(--even-size-panel-wide), 60%);
+}
+.even-home-explorer-drawer-layout > .even-home-explorer-content {
+  display: contents;
+}
+.even-home-explorer-drawer-layout .even-home-control-area {
+  grid-column: 1 / -1;
+  grid-row: 1;
+}
+.even-home-explorer-drawer-layout .even-home-results {
+  grid-column: 1;
+  grid-row: 2;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: auto;
+  padding-block-start: 0;
+}
+.even-home-explorer-drawer-layout .even-table-scroll {
+  flex: 1;
+  min-height: 0;
+}
+.even-home-explorer-drawer-layout .even-trace-table {
+  min-width: 100cqw;
+}
+.even-home-explorer-drawer-layout .even-trace-table th {
+  box-sizing: border-box;
+  height: var(--even-size-control-default);
+  vertical-align: middle;
+}
+.even-home .even-home-explorer-drawer-layout > .even-home-trace-drawer {
+  position: relative;
+  grid-column: 2;
+  grid-row: 2;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-block-start: 0;
+  border-inline-start: var(--even-size-border-control) solid
+    var(--even-border-default);
+  background: var(--even-surface-page);
+  container-type: inline-size;
+  opacity: 1;
+  transition: opacity var(--even-motion-duration-feedback)
+    var(--even-motion-easing-feedback);
+  @starting-style {
+    opacity: 0;
+  }
+}
+.even-home-trace-drawer-header {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: var(--even-size-control-default);
+  gap: var(--even-space-gap-related);
+  padding-inline-end: var(--even-space-inset-compact);
+  border-bottom: var(--even-size-border-control) solid
+    var(--even-border-default);
+  background: var(--even-surface-secondary);
+}
+[data-even-motion-input="keyboard"]
+  .even-home
+  .even-home-explorer-drawer-layout
+  > .even-home-trace-drawer {
+  transition: none;
+}
+.even-home-trace-drawer-header .even-trace-breadcrumbs {
+  flex: 1;
+  flex-wrap: nowrap;
+  overflow: hidden;
+}
+.even-home-trace-drawer-header .even-trace-breadcrumbs ol {
+  min-width: 0;
+  flex-wrap: nowrap;
+  padding-block: 0;
+  overflow: auto;
+  scrollbar-width: none;
+}
+.even-home-trace-drawer-header .even-trace-breadcrumbs li {
+  flex: none;
+}
+.even-home-trace-drawer-header svg {
+  width: var(--even-size-icon-default);
+  height: var(--even-size-icon-default);
+}
+.even-home-trace-drawer-header .even-home-trace-expand-icon {
+  width: var(--even-size-icon-small);
+  height: var(--even-size-icon-small);
+}
+.even-home-trace-drawer-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--even-space-gap-tight);
+  margin-inline-start: auto;
+}
+.even-home-trace-drawer-body {
+  flex: 1;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+}
+.even-home-trace-drawer-viewer {
+  border: 0;
+  border-radius: 0;
+}
+@container (max-width: 40rem) {
+  .even-home-trace-drawer-viewer {
+    grid-template: auto minmax(0, 1fr) minmax(0, 1fr) / minmax(0, 1fr);
+  }
+  .even-home-trace-drawer-viewer .even-trace-viewer-path {
+    max-height: none;
+    border-inline-end: 0;
+    border-bottom: var(--even-size-border-control) solid
+      var(--even-border-default);
+  }
+}
+@media (max-width: 48rem) {
+  .even-home-explorer-drawer-layout[data-drawer-open] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .even-home .even-home-explorer-drawer-layout > .even-home-trace-drawer {
+    grid-column: 1;
+    border-inline-start: 0;
+  }
+  .even-home-explorer-drawer-layout[data-drawer-open] .even-home-results {
+    visibility: hidden;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .even-home .even-home-explorer-drawer-layout > .even-home-trace-drawer {
+    transition-duration: var(--even-motion-duration-reduced);
+    transition-timing-function: var(--even-motion-easing-reduced);
   }
 }

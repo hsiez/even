@@ -593,6 +593,9 @@
   --even-size-panel-preferred: var(
     --even-dimension-384
   ); /** Preferred width, not a fixed or minimum viewport width. */
+  --even-size-panel-wide: var(
+    --even-dimension-768
+  ); /** Preferred width for broad structured inspection panes; allow narrower containers to constrain it. */
   --even-size-navigation-preferred: var(
     --even-dimension-256
   ); /** Preferred width, not a fixed or minimum viewport width. */
@@ -1243,6 +1246,9 @@
   --even-size-panel-preferred: var(
     --even-dimension-384
   ); /** Preferred width, not a fixed or minimum viewport width. */
+  --even-size-panel-wide: var(
+    --even-dimension-768
+  ); /** Preferred width for broad structured inspection panes; allow narrower containers to constrain it. */
   --even-size-navigation-preferred: var(
     --even-dimension-256
   ); /** Preferred width, not a fixed or minimum viewport width. */

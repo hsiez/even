@@ -31,6 +31,7 @@ function Controller({
   trace,
   initialActivationId,
   defaultSelectedSpanId,
+  onLocationChange,
   loading = false,
   error,
   onRetry,
@@ -50,17 +51,25 @@ function Controller({
   const [views, setViews] = useState({});
   const scrollPositions = useRef(new Map());
   const focusRequested = useRef(false);
-  const view = views[scopeId] ?? {
-    selected: scopedSpans.some((span) => span.spanId === defaultSelectedSpanId)
-      ? defaultSelectedSpanId
-      : (pathSpans(scopedSpans, scopeId)[0]?.spanId ?? scopedSpans[0]?.spanId),
-    expanded: scopedSpans
-      .filter(
-        (span) => !describeSpan(span).activation || span.spanId === scopeId,
-      )
-      .map((span) => span.spanId),
-  };
+  function viewFor(id) {
+    const entries = model.scopeSpans(id);
+    return (
+      views[id] ?? {
+        selected: entries.some((span) => span.spanId === defaultSelectedSpanId)
+          ? defaultSelectedSpanId
+          : (pathSpans(entries, id)[0]?.spanId ?? entries[0]?.spanId),
+        expanded: entries
+          .filter(
+            (span) => !describeSpan(span).activation || span.spanId === id,
+          )
+          .map((span) => span.spanId),
+      }
+    );
+  }
+  const view = viewFor(scopeId);
   function updateView(update) {
+    if (Object.hasOwn(update, "selected"))
+      onLocationChange?.({ activationId: scopeId, spanId: update.selected });
     setViews((previous) => ({
       ...previous,
       [scopeId]: { ...view, ...update },
@@ -76,6 +85,7 @@ function Controller({
       ...previous,
       [scopeId]: entering ? { ...view, selected: id } : view,
     }));
+    onLocationChange?.({ activationId: id, spanId: viewFor(id).selected });
     focusRequested.current = true;
     setScope(id);
   }
@@ -129,12 +139,12 @@ function Controller({
 function Root(props) {
   return <Controller key={props.trace?.traceId ?? "empty"} {...props} />;
 }
-function Breadcrumbs(props) {
+function Breadcrumbs({ showBack = true, ...props }) {
   const { items, navigate, scopedSpans, scopeId, updateView } = useViewer();
   return (
     <TraceBreadcrumbs
       {...props}
-      showBack
+      showBack={showBack}
       items={items}
       onNavigate={navigate}
       onSelectCurrent={
@@ -288,4 +298,8 @@ function Raw(props) {
     </div>
   );
 }
-export const TraceViewer = Object.assign(Root, { Breadcrumbs, Path, Raw });
+export const TraceViewer = Object.assign(Root, {
+  Breadcrumbs,
+  Path,
+  Raw,
+});

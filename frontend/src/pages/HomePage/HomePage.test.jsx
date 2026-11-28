@@ -1,9 +1,17 @@
 import React from "react";
 import { expect, test, vi } from "vitest";
-import { act, render, screen, waitFor, within } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { HomePage } from "./HomePage";
 import { previewAgents, previewTraces } from "./previewData";
+import { tracePageTrace } from "../../test/traceViewerFixtures";
 
 const props = {
   agents: previewAgents,
@@ -17,6 +25,182 @@ async function newTab(user, name) {
   await user.click(await screen.findByRole("menuitem", { name }));
   await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
 }
+
+test("keeps the table beside the trace drawer before promoting its location into a closable tab", async () => {
+  const user = userEvent.setup();
+  const { container } = render(
+    <HomePage
+      {...props}
+      traces={[tracePageTrace, ...previewTraces.slice(1)]}
+      initialAgentId="support"
+      allowAllAgents={false}
+      tracePresentation="tab"
+    />,
+  );
+  const search = screen.getByRole("combobox", { name: "Search traces" });
+  await user.type(search, "deployment");
+  await user.keyboard("{Escape}");
+  const resize = screen.getByRole("separator", {
+    name: "Resize Operation column",
+  });
+  resize.focus();
+  await user.keyboard("{Home}");
+  const width = resize.getAttribute("aria-valuenow");
+  fireEvent.scroll(container.querySelector(".even-home-explorer"), {
+    target: { scrollTop: 120 },
+  });
+  fireEvent.scroll(
+    screen.getByRole("region", { name: "Recorded trace results" }),
+    { target: { scrollLeft: 80, scrollTop: 75 } },
+  );
+  const operation = screen.getByRole("button", {
+    name: /^Investigate deployment failure/,
+  });
+  operation.focus();
+  await user.keyboard("{Enter}");
+  expect(screen.getAllByRole("tab")).toHaveLength(1);
+  expect(screen.getByRole("table")).toBeVisible();
+  expect(
+    screen.getByRole("complementary", { name: "Trace inspector" }),
+  ).toHaveFocus();
+  await user.click(
+    screen.getByRole("treeitem", { name: /^Subagent Research\b/ }),
+  );
+  await user.click(
+    screen.getByRole("button", { name: "Open in tab", exact: true }),
+  );
+  const traceTab = screen.getByRole("tab", {
+    name: tracePageTrace.label,
+    exact: true,
+  });
+  expect(traceTab).toHaveFocus();
+  expect(traceTab).toHaveAttribute("aria-selected", "true");
+  expect(traceTab.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
+  expect(
+    screen.getByRole("heading", { name: tracePageTrace.label }),
+  ).toBeVisible();
+  expect(screen.queryByRole("table")).toBeNull();
+  expect(screen.queryByRole("button", { name: "Back to traces" })).toBeNull();
+  expect(screen.queryByRole("complementary")).toBeNull();
+  expect(
+    JSON.parse(
+      screen.getByRole("region", { name: "raw span JSON content" }).textContent,
+    ).spanId,
+  ).toBe("research-step");
+  expect(screen.getByRole("button", { name: "Back to Support" })).toBeVisible();
+  const code = screen.getByRole("region", { name: "raw span JSON content" });
+  fireEvent.scroll(code, { target: { scrollTop: 70, scrollLeft: 15 } });
+  await user.click(screen.getByRole("tab", { name: "Traces", exact: true }));
+  expect(screen.getByRole("combobox", { name: "Search traces" })).toHaveValue(
+    "deployment",
+  );
+  expect(
+    screen.getByRole("separator", { name: "Resize Operation column" }),
+  ).toHaveAttribute("aria-valuenow", width);
+  expect(container.querySelector(".even-home-explorer").scrollTop).toBe(120);
+  expect(
+    screen.getByRole("region", { name: "Recorded trace results" }).scrollLeft,
+  ).toBe(80);
+  expect(
+    screen.getByRole("region", { name: "Recorded trace results" }).scrollTop,
+  ).toBe(75);
+  expect(
+    screen.getByRole("complementary", { name: "Trace inspector" }),
+  ).toBeVisible();
+  await user.click(
+    screen.getByRole("button", { name: "Open in tab", exact: true }),
+  );
+  expect(screen.getAllByRole("tab")).toHaveLength(2);
+  expect(traceTab).toHaveFocus();
+  expect(
+    screen.getByRole("navigation", { name: "Agent execution ancestry" }),
+  ).toHaveTextContent("Support/Research");
+  expect(code).toHaveTextContent('"spanId": "research-step"');
+  expect(code.scrollTop).toBe(70);
+  expect(code.scrollLeft).toBe(15);
+  await user.keyboard("{Delete}");
+  expect(screen.queryByRole("tab", { name: tracePageTrace.label })).toBeNull();
+  expect(
+    screen.getByRole("tab", { name: "Traces", exact: true }),
+  ).toHaveFocus();
+  expect(screen.getByRole("table")).toBeVisible();
+});
+
+test("closing the drawer returns focus to its table row and selecting another row changes inspection", async () => {
+  const user = userEvent.setup();
+  render(
+    <HomePage
+      {...props}
+      traces={[tracePageTrace, ...previewTraces.slice(1)]}
+      initialAgentId="support"
+      allowAllAgents={false}
+      tracePresentation="tab"
+    />,
+  );
+  const first = screen.getByRole("button", {
+    name: tracePageTrace.label,
+    exact: true,
+  });
+  await user.click(first);
+  expect(
+    screen.getByRole("complementary", { name: "Trace inspector" }),
+  ).toHaveFocus();
+  await user.click(
+    screen.getByRole("button", {
+      name: "Inspect agent configuration",
+      exact: true,
+    }),
+  );
+  expect(screen.getByRole("complementary")).toHaveAttribute(
+    "aria-description",
+    "Inspect agent configuration",
+  );
+  const toolbar = screen.getByRole("toolbar", { name: "Trace panel actions" });
+  within(toolbar).getByRole("button", { name: "Open in tab" }).focus();
+  await user.keyboard("{ArrowRight}");
+  expect(
+    within(toolbar).getByRole("button", { name: "Close trace inspector" }),
+  ).toHaveFocus();
+  await user.keyboard("{Enter}");
+  expect(screen.queryByRole("complementary")).toBeNull();
+  expect(
+    screen.getByRole("button", {
+      name: "Inspect agent configuration",
+      exact: true,
+    }),
+  ).toHaveFocus();
+});
+
+test("trace tabs stay in their agent space and do not consume explorer numbering", async () => {
+  const user = userEvent.setup();
+  render(
+    <HomePage
+      {...props}
+      traces={[tracePageTrace, ...previewTraces.slice(1)]}
+      initialAgentId="support"
+      allowAllAgents={false}
+      tracePresentation="tab"
+    />,
+  );
+  await user.click(
+    screen.getByRole("button", { name: tracePageTrace.label, exact: true }),
+  );
+  await user.click(
+    screen.getByRole("button", { name: "Open in tab", exact: true }),
+  );
+  await user.click(screen.getByRole("button", { name: /^Research\b/ }));
+  expect(screen.queryByRole("tab", { name: tracePageTrace.label })).toBeNull();
+  expect(screen.getByRole("table")).toBeVisible();
+  await user.click(screen.getByRole("button", { name: /^Support\b/ }));
+  expect(
+    screen.getByRole("tab", { name: tracePageTrace.label }),
+  ).toHaveAttribute("aria-selected", "true");
+  expect(screen.getByRole("region", { name: "Trace viewer" })).toBeVisible();
+  await newTab(user, "New trace explorer");
+  expect(
+    screen.getByRole("tab", { name: "Traces 2", exact: true }),
+  ).toHaveAttribute("aria-selected", "true");
+});
 
 test("each tab contains its own title below the tab strip", async () => {
   const user = userEvent.setup();
@@ -59,7 +243,7 @@ test("agent spaces retain independent explorers and restore inspector state with
   await user.type(search, "deployment");
   await user.keyboard("{Escape}");
   await user.click(
-    screen.getByRole("button", { name: /Investigate deployment failure/ }),
+    screen.getByRole("button", { name: /^Investigate deployment failure/ }),
   );
   await user.click(
     screen.getByRole("treeitem", { name: "Read deployment logs" }),
@@ -231,7 +415,7 @@ test("combines agent scope with search filters and can recover from no results",
   await user.type(search, "has:error{Enter}");
   expect(screen.getByRole("status")).toHaveTextContent("1 trace · Support");
   expect(
-    screen.getByRole("button", { name: /Investigate deployment failure/ }),
+    screen.getByRole("button", { name: /^Investigate deployment failure/ }),
   ).toBeVisible();
   expect(
     screen.queryByRole("button", { name: "Prepare an incident response" }),

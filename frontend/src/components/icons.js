@@ -22,5 +22,6 @@ export {
   ClipboardCheck as ClipboardSuccessIcon,
   ClipboardX as ClipboardErrorIcon,
   ArrowRight as OpenExecutionIcon,
+  Maximize2 as ExpandTraceIcon,
   ArrowLeft as ParentExecutionIcon,
 } from "lucide-react";

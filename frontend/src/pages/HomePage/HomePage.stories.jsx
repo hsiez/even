@@ -1,8 +1,10 @@
 import React, { useRef, useState } from "react";
 import { useGlobals } from "storybook/preview-api";
+import { userEvent, within } from "storybook/test";
 import { HomePage } from "./HomePage";
 import { Button } from "../../components";
 import { createSampleTrace, previewAgents, previewTraces } from "./previewData";
+import { tracePageTrace } from "../../test/traceViewerFixtures";
 
 export default {
   title: "Pages/HomePage",
@@ -115,4 +117,60 @@ export const ManyAgents = {
       allowAllAgents={false}
     />
   ),
+};
+
+export const FullTraceWalkthrough = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Trace-tab layout mockup using simulated traces. Open Investigate deployment failure in a right-side drawer alongside the table, then choose Open in tab for a closable workbench view. Drill into Research, then select Traces to return to the preserved table. Reopening the same execution reuses its tab. The connected app still uses its existing inspector.",
+      },
+    },
+  },
+  render: (args) => (
+    <HomePage
+      {...data}
+      {...args}
+      traces={[tracePageTrace, ...previewTraces.slice(1)]}
+      tracePresentation="tab"
+      initialAgentId="support"
+      allowAllAgents={false}
+    />
+  ),
+};
+
+export const FullTraceView = {
+  ...FullTraceWalkthrough,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      canvas.getByRole("button", {
+        name: "Investigate deployment failure",
+        exact: true,
+      }),
+    );
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Open in tab", exact: true }),
+    );
+    await userEvent.click(
+      canvas.getByRole("treeitem", { name: "Tool read_logs" }),
+    );
+  },
+};
+
+export const TraceDrawer = {
+  ...FullTraceWalkthrough,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      canvas.getByRole("button", {
+        name: "Investigate deployment failure",
+        exact: true,
+      }),
+    );
+    await userEvent.click(
+      canvas.getByRole("treeitem", { name: "Tool read_logs" }),
+    );
+  },
 };

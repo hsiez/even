@@ -11,6 +11,7 @@ import { checkWorkbenchTabs } from "./check-workbench-tabs.mjs";
 import { checkMotionTokens } from "./check-motion-tokens.mjs";
 import { checkOverlayMotion } from "./check-overlay-motion.mjs";
 import { checkTraceViewer } from "./check-trace-viewer.mjs";
+import { checkTracePage } from "./check-trace-page.mjs";
 import {
   contrastPairs,
   scaleNames,
@@ -125,6 +126,7 @@ try {
     }
   }
   for (const theme of themes) await checkHomePage(page, base, theme, axe);
+  for (const theme of themes) await checkTracePage(page, base, theme, axe);
   for (const theme of themes) await checkWorkbenchTabs(page, base, theme, axe);
   for (const theme of themes) await checkMotionTokens(page, base, theme);
   for (const theme of themes) await checkOverlayMotion(page, base, theme);

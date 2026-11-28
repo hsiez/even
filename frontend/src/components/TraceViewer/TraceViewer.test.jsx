@@ -1,5 +1,5 @@
 import React from "react";
-import { test, expect } from "vitest";
+import { test, expect, vi } from "vitest";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { TraceViewer } from "./TraceViewer";
@@ -11,6 +11,48 @@ const raw = (scope = screen) =>
   JSON.parse(
     scope.getByRole("region", { name: "raw span JSON content" }).textContent,
   );
+
+test("breadcrumbs can provide parent navigation without a separate back button", async () => {
+  const user = userEvent.setup();
+  render(
+    <TraceViewer trace={viewerTrace} initialActivationId="research">
+      <TraceViewer.Breadcrumbs showBack={false} />
+      <TraceViewer.Path />
+      <TraceViewer.Raw />
+    </TraceViewer>,
+  );
+  expect(screen.queryByRole("button", { name: /^Back to/ })).toBeNull();
+  expect(screen.getByRole("navigation")).toHaveTextContent("Support/Research");
+  await user.click(
+    screen.getByRole("button", { name: "Support", exact: true }),
+  );
+  expect(raw().spanId).toBe("step-0");
+  expect(screen.getByRole("navigation")).not.toHaveTextContent("Research");
+});
+
+test("reports user navigation location so a host can open the same scope and span elsewhere", async () => {
+  const user = userEvent.setup();
+  const location = vi.fn();
+  render(<TraceViewer trace={viewerTrace} onLocationChange={location} />);
+  expect(location).not.toHaveBeenCalled();
+  await user.click(screen.getByRole("treeitem", { name: "Tool read_logs" }));
+  expect(location).toHaveBeenLastCalledWith({
+    activationId: "support",
+    spanId: "logs",
+  });
+  await user.click(
+    screen.getByRole("treeitem", { name: /^Subagent Research\b/ }),
+  );
+  expect(location).toHaveBeenLastCalledWith({
+    activationId: "research",
+    spanId: "research-step",
+  });
+  await user.click(screen.getByRole("button", { name: "Back to Support" }));
+  expect(location).toHaveBeenLastCalledWith({
+    activationId: "support",
+    spanId: "research",
+  });
+});
 
 test("restores both scroll axes per scope and span without resetting ordinary selection", async () => {
   const user = userEvent.setup();
