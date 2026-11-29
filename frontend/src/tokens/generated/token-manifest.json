@@ -1094,6 +1094,41 @@
           "description": "",
           "type": "color"
         },
+        "decision.color.surface.row-subtle": {
+          "value": "rgb(96.862745098% 96.862745098% 96.862745098%)",
+          "name": "even-surface-row-subtle",
+          "reference": "options.color.neutral.1",
+          "description": "Darker first row in a low-contrast alternating data stream.",
+          "type": "color"
+        },
+        "decision.color.surface.row-subtle-alternate": {
+          "value": "rgb(98.8235294118% 98.8235294118% 98.8235294118%)",
+          "name": "even-surface-row-subtle-alternate",
+          "reference": "options.color.background.1",
+          "description": "Lighter alternate row in a low-contrast data stream.",
+          "type": "color"
+        },
+        "decision.color.surface.row": {
+          "value": "rgb(93.3333333333% 93.3333333333% 93.3333333333%)",
+          "name": "even-surface-row",
+          "reference": "options.color.neutral.2",
+          "description": "Darker first data row, distinct from page-section and table-header canvases.",
+          "type": "color"
+        },
+        "decision.color.surface.row-alternate": {
+          "value": "rgb(98.8235294118% 98.8235294118% 98.8235294118%)",
+          "name": "even-surface-row-alternate",
+          "reference": "options.color.background.1",
+          "description": "Lighter alternating data row and results canvas.",
+          "type": "color"
+        },
+        "decision.color.surface.row-hover": {
+          "value": "rgb(89.4117647059% 89.4117647059% 89.4117647059%)",
+          "name": "even-surface-row-hover",
+          "reference": "options.color.neutral.3",
+          "description": "Pointer feedback visible against either resting data-row surface.",
+          "type": "color"
+        },
         "decision.color.text.link": {
           "value": "rgb(0% 30.5882352941% 60.7843137255%)",
           "name": "even-text-link",
@@ -1253,6 +1288,13 @@
           "name": "even-action-border",
           "reference": "decision.color.fill.border.neutral",
           "description": "Persistent boundary for filled primary actions, including hover.",
+          "type": "color"
+        },
+        "decision.color.status.error.hover-surface": {
+          "value": "rgb(100% 91.3725490196% 90.1960784314%)",
+          "name": "even-status-error-hover-surface",
+          "reference": "options.color.red.2",
+          "description": "Pointer hover on a larger error surface, retaining the recorded-error tint.",
           "type": "color"
         },
         "decision.color.status.error.surface": {
@@ -2972,6 +3014,41 @@
           "description": "",
           "type": "color"
         },
+        "decision.color.surface.row-subtle": {
+          "value": "oklch(97.5% 0 0)",
+          "name": "even-surface-row-subtle",
+          "reference": "options.color.neutral.1",
+          "description": "Darker first row in a low-contrast alternating data stream.",
+          "type": "color"
+        },
+        "decision.color.surface.row-subtle-alternate": {
+          "value": "oklch(99% 0 0)",
+          "name": "even-surface-row-subtle-alternate",
+          "reference": "options.color.background.1",
+          "description": "Lighter alternate row in a low-contrast data stream.",
+          "type": "color"
+        },
+        "decision.color.surface.row": {
+          "value": "oklch(95% 0 0)",
+          "name": "even-surface-row",
+          "reference": "options.color.neutral.2",
+          "description": "Darker first data row, distinct from page-section and table-header canvases.",
+          "type": "color"
+        },
+        "decision.color.surface.row-alternate": {
+          "value": "oklch(99% 0 0)",
+          "name": "even-surface-row-alternate",
+          "reference": "options.color.background.1",
+          "description": "Lighter alternating data row and results canvas.",
+          "type": "color"
+        },
+        "decision.color.surface.row-hover": {
+          "value": "oklch(92% 0 0)",
+          "name": "even-surface-row-hover",
+          "reference": "options.color.neutral.3",
+          "description": "Pointer feedback visible against either resting data-row surface.",
+          "type": "color"
+        },
         "decision.color.text.link": {
           "value": "oklch(43% 0.1811073 255)",
           "name": "even-text-link",
@@ -3131,6 +3208,13 @@
           "name": "even-action-border",
           "reference": "decision.color.fill.border.neutral",
           "description": "Persistent boundary for filled primary actions, including hover.",
+          "type": "color"
+        },
+        "decision.color.status.error.hover-surface": {
+          "value": "oklch(95% 0.0323803 25)",
+          "name": "even-status-error-hover-surface",
+          "reference": "options.color.red.2",
+          "description": "Pointer hover on a larger error surface, retaining the recorded-error tint.",
           "type": "color"
         },
         "decision.color.status.error.surface": {
@@ -4852,6 +4936,41 @@
           "description": "",
           "type": "color"
         },
+        "decision.color.surface.row-subtle": {
+          "value": "rgb(10.5882352941% 10.5882352941% 10.5882352941%)",
+          "name": "even-surface-row-subtle",
+          "reference": "options.color.background.1",
+          "description": "Darker first row in a low-contrast alternating data stream.",
+          "type": "color"
+        },
+        "decision.color.surface.row-subtle-alternate": {
+          "value": "rgb(14.1176470588% 14.1176470588% 14.1176470588%)",
+          "name": "even-surface-row-subtle-alternate",
+          "reference": "options.color.background.2",
+          "description": "Lighter alternate row in a low-contrast data stream.",
+          "type": "color"
+        },
+        "decision.color.surface.row": {
+          "value": "rgb(10.5882352941% 10.5882352941% 10.5882352941%)",
+          "name": "even-surface-row",
+          "reference": "options.color.background.1",
+          "description": "Darker first data row, distinct from page-section and table-header canvases.",
+          "type": "color"
+        },
+        "decision.color.surface.row-alternate": {
+          "value": "rgb(16.862745098% 16.862745098% 16.862745098%)",
+          "name": "even-surface-row-alternate",
+          "reference": "options.color.neutral.1",
+          "description": "Lighter alternating data row and results canvas.",
+          "type": "color"
+        },
+        "decision.color.surface.row-hover": {
+          "value": "rgb(20% 20% 20%)",
+          "name": "even-surface-row-hover",
+          "reference": "options.color.neutral.2",
+          "description": "Pointer feedback visible against either resting data-row surface.",
+          "type": "color"
+        },
         "decision.color.text.link": {
           "value": "rgb(61.1764705882% 78.0392156863% 100%)",
           "name": "even-text-link",
@@ -5011,6 +5130,13 @@
           "name": "even-action-border",
           "reference": "decision.color.fill.border.neutral",
           "description": "Persistent boundary for filled primary actions, including hover.",
+          "type": "color"
+        },
+        "decision.color.status.error.hover-surface": {
+          "value": "rgb(34.1176470588% 14.5098039216% 13.3333333333%)",
+          "name": "even-status-error-hover-surface",
+          "reference": "options.color.red.2",
+          "description": "Pointer hover on a larger error surface, retaining the recorded-error tint.",
           "type": "color"
         },
         "decision.color.status.error.surface": {
@@ -6730,6 +6856,41 @@
           "description": "",
           "type": "color"
         },
+        "decision.color.surface.row-subtle": {
+          "value": "oklch(22% 0 0)",
+          "name": "even-surface-row-subtle",
+          "reference": "options.color.background.1",
+          "description": "Darker first row in a low-contrast alternating data stream.",
+          "type": "color"
+        },
+        "decision.color.surface.row-subtle-alternate": {
+          "value": "oklch(26% 0 0)",
+          "name": "even-surface-row-subtle-alternate",
+          "reference": "options.color.background.2",
+          "description": "Lighter alternate row in a low-contrast data stream.",
+          "type": "color"
+        },
+        "decision.color.surface.row": {
+          "value": "oklch(22% 0 0)",
+          "name": "even-surface-row",
+          "reference": "options.color.background.1",
+          "description": "Darker first data row, distinct from page-section and table-header canvases.",
+          "type": "color"
+        },
+        "decision.color.surface.row-alternate": {
+          "value": "oklch(29% 0 0)",
+          "name": "even-surface-row-alternate",
+          "reference": "options.color.neutral.1",
+          "description": "Lighter alternating data row and results canvas.",
+          "type": "color"
+        },
+        "decision.color.surface.row-hover": {
+          "value": "oklch(32% 0 0)",
+          "name": "even-surface-row-hover",
+          "reference": "options.color.neutral.2",
+          "description": "Pointer feedback visible against either resting data-row surface.",
+          "type": "color"
+        },
         "decision.color.text.link": {
           "value": "oklch(82% 0.0998069 255)",
           "name": "even-text-link",
@@ -6889,6 +7050,13 @@
           "name": "even-action-border",
           "reference": "decision.color.fill.border.neutral",
           "description": "Persistent boundary for filled primary actions, including hover.",
+          "type": "color"
+        },
+        "decision.color.status.error.hover-surface": {
+          "value": "oklch(33.5% 0.075 25)",
+          "name": "even-status-error-hover-surface",
+          "reference": "options.color.red.2",
+          "description": "Pointer hover on a larger error surface, retaining the recorded-error tint.",
           "type": "color"
         },
         "decision.color.status.error.surface": {

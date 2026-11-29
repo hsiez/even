@@ -12,6 +12,7 @@ import { checkMotionTokens } from "./check-motion-tokens.mjs";
 import { checkOverlayMotion } from "./check-overlay-motion.mjs";
 import { checkTraceViewer } from "./check-trace-viewer.mjs";
 import { checkTracePage } from "./check-trace-page.mjs";
+import { checkTraceHierarchy } from "./check-trace-hierarchy.mjs";
 import { checkPaneResizing } from "./check-pane-resizing.mjs";
 import {
   contrastPairs,
@@ -126,6 +127,7 @@ try {
       page.off("pageerror", onError);
     }
   }
+  for (const theme of themes) await checkTraceHierarchy(page, base, theme, axe);
   for (const theme of themes) await checkHomePage(page, base, theme, axe);
   for (const theme of themes) await checkTracePage(page, base, theme, axe);
   for (const theme of themes) await checkPaneResizing(page, base, theme, axe);
@@ -550,7 +552,7 @@ try {
     for (const [index, background] of backgrounds.entries()) {
       const expected = resolveColor(
         theme,
-        index % 2 === 0 ? "surface.secondary" : "surface.page",
+        index % 2 === 0 ? "surface.row" : "surface.row-alternate",
       );
       assert.ok(
         new Color(background).deltaE(new Color(expected), "OK") < 0.01,

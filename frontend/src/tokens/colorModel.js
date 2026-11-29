@@ -24,10 +24,17 @@ export function createColorModel(manifest) {
   const semanticColors = Object.fromEntries(
     Object.entries(manifest.themes.light.srgb)
       .filter(([path]) => path.startsWith("decision.color."))
-      .map(([path, token]) => [
-        path.slice("decision.color.".length),
-        token.reference.replace(/^options\.(color\.)?/, ""),
-      ]),
+      .map(([path, token]) => {
+        const light = token.reference.replace(/^options\.(color\.)?/, "");
+        const dark = manifest.themes.dark.srgb[path].reference.replace(
+          /^options\.(color\.)?/,
+          "",
+        );
+        return [
+          path.slice("decision.color.".length),
+          light === dark ? light : `light: ${light}; dark: ${dark}`,
+        ];
+      }),
   );
   function resolveColor(theme, reference, gamut = "srgb") {
     const tokens = manifest.themes[theme]?.[gamut];

@@ -375,6 +375,21 @@
   --even-surface-control: var(--even-palette-neutral-1);
   --even-surface-hover: var(--even-palette-neutral-2);
   --even-surface-active: var(--even-palette-neutral-3);
+  --even-surface-row-subtle: var(
+    --even-palette-neutral-1
+  ); /** Darker first row in a low-contrast alternating data stream. */
+  --even-surface-row-subtle-alternate: var(
+    --even-palette-background-1
+  ); /** Lighter alternate row in a low-contrast data stream. */
+  --even-surface-row: var(
+    --even-palette-neutral-2
+  ); /** Darker first data row, distinct from page-section and table-header canvases. */
+  --even-surface-row-alternate: var(
+    --even-palette-background-1
+  ); /** Lighter alternating data row and results canvas. */
+  --even-surface-row-hover: var(
+    --even-palette-neutral-3
+  ); /** Pointer feedback visible against either resting data-row surface. */
   --even-text-link: var(
     --even-palette-blue-9
   ); /** Navigational text links on page and secondary surfaces. */
@@ -420,6 +435,9 @@
   --even-action-hover-foreground: var(
     --even-palette-neutral-8-foreground
   ); /** Foreground paired explicitly with the hovered action fill. */
+  --even-status-error-hover-surface: var(
+    --even-palette-red-2
+  ); /** Pointer hover on a larger error surface, retaining the recorded-error tint. */
   --even-status-error-surface: var(
     --even-palette-red-1
   ); /** Subtle background for notices and larger status regions. */
@@ -1031,6 +1049,21 @@
   --even-surface-control: var(--even-palette-neutral-1);
   --even-surface-hover: var(--even-palette-neutral-2);
   --even-surface-active: var(--even-palette-neutral-3);
+  --even-surface-row-subtle: var(
+    --even-palette-background-1
+  ); /** Darker first row in a low-contrast alternating data stream. */
+  --even-surface-row-subtle-alternate: var(
+    --even-palette-background-2
+  ); /** Lighter alternate row in a low-contrast data stream. */
+  --even-surface-row: var(
+    --even-palette-background-1
+  ); /** Darker first data row, distinct from page-section and table-header canvases. */
+  --even-surface-row-alternate: var(
+    --even-palette-neutral-1
+  ); /** Lighter alternating data row and results canvas. */
+  --even-surface-row-hover: var(
+    --even-palette-neutral-2
+  ); /** Pointer feedback visible against either resting data-row surface. */
   --even-text-link: var(
     --even-palette-blue-9
   ); /** Navigational text links on page and secondary surfaces. */
@@ -1076,6 +1109,9 @@
   --even-action-hover-foreground: var(
     --even-palette-neutral-8-foreground
   ); /** Foreground paired explicitly with the hovered action fill. */
+  --even-status-error-hover-surface: var(
+    --even-palette-red-2
+  ); /** Pointer hover on a larger error surface, retaining the recorded-error tint. */
   --even-status-error-surface: var(
     --even-palette-red-1
   ); /** Subtle background for notices and larger status regions. */

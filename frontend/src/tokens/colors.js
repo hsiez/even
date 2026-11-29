@@ -82,6 +82,13 @@ export const contrastPairs = [
     "surface.control",
     "surface.hover",
     "surface.active",
+    "surface.row",
+    "surface.row-alternate",
+    "surface.row-hover",
+    "surface.row-subtle",
+    "surface.row-subtle-alternate",
+    "status.error.surface",
+    "status.error.hover-surface",
   ].flatMap((background) => [
     {
       foreground: "text.primary",
@@ -145,6 +152,12 @@ export const contrastPairs = [
     purpose: "Selected row text",
   },
   {
+    foreground: "status.error.text",
+    background: "selection.background",
+    minimum: 4.5,
+    purpose: "Recorded-error row text retains its red meaning during selection",
+  },
+  {
     foreground: "focus.ring",
     background: "selection.background",
     minimum: 3,
@@ -163,7 +176,11 @@ export const contrastPairs = [
     purpose: "Hovered solid action label",
   },
   ...["error", "warning", "success", "info"].flatMap((status) =>
-    ["surface", "compact-surface"].map((surface) => ({
+    [
+      "surface",
+      "compact-surface",
+      ...(status === "error" ? ["hover-surface"] : []),
+    ].map((surface) => ({
       foreground: `status.${status}.text`,
       background: `status.${status}.${surface}`,
       minimum: 4.5,

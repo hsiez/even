@@ -1,0 +1,33 @@
+{
+  "decision": {
+    "color": {
+      "surface": {
+        "row-subtle": {
+          "$type": "color",
+          "$value": "{options.color.neutral.1}",
+          "$description": "Darker first row in a low-contrast alternating data stream."
+        },
+        "row-subtle-alternate": {
+          "$type": "color",
+          "$value": "{options.color.background.1}",
+          "$description": "Lighter alternate row in a low-contrast data stream."
+        },
+        "row": {
+          "$type": "color",
+          "$value": "{options.color.neutral.2}",
+          "$description": "Darker first data row, distinct from page-section and table-header canvases."
+        },
+        "row-alternate": {
+          "$type": "color",
+          "$value": "{options.color.background.1}",
+          "$description": "Lighter alternating data row and results canvas."
+        },
+        "row-hover": {
+          "$type": "color",
+          "$value": "{options.color.neutral.3}",
+          "$description": "Pointer feedback visible against either resting data-row surface."
+        }
+      }
+    }
+  }
+}
