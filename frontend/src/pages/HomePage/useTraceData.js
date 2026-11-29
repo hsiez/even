@@ -25,7 +25,7 @@ export function useTraceData(source, { agentId, query }) {
   );
   const compatible = state.source === source && state.resource === resource;
   const retained = useEffectEvent(() => ({ compatible, state }));
-  const valid = !!source && !!agentId && !parseTraceQuery(query).error;
+  const valid = !!source && !parseTraceQuery(query).error;
   useEffect(() => {
     actions.current = {};
     if (!valid) return;
@@ -61,7 +61,9 @@ export function useTraceData(source, { agentId, query }) {
             cursor,
             signal: controller.signal,
           }),
-          source.reloads?.({ agentId, signal: controller.signal }),
+          agentId
+            ? source.reloads?.({ agentId, signal: controller.signal })
+            : undefined,
         ]);
         if (!alive) return;
         if (search.status === "rejected") throw search.reason;

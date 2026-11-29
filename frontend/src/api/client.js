@@ -46,10 +46,10 @@ export function createApiClient({ fetch: transport = globalThis.fetch } = {}) {
     search({ query, agentId, cursor, signal }) {
       const params = new URLSearchParams({
         q: query,
-        agentId,
         sort: "latest",
         direction: "descending",
       });
+      if (agentId) params.set("agentId", agentId);
       if (cursor) params.set("cursor", cursor);
       return request(`/traces/search?${params}`, { signal });
     },

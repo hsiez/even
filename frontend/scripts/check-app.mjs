@@ -156,7 +156,7 @@ try {
     .getByRole("table", { name: "Recorded traces" })
     .elementHandle();
   const resize = page.getByRole("separator", {
-    name: "Resize Operation column",
+    name: "Resize Session column",
   });
   await resize.focus();
   await resize.press("Home");
@@ -256,12 +256,12 @@ try {
     0,
   );
   assert.equal(
-    await page.getByRole("button", { name: "Started", exact: true }).count(),
+    await page.getByRole("button", { name: "Time", exact: true }).count(),
     0,
   );
   assert.equal(
     await page
-      .getByRole("columnheader", { name: "Started" })
+      .getByRole("columnheader", { name: "Time" })
       .getAttribute("aria-sort"),
     "descending",
   );

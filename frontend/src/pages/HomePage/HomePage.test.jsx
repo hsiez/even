@@ -17,7 +17,6 @@ const props = {
   agents: previewAgents,
   traces: previewTraces,
   workspaceName: "Staging workspace",
-  dataLabel: "Staging · simulated data",
 };
 
 async function newTab(user, name) {
@@ -25,6 +24,51 @@ async function newTab(user, name) {
   await user.click(await screen.findByRole("menuitem", { name }));
   await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
 }
+
+test("compact project navigation shows all agents and keeps search local to each tab", async () => {
+  const user = userEvent.setup();
+  const onThemeChange = vi.fn();
+  render(
+    <HomePage
+      {...props}
+      navigation="project-bar"
+      theme="light"
+      onThemeChange={onThemeChange}
+    />,
+  );
+  expect(
+    screen.queryByRole("navigation", { name: "Workspace navigation" }),
+  ).toBeNull();
+  expect(screen.getByText(props.workspaceName)).toBeVisible();
+  expect(screen.getByRole("status")).toHaveTextContent("12 traces");
+  const projectMenu = screen.getByRole("button", { name: "Project menu" });
+  expect(screen.queryByRole("radio")).toBeNull();
+  await user.click(projectMenu);
+  expect(
+    await screen.findByRole("menuitemradio", { name: "Light", exact: true }),
+  ).toHaveAttribute("aria-checked", "true");
+  await user.click(
+    screen.getByRole("menuitemradio", { name: "Dark", exact: true }),
+  );
+  expect(onThemeChange).toHaveBeenCalledWith("dark", expect.anything());
+  await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+  expect(projectMenu).toHaveFocus();
+  await user.type(
+    screen.getByRole("combobox", { name: "Search traces" }),
+    "agent:research",
+  );
+  await user.keyboard("{Escape}");
+  expect(screen.getByRole("status")).toHaveTextContent("4 traces");
+  await newTab(user, "New trace explorer");
+  expect(screen.getByRole("combobox", { name: "Search traces" })).toHaveValue(
+    "",
+  );
+  expect(screen.getByRole("status")).toHaveTextContent("12 traces");
+  await user.click(screen.getByRole("tab", { name: "Traces", exact: true }));
+  expect(screen.getByRole("combobox", { name: "Search traces" })).toHaveValue(
+    "agent:research",
+  );
+});
 
 test("keeps the table beside the trace drawer before promoting its location into a closable tab", async () => {
   const user = userEvent.setup();
@@ -41,7 +85,7 @@ test("keeps the table beside the trace drawer before promoting its location into
   await user.type(search, "deployment");
   await user.keyboard("{Escape}");
   const resize = screen.getByRole("separator", {
-    name: "Resize Operation column",
+    name: "Resize Session column",
   });
   resize.focus();
   await user.keyboard("{Home}");
@@ -95,7 +139,7 @@ test("keeps the table beside the trace drawer before promoting its location into
     "deployment",
   );
   expect(
-    screen.getByRole("separator", { name: "Resize Operation column" }),
+    screen.getByRole("separator", { name: "Resize Session column" }),
   ).toHaveAttribute("aria-valuenow", width);
   expect(container.querySelector(".even-home-explorer").scrollTop).toBe(120);
   expect(
@@ -249,7 +293,7 @@ test("agent spaces retain independent explorers and restore inspector state with
     screen.getByRole("treeitem", { name: "Read deployment logs" }),
   );
   const resize = screen.getByRole("separator", {
-    name: "Resize Operation column",
+    name: "Resize Session column",
   });
   resize.focus();
   await user.keyboard("{Home}");
@@ -272,7 +316,7 @@ test("agent spaces retain independent explorers and restore inspector state with
     "deployment",
   );
   expect(
-    screen.getByRole("separator", { name: "Resize Operation column" }),
+    screen.getByRole("separator", { name: "Resize Session column" }),
   ).toHaveAttribute("aria-valuenow", "128");
   expect(
     screen.getByRole("treeitem", { name: "Read deployment logs" }),
@@ -378,7 +422,12 @@ test("starts on all agents’ traces and searches across operations, agents and 
   expect(
     screen.getByRole("heading", { level: 1, name: "Traces" }),
   ).toBeVisible();
-  expect(screen.getByText("Staging · simulated data")).toBeVisible();
+  expect(screen.queryByText("Staging · simulated data")).toBeNull();
+  expect(
+    within(screen.getByRole("main", { name: "Trace workbench" })).queryByText(
+      "Staging workspace",
+    ),
+  ).toBeNull();
   expect(screen.getByRole("button", { name: "All agents" })).toHaveAttribute(
     "aria-pressed",
     "true",
@@ -520,9 +569,9 @@ test("always orders newest first and distinguishes empty/loading/error states", 
     screen.queryByRole("button", { name: "Duration", exact: true }),
   ).toBeNull();
   expect(
-    screen.queryByRole("button", { name: "Started", exact: true }),
+    screen.queryByRole("button", { name: "Time", exact: true }),
   ).toBeNull();
-  expect(screen.getByRole("columnheader", { name: /Started/ })).toHaveAttribute(
+  expect(screen.getByRole("columnheader", { name: /Time/ })).toHaveAttribute(
     "aria-sort",
     "descending",
   );
@@ -641,7 +690,7 @@ test("live refresh preserves the mounted table, column widths, focus and inspect
   await user.click(child);
   const table = screen.getByRole("table", { name: "Recorded traces" });
   const resize = screen.getByRole("separator", {
-    name: "Resize Operation column",
+    name: "Resize Session column",
   });
   resize.focus();
   await user.keyboard("{Home}");
@@ -682,7 +731,7 @@ test("live refresh preserves the mounted table, column widths, focus and inspect
   await user.keyboard("{Escape}");
   await screen.findByRole("table", { name: "Recorded traces" });
   expect(
-    screen.getByRole("separator", { name: "Resize Operation column" }),
+    screen.getByRole("separator", { name: "Resize Session column" }),
   ).toHaveAttribute("aria-valuenow", width);
 });
 

@@ -69,16 +69,16 @@ test("selects a trace and requests sort changes with semantic headers", async ()
     screen.getByRole("button", { name: "Investigate deployment" }),
   );
   expect(select).toHaveBeenCalledWith(trace.traceId);
-  await user.click(screen.getByRole("button", { name: "Started" }));
+  await user.click(screen.getByRole("button", { name: "Time" }));
   expect(sort).toHaveBeenCalledWith({
     key: "startedAt",
     direction: "ascending",
   });
-  expect(screen.getByRole("columnheader", { name: "Started" })).toHaveAttribute(
+  expect(screen.getByRole("columnheader", { name: "Time" })).toHaveAttribute(
     "aria-sort",
     "descending",
   );
-  expect(screen.getByText("Completion unknown")).toBeVisible();
+  expect(screen.getByText("Status unavailable")).toBeVisible();
 });
 
 test("column handles resize with the keyboard, enforce limits and do not sort", async () => {
@@ -92,9 +92,9 @@ test("column handles resize with the keyboard, enforce limits and do not sort", 
       onColumnWidthsChange={change}
     />,
   );
-  expect(screen.getAllByRole("separator")).toHaveLength(5);
+  expect(screen.getAllByRole("separator")).toHaveLength(9);
   expect(
-    screen.queryByRole("separator", { name: "Resize Outcome column" }),
+    screen.queryByRole("separator", { name: "Resize Status column" }),
   ).toBeNull();
   const handle = screen.getByRole("separator", {
     name: "Resize Duration column",
@@ -169,9 +169,9 @@ test("default widths are validated and resizing stays local to each table", asyn
   expect(second).toHaveAttribute("aria-valuenow", "128");
   expect(
     within(tables[0]).getByRole("separator", {
-      name: "Resize Operation column",
+      name: "Resize Session column",
     }),
-  ).toHaveAttribute("aria-valuenow", "320");
+  ).toHaveAttribute("aria-valuenow", "192");
 });
 
 test("places reloads by observation time and keeps selection on trace rows", async () => {
@@ -189,7 +189,7 @@ test("places reloads by observation time and keeps selection on trace rows", asy
   expect(rows[0]).toHaveTextContent("Investigate deployment");
   expect(rows[1]).toHaveTextContent("Inspect agent configuration");
   expect(rows[2]).toHaveTextContent("Agent reloaded");
-  expect(rows[2].querySelector("td")).toHaveAttribute("colspan", "6");
+  expect(rows[2].querySelector("td")).toHaveAttribute("colspan", "10");
   expect(rows[2].querySelector("button")).toBeNull();
   expect(rows[3]).toHaveTextContent("Read deployment status");
   expect(rows[4]).toHaveTextContent("Inspect permissions");
@@ -233,7 +233,7 @@ test("reload-only timelines remain visible and nonchronological sorts omit marke
   );
   expect(screen.queryByText("Agent reloaded")).toBeNull();
   expect(
-    screen.getByText(/Reload markers appear when sorted by Started/),
+    screen.getByText(/Reload markers appear when sorted by Time/),
   ).toBeVisible();
   expect(screen.getAllByRole("row")).toHaveLength(5);
 });
@@ -253,7 +253,7 @@ test("multiple trace result regions accept distinct accessible labels", () => {
   ).toBeVisible();
 });
 
-test("operation detail stays part of the full-cell action and its accessible name", async () => {
+test("search evidence stays part of the trace title action and its accessible name", async () => {
   const user = userEvent.setup();
   const select = vi.fn();
   render(
@@ -271,4 +271,61 @@ test("operation detail stays part of the full-cell action and its accessible nam
   );
   await user.click(action);
   expect(select).toHaveBeenCalledWith("example");
+});
+
+test("shows recorded metrics in ten columns and opens a trace from row text or its keyboard title action", async () => {
+  const user = userEvent.setup();
+  const select = vi.fn();
+  render(
+    <TraceTable
+      traces={[
+        {
+          ...trace,
+          primaryAgentName: "Owner",
+          primarySessionId: "root-session",
+          inputTokens: 1200,
+          outputTokens: 0,
+          costUsd: 0.0012,
+          stepCount: 3,
+          usageCoverage: { inputTokens: 2, outputTokens: 3, costUsd: 3 },
+        },
+      ]}
+      onSelectTrace={select}
+    />,
+  );
+  expect(
+    screen.getAllByRole("columnheader").map((node) => node.textContent),
+  ).toEqual([
+    "Time",
+    "Duration",
+    "Agent",
+    "Operation",
+    "Session",
+    "In tok",
+    "Out tok",
+    "Cost",
+    "Steps",
+    "Status",
+  ]);
+  expect(
+    screen.getByLabelText(
+      "Input tokens: 1,200, partial total from 2 of 3 recorded steps",
+    ),
+  ).toHaveTextContent("1,200+");
+  expect(screen.getByLabelText("Output tokens: 0")).toHaveTextContent("0");
+  expect(screen.getByText("Errors recorded")).toBeVisible();
+  const row = screen.getByText("Owner").closest("tr");
+  expect(row.querySelector('[data-column-id="startedAt"] button')).toBeNull();
+  expect(
+    within(row.querySelector('[data-column-id="operation"]')).getByRole(
+      "button",
+      { name: trace.label },
+    ),
+  ).toBeVisible();
+  await user.click(screen.getByText("Owner"));
+  expect(select).toHaveBeenCalledExactlyOnceWith(trace.traceId);
+  select.mockClear();
+  screen.getByRole("button", { name: trace.label }).focus();
+  await user.keyboard("{Enter}");
+  expect(select).toHaveBeenCalledExactlyOnceWith(trace.traceId);
 });

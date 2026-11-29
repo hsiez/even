@@ -2,6 +2,7 @@ import React, {
   createContext,
   useContext,
   useCallback,
+  useId,
   useMemo,
   useRef,
   useState,
@@ -19,9 +20,21 @@ import {
   traceTokenUsage,
 } from "../../traces/traceModel";
 import { ScopeMotion } from "./ScopeMotion";
+import { ResizeHandle } from "../ResizeHandle/ResizeHandle";
+import { paneMeasurements, previewPaneWidth } from "../ResizeHandle/paneSizing";
 
 const Context = createContext(null);
 const emptySpans = [];
+function measureOutline(handle) {
+  const root = handle.closest(".even-trace-viewer");
+  const bounds = paneMeasurements(
+    root,
+    root.querySelector(".even-trace-viewer-path"),
+    root.querySelector(".even-trace-viewer-raw"),
+  );
+  root.dataset.paneLayout = bounds.max <= bounds.min ? "stacked" : "columns";
+  return bounds;
+}
 function useViewer() {
   const context = useContext(Context);
   if (!context) throw new Error("TraceViewer parts require <TraceViewer>.");
@@ -32,11 +45,16 @@ function Controller({
   initialActivationId,
   defaultSelectedSpanId,
   onLocationChange,
+  resizable = false,
+  outlineWidth,
+  defaultOutlineWidth,
+  onOutlineWidthChange,
   loading = false,
   error,
   onRetry,
   children,
   className,
+  style,
   ref,
   ...props
 }) {
@@ -49,6 +67,23 @@ function Controller({
     : (model.initial ?? "trace");
   const scopedSpans = model.scopeSpans(scopeId);
   const [views, setViews] = useState({});
+  const [storedWidth, setStoredWidth] = useState(defaultOutlineWidth);
+  const pathId = useId();
+  const requestedWidth = outlineWidth ?? storedWidth;
+  const previewWidth = useCallback(
+    (value, { element, reason }) => {
+      previewPaneWidth(
+        element.closest(".even-trace-viewer"),
+        "--trace-outline-width",
+        reason === "cancel" ? requestedWidth : value,
+      );
+    },
+    [requestedWidth],
+  );
+  function commitWidth(value) {
+    if (outlineWidth === undefined) setStoredWidth(value);
+    onOutlineWidthChange?.(value);
+  }
   const scrollPositions = useRef(new Map());
   const focusRequested = useRef(false);
   function viewFor(id) {
@@ -111,6 +146,10 @@ function Controller({
     onRetry,
     scrollPositions,
     focusRequested,
+    pathId,
+    resizable,
+    previewWidth,
+    commitWidth,
   };
   return (
     <Context.Provider value={value}>
@@ -120,12 +159,22 @@ function Controller({
         scopeId={scopeId}
         depth={items.length}
         aria-label={props["aria-label"] ?? "Trace viewer"}
-        className={classes("even-trace-viewer", className)}
+        className={classes(
+          `even-trace-viewer${resizable ? " even-trace-viewer-resizable" : ""}`,
+          className,
+        )}
+        style={{
+          ...(resizable && requestedWidth !== undefined
+            ? { "--trace-outline-width": `${requestedWidth}px` }
+            : {}),
+          ...style,
+        }}
       >
         {children ?? (
           <>
             <Breadcrumbs />
             <Path />
+            <PaneResize />
             <Raw />
           </>
         )}
@@ -155,6 +204,21 @@ function Breadcrumbs({ showBack = true, ...props }) {
     />
   );
 }
+function PaneResize(props) {
+  const { pathId, resizable, previewWidth, commitWidth } = useViewer();
+  if (!resizable) return null;
+  return (
+    <ResizeHandle
+      {...props}
+      className={classes("even-trace-pane-resizer", props.className)}
+      aria-label={props["aria-label"] ?? "Resize trace outline"}
+      aria-controls={pathId}
+      measure={measureOutline}
+      onValueChange={previewWidth}
+      onValueCommit={commitWidth}
+    />
+  );
+}
 function Path(props) {
   const {
     scopedSpans,
@@ -167,6 +231,7 @@ function Path(props) {
     onRetry,
     scrollPositions,
     focusRequested,
+    pathId,
   } = useViewer();
   const restored = useRef(null);
   const hasSpans = scopedSpans.length > 0;
@@ -211,6 +276,7 @@ function Path(props) {
   return (
     <div
       className="even-trace-viewer-path"
+      id={pathId}
       data-trace-surface="path"
       ref={attach}
       onScroll={(event) => {
@@ -301,5 +367,6 @@ function Raw(props) {
 export const TraceViewer = Object.assign(Root, {
   Breadcrumbs,
   Path,
+  ResizeHandle: PaneResize,
   Raw,
 });

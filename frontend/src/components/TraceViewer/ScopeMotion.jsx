@@ -141,10 +141,25 @@ export class ScopeMotion extends React.Component {
   }
 
   render() {
-    const { scopeId, depth, elementRef, children, ...props } = this.props;
+    const {
+      scopeId,
+      depth,
+      elementRef,
+      children,
+      onPointerDownCapture,
+      ...props
+    } = this.props;
     return (
       <section
         {...props}
+        onPointerDownCapture={(event) => {
+          onPointerDownCapture?.(event);
+          if (
+            !event.defaultPrevented &&
+            event.target.closest?.(".even-resize-handle")
+          )
+            this.stop();
+        }}
         ref={(node) => {
           this.root.current = node;
           if (typeof elementRef === "function") elementRef(node);

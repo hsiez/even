@@ -1,7 +1,7 @@
 export const traceColumns = [
   {
     id: "startedAt",
-    label: "Started",
+    label: "Time",
     preferredRem: 18,
     minRem: 10,
     sortable: true,
@@ -13,10 +13,14 @@ export const traceColumns = [
     minRem: 7,
     sortable: true,
   },
-  { id: "agent", label: "Agent", preferredRem: 8, minRem: 6 },
-  { id: "operation", label: "Operation", preferredRem: 20, minRem: 8 },
-  { id: "calls", label: "Calls", preferredRem: 10, minRem: 7 },
-  { id: "outcome", label: "Outcome", minRem: 6 },
+  { id: "agent", label: "Agent", preferredRem: 10, minRem: 6 },
+  { id: "operation", label: "Operation", preferredRem: 14, minRem: 8 },
+  { id: "session", label: "Session", preferredRem: 12, minRem: 8 },
+  { id: "inputTokens", label: "In tok", preferredRem: 7, minRem: 5 },
+  { id: "outputTokens", label: "Out tok", preferredRem: 7, minRem: 5 },
+  { id: "costUsd", label: "Cost", preferredRem: 8, minRem: 6 },
+  { id: "stepCount", label: "Steps", preferredRem: 7, minRem: 6 },
+  { id: "status", label: "Status", minRem: 8 },
 ];
 
 export function rootFontSize() {

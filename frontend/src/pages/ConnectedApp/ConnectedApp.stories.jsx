@@ -7,10 +7,5 @@ export const Loading = {
 };
 const clientFactory = () => ({ inventory: async () => ({ agents: [] }) });
 export const EmptyWorkspace = {
-  render: () => (
-    <ConnectedApp
-      clientFactory={clientFactory}
-      dataLabel="Storybook · fixture API"
-    />
-  ),
+  render: () => <ConnectedApp clientFactory={clientFactory} />,
 };

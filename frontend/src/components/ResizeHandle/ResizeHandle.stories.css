@@ -1,0 +1,47 @@
+.even-resize-story-scroll {
+  overflow: auto;
+  max-width: 100%;
+}
+.even-resize-story {
+  display: grid;
+  grid-template-columns:
+    clamp(
+      var(--even-size-panel-minimum),
+      var(--example-pane-width, var(--even-size-panel-preferred)),
+      calc(100% - var(--even-size-panel-minimum))
+    )
+    minmax(0, 1fr);
+  width: var(--even-size-panel-wide);
+  min-width: calc(2 * var(--even-size-panel-minimum));
+  max-width: 100%;
+  min-height: var(--even-size-panel-preferred);
+  margin-block-start: var(--even-space-gap-group);
+}
+.even-resize-story-primary,
+.even-resize-story-secondary {
+  min-width: var(--even-size-panel-minimum);
+  padding: var(--even-space-inset-default);
+  box-sizing: border-box;
+}
+.even-resize-story-primary {
+  grid-column: 1;
+  grid-row: 1;
+  background: var(--even-surface-secondary);
+}
+.even-resize-story-secondary {
+  grid-column: 2;
+  grid-row: 1;
+}
+.even-resize-story > .even-resize-handle {
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: end;
+  margin-inline-end: calc(-0.5 * var(--even-size-control-compact));
+  z-index: 1;
+}
+.even-resize-story[data-edge="start"] {
+  direction: rtl;
+}
+.even-resize-story[data-edge="start"] > .even-resize-handle {
+  direction: ltr;
+}

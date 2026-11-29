@@ -1,5 +1,13 @@
 @import "@fontsource-variable/geist-mono";
 @import "../tokens/generated/tokens.css";
+@property --trace-drawer-width {
+  syntax: "*";
+  inherits: false;
+}
+@property --trace-outline-width {
+  syntax: "*";
+  inherits: false;
+}
 @layer even-components {
   :where(
     .even-workbench,
@@ -275,8 +283,46 @@
     padding: var(--even-space-inset-compact);
     color: var(--even-text-secondary);
   }
+  :where(.even-menu-item-label) {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--even-space-gap-related);
+  }
+  :where(.even-menu-icon, .even-menu-indicator) {
+    flex-shrink: 0;
+    width: var(--even-size-icon-default);
+    height: var(--even-size-icon-default);
+  }
+  :where(.even-menu-indicator) {
+    display: inline-flex;
+    margin-inline-start: auto;
+  }
+  :where(.even-menu-indicator[data-unchecked]) {
+    visibility: hidden;
+  }
   :where(.even-tooltip-popup) {
     padding: var(--even-space-inset-compact);
+  }
+  :where(.even-timestamp) {
+    font: inherit;
+    color: inherit;
+  }
+  :where(.even-timestamp:focus-visible) {
+    outline: var(--even-size-focus-outline) solid var(--even-focus-ring);
+    outline-offset: var(--even-size-focus-inset);
+  }
+  :where(.even-timestamp-details) {
+    display: grid;
+    gap: var(--even-space-gap-related);
+    margin: 0;
+  }
+  :where(.even-timestamp-details dt) {
+    color: var(--even-text-secondary);
+    font-size: 0.75rem;
+  }
+  :where(.even-timestamp-details dd) {
+    margin: 0;
+    font-family: var(--even-font-data);
   }
   :where(.even-separator) {
     height: var(--even-size-border-control);
@@ -1344,6 +1390,42 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
+  :where(.even-resize-handle) {
+    position: relative;
+    width: var(--even-size-control-compact);
+    min-height: var(--even-size-control-compact);
+    cursor: col-resize;
+    touch-action: none;
+    user-select: none;
+    outline: none;
+  }
+  :where(.even-resize-handle)::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 50%;
+    border-inline-end: var(--even-size-border-control) solid
+      var(--even-border-control);
+    opacity: 0;
+  }
+  :where(
+    .even-resize-handle:hover,
+    .even-resize-handle:focus-visible,
+    .even-resize-handle[data-resizing]
+  )::after {
+    opacity: 1;
+  }
+  :where(.even-resize-handle:focus-visible) {
+    outline: none;
+  }
+  :where(.even-resize-handle:focus-visible)::after {
+    border-color: var(--even-border-focus);
+    border-width: var(--even-size-border-strong);
+  }
+  :where(.even-resize-handle[data-resizing])::after {
+    border-color: var(--even-border-active);
+    border-width: var(--even-size-border-control);
+  }
   :where(.even-column-resizer) {
     position: absolute;
     inset-inline-end: 0;
@@ -1393,9 +1475,9 @@
   :where(.even-trace-table .even-trace-outcome) {
     padding-inline-start: 0;
   }
-  :where(.even-trace-table .even-trace-operation) {
+  :where(.even-trace-operation) {
     padding: 0;
-    height: 1px;
+    height: var(--even-size-control-comfortable);
   }
   :where(.even-trace-table .even-trace-operation-action) {
     display: flex;
@@ -1412,11 +1494,11 @@
     justify-content: flex-start;
     text-align: start;
   }
-  :where(.even-trace-table tr[data-stripe="base"]) {
-    background: var(--even-surface-page);
+  :where(.even-trace-table, .even-trace-table tr[data-stripe="base"]) {
+    background: var(--even-surface-secondary);
   }
   :where(.even-trace-table tr[data-stripe="alternate"]) {
-    background: var(--even-surface-secondary);
+    background: var(--even-surface-page);
   }
   :where(.even-trace-reload > td) {
     padding-block: var(--even-space-inset-default);
@@ -1450,6 +1532,13 @@
   }
   :where(.even-trace-status) {
     display: inline-block;
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    vertical-align: top;
     padding: var(--even-space-inset-tight) var(--even-space-inset-compact);
     border-radius: var(--even-size-radius-control);
     font-size: 0.8125rem;
@@ -2125,5 +2214,60 @@
   }
   :where(.even-trace-viewer-raw > .even-trace-raw-panel) {
     flex: 1;
+  }
+  :where(.even-trace-viewer-resizable) {
+    grid-template:
+      auto minmax(0, 1fr) / clamp(
+        var(--even-size-panel-minimum),
+        var(--trace-outline-width, min(var(--even-size-panel-preferred), 50%)),
+        calc(100% - var(--even-size-panel-minimum))
+      )
+      minmax(0, 1fr);
+  }
+  :where(.even-trace-viewer-resizable > .even-trace-viewer-path) {
+    grid-column: 1;
+    grid-row: 2;
+    box-sizing: border-box;
+    min-width: var(--even-size-panel-minimum);
+    max-height: none;
+    border-block-end: 0;
+    border-inline-end: var(--even-size-border-control) solid
+      var(--even-border-default);
+  }
+  :where(.even-trace-viewer-resizable > .even-trace-viewer-raw) {
+    grid-column: 2;
+    grid-row: 2;
+    min-width: var(--even-size-panel-minimum);
+  }
+  :where(.even-trace-pane-resizer) {
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: end;
+    margin-inline-end: calc(-0.5 * var(--even-size-control-compact));
+    z-index: 2;
+  }
+  :where(.even-trace-viewer-resizable[data-pane-layout="stacked"]) {
+    grid-template: auto minmax(0, 1fr) minmax(0, 1fr) / minmax(0, 1fr);
+  }
+  :where(
+    .even-trace-viewer-resizable[data-pane-layout="stacked"]
+      > .even-trace-viewer-path
+  ) {
+    border-inline-end: 0;
+    border-block-end: var(--even-size-border-control) solid
+      var(--even-border-default);
+  }
+  :where(
+    .even-trace-viewer-resizable[data-pane-layout="stacked"]
+      > .even-trace-viewer-raw
+  ) {
+    grid-column: 1;
+    grid-row: 3;
+  }
+  :where(
+    .even-trace-viewer-resizable[data-pane-layout="stacked"]
+      > .even-trace-pane-resizer
+  ) {
+    display: none;
   }
 }

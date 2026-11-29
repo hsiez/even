@@ -29,7 +29,6 @@ const data = {
   workspaceName: "Staging workspace",
   agents: previewAgents,
   traces: previewTraces,
-  dataLabel: "Staging · simulated data",
 };
 
 export const Staging = {
@@ -99,6 +98,27 @@ export const AgentSpaces = {
       {...args}
       initialAgentId="support"
       allowAllAgents={false}
+    />
+  ),
+};
+
+export const CompactProjectBar = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Project-wide layout mockup with a compact project bar instead of agent navigation. All fixture agents share the home Traces tab; try agent:support or agent:research in search. The theme selector, workbench tabs and trace drawer remain interactive. The connected app keeps its existing sidebar.",
+      },
+    },
+  },
+  render: (args) => (
+    <HomePage
+      {...data}
+      {...args}
+      workspaceName="customer-support"
+      navigation="project-bar"
+      traces={[tracePageTrace, ...previewTraces.slice(1)]}
+      tracePresentation="tab"
     />
   ),
 };

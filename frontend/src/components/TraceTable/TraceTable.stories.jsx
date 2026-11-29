@@ -35,6 +35,50 @@ export const Empty = {
   },
 };
 
+export const RecordedMetrics = {
+  render: function Example() {
+    const [selected, setSelected] = useState();
+    return (
+      <TraceTable
+        traces={[
+          {
+            ...trace,
+            primaryAgentName: "Support",
+            primarySessionId: "wrun_fixture_support_session_001",
+            inputTokens: 177802,
+            outputTokens: 2566,
+            costUsd: 0.0112346,
+            stepCount: 13,
+            usageCoverage: { inputTokens: 13, outputTokens: 13, costUsd: 13 },
+          },
+          {
+            ...trace,
+            traceId: "zero",
+            label: "Recorded zero output",
+            inputTokens: 3128,
+            outputTokens: 0,
+            costUsd: 0,
+            stepCount: 1,
+          },
+          {
+            ...trace,
+            traceId: "partial",
+            label: "Partial recorded usage",
+            inputTokens: 1200,
+            outputTokens: 80,
+            costUsd: 0.0003,
+            stepCount: 3,
+            usageCoverage: { inputTokens: 2, outputTokens: 2, costUsd: 1 },
+          },
+          { traceId: "missing", label: "Usage not recorded" },
+        ]}
+        selectedTraceId={selected}
+        onSelectTrace={setSelected}
+      />
+    );
+  },
+};
+
 export const SelectedOperationTarget = {
   render: function Example() {
     const [selectedTraceId, setSelectedTraceId] = useState(trace.traceId);
@@ -149,8 +193,8 @@ export const NarrowWithLongContent = {
             startedAt: 160,
             durationMs: 112,
             agent: 96,
-            operation: 160,
-            calls: 112,
+            session: 128,
+            inputTokens: 112,
           }}
           selectedTraceId={selected}
           onSelectTrace={setSelected}

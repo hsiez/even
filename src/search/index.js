@@ -7,7 +7,7 @@ import { matchExcerpt, parseTraceQuery } from './query.js';
 
 const hash = (value) => createHash('sha256').update(value).digest('hex');
 
-const projectionVersion = 2;
+const projectionVersion = 3;
 const fingerprintFiles = (files) =>
   hash(JSON.stringify([projectionVersion, files]));
 const scopedFields = ['output', 'error', 'arguments'];

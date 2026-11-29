@@ -215,11 +215,16 @@ export function createSampleTrace(
       },
     });
   }
+  root.attributes["gen_ai.operation.name"] = "invoke_agent";
   return {
     traceId: sequence.toString(16).padStart(32, "0"),
     agentId,
     contentCaptured,
     sessionIds: [root.attributes["agent.run.id"]],
+    primarySessionId: root.attributes["agent.run.id"],
+    primaryAgentName: agentId,
+    stepCount: 0,
+    usageCoverage: { inputTokens: 0, outputTokens: 0, costUsd: 0 },
     agentNames: [agentId],
     label,
     startedAt,

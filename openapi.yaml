@@ -703,6 +703,35 @@ components:
         outputTokens:
           type: number
           minimum: 0
+        costUsd:
+          type: number
+          minimum: 0
+          description: Recorded step cost in USD, using Eve's gateway-cost preference. Absent when no step reported cost.
+        stepCount:
+          type: integer
+          minimum: 0
+          description: Number of distinct recorded agent.step spans, including local subagents and retries.
+        primarySessionId:
+          type: string
+          description: Session on the unambiguous top-level recorded agent activation; absent when unavailable.
+        primaryAgentName:
+          type: string
+          description: Recorded name on that owning activation.
+        usageCoverage:
+          type: object
+          additionalProperties: false
+          required: [inputTokens, outputTokens, costUsd]
+          description: Counts of recorded steps reporting valid usage for each metric. Zero means unrecorded; fewer than stepCount means a partial total.
+          properties:
+            inputTokens:
+              type: integer
+              minimum: 0
+            outputTokens:
+              type: integer
+              minimum: 0
+            costUsd:
+              type: integer
+              minimum: 0
         contentAvailability:
           type: string
           enum: [captured, not-recorded, unknown]

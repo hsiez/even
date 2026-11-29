@@ -37,11 +37,33 @@ export async function checkTracePage(page, base, theme, axe) {
   }
   await page.getByRole("button", { name: "Close trace inspector" }).click();
   await page.setViewportSize({ width: 1280, height: 900 });
+  const status = page
+    .locator('.even-trace-status[data-state="unknown"]')
+    .first();
+  const statusOverflow = await status.evaluate((node) => {
+    const badge = node.getBoundingClientRect();
+    const cell = node.closest("td");
+    const bounds = cell.getBoundingClientRect();
+    const style = getComputedStyle(cell);
+    return {
+      truncated: node.scrollWidth > node.clientWidth,
+      ellipsis: getComputedStyle(node).textOverflow,
+      contained:
+        badge.x >= bounds.x + parseFloat(style.paddingLeft) &&
+        badge.right <= bounds.right - parseFloat(style.paddingRight) + 1,
+      marker: !!cell.querySelector(".even-cell-overflow-marker"),
+    };
+  });
+  assert.equal(statusOverflow.truncated, true);
+  assert.equal(statusOverflow.ellipsis, "ellipsis");
+  assert.equal(statusOverflow.contained, true);
+  assert.equal(statusOverflow.marker, false);
+  assert.equal(await status.innerText(), "No recorded errors");
   const search = page.getByRole("combobox", { name: "Search traces" });
   await search.fill("deployment");
   await page.keyboard.press("Escape");
   const resize = page.getByRole("separator", {
-    name: "Resize Operation column",
+    name: "Resize Session column",
   });
   await resize.focus();
   await page.keyboard.press("End");

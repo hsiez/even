@@ -2,6 +2,8 @@ import React, { useCallback, useId, useReducer, useRef } from "react";
 import { RegisteredTab } from "../../components/WorkbenchTabs/RegisteredTab";
 import {
   Button,
+  IconButton,
+  Menu,
   MessageComposer,
   Notice,
   Sidebar,
@@ -12,6 +14,12 @@ import {
   WorkbenchLayout,
   WorkbenchTabs,
 } from "../../components";
+import {
+  MoreOptionsIcon,
+  LightThemeIcon,
+  DarkThemeIcon,
+  SelectedIcon,
+} from "../../components/icons";
 import { TraceExplorer } from "./TraceExplorer";
 import { createWorkspace, workspaceReducer } from "./workspaceState";
 import { useTraceDetail } from "./useTraceData";
@@ -24,10 +32,10 @@ export function HomePage({
   actions,
   theme,
   onThemeChange,
-  dataLabel,
   initialQuery = "",
   initialAgentId = "",
   allowAllAgents = true,
+  navigation = "sidebar",
   tracePresentation = "inspector",
   ...explorerProps
 }) {
@@ -88,76 +96,146 @@ export function HomePage({
     <WorkbenchLayout
       className="even-home"
       navigation={
-        <Sidebar className="even-home-sidebar" label="Workspace navigation">
-          <div className="even-home-brand">
-            <span className="even-home-mark" aria-hidden="true">
-              e
-            </span>
-            <span>even</span>
-          </div>
-          <div className="even-home-workspace">
-            <span>Workspace</span>
-            <strong>{workspaceName}</strong>
-          </div>
-          <div className="even-home-agent-heading">
-            <h2 id={agentsLabel}>Agents</h2>
-            <span>{agents.length}</span>
-          </div>
-          <ul className="even-home-agents" aria-labelledby={agentsLabel}>
-            {allowAllAgents && (
-              <li>
-                <Button
-                  variant="ghost"
-                  aria-pressed={!agentId}
-                  onClick={() => dispatch({ type: "visit", agentId: "" })}
-                >
-                  <span>All agents</span>
-                  <span className="even-home-count" aria-hidden="true">
-                    {traces.length}
-                  </span>
-                </Button>
-              </li>
-            )}
-            {agents.map((agent) => (
-              <li key={agent.id}>
-                <Button
-                  variant="ghost"
-                  aria-pressed={agentId === agent.id}
-                  onClick={() => dispatch({ type: "visit", agentId: agent.id })}
-                >
-                  <span>{agent.name ?? agent.id}</span>
-                  {!explorerProps.dataSource && (
+        navigation === "sidebar" && (
+          <Sidebar className="even-home-sidebar" label="Workspace navigation">
+            <div className="even-home-brand">
+              <span className="even-home-mark" aria-hidden="true">
+                e
+              </span>
+              <span>even</span>
+            </div>
+            <div className="even-home-workspace">
+              <span>Workspace</span>
+              <strong>{workspaceName}</strong>
+            </div>
+            <div className="even-home-agent-heading">
+              <h2 id={agentsLabel}>Agents</h2>
+              <span>{agents.length}</span>
+            </div>
+            <ul className="even-home-agents" aria-labelledby={agentsLabel}>
+              {allowAllAgents && (
+                <li>
+                  <Button
+                    variant="ghost"
+                    aria-pressed={!agentId}
+                    onClick={() => dispatch({ type: "visit", agentId: "" })}
+                  >
+                    <span>All agents</span>
                     <span className="even-home-count" aria-hidden="true">
-                      {
-                        traces.filter((trace) => trace.agentId === agent.id)
-                          .length
-                      }
+                      {traces.length}
                     </span>
-                  )}
-                </Button>
-              </li>
-            ))}
-          </ul>
-          <div className="even-home-sidebar-footer">
-            <p className="even-home-sidebar-note">
-              Inspect the execution behind every response.
-            </p>
-            {onThemeChange && (
-              <ThemeToggle value={theme} onValueChange={onThemeChange} />
-            )}
-          </div>
-        </Sidebar>
+                  </Button>
+                </li>
+              )}
+              {agents.map((agent) => (
+                <li key={agent.id}>
+                  <Button
+                    variant="ghost"
+                    aria-pressed={agentId === agent.id}
+                    onClick={() =>
+                      dispatch({ type: "visit", agentId: agent.id })
+                    }
+                  >
+                    <span>{agent.name ?? agent.id}</span>
+                    {!explorerProps.dataSource && (
+                      <span className="even-home-count" aria-hidden="true">
+                        {
+                          traces.filter((trace) => trace.agentId === agent.id)
+                            .length
+                        }
+                      </span>
+                    )}
+                  </Button>
+                </li>
+              ))}
+            </ul>
+            <div className="even-home-sidebar-footer">
+              <p className="even-home-sidebar-note">
+                Inspect the execution behind every response.
+              </p>
+              {onThemeChange && (
+                <ThemeToggle value={theme} onValueChange={onThemeChange} />
+              )}
+            </div>
+          </Sidebar>
+        )
       }
     >
-      <div className="even-home-context">
-        <p className="even-home-breadcrumb">
-          {workspaceName}
-          <span aria-hidden="true"> / </span>
-          {agents.find((agent) => agent.id === agentId)?.name ??
-            (agentId || "Observability")}
-        </p>
-        <div className="even-home-actions">{actions}</div>
-      </div>
+      {navigation === "project-bar" && (
+        <header className="even-home-project-bar">
+          <div className="even-home-project-identity">
+            <div className="even-home-brand">
+              <span className="even-home-mark" aria-hidden="true">
+                e
+              </span>
+              <span>even</span>
+            </div>
+            <span className="even-home-project-separator" aria-hidden="true">
+              /
+            </span>
+            <span className="even-home-project-name" title={workspaceName}>
+              {workspaceName}
+            </span>
+            {onThemeChange && (
+              <Menu>
+                <Menu.Trigger
+                  render={<IconButton label="Project menu" variant="ghost" />}
+                >
+                  <MoreOptionsIcon aria-hidden="true" focusable="false" />
+                </Menu.Trigger>
+                <Menu.Content align="end" aria-label="Project menu">
+                  <Menu.Group>
+                    <Menu.GroupLabel>Theme</Menu.GroupLabel>
+                    <Menu.RadioGroup
+                      value={theme}
+                      onValueChange={onThemeChange}
+                      aria-label="Color theme"
+                    >
+                      <Menu.RadioItem value="light" closeOnClick>
+                        <span className="even-menu-item-label">
+                          <LightThemeIcon
+                            className="even-menu-icon"
+                            aria-hidden="true"
+                            focusable="false"
+                          />
+                          Light
+                        </span>
+                        <Menu.RadioItemIndicator keepMounted aria-hidden="true">
+                          <SelectedIcon
+                            className="even-menu-icon"
+                            focusable="false"
+                          />
+                        </Menu.RadioItemIndicator>
+                      </Menu.RadioItem>
+                      <Menu.RadioItem value="dark" closeOnClick>
+                        <span className="even-menu-item-label">
+                          <DarkThemeIcon
+                            className="even-menu-icon"
+                            aria-hidden="true"
+                            focusable="false"
+                          />
+                          Dark
+                        </span>
+                        <Menu.RadioItemIndicator keepMounted aria-hidden="true">
+                          <SelectedIcon
+                            className="even-menu-icon"
+                            focusable="false"
+                          />
+                        </Menu.RadioItemIndicator>
+                      </Menu.RadioItem>
+                    </Menu.RadioGroup>
+                  </Menu.Group>
+                </Menu.Content>
+              </Menu>
+            )}
+          </div>
+        </header>
+      )}
+      {actions && (
+        <div className="even-home-actions-area">
+          <div className="even-home-actions">{actions}</div>
+        </div>
+      )}
       {spaces.map((item) => (
         <WorkbenchTabs
           key={item.agentId}
@@ -204,14 +282,13 @@ export function HomePage({
                   tracePresentation === "tab" ? openTrace : undefined
                 }
                 initialQuery={tab.initialQuery}
-                header={<ViewHeader title={tab.label} dataLabel={dataLabel} />}
+                header={<ViewHeader title={tab.label} />}
                 active={item.agentId === agentId && item.activeTabId === tab.id}
               />
             ) : tab.kind === "trace" ? (
               <TraceTab
                 key={tab.id}
                 tab={tab}
-                dataLabel={dataLabel}
                 dataSource={explorerProps.dataSource}
               />
             ) : (
@@ -222,7 +299,7 @@ export function HomePage({
               >
                 {item.agentId === agentId && item.activeTabId === tab.id && (
                   <>
-                    <ViewHeader title={tab.label} dataLabel={dataLabel} />
+                    <ViewHeader title={tab.label} />
                     <section
                       className="even-home-playground"
                       aria-label="Playground preview"
@@ -245,7 +322,7 @@ export function HomePage({
   );
 }
 
-function TraceTab({ tab, dataLabel, dataSource }) {
+function TraceTab({ tab, dataSource }) {
   const detail = useTraceDetail(
     tab.record ? undefined : dataSource,
     tab.trace.agentId,
@@ -266,9 +343,6 @@ function TraceTab({ tab, dataLabel, dataSource }) {
               errorCount={trace.errorSpanCount}
               complete={trace.complete}
             />
-            {dataLabel && (
-              <span className="even-home-data-label">{dataLabel}</span>
-            )}
           </div>
           <div className="even-home-trace-page-metadata">
             <Timestamp value={trace.startedAt} />
@@ -295,13 +369,10 @@ function TraceTab({ tab, dataLabel, dataSource }) {
   );
 }
 
-function ViewHeader({ title, dataLabel }) {
+function ViewHeader({ title }) {
   return (
     <header className="even-home-header even-home-control-area">
-      <div className="even-home-title">
-        <h1>{title}</h1>
-        {dataLabel && <span className="even-home-data-label">{dataLabel}</span>}
-      </div>
+      <h1>{title}</h1>
     </header>
   );
 }
