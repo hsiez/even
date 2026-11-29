@@ -7,7 +7,7 @@ import "./ConnectedApp.css";
 export function ConnectedApp({
   initialize,
   clientFactory = createApiClient,
-  dataLabel = "Local Eve",
+  navigation = "sidebar",
 }) {
   const [connection, setConnection] = useState({});
   const [attempt, setAttempt] = useState(0);
@@ -83,15 +83,20 @@ export function ConnectedApp({
     );
   return (
     <HomePage
-      workspaceName="Local workspace"
+      workspaceName={
+        navigation === "project-bar" ? "Local project" : "Local workspace"
+      }
       agents={inventory.agents.map((agent) => ({
         ...agent,
         name: agent.name ?? agent.id,
       }))}
-      initialAgentId={inventory.agents[0].id}
-      allowAllAgents={false}
+      initialAgentId={
+        navigation === "project-bar" ? "" : inventory.agents[0].id
+      }
+      allowAllAgents={navigation === "project-bar"}
+      navigation={navigation}
+      tracePresentation={navigation === "project-bar" ? "tab" : "inspector"}
       dataSource={client}
-      dataLabel={dataLabel}
       theme={theme}
       onThemeChange={chooseTheme}
     />

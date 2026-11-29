@@ -12,6 +12,7 @@ import { checkMotionTokens } from "./check-motion-tokens.mjs";
 import { checkOverlayMotion } from "./check-overlay-motion.mjs";
 import { checkTraceViewer } from "./check-trace-viewer.mjs";
 import { checkTracePage } from "./check-trace-page.mjs";
+import { checkPaneResizing } from "./check-pane-resizing.mjs";
 import {
   contrastPairs,
   scaleNames,
@@ -127,6 +128,7 @@ try {
   }
   for (const theme of themes) await checkHomePage(page, base, theme, axe);
   for (const theme of themes) await checkTracePage(page, base, theme, axe);
+  for (const theme of themes) await checkPaneResizing(page, base, theme, axe);
   for (const theme of themes) await checkWorkbenchTabs(page, base, theme, axe);
   for (const theme of themes) await checkMotionTokens(page, base, theme);
   for (const theme of themes) await checkOverlayMotion(page, base, theme);
@@ -531,10 +533,10 @@ try {
         );
     }
     await page.setViewportSize({ width: 1280, height: 720 });
-    await page.getByRole("button", { name: "Started", exact: true }).focus();
+    await page.getByRole("button", { name: "Time", exact: true }).focus();
     assert.equal(
       await page
-        .getByRole("button", { name: "Started", exact: true })
+        .getByRole("button", { name: "Time", exact: true })
         .evaluate((node) => getComputedStyle(node).outlineStyle),
       "solid",
       "Table header actions retain keyboard focus indicators",
@@ -548,7 +550,7 @@ try {
     for (const [index, background] of backgrounds.entries()) {
       const expected = resolveColor(
         theme,
-        index % 2 === 0 ? "surface.page" : "surface.secondary",
+        index % 2 === 0 ? "surface.secondary" : "surface.page",
       );
       assert.ok(
         new Color(background).deltaE(new Color(expected), "OK") < 0.01,
@@ -557,7 +559,7 @@ try {
     }
     assert.equal(
       await page.locator(".even-trace-reload td").getAttribute("colspan"),
-      "6",
+      "10",
     );
     const operationCell = traceRows.first().locator("td").nth(3);
     const cellBounds = await operationCell.boundingBox();
@@ -602,7 +604,7 @@ try {
       "true",
       "Operation cells retain native keyboard activation",
     );
-    await page.getByRole("button", { name: "Started", exact: true }).click();
+    await page.getByRole("button", { name: "Time", exact: true }).click();
     assert.match(await traceRows.first().innerText(), /Inspect permissions/);
     await page.getByRole("button", { name: "Duration", exact: true }).click();
     assert.equal(
@@ -616,14 +618,14 @@ try {
     );
     const table = page.locator(".even-trace-table");
     const operationHandle = page.getByRole("separator", {
-      name: "Resize Operation column",
+      name: "Resize Session column",
       exact: true,
     });
     await operationHandle.waitFor();
-    assert.equal(await page.getByRole("separator").count(), 5);
+    assert.equal(await page.getByRole("separator").count(), 9);
     assert.equal(
       await page
-        .getByRole("separator", { name: "Resize Outcome column" })
+        .getByRole("separator", { name: "Resize Status column" })
         .count(),
       0,
     );
@@ -665,8 +667,8 @@ try {
         durationFamily: getComputedStyle(duration).fontFamily,
         operationFamily: getComputedStyle(operation).fontFamily,
         agentFamily: getComputedStyle(agent).fontFamily,
-        operationHeaderFamily: getComputedStyle(
-          node.querySelector('th[data-column-id="operation"]'),
+        timeHeaderFamily: getComputedStyle(
+          node.querySelector('th[data-column-id="startedAt"]'),
         ).fontFamily,
         agentHeaderFamily: getComputedStyle(
           node.querySelector('th[data-column-id="agent"]'),
@@ -687,15 +689,15 @@ try {
     );
     assert.ok(dataFont.family.includes("Geist Mono Variable"));
     assert.ok(dataFont.durationFamily.includes("Geist Mono Variable"));
+    assert.ok(dataFont.timeHeaderFamily.includes("Geist Mono Variable"));
     for (const family of [
       dataFont.operationFamily,
       dataFont.agentFamily,
-      dataFont.operationHeaderFamily,
       dataFont.agentHeaderFamily,
     ]) {
       assert.ok(
         family.includes("system-ui") && !family.includes("Geist Mono"),
-        "Agent and Operation use the UI font, including headers and the cell button",
+        "Agent and trace titles use the UI font; metric and time columns use the data font",
       );
     }
     assert.ok(
@@ -719,7 +721,7 @@ try {
         .evaluateAll((nodes) =>
           nodes.map((node) => getComputedStyle(node, "::after").opacity),
         ),
-      ["1", "1", "1", "1", "1"],
+      Array(9).fill("1"),
       "Hovering the header reveals every resize divider",
     );
     await page.mouse.move(0, 0);
@@ -764,21 +766,21 @@ try {
         (header) => header.getBoundingClientRect().width,
       ),
       cells: [...node.querySelectorAll('[data-row-kind="trace"]')].map(
-        (row) => row.cells[3].getBoundingClientRect().width,
+        (row) => row.cells[4].getBoundingClientRect().width,
       ),
     }));
     assert.ok(
-      Math.abs(resized.widths[3] - initialGeometry.widths[3] - 80) < 1,
+      Math.abs(resized.widths[4] - initialGeometry.widths[4] - 80) < 1,
       "Captured pointer drag works outside the header",
     );
-    for (const index of [0, 1, 2, 4])
+    for (const index of [0, 1, 2, 3, 5, 6, 7, 8])
       assert.ok(
         Math.abs(resized.widths[index] - initialGeometry.widths[index]) < 1,
         "Resizing preserves other adjustable widths",
       );
     for (const width of resized.cells)
       assert.ok(
-        Math.abs(width - resized.widths[3]) < 1,
+        Math.abs(width - resized.widths[4]) < 1,
         "Every row follows its native column width",
       );
     await operationHandle.focus();
@@ -823,7 +825,7 @@ try {
     assert.equal(await operationHandle.getAttribute("data-resizing"), null);
     assert.equal(
       await page
-        .getByRole("columnheader", { name: "Started", exact: true })
+        .getByRole("columnheader", { name: "Time", exact: true })
         .getAttribute("aria-sort"),
       "descending",
       "Resizing does not sort",
@@ -832,16 +834,14 @@ try {
     await page.goto(
       `${base}/iframe.html?id=workbench-tracetable--reload-timeline&viewMode=story&globals=theme:${theme}`,
     );
-    await page
-      .getByRole("separator", { name: "Resize Started column" })
-      .waitFor();
+    await page.getByRole("separator", { name: "Resize Time column" }).waitFor();
     await page.evaluate(() => {
       document.documentElement.style.fontSize = "20px";
     });
     await page.waitForFunction(
       () =>
         document
-          .querySelector('[aria-label="Resize Started column"]')
+          .querySelector('[aria-label="Resize Time column"]')
           ?.getAttribute("aria-valuenow") === "360",
     );
 
@@ -862,7 +862,7 @@ try {
       `${base}/iframe.html?id=workbench-tracetable--narrow-with-long-content&viewMode=story&globals=theme:${theme}`,
     );
     await page
-      .getByRole("separator", { name: "Resize Operation column" })
+      .getByRole("separator", { name: "Resize Session column" })
       .waitFor();
     const narrow = await page
       .locator(".even-table-scroll")
@@ -918,7 +918,7 @@ try {
     );
     await operationText.locator(".even-cell-overflow-marker").waitFor();
     const markers = await page
-      .locator(".even-trace-operation .even-cell-overflow")
+      .locator(".even-trace-operation-action .even-cell-overflow")
       .evaluateAll((nodes) =>
         nodes.map((node) => ({
           right: node.getBoundingClientRect().right,

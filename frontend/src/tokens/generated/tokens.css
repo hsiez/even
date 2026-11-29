@@ -590,6 +590,9 @@
   --even-size-control-comfortable: var(
     --even-dimension-48
   ); /** Minimum height; allow content to grow. */
+  --even-size-panel-minimum: var(
+    --even-dimension-256
+  ); /** Minimum readable width reserved for each side-by-side inspection pane; stack panes when this cannot be preserved. */
   --even-size-panel-preferred: var(
     --even-dimension-384
   ); /** Preferred width, not a fixed or minimum viewport width. */
@@ -1243,6 +1246,9 @@
   --even-size-control-comfortable: var(
     --even-dimension-48
   ); /** Minimum height; allow content to grow. */
+  --even-size-panel-minimum: var(
+    --even-dimension-256
+  ); /** Minimum readable width reserved for each side-by-side inspection pane; stack panes when this cannot be preserved. */
   --even-size-panel-preferred: var(
     --even-dimension-384
   ); /** Preferred width, not a fixed or minimum viewport width. */

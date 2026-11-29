@@ -9,6 +9,21 @@ export const Unknown = {
     return <TraceStatus />;
   },
 };
+export const RecordedErrors = {
+  render: () => (
+    <div
+      style={{
+        display: "grid",
+        gap: "var(--even-space-gap-related)",
+        justifyItems: "start",
+      }}
+    >
+      <TraceStatus mode="errors" errorCount={0} />
+      <TraceStatus mode="errors" errorCount={2} />
+      <TraceStatus mode="errors" />
+    </div>
+  ),
+};
 
 export const Error = {
   render: function Example() {
@@ -20,6 +35,32 @@ export const Complete = {
   render: function Example() {
     return <TraceStatus complete errorCount={0} />;
   },
+};
+
+export const Constrained = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Status labels own their ellipsis inside the tinted fill when their parent is narrow. Full status text remains in the document.",
+      },
+    },
+  },
+  render: () => (
+    <div
+      style={{
+        maxWidth: "calc(var(--even-size-panel-preferred) / 2)",
+        fontFamily: "var(--even-font-data)",
+        display: "grid",
+        justifyItems: "start",
+        gap: "var(--even-space-gap-related)",
+      }}
+    >
+      <TraceStatus errorCount={1} />
+      <TraceStatus complete />
+      <TraceStatus />
+    </div>
+  ),
 };
 
 export const SurfaceHierarchy = {

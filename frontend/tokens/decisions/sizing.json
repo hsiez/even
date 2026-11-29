@@ -50,6 +50,11 @@
         }
       },
       "panel": {
+        "minimum": {
+          "$type": "dimension",
+          "$value": "{options.dimension.256}",
+          "$description": "Minimum readable width reserved for each side-by-side inspection pane; stack panes when this cannot be preserved."
+        },
         "preferred": {
           "$type": "dimension",
           "$value": "{options.dimension.384}",

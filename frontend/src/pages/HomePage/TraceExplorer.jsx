@@ -1,4 +1,4 @@
-import React, { useCallback, useRef, useState } from "react";
+import React, { useCallback, useId, useRef, useState } from "react";
 import { Toolbar } from "@base-ui/react/toolbar";
 import {
   Button,
@@ -6,6 +6,7 @@ import {
   InspectorPanel,
   Notice,
   ResultsState,
+  ResizeHandle,
   SpanDetails,
   SpanWaterfall,
   Tabs,
@@ -26,9 +27,22 @@ import {
 } from "../../search/traceSearch";
 import { CloseIcon, ExpandTraceIcon } from "../../components/icons";
 import { useTraceData, useTraceDetail } from "./useTraceData";
+import {
+  paneMeasurements,
+  previewPaneWidth,
+} from "../../components/ResizeHandle/paneSizing";
 
 const startedAt = (trace) =>
   trace.startedAt == null ? NaN : Date.parse(trace.startedAt);
+
+function measureDrawer(handle) {
+  const root = handle.closest(".even-home-explorer");
+  return paneMeasurements(
+    root,
+    root.querySelector(".even-home-trace-drawer"),
+    root.querySelector(".even-home-results"),
+  );
+}
 
 export function TraceExplorer({
   agents = [],
@@ -53,6 +67,19 @@ export function TraceExplorer({
   const [requestedSpanId, setSpanId] = useState();
   const [requestedExpandedIds, setExpandedSpanIds] = useState();
   const [previewLocation, setPreviewLocation] = useState();
+  const [drawerWidth, setDrawerWidth] = useState();
+  const [outlineWidth, setOutlineWidth] = useState();
+  const drawerId = useId();
+  const previewDrawer = useCallback(
+    (value, { element, reason }) => {
+      previewPaneWidth(
+        element.closest(".even-home-explorer"),
+        "--trace-drawer-width",
+        reason === "cancel" ? drawerWidth : value,
+      );
+    },
+    [drawerWidth],
+  );
   const [focusInspector, setFocusInspector] = useState(false);
   const operationRef = useRef(null);
   const focusOnClose = useRef(null);
@@ -101,7 +128,11 @@ export function TraceExplorer({
     (!error || dataSource) &&
     (filtered.find((trace) => trace.traceId === selection?.traceId) ??
       (dataSource ? selection?.summary : undefined));
-  const detail = useTraceDetail(dataSource, agentId, selectedSummary?.traceId);
+  const detail = useTraceDetail(
+    dataSource,
+    selectedSummary?.agentId ?? agentId,
+    selectedSummary?.traceId,
+  );
   const selected =
     selectedSummary &&
     (dataSource
@@ -167,6 +198,11 @@ export function TraceExplorer({
           <div
             className={`even-home-explorer${onOpenTrace ? " even-home-explorer-drawer-layout" : ""}`}
             data-drawer-open={(onOpenTrace && !!selected) || undefined}
+            style={
+              drawerWidth === undefined
+                ? undefined
+                : { "--trace-drawer-width": `${drawerWidth}px` }
+            }
             ref={attachView}
             onScrollCapture={(event) => {
               if (event.target === event.currentTarget)
@@ -387,6 +423,7 @@ export function TraceExplorer({
               </section>
             </div>
             <InspectorPanel
+              id={drawerId}
               open={!!selected}
               className={onOpenTrace ? "even-home-trace-drawer" : undefined}
               label={onOpenTrace ? "Trace inspector" : undefined}
@@ -404,6 +441,9 @@ export function TraceExplorer({
                       key={selected.traceId}
                       className="even-home-trace-drawer-viewer"
                       trace={selected}
+                      resizable
+                      outlineWidth={outlineWidth}
+                      onOutlineWidthChange={setOutlineWidth}
                       initialActivationId={previewLocation?.activationId}
                       defaultSelectedSpanId={
                         previewLocation?.spanId ?? requestedSpanId
@@ -460,6 +500,7 @@ export function TraceExplorer({
                         </Toolbar.Root>
                       </header>
                       <TraceViewer.Path categoryAppearance="label" />
+                      <TraceViewer.ResizeHandle />
                       <TraceViewer.Raw />
                     </TraceViewer>
                   )}
@@ -584,6 +625,17 @@ export function TraceExplorer({
                 </>
               )}
             </InspectorPanel>
+            {onOpenTrace && selected && (
+              <ResizeHandle
+                className="even-home-drawer-resizer"
+                aria-label="Resize trace drawer"
+                aria-controls={drawerId}
+                edge="start"
+                measure={measureDrawer}
+                onValueChange={previewDrawer}
+                onValueCommit={(value) => setDrawerWidth(value)}
+              />
+            )}
           </div>
         </>
       )}

@@ -4,6 +4,48 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { ConnectedApp } from "./ConnectedApp";
 
+test("project layout searches all agents and opens details through the trace's own agent", async () => {
+  const user = userEvent.setup();
+  const trace = {
+    traceId: "research-trace",
+    agentId: "research",
+    label: "Research execution",
+    startedAt: "2026-11-28T12:00:00Z",
+  };
+  const client = {
+    inventory: async () => ({
+      agents: [{ id: "support" }, { id: "research" }],
+    }),
+    search: vi.fn(async () => ({
+      results: [{ trace, matches: [] }],
+      total: 1,
+      coverage: { complete: true },
+    })),
+    trace: vi.fn(async () => ({ traceId: trace.traceId, spans: [] })),
+    reloads: vi.fn(),
+  };
+  render(
+    <ConnectedApp navigation="project-bar" clientFactory={() => client} />,
+  );
+  await user.click(
+    await screen.findByRole("button", {
+      name: "Research execution",
+      exact: true,
+    }),
+  );
+  await waitFor(() => expect(client.trace).toHaveBeenCalled());
+  expect(client.search.mock.calls[0][0].agentId).toBe("");
+  expect(client.trace.mock.calls[0][0]).toMatchObject({
+    agentId: "research",
+    traceId: "research-trace",
+  });
+  expect(client.reloads).not.toHaveBeenCalled();
+  expect(
+    screen.queryByRole("navigation", { name: "Workspace navigation" }),
+  ).toBeNull();
+  expect(screen.getByRole("button", { name: "Open in tab" })).toBeVisible();
+});
+
 test("sidebar theme selection replaces the header action and updates the document without resetting tabs", async () => {
   const user = userEvent.setup();
   const previous = document.documentElement.dataset.evenTheme;

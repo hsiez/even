@@ -1,16 +1,34 @@
 import "../components.css";
 import React from "react";
-export function TraceStatus({ errorCount, complete = false }) {
-  const status =
-    errorCount > 0
-      ? "Errors recorded"
+export function TraceStatus({
+  errorCount,
+  complete = false,
+  mode = "outcome",
+}) {
+  const known =
+    typeof errorCount === "number" &&
+    Number.isFinite(errorCount) &&
+    errorCount >= 0;
+  const hasErrors = known && errorCount > 0;
+  const status = hasErrors
+    ? "Errors recorded"
+    : mode === "errors"
+      ? known
+        ? "No recorded errors"
+        : "Status unavailable"
       : complete
         ? "Completed without recorded errors"
         : "Completion unknown";
   return (
     <span
       className="even-trace-status"
-      data-state={errorCount > 0 ? "error" : complete ? "complete" : "unknown"}
+      data-state={
+        hasErrors
+          ? "error"
+          : mode !== "errors" && complete
+            ? "complete"
+            : "unknown"
+      }
     >
       {status}
     </span>

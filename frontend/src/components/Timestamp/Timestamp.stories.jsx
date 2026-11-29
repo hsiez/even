@@ -15,3 +15,17 @@ export const Missing = {
     return <Timestamp />;
   },
 };
+
+export const ExplicitTimeZone = {
+  render: () => (
+    <Timestamp
+      value={trace.startedAt}
+      timeZone="America/Los_Angeles"
+      locale="en-US"
+    />
+  ),
+};
+
+export const Invalid = {
+  render: () => <Timestamp value="invalid" />,
+};

@@ -17,11 +17,16 @@ function span(id, parent, name, start, duration, attributes = {}, extra = {}) {
 const activation = (name) => ({
   "gen_ai.operation.name": "invoke_agent",
   "gen_ai.agent.name": name,
+  "agent.name": name,
+  "agent.run.id": `fixture-session-${name.toLowerCase()}`,
   "agent.turn.id": `turn-${name}`,
 });
 const step = (index) => ({
   "agent.step.index": index,
   "gen_ai.operation.name": "workflow",
+  "agent.usage.input_tokens": 128,
+  "agent.usage.output_tokens": 42,
+  "gen_ai.usage.gateway_cost": 0.0004,
 });
 const model = {
   "gen_ai.operation.name": "chat",
@@ -201,10 +206,31 @@ export const partialViewerTrace = {
     })),
   ],
 };
+const recordedSteps = longViewerTrace.spans.filter(
+  (span) => span.name === "agent.step",
+);
 export const tracePageTrace = {
   ...longViewerTrace,
   label: "Investigate deployment failure",
   agentId: "support",
+  primaryAgentName: "Support",
+  primarySessionId: "fixture-session-support",
+  sessionIds: [
+    ...new Set(
+      longViewerTrace.spans
+        .map((span) => span.attributes["agent.run.id"])
+        .filter(Boolean),
+    ),
+  ],
+  inputTokens: recordedSteps.length * 128,
+  outputTokens: recordedSteps.length * 42,
+  costUsd: recordedSteps.length * 0.0004,
+  stepCount: recordedSteps.length,
+  usageCoverage: {
+    inputTokens: recordedSteps.length,
+    outputTokens: recordedSteps.length,
+    costUsd: recordedSteps.length,
+  },
   agentNames: ["Support", "Research", "Source checking"],
   startedAt: new Date(Number(origin / 1000000n)).toISOString(),
   durationMs: 4800,

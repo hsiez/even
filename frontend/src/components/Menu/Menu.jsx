@@ -28,6 +28,12 @@ export const Menu = Object.assign(
     Trigger: styledPart(BaseMenu.Trigger, "even-button"),
     Content,
     Item: styledPart(BaseMenu.Item, "even-menu-item"),
+    RadioGroup: BaseMenu.RadioGroup,
+    RadioItem: styledPart(BaseMenu.RadioItem, "even-menu-item"),
+    RadioItemIndicator: styledPart(
+      BaseMenu.RadioItemIndicator,
+      "even-menu-indicator",
+    ),
     Group: BaseMenu.Group,
     GroupLabel: styledPart(BaseMenu.GroupLabel, "even-menu-label"),
     Separator: styledPart(BaseMenu.Separator, "even-separator"),

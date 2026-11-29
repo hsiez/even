@@ -22,7 +22,6 @@ function StagingApp() {
       workspaceName="Staging workspace"
       agents={previewAgents}
       traces={traces}
-      dataLabel="Staging · simulated data"
       theme={theme}
       onThemeChange={chooseTheme}
       actions={

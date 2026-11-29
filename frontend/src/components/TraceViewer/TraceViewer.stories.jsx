@@ -47,6 +47,13 @@ export const NestedAgent = {
     </Frame>
   ),
 };
+export const Resizable = {
+  render: () => (
+    <Frame>
+      <TraceViewer trace={longViewerTrace} resizable />
+    </Frame>
+  ),
+};
 export const LongExecution = {
   render: () => (
     <Frame>

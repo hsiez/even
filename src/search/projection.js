@@ -1,4 +1,5 @@
 import { searchContent } from './content.js';
+import { traceMetrics } from '../trace-metrics.js';
 
 export const fold = (value) => String(value ?? '').toLowerCase();
 
@@ -84,7 +85,7 @@ export function projectTrace(agentId, traceId, rawSpans, helpers) {
       }
     }
   }
-  const summary = { ...helpers.summarizeLocalTrace(traceId, spans), agentId };
+  const summary = { ...helpers.summarizeLocalTrace(traceId, spans), ...traceMetrics(spans, helpers), agentId };
   const title = spans
     .map((span) => span.attributes['agent.session.title'])
     .find((value) => typeof value === 'string' && value.length);

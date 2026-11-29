@@ -1710,6 +1710,13 @@
           "description": "Minimum height; allow content to grow.",
           "type": "dimension"
         },
+        "decision.size.panel.minimum": {
+          "value": "16rem",
+          "name": "even-size-panel-minimum",
+          "reference": "options.dimension.256",
+          "description": "Minimum readable width reserved for each side-by-side inspection pane; stack panes when this cannot be preserved.",
+          "type": "dimension"
+        },
         "decision.size.panel.preferred": {
           "value": "24rem",
           "name": "even-size-panel-preferred",
@@ -3579,6 +3586,13 @@
           "name": "even-size-control-comfortable",
           "reference": "options.dimension.48",
           "description": "Minimum height; allow content to grow.",
+          "type": "dimension"
+        },
+        "decision.size.panel.minimum": {
+          "value": "16rem",
+          "name": "even-size-panel-minimum",
+          "reference": "options.dimension.256",
+          "description": "Minimum readable width reserved for each side-by-side inspection pane; stack panes when this cannot be preserved.",
           "type": "dimension"
         },
         "decision.size.panel.preferred": {
@@ -5454,6 +5468,13 @@
           "description": "Minimum height; allow content to grow.",
           "type": "dimension"
         },
+        "decision.size.panel.minimum": {
+          "value": "16rem",
+          "name": "even-size-panel-minimum",
+          "reference": "options.dimension.256",
+          "description": "Minimum readable width reserved for each side-by-side inspection pane; stack panes when this cannot be preserved.",
+          "type": "dimension"
+        },
         "decision.size.panel.preferred": {
           "value": "24rem",
           "name": "even-size-panel-preferred",
@@ -7323,6 +7344,13 @@
           "name": "even-size-control-comfortable",
           "reference": "options.dimension.48",
           "description": "Minimum height; allow content to grow.",
+          "type": "dimension"
+        },
+        "decision.size.panel.minimum": {
+          "value": "16rem",
+          "name": "even-size-panel-minimum",
+          "reference": "options.dimension.256",
+          "description": "Minimum readable width reserved for each side-by-side inspection pane; stack panes when this cannot be preserved.",
           "type": "dimension"
         },
         "decision.size.panel.preferred": {

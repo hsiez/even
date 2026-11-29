@@ -8,6 +8,7 @@ import { traceTimeline } from "./timeline";
 import { useColumnWidths } from "./useColumnWidths";
 import { ColumnResizeHandle } from "./ColumnResizeHandle";
 import { CellOverflow } from "./CellOverflow";
+import { metricValue } from "./metrics";
 export function TraceTable({
   traces,
   reloads = [],
@@ -51,7 +52,7 @@ export function TraceTable({
           Recorded traces
           {reloads.length > 0 &&
             sort.key !== "startedAt" &&
-            " · Reload markers appear when sorted by Started"}
+            " · Reload markers appear when sorted by Time"}
         </caption>
         <colgroup>
           {columns.map((column) => (
@@ -120,7 +121,7 @@ export function TraceTable({
                   data-stripe={row.stripe}
                   className="even-trace-reload"
                 >
-                  <td colSpan={6}>
+                  <td colSpan={columns.length}>
                     <div className="even-trace-reload-content">
                       <span>
                         <strong>Agent reloaded</strong>
@@ -138,23 +139,31 @@ export function TraceTable({
                 data-row-kind="trace"
                 data-stripe={stripe}
                 data-selected={selectedTraceId === trace.traceId || undefined}
+                onClick={(event) => {
+                  if (!event.currentTarget.contains(event.target)) return;
+                  if (!event.target.closest("button, a, input, [role=button]"))
+                    onSelectTrace?.(trace.traceId);
+                }}
               >
-                <td>
+                <td data-column-id="startedAt">
                   <CellOverflow>
                     <Timestamp value={trace.startedAt} />
                   </CellOverflow>
                 </td>
-                <td>
+                <td data-column-id="durationMs">
                   <CellOverflow>
                     <Duration milliseconds={trace.durationMs} />
                   </CellOverflow>
                 </td>
                 <td data-column-id="agent">
                   <CellOverflow>
-                    {trace.agentNames?.join(", ") || "Unknown agent"}
+                    {trace.primaryAgentName ||
+                      trace.agentId ||
+                      trace.agentNames?.join(", ") ||
+                      "Unknown agent"}
                   </CellOverflow>
                 </td>
-                <td className="even-trace-operation" data-column-id="operation">
+                <td data-column-id="operation" className="even-trace-operation">
                   <Button
                     ref={
                       selectedTraceId === trace.traceId
@@ -166,7 +175,7 @@ export function TraceTable({
                     size="compact"
                     data-has-detail={!!renderOperationDetail || undefined}
                     aria-pressed={selectedTraceId === trace.traceId}
-                    onClick={() => onSelectTrace(trace.traceId)}
+                    onClick={() => onSelectTrace?.(trace.traceId)}
                   >
                     <CellOverflow>{trace.label ?? trace.traceId}</CellOverflow>
                     {renderOperationDetail && (
@@ -179,19 +188,43 @@ export function TraceTable({
                     )}
                   </Button>
                 </td>
-                <td>
+                <td data-column-id="session">
                   <CellOverflow>
-                    {trace.modelCalls ?? "Unknown"} model ·{" "}
-                    {trace.toolCalls ?? "Unknown"} tool
+                    <span
+                      title={trace.primarySessionId}
+                      aria-label={
+                        trace.primarySessionId
+                          ? `Session ${trace.primarySessionId}`
+                          : "Owning session not recorded"
+                      }
+                    >
+                      {trace.primarySessionId
+                        ? trace.primarySessionId.length > 20
+                          ? `${trace.primarySessionId.slice(0, 8)}…${trace.primarySessionId.slice(-8)}`
+                          : trace.primarySessionId
+                        : "—"}
+                    </span>
                   </CellOverflow>
                 </td>
-                <td className="even-trace-outcome">
-                  <CellOverflow>
-                    <TraceStatus
-                      errorCount={trace.errorSpanCount}
-                      complete={trace.complete}
-                    />
-                  </CellOverflow>
+                {["inputTokens", "outputTokens", "costUsd", "stepCount"].map(
+                  (field) => {
+                    const metric = metricValue(trace, field);
+                    return (
+                      <td key={field} data-column-id={field}>
+                        <CellOverflow>
+                          <span aria-label={metric.label} title={metric.label}>
+                            {metric.text}
+                          </span>
+                        </CellOverflow>
+                      </td>
+                    );
+                  },
+                )}
+                <td className="even-trace-outcome" data-column-id="status">
+                  <TraceStatus
+                    errorCount={trace.errorSpanCount}
+                    mode="errors"
+                  />
                 </td>
               </tr>
             );

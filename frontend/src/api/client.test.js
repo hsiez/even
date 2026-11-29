@@ -1,6 +1,18 @@
 import { expect, test, vi } from "vitest";
 import { createApiClient, takeLaunchToken } from "./client";
 
+test("project search omits the agent scope while preserving agent filters in the query", async () => {
+  const transport = vi.fn(async () => ({
+    ok: true,
+    json: async () => ({ results: [] }),
+  }));
+  const client = createApiClient({ fetch: transport });
+  await client.search({ query: "agent:research", agentId: "" });
+  const url = new URL(transport.mock.calls[0][0], "http://local");
+  expect(url.searchParams.has("agentId")).toBe(false);
+  expect(url.searchParams.get("q")).toBe("agent:research");
+});
+
 test("consumes the launch credential before rendering and removes it from the URL", () => {
   const browser = {
     location: {

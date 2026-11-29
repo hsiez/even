@@ -144,12 +144,12 @@ export async function checkHomePage(page, base, theme, axe) {
     0,
   );
   assert.equal(
-    await page.getByRole("button", { name: "Started", exact: true }).count(),
+    await page.getByRole("button", { name: "Time", exact: true }).count(),
     0,
   );
   assert.equal(
     await page
-      .getByRole("columnheader", { name: "Started" })
+      .getByRole("columnheader", { name: "Time" })
       .getAttribute("aria-sort"),
     "descending",
   );
@@ -324,7 +324,7 @@ async function checkAgentSpaces(page, base, theme, axe) {
     .click();
   await inspector.getByRole("tab", { name: "Summary" }).click();
   const resizer = page.getByRole("separator", {
-    name: "Resize Operation column",
+    name: "Resize Session column",
   });
   await resizer.focus();
   await resizer.press("Home");
