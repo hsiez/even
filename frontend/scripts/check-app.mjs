@@ -124,6 +124,34 @@ try {
     { local: 0, session: 0 },
   );
   assert.equal(await page.locator(".even-trace-operation-action").count(), 50);
+  const tablePresentation = await page
+    .locator('.even-trace-table tbody tr[data-row-kind="trace"]')
+    .first()
+    .evaluate((row) => {
+      const operation = row.querySelector(".even-trace-operation-action");
+      return {
+        weight: getComputedStyle(operation).fontWeight,
+        agentFont: getComputedStyle(
+          row.querySelector('[data-column-id="agent"]'),
+        ).fontFamily,
+        dataFont: getComputedStyle(
+          row.querySelector('[data-column-id="inputTokens"]'),
+        ).fontFamily,
+        height: row.getBoundingClientRect().height,
+        timestamp: row.querySelector("time").textContent,
+      };
+    });
+  assert.equal(
+    tablePresentation.weight,
+    "300",
+    "The connected app uses the approved light-weight table text",
+  );
+  assert.equal(tablePresentation.agentFont, tablePresentation.dataFont);
+  assert.ok(Math.abs(tablePresentation.height - 32) <= 1);
+  assert.doesNotMatch(
+    tablePresentation.timestamp,
+    /\b(?:19|20)\d{2}\b|\b(?:AM|PM)\b|,/,
+  );
   await page.getByRole("button", { name: "Load more traces" }).click();
   await page.waitForFunction(
     () =>

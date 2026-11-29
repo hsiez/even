@@ -225,7 +225,7 @@
 .even-home-results {
   padding: var(--even-space-inset-default) 0 var(--even-space-inset-spacious);
   min-width: 0;
-  background: var(--even-surface-row-alternate);
+  background: var(--even-surface-row-subtle-alternate);
 }
 .even-home .even-trace-table caption {
   position: absolute;
