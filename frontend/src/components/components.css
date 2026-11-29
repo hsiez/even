@@ -311,6 +311,9 @@
     outline: var(--even-size-focus-outline) solid var(--even-focus-ring);
     outline-offset: var(--even-size-focus-inset);
   }
+  :where(.even-timestamp[data-emphasis="time"] .even-timestamp-context) {
+    color: var(--even-text-secondary);
+  }
   :where(.even-timestamp-details) {
     display: grid;
     gap: var(--even-space-gap-related);
@@ -1352,6 +1355,15 @@
   :where(.even-trace-table th) {
     position: relative;
   }
+  :where(.even-trace-table[data-typography="mono"] th) {
+    font-family: var(--even-font-ui);
+  }
+  :where(
+    .even-trace-table[data-typography="mono"] tbody [data-column-id="agent"],
+    .even-trace-table[data-typography="mono"] tbody [data-column-id="operation"]
+  ) {
+    font-family: var(--even-font-data);
+  }
   :where(.even-trace-table th[data-resizable]) {
     padding-inline-end: calc(
       var(--even-space-inset-compact) + var(--even-size-control-compact)
@@ -1494,11 +1506,29 @@
     justify-content: flex-start;
     text-align: start;
   }
-  :where(.even-trace-table, .even-trace-table tr[data-stripe="base"]) {
+  :where(
+    .even-trace-table[data-density="compact"] tr[data-row-kind="trace"] td
+  ) {
+    padding-block: var(--even-space-inset-tight);
+  }
+  :where(.even-trace-table[data-density="compact"] .even-trace-operation) {
+    height: var(--even-size-control-compact);
+    padding-block: 0;
+  }
+  :where(
+    .even-trace-table[data-density="compact"] .even-trace-operation-action
+  ) {
+    min-height: var(--even-size-control-compact);
+    padding-block: var(--even-space-inset-tight);
+  }
+  :where(.even-trace-table) {
     background: var(--even-surface-secondary);
   }
+  :where(.even-trace-table tr[data-stripe="base"]) {
+    background: var(--even-surface-row);
+  }
   :where(.even-trace-table tr[data-stripe="alternate"]) {
-    background: var(--even-surface-page);
+    background: var(--even-surface-row-alternate);
   }
   :where(.even-trace-reload > td) {
     padding-block: var(--even-space-inset-default);
@@ -1525,6 +1555,9 @@
   }
   :where(.even-table tbody tr:not([data-row-kind="reload"]):hover) {
     background: var(--even-surface-hover);
+  }
+  :where(.even-trace-table tbody tr:not([data-row-kind="reload"]):hover) {
+    background: var(--even-surface-row-hover);
   }
   :where(.even-table tr[data-selected]) {
     background: var(--even-selection-background);
@@ -1554,6 +1587,84 @@
   :where(.even-trace-status[data-state="unknown"]) {
     color: var(--even-text-secondary);
     background: var(--even-surface-active);
+  }
+  :where(.even-trace-table[data-density="compact"] .even-trace-status) {
+    padding-block: 0;
+  }
+  :where(.even-trace-table[data-appearance="quiet"] tr[data-row-kind="trace"]) {
+    font-weight: 300;
+  }
+  :where(
+    .even-trace-table[data-appearance="quiet"] .even-trace-operation-action,
+    .even-trace-table[data-appearance="quiet"] .even-trace-operation-detail
+  ) {
+    font-weight: inherit;
+  }
+  :where(.even-trace-table[data-appearance="quiet"] tr[data-stripe="base"]) {
+    background: var(--even-surface-row-subtle);
+  }
+  :where(
+    .even-trace-table[data-appearance="quiet"] tr[data-stripe="alternate"]
+  ) {
+    background: var(--even-surface-row-subtle-alternate);
+  }
+  :where(
+    .even-trace-table[data-appearance="quiet"] [data-column-id="session"]
+  ) {
+    color: var(--even-text-secondary);
+  }
+  :where(.even-trace-table[data-appearance="quiet"] .even-trace-status) {
+    background: transparent;
+    padding: 0;
+  }
+  :where(
+    .even-trace-table[data-appearance="quiet"]
+      .even-trace-status:not([data-state="error"])
+  ) {
+    color: var(--even-text-secondary);
+  }
+  :where(
+    .even-trace-table[data-appearance="quiet"]
+      tbody
+      tr:not([data-row-kind="reload"]):hover
+  ) {
+    background: var(--even-surface-row-hover);
+  }
+  :where(.even-trace-table[data-appearance="quiet"] tr[data-has-errors]) {
+    background: var(--even-status-error-surface);
+  }
+  :where(.even-trace-table[data-appearance="quiet"] tr[data-has-errors]:hover) {
+    background: var(--even-status-error-hover-surface);
+  }
+  :where(.even-trace-table[data-appearance="quiet"] tr[data-selected]) {
+    background: var(--even-selection-background);
+  }
+  :where(
+    .even-trace-table[data-appearance="quiet"]
+      tr[data-selected]
+      [data-column-id="session"],
+    .even-trace-table[data-appearance="quiet"]
+      tr[data-selected]
+      .even-timestamp-context,
+    .even-trace-table[data-appearance="quiet"]
+      tr[data-selected]
+      .even-trace-status
+  ) {
+    color: var(--even-selection-foreground);
+  }
+  :where(
+    .even-trace-table[data-appearance="quiet"] tr[data-has-errors],
+    .even-trace-table[data-appearance="quiet"]
+      tr[data-has-errors]
+      [data-column-id="session"],
+    .even-trace-table[data-appearance="quiet"]
+      tr[data-has-errors]
+      .even-timestamp-context,
+    .even-trace-table[data-appearance="quiet"]
+      tr[data-has-errors]
+      .even-trace-status
+  ) {
+    color: var(--even-status-error-text);
   }
   :where(.even-detail-section) {
     margin-bottom: var(--even-space-gap-section);

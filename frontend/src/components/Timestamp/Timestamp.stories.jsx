@@ -16,6 +16,29 @@ export const Missing = {
   },
 };
 
+export const TimeEmphasis = {
+  render: () => (
+    <Timestamp
+      value={trace.startedAt}
+      timeZone="America/Los_Angeles"
+      locale="en-US"
+      emphasis="time"
+    />
+  ),
+};
+
+export const Compact = {
+  render: () => (
+    <Timestamp
+      value={trace.startedAt}
+      timeZone="America/Los_Angeles"
+      locale="en-US"
+      emphasis="time"
+      format="compact"
+    />
+  ),
+};
+
 export const ExplicitTimeZone = {
   render: () => (
     <Timestamp

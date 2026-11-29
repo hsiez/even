@@ -329,3 +329,31 @@ test("shows recorded metrics in ten columns and opens a trace from row text or i
   await user.keyboard("{Enter}");
   expect(select).toHaveBeenCalledExactlyOnceWith(trace.traceId);
 });
+
+test("the quiet appearance preserves recorded status, metrics, local timestamp details and keyboard selection", async () => {
+  const user = userEvent.setup();
+  const select = vi.fn();
+  render(
+    <TraceTable
+      appearance="quiet"
+      density="compact"
+      typography="mono"
+      traces={[
+        { ...trace, errorSpanCount: 0, outputTokens: 0 },
+        { ...trace, traceId: "error", label: "Recorded error" },
+        { traceId: "missing", label: "Missing telemetry" },
+      ]}
+      onSelectTrace={select}
+    />,
+  );
+  expect(screen.getByText("No recorded errors")).toBeVisible();
+  expect(screen.getByText("Errors recorded")).toBeVisible();
+  expect(screen.getByText("Status unavailable")).toBeVisible();
+  expect(screen.getByLabelText("Output tokens: 0")).toHaveTextContent("0");
+  const time = screen.getAllByLabelText(/^Local \(/)[0];
+  expect(time).toHaveAttribute("datetime", "2026-11-12T18:42:08.000Z");
+  const operation = screen.getByRole("button", { name: trace.label });
+  operation.focus();
+  await user.keyboard("{Enter}");
+  expect(select).toHaveBeenCalledExactlyOnceWith(trace.traceId);
+});

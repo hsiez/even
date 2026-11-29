@@ -69,3 +69,61 @@ test("handles date rollover and missing or invalid dates without an interactive 
   rerender(<Timestamp />);
   expect(screen.getByText("Unknown time")).toBeVisible();
 });
+
+test.each(["en-US", "ja-JP"])(
+  "time emphasis preserves localized date parts, the instant and keyboard-accessible details in %s",
+  async (locale) => {
+    const user = userEvent.setup();
+    const value = "2026-11-12T18:42:08Z";
+    const date = new Date(value);
+    const parts = new Intl.DateTimeFormat(locale, {
+      dateStyle: "medium",
+      timeStyle: "medium",
+      timeZone: "Asia/Tokyo",
+    }).formatToParts(date);
+    const { container } = render(
+      <Tooltip.Provider delay={0}>
+        <Timestamp
+          value={value}
+          locale={locale}
+          timeZone="Asia/Tokyo"
+          emphasis="time"
+        />
+      </Tooltip.Provider>,
+    );
+    const time = container.querySelector("time");
+    expect(time.textContent).toBe(parts.map(({ value }) => value).join(""));
+    expect(time).toHaveAttribute("datetime", date.toISOString());
+    expect(time).toHaveAttribute("aria-label", expect.stringContaining("UTC:"));
+    await user.tab();
+    expect(time).toHaveFocus();
+    expect(await screen.findByText("UTC")).toBeVisible();
+    await user.keyboard("{Escape}");
+    expect(time).toHaveFocus();
+  },
+);
+
+test.each([
+  ["2026-11-12T18:42:08Z", "America/Los_Angeles", "Nov 12 10:42:08"],
+  ["2026-11-12T21:42:08Z", "America/Los_Angeles", "Nov 12 13:42:08"],
+  ["2026-01-01T08:00:00Z", "America/Los_Angeles", "Jan 1 00:00:00"],
+  ["2026-12-31T18:42:08Z", "Asia/Tokyo", "Jan 1 03:42:08"],
+])(
+  "compact local time omits the year, commas and day period for %s in %s",
+  (value, timeZone, expected) => {
+    const { container } = render(
+      <Timestamp
+        value={value}
+        timeZone={timeZone}
+        locale="en-US"
+        format="compact"
+        emphasis="time"
+      />,
+    );
+    const time = container.querySelector("time");
+    expect(time.textContent).toBe(expected);
+    expect(time).toHaveAttribute("datetime", new Date(value).toISOString());
+    expect(time.getAttribute("aria-label")).toContain("2026");
+    expect(time.getAttribute("aria-label")).toContain("UTC:");
+  },
+);

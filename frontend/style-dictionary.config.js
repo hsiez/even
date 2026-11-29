@@ -28,6 +28,7 @@ export function createTokenConfig({ theme = "light", gamut = "srgb" } = {}) {
     sourcePath("options/shadows.json"),
     sourcePath("options/motion.json"),
     sourcePath("decisions/*.json"),
+    sourcePath(`decisions/themes/${theme}.json`),
   ];
   return {
     usesDtcg: true,

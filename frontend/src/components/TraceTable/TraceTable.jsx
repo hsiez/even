@@ -23,6 +23,9 @@ export function TraceTable({
   columnWidths,
   defaultColumnWidths,
   onColumnWidthsChange,
+  appearance = "default",
+  density = "comfortable",
+  typography = "mixed",
   "aria-label": regionLabel = "Recorded trace results",
 }) {
   const tableId = useId();
@@ -46,6 +49,9 @@ export function TraceTable({
         ref={tableRef}
         id={tableId}
         className="even-table even-trace-table"
+        data-appearance={appearance}
+        data-density={density}
+        data-typography={typography}
         style={{ width: tableWidth }}
       >
         <caption>
@@ -139,6 +145,11 @@ export function TraceTable({
                 data-row-kind="trace"
                 data-stripe={stripe}
                 data-selected={selectedTraceId === trace.traceId || undefined}
+                data-has-errors={
+                  (Number.isFinite(trace.errorSpanCount) &&
+                    trace.errorSpanCount > 0) ||
+                  undefined
+                }
                 onClick={(event) => {
                   if (!event.currentTarget.contains(event.target)) return;
                   if (!event.target.closest("button, a, input, [role=button]"))
@@ -147,7 +158,11 @@ export function TraceTable({
               >
                 <td data-column-id="startedAt">
                   <CellOverflow>
-                    <Timestamp value={trace.startedAt} />
+                    <Timestamp
+                      value={trace.startedAt}
+                      emphasis={appearance === "quiet" ? "time" : "uniform"}
+                      format={appearance === "quiet" ? "compact" : "full"}
+                    />
                   </CellOverflow>
                 </td>
                 <td data-column-id="durationMs">

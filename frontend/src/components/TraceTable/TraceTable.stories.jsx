@@ -7,6 +7,165 @@ import "./InlineEllipsisExperiment.css";
 
 export default { title: "Workbench/TraceTable", component: TraceTable };
 
+const hierarchyTraces = [
+  {
+    ...trace,
+    traceId: "hierarchy-1",
+    label: "Investigate deployment failure",
+    primaryAgentName: "Support",
+    primarySessionId: "wrun_fixture_support_session_001",
+    startedAt: "2026-11-20T18:40:00Z",
+    errorSpanCount: 0,
+    inputTokens: 177802,
+    outputTokens: 2566,
+    costUsd: 0.0112346,
+    stepCount: 13,
+  },
+  {
+    ...trace,
+    traceId: "hierarchy-2",
+    label: "Inspect agent configuration",
+    primaryAgentName: "Support",
+    primarySessionId: "wrun_fixture_support_session_001",
+    startedAt: "2026-11-20T18:38:29Z",
+    durationMs: 1240,
+    errorSpanCount: 0,
+    inputTokens: 3128,
+    outputTokens: 80,
+    costUsd: 0.0003,
+    stepCount: 3,
+    usageCoverage: { inputTokens: 2, outputTokens: 2, costUsd: 1 },
+  },
+  {
+    ...trace,
+    traceId: "hierarchy-3",
+    label: "Read customer configuration",
+    primaryAgentName: "Research",
+    primarySessionId: "wrun_fixture_research_session_002",
+    startedAt: "2026-11-20T18:34:50Z",
+    durationMs: 540,
+    errorSpanCount: 0,
+    inputTokens: 2480,
+    outputTokens: 0,
+    costUsd: 0,
+    stepCount: 1,
+  },
+  {
+    ...trace,
+    traceId: "hierarchy-4",
+    label: "Fetch deployment logs",
+    primaryAgentName: "Support",
+    primarySessionId: "wrun_fixture_support_session_001",
+    startedAt: "2026-11-20T18:31:11Z",
+    durationMs: 27340,
+    inputTokens: 40899,
+    outputTokens: 848,
+    costUsd: 0.002359,
+    stepCount: 7,
+  },
+  {
+    ...trace,
+    traceId: "hierarchy-5",
+    label: "Summarize findings and prepare the incident report",
+    primaryAgentName: "Research",
+    primarySessionId: "wrun_fixture_research_session_002",
+    startedAt: "2026-11-19T23:58:09Z",
+    durationMs: 11330,
+    errorSpanCount: 0,
+    inputTokens: 3129,
+    outputTokens: 1350,
+    costUsd: 0.000795,
+    stepCount: 2,
+  },
+  {
+    traceId: "hierarchy-6",
+    label: "Trace with incomplete telemetry",
+    startedAt: "2026-11-19T23:57:00Z",
+    primaryAgentName: "Support",
+  },
+];
+
+export const HierarchyMockup = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Synthetic traces comparing the current table with a quieter hierarchy inspired by Vercel logs. Quiet rows use softer stripes, 300-weight data text, compact local 24-hour timestamps, subdued date/session context, and unfilled status labels. Headers retain medium weight. Recorded errors tint the entire row and retain their tint on hover; blue selection takes precedence. Compact rows and monospace data are independent switches. Column widths and recorded values remain shared. Use the theme toolbar to compare both themes; select rows and resize columns in either treatment.",
+      },
+    },
+  },
+  render: function Example() {
+    const [appearance, setAppearance] = useState("quiet");
+    const [compact, setCompact] = useState(true);
+    const [monospace, setMonospace] = useState(true);
+    const [selected, setSelected] = useState();
+    return (
+      <div style={{ display: "grid", gap: "var(--even-space-gap-group)" }}>
+        <div
+          role="group"
+          aria-label="Table appearance comparison"
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            gap: "var(--even-space-gap-related)",
+          }}
+        >
+          {[
+            ["default", "Current"],
+            ["quiet", "Quieter"],
+          ].map(([value, label]) => (
+            <Button
+              key={value}
+              size="compact"
+              variant={appearance === value ? "primary" : "secondary"}
+              aria-pressed={appearance === value}
+              onClick={() => setAppearance(value)}
+            >
+              {label}
+            </Button>
+          ))}
+          <Button
+            size="compact"
+            variant={compact ? "primary" : "secondary"}
+            aria-pressed={compact}
+            onClick={() => setCompact(!compact)}
+          >
+            Compact rows
+          </Button>
+          <Button
+            size="compact"
+            variant={monospace ? "primary" : "secondary"}
+            aria-pressed={monospace}
+            onClick={() => setMonospace(!monospace)}
+          >
+            Monospace data
+          </Button>
+          <Button
+            variant="ghost"
+            size="compact"
+            disabled={!selected}
+            onClick={() => setSelected(undefined)}
+          >
+            Clear selection
+          </Button>
+        </div>
+        <p style={{ margin: 0, color: "var(--even-text-secondary)" }}>
+          Simulated traces · Compare appearance, density, and typography
+          independently.
+        </p>
+        <TraceTable
+          traces={hierarchyTraces}
+          appearance={appearance}
+          density={compact ? "compact" : "comfortable"}
+          typography={monospace ? "mono" : "mixed"}
+          selectedTraceId={selected}
+          onSelectTrace={setSelected}
+        />
+      </div>
+    );
+  },
+};
+
 export const Default = {
   parameters: {
     docs: {

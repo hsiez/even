@@ -145,6 +145,11 @@
       },
       "status": {
         "error": {
+          "hover-surface": {
+            "$type": "color",
+            "$value": "{options.color.red.2}",
+            "$description": "Pointer hover on a larger error surface, retaining the recorded-error tint."
+          },
           "surface": {
             "$type": "color",
             "$value": "{options.color.red.1}",

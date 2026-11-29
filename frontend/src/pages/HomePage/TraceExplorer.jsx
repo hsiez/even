@@ -337,6 +337,9 @@ export function TraceExplorer({
                   (!error || dataSource) &&
                   filtered.length > 0 && (
                     <TraceTable
+                      appearance="quiet"
+                      density="compact"
+                      typography="mono"
                       scrollRef={attachTable}
                       onScroll={(event) => {
                         if (event.target === event.currentTarget) {
