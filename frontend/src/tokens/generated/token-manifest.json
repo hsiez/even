@@ -793,6 +793,13 @@
           "description": "12px equivalent at a 16px root; do not fix the user's root font size.",
           "type": "dimension"
         },
+        "options.dimension.14": {
+          "value": "0.875rem",
+          "name": "even-dimension-14",
+          "reference": null,
+          "description": "14px equivalent at a 16px root; supports compact icons paired with 14px interface labels.",
+          "type": "dimension"
+        },
         "options.dimension.16": {
           "value": "1rem",
           "name": "even-dimension-16",
@@ -1738,6 +1745,13 @@
           "description": "Icon dimensions.",
           "type": "dimension"
         },
+        "decision.size.icon.compact": {
+          "value": "0.875rem",
+          "name": "even-size-icon-compact",
+          "reference": "options.dimension.14",
+          "description": "Compact icons paired with 14px interface labels at a 1:1 nominal size ratio.",
+          "type": "dimension"
+        },
         "decision.size.icon.default": {
           "value": "1rem",
           "name": "even-size-icon-default",
@@ -1913,6 +1927,13 @@
           "description": "",
           "type": "dimension"
         },
+        "decision.space.gap.major": {
+          "value": "3rem",
+          "name": "even-space-gap-major",
+          "reference": "options.dimension.48",
+          "description": "Separation between major groups of content, such as primary actions and a recent-items list.",
+          "type": "dimension"
+        },
         "decision.space.inset.tight": {
           "value": "0.25rem",
           "name": "even-space-inset-tight",
@@ -1939,6 +1960,13 @@
           "name": "even-space-inset-spacious",
           "reference": "options.dimension.24",
           "description": "",
+          "type": "dimension"
+        },
+        "decision.space.inset.generous": {
+          "value": "3rem",
+          "name": "even-space-inset-generous",
+          "reference": "options.dimension.48",
+          "description": "Generous internal padding for broad content sections, including breathing room above primary launcher actions.",
           "type": "dimension"
         },
         "decision.font.data": {
@@ -2746,6 +2774,13 @@
           "name": "even-dimension-12",
           "reference": null,
           "description": "12px equivalent at a 16px root; do not fix the user's root font size.",
+          "type": "dimension"
+        },
+        "options.dimension.14": {
+          "value": "0.875rem",
+          "name": "even-dimension-14",
+          "reference": null,
+          "description": "14px equivalent at a 16px root; supports compact icons paired with 14px interface labels.",
           "type": "dimension"
         },
         "options.dimension.16": {
@@ -3693,6 +3728,13 @@
           "description": "Icon dimensions.",
           "type": "dimension"
         },
+        "decision.size.icon.compact": {
+          "value": "0.875rem",
+          "name": "even-size-icon-compact",
+          "reference": "options.dimension.14",
+          "description": "Compact icons paired with 14px interface labels at a 1:1 nominal size ratio.",
+          "type": "dimension"
+        },
         "decision.size.icon.default": {
           "value": "1rem",
           "name": "even-size-icon-default",
@@ -3868,6 +3910,13 @@
           "description": "",
           "type": "dimension"
         },
+        "decision.space.gap.major": {
+          "value": "3rem",
+          "name": "even-space-gap-major",
+          "reference": "options.dimension.48",
+          "description": "Separation between major groups of content, such as primary actions and a recent-items list.",
+          "type": "dimension"
+        },
         "decision.space.inset.tight": {
           "value": "0.25rem",
           "name": "even-space-inset-tight",
@@ -3894,6 +3943,13 @@
           "name": "even-space-inset-spacious",
           "reference": "options.dimension.24",
           "description": "",
+          "type": "dimension"
+        },
+        "decision.space.inset.generous": {
+          "value": "3rem",
+          "name": "even-space-inset-generous",
+          "reference": "options.dimension.48",
+          "description": "Generous internal padding for broad content sections, including breathing room above primary launcher actions.",
           "type": "dimension"
         },
         "decision.font.data": {
@@ -4705,6 +4761,13 @@
           "description": "12px equivalent at a 16px root; do not fix the user's root font size.",
           "type": "dimension"
         },
+        "options.dimension.14": {
+          "value": "0.875rem",
+          "name": "even-dimension-14",
+          "reference": null,
+          "description": "14px equivalent at a 16px root; supports compact icons paired with 14px interface labels.",
+          "type": "dimension"
+        },
         "options.dimension.16": {
           "value": "1rem",
           "name": "even-dimension-16",
@@ -5650,6 +5713,13 @@
           "description": "Icon dimensions.",
           "type": "dimension"
         },
+        "decision.size.icon.compact": {
+          "value": "0.875rem",
+          "name": "even-size-icon-compact",
+          "reference": "options.dimension.14",
+          "description": "Compact icons paired with 14px interface labels at a 1:1 nominal size ratio.",
+          "type": "dimension"
+        },
         "decision.size.icon.default": {
           "value": "1rem",
           "name": "even-size-icon-default",
@@ -5825,6 +5895,13 @@
           "description": "",
           "type": "dimension"
         },
+        "decision.space.gap.major": {
+          "value": "3rem",
+          "name": "even-space-gap-major",
+          "reference": "options.dimension.48",
+          "description": "Separation between major groups of content, such as primary actions and a recent-items list.",
+          "type": "dimension"
+        },
         "decision.space.inset.tight": {
           "value": "0.25rem",
           "name": "even-space-inset-tight",
@@ -5851,6 +5928,13 @@
           "name": "even-space-inset-spacious",
           "reference": "options.dimension.24",
           "description": "",
+          "type": "dimension"
+        },
+        "decision.space.inset.generous": {
+          "value": "3rem",
+          "name": "even-space-inset-generous",
+          "reference": "options.dimension.48",
+          "description": "Generous internal padding for broad content sections, including breathing room above primary launcher actions.",
           "type": "dimension"
         },
         "decision.font.data": {
@@ -6658,6 +6742,13 @@
           "name": "even-dimension-12",
           "reference": null,
           "description": "12px equivalent at a 16px root; do not fix the user's root font size.",
+          "type": "dimension"
+        },
+        "options.dimension.14": {
+          "value": "0.875rem",
+          "name": "even-dimension-14",
+          "reference": null,
+          "description": "14px equivalent at a 16px root; supports compact icons paired with 14px interface labels.",
           "type": "dimension"
         },
         "options.dimension.16": {
@@ -7605,6 +7696,13 @@
           "description": "Icon dimensions.",
           "type": "dimension"
         },
+        "decision.size.icon.compact": {
+          "value": "0.875rem",
+          "name": "even-size-icon-compact",
+          "reference": "options.dimension.14",
+          "description": "Compact icons paired with 14px interface labels at a 1:1 nominal size ratio.",
+          "type": "dimension"
+        },
         "decision.size.icon.default": {
           "value": "1rem",
           "name": "even-size-icon-default",
@@ -7780,6 +7878,13 @@
           "description": "",
           "type": "dimension"
         },
+        "decision.space.gap.major": {
+          "value": "3rem",
+          "name": "even-space-gap-major",
+          "reference": "options.dimension.48",
+          "description": "Separation between major groups of content, such as primary actions and a recent-items list.",
+          "type": "dimension"
+        },
         "decision.space.inset.tight": {
           "value": "0.25rem",
           "name": "even-space-inset-tight",
@@ -7806,6 +7911,13 @@
           "name": "even-space-inset-spacious",
           "reference": "options.dimension.24",
           "description": "",
+          "type": "dimension"
+        },
+        "decision.space.inset.generous": {
+          "value": "3rem",
+          "name": "even-space-inset-generous",
+          "reference": "options.dimension.48",
+          "description": "Generous internal padding for broad content sections, including breathing room above primary launcher actions.",
           "type": "dimension"
         },
         "decision.font.data": {

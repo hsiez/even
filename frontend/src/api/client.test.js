@@ -1,6 +1,38 @@
 import { expect, test, vi } from "vitest";
 import { createApiClient, takeLaunchToken } from "./client";
 
+test("session listing reuses the launch-scoped authenticated endpoint and cancellation", async () => {
+  const transport = vi.fn(async () => ({
+    ok: true,
+    json: async () => ({ sessions: [{ id: "existing", agentId: "root" }] }),
+  }));
+  const controller = new AbortController();
+  const sessionReader = vi.fn(async () => ({
+    state: { streamIndex: 1 },
+    async *stream(options) {
+      yield* [];
+      options.onCaughtUp();
+    },
+  }));
+  const client = createApiClient({ fetch: transport, sessionReader });
+  expect(await client.sessions({ signal: controller.signal })).toEqual({
+    sessions: [{ id: "existing", agentId: "root" }],
+  });
+  expect(transport).toHaveBeenCalledWith(
+    "/api/v1/sessions",
+    expect.objectContaining({
+      method: "GET",
+      signal: controller.signal,
+      credentials: "same-origin",
+    }),
+  );
+  expect(sessionReader).toHaveBeenCalledWith({
+    id: "existing",
+    agentId: "root",
+    streamIndex: 0,
+  });
+});
+
 test("project search omits the agent scope while preserving agent filters in the query", async () => {
   const transport = vi.fn(async () => ({
     ok: true,

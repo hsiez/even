@@ -5,6 +5,54 @@ import userEvent from "@testing-library/user-event";
 import { Timestamp } from "./Timestamp";
 import { Tooltip } from "../Tooltip/Tooltip";
 
+test.each([
+  ["2026-11-30T18:00:00Z", "now"],
+  ["2026-11-30T18:08:00Z", "8 minutes ago"],
+  ["2026-11-30T20:00:00Z", "2 hours ago"],
+  ["2026-12-01T18:00:00Z", "yesterday"],
+  ["2026-11-30T17:00:00Z", "in 1 hour"],
+])(
+  "relative display uses the supplied clock %s and retains its source instant",
+  (now, expected) => {
+    render(
+      <Timestamp
+        value="2026-11-30T18:00:00Z"
+        format="relative"
+        interactive={false}
+        now={now}
+        locale="en-US"
+      />,
+    );
+    expect(screen.getByText(expected)).toHaveAttribute(
+      "datetime",
+      "2026-11-30T18:00:00.000Z",
+    );
+    expect(screen.getByText(expected)).not.toHaveAttribute("tabindex");
+  },
+);
+
+test("interactive relative time retains exact local/UTC information and keyboard tooltip behavior", async () => {
+  const user = userEvent.setup();
+  render(
+    <Tooltip.Provider delay={0}>
+      <Timestamp
+        value="2026-11-30T18:00:00Z"
+        now="2026-11-30T18:08:00Z"
+        format="relative"
+        locale="en-US"
+      />
+    </Tooltip.Provider>,
+  );
+  const time = screen.getByText("8 minutes ago");
+  await user.tab();
+  expect(time).toHaveFocus();
+  expect(await screen.findByText("UTC")).toBeVisible();
+  expect(time).toHaveAttribute(
+    "aria-label",
+    expect.stringContaining("8 minutes ago;"),
+  );
+});
+
 test("defaults to browser-local time and locale while retaining the original ISO instant", () => {
   render(<Timestamp value="2026-11-12T18:42:08Z" />);
   expect(screen.getByText(/2026/)).toHaveAttribute(

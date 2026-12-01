@@ -1,10 +1,11 @@
-import React, { useCallback, useId, useReducer, useRef } from "react";
+import React, { useCallback, useId, useReducer, useRef, useState } from "react";
 import { RegisteredTab } from "../../components/WorkbenchTabs/RegisteredTab";
 import {
   Button,
   IconButton,
   Menu,
   Sidebar,
+  TabHome,
   ThemeToggle,
   Timestamp,
   TraceStatus,
@@ -28,6 +29,7 @@ export function HomePage({
   workspaceName = "Workspace",
   agents = [],
   traces = [],
+  sessions = [],
   actions,
   theme,
   onThemeChange,
@@ -46,10 +48,34 @@ export function HomePage({
     ),
   );
   const { agentId, spaces } = workspace;
-  const space = spaces.find((item) => item.agentId === agentId);
   const tabRefs = useRef(new Map());
   const nextId = useRef(0);
   const focusRequested = useRef(false);
+  const sessionRequest = useRef();
+  const [sessionCatalog, setSessionCatalog] = useState();
+  const catalogLifetime = useCallback((node) => {
+    if (node) return () => sessionRequest.current?.abort();
+  }, []);
+  async function refreshSessions() {
+    if (!explorerProps.dataSource?.sessions) return;
+    sessionRequest.current?.abort();
+    const controller = new AbortController();
+    sessionRequest.current = controller;
+    setSessionCatalog((previous) => ({
+      items: previous?.items ?? [],
+      loading: true,
+    }));
+    try {
+      const result = await explorerProps.dataSource.sessions({
+        signal: controller.signal,
+      });
+      if (!controller.signal.aborted)
+        setSessionCatalog({ items: result.sessions });
+    } catch (error) {
+      if (!controller.signal.aborted)
+        setSessionCatalog({ items: [], error: error.message });
+    }
+  }
   const refKey = (source, tab) => JSON.stringify([source, tab]);
   const registerTab = useCallback(
     (key, node) => {
@@ -75,10 +101,22 @@ export function HomePage({
   function openTab(kind) {
     focusRequested.current = true;
     dispatch({ type: "open", kind, id: `tab-${++nextId.current}` });
+    if (kind === "home") void refreshSessions();
   }
   function closeTab(id) {
     focusRequested.current = true;
     dispatch({ type: "close", id });
+  }
+  function chooseView(agentId, id, kind, destination) {
+    focusRequested.current = true;
+    dispatch({
+      type: "choose-view",
+      agentId,
+      id,
+      kind,
+      chatAgentId: destination?.agentId,
+      sessionId: destination?.sessionId,
+    });
   }
   function openTrace(trace, location, record) {
     focusRequested.current = true;
@@ -93,6 +131,7 @@ export function HomePage({
   }
   return (
     <WorkbenchLayout
+      ref={catalogLifetime}
       className="even-home"
       navigation={
         navigation === "sidebar" && (
@@ -261,12 +300,7 @@ export function HomePage({
                 </RegisteredTab>
               ))}
             </WorkbenchTabs.List>
-            <WorkbenchTabs.New
-              onCreate={openTab}
-              finalFocus={() =>
-                tabRefs.current.get(refKey(agentId, space.activeTabId))
-              }
-            />
+            <WorkbenchTabs.New onClick={() => openTab("home")} />
           </WorkbenchTabs.Bar>
           {item.tabs.map((tab) =>
             tab.kind === "traces" ? (
@@ -290,6 +324,18 @@ export function HomePage({
                 tab={tab}
                 dataSource={explorerProps.dataSource}
               />
+            ) : tab.kind === "home" ? (
+              <WorkbenchTabs.Panel key={tab.id} value={tab.id}>
+                <TabHome
+                  agents={agents}
+                  sessions={sessionCatalog?.items ?? sessions}
+                  sessionsLoading={sessionCatalog?.loading}
+                  sessionsError={sessionCatalog?.error}
+                  onChoose={(kind, destination) =>
+                    chooseView(item.agentId, tab.id, kind, destination)
+                  }
+                />
+              </WorkbenchTabs.Panel>
             ) : (
               <WorkbenchTabs.Panel key={tab.id} value={tab.id}>
                 <>
@@ -300,7 +346,8 @@ export function HomePage({
                     onValidateAttachments={
                       explorerProps.dataSource?.preflightAttachments
                     }
-                    initialAgentId={item.agentId}
+                    initialAgentId={tab.chatAgentId ?? item.agentId}
+                    sessionId={tab.sessionId}
                     baseUrlForAgent={
                       explorerProps.dataSource?.playgroundBaseUrl
                     }

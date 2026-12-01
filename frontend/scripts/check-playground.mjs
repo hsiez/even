@@ -83,8 +83,27 @@ export default defineSandbox(() => environment.open());
   await page.getByRole("heading", { name: "Traces", exact: true }).waitFor();
   let chatNumber = 0;
   async function newChat() {
+    const before = requests.filter(
+      (request) =>
+        request.method === "POST" && request.url.endsWith("/eve/v1/session"),
+    ).length;
     await page.getByRole("button", { name: "New tab", exact: true }).click();
-    await page.getByRole("menuitem", { name: "New chat playground" }).click();
+    await page
+      .getByRole("button", {
+        name: "Open traces dashboard",
+        exact: true,
+      })
+      .waitFor();
+    assert.equal(await page.getByRole("menu").count(), 0);
+    assert.equal(
+      requests.filter(
+        (request) =>
+          request.method === "POST" && request.url.endsWith("/eve/v1/session"),
+      ).length,
+      before,
+      "Opening Home creates no Eve session",
+    );
+    await page.getByRole("button", { name: "New Chat", exact: false }).click();
     const panel = page.getByRole("tabpanel", {
       name: `Playground ${++chatNumber}`,
       exact: true,
@@ -445,6 +464,90 @@ export default defineSandbox(() => environment.open());
     .nth(repliesBeforeRetry)
     .waitFor();
   await rejection.waitFor({ state: "hidden" });
+  const saved = await page.evaluate(async () => {
+    const response = await fetch("/api/v1/sessions");
+    if (!response.ok) throw new Error("Session listing failed.");
+    return response.json();
+  });
+  assert.equal(saved.sessions.length, 2);
+  await page.reload();
+  await page.getByRole("button", { name: "New tab", exact: true }).click();
+  const resume = page
+    .getByRole("region", { name: "Recent sessions" })
+    .getByRole("button")
+    .and(page.locator(`[data-session-id="${saved.sessions[1].id}"]`));
+  await resume.waitFor();
+  assert.ok(
+    (await resume.innerText()).includes("Fixture prompt two"),
+    "The selected session is recognized by its recorded first message",
+  );
+  assert.equal(
+    await resume.locator("time[datetime]").count(),
+    1,
+    "Session activity comes from a recorded timestamp",
+  );
+  const beforeRefresh = requests.length;
+  await page.getByRole("button", { name: "New tab", exact: true }).click();
+  const launcherId = await page
+    .getByRole("tab", { name: "+ New Tab", selected: true, exact: true })
+    .getAttribute("aria-controls");
+  const currentLauncher = page.locator(`[id="${launcherId}"]`);
+  await currentLauncher
+    .getByText("Loading sessions…", { exact: true })
+    .waitFor({ state: "hidden" });
+  const metadataReads = requests
+    .slice(beforeRefresh)
+    .filter(
+      (request) =>
+        request.method === "GET" &&
+        new URL(request.url).pathname.endsWith("/stream"),
+    );
+  assert.equal(metadataReads.length, 2);
+  assert.ok(
+    metadataReads.every(
+      (request) =>
+        Number(new URL(request.url).searchParams.get("startIndex")) > 0,
+    ),
+    "Session-list refresh continues from Eve's cached durable position",
+  );
+  await currentLauncher
+    .getByRole("button")
+    .and(page.locator(`[data-session-id="${saved.sessions[1].id}"]`))
+    .click();
+  const restored = page.getByRole("tabpanel", {
+    name: "Playground 1",
+    exact: true,
+  });
+  await restored.getByText("Fixture prompt two", { exact: true }).waitFor();
+  await restored.getByText("Even fixture reply", { exact: true }).waitFor();
+  assert.equal(
+    await restored.getByRole("combobox", { name: "Agent" }).isDisabled(),
+    true,
+  );
+  assert.equal(
+    await restored.getByText("Fixture prompt one", { exact: true }).count(),
+    0,
+  );
+  assert.equal(
+    creationRequests().length,
+    2,
+    "Resume replays the selected session after a browser reload without a new session",
+  );
+  await restored
+    .getByRole("textbox", { name: "Message", exact: true })
+    .fill("Continue the restored session");
+  await restored
+    .getByRole("button", { name: "Send message", exact: true })
+    .click();
+  await restored
+    .getByRole("article", { name: "assistant message" })
+    .nth(1)
+    .waitFor();
+  assert.equal(
+    creationRequests().length,
+    2,
+    "Continuing a restored session uses its existing Eve handle",
+  );
   assert.deepEqual(errors, []);
   console.log(
     "Real Eve hook, native streaming proxy, local attachments above 64 KiB, preflight of authored size/type and native part limits before reading files, rejection/retry, streamed messages, independent tabs, retained drafts and accessibility passed.",

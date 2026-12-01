@@ -1,3 +1,5 @@
+import { createSessionCatalog } from "./sessionCatalog";
+
 export class ApiError extends Error {
   constructor(status, message) {
     super(message);
@@ -21,7 +23,18 @@ export function takeLaunchToken(browser = window) {
   return token;
 }
 
-export function createApiClient({ fetch: transport = globalThis.fetch } = {}) {
+async function nativeSessionReader({ agentId, id, streamIndex }) {
+  const { Client } = await import("eve/client");
+  return new Client({
+    baseUrl: `/api/v1/agents/${encodeURIComponent(agentId)}`,
+  }).sessions.attach(id, { streamIndex });
+}
+
+export function createApiClient({
+  fetch: transport = globalThis.fetch,
+  sessionReader = nativeSessionReader,
+} = {}) {
+  const summarizeSessions = createSessionCatalog(sessionReader);
   async function request(path, { signal, method = "GET", headers, body } = {}) {
     const response = await transport(`/api/v1${path}`, {
       method,
@@ -53,6 +66,13 @@ export function createApiClient({ fetch: transport = globalThis.fetch } = {}) {
         headers: { authorization: `Bearer ${token}` },
       }),
     inventory: (options) => request("/agents", options),
+    async sessions(options) {
+      const result = await request("/sessions", options);
+      return {
+        ...result,
+        sessions: await summarizeSessions(result.sessions, options),
+      };
+    },
     search({ query, agentId, cursor, signal }) {
       const params = new URLSearchParams({
         q: query,

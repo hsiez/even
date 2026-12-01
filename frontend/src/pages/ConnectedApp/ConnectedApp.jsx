@@ -88,7 +88,10 @@ export function ConnectedApp({
       }
       agents={inventory.agents.map((agent) => ({
         ...agent,
-        name: agent.name ?? agent.id,
+        name:
+          agent.id === "root" && (!agent.name || agent.name === "root")
+            ? "Root agent"
+            : (agent.name ?? agent.id),
       }))}
       initialAgentId={
         navigation === "project-bar" ? "" : inventory.agents[0].id

@@ -52,3 +52,16 @@ export const ExplicitTimeZone = {
 export const Invalid = {
   render: () => <Timestamp value="invalid" />,
 };
+
+export const Relative = {
+  args: {
+    value: "2026-11-30T18:00:00Z",
+    now: "2026-11-30T18:08:00Z",
+    format: "relative",
+    locale: "en-US",
+  },
+};
+
+export const EmbeddedRelative = {
+  args: { ...Relative.args, interactive: false },
+};

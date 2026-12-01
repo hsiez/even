@@ -9,11 +9,12 @@ export function PlaygroundTab({
   baseUrlForAgent,
   onOpenTrace,
   onValidateAttachments,
+  sessionId,
 }) {
   const [agentId, setAgentId] = useState(
     initialAgentId || (agents.length === 1 ? agents[0].id : ""),
   );
-  const [started, setStarted] = useState(false);
+  const [started, setStarted] = useState(!!sessionId);
   if (!baseUrlForAgent)
     return (
       <section className="even-home-playground" aria-label="Playground preview">
@@ -37,6 +38,9 @@ export function PlaygroundTab({
           <ConnectedPlayground
             key={agentId}
             baseUrl={baseUrlForAgent(agentId)}
+            initialSession={
+              sessionId ? { sessionId, streamIndex: 0 } : undefined
+            }
             onStart={() => setStarted(true)}
             onValidateAttachments={
               onValidateAttachments
