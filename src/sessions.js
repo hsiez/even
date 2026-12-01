@@ -1,7 +1,7 @@
 import { createEveClient } from './eve-client.js';
 import { startRuntime } from './runtime.js';
 
-export function createSessions(adapter, { eveHeaders } = {}) {
+export function createSessions(adapter, { eveHeaders, runtimeFactory = startRuntime } = {}) {
   let closed = false;
   const connections = new Map();
   const sessions = new Map();
@@ -10,7 +10,7 @@ export function createSessions(adapter, { eveHeaders } = {}) {
     const agent = adapter.selectAgent(agentId);
     let entry = connections.get(agent.id);
     if (!entry) {
-      const runtime = startRuntime(agent.appRoot);
+      const runtime = runtimeFactory(agent.appRoot);
       entry = { runtime, agentId: agent.id, status: 'starting' };
       connections.set(agent.id, entry);
       entry.promise = (async () => {
@@ -62,6 +62,32 @@ export function createSessions(adapter, { eveHeaders } = {}) {
     async send(id, message) {
       const delivery = await get(id).send(message);
       return { sessionId: delivery.sessionId, deliveryId: delivery.deliveryId };
+    },
+    async preflightAttachments(agentId, metadata, options) {
+      const { agent } = await connection(agentId);
+      return connections.get(agent.id).runtime.preflightAttachments(metadata, options);
+    },
+    async forward(agentId, path, options) {
+      const agent = adapter.selectAgent(agentId);
+      const target = new URL(path, 'http://eve.local');
+      const match = /^\/eve\/v1\/session(?:\/([^/]+)(?:\/(stream|descendants\/stream|cancel|clear|compact|end))?)?$/.exec(target.pathname);
+      const creating = options.method === 'POST' && match?.[1] === undefined && match?.[0] === '/eve/v1/session';
+      if (!match || (!creating && !(match[1] && (
+        (options.method === 'GET' && ['stream', 'descendants/stream'].includes(match[2])) ||
+        (options.method === 'POST' && [undefined, 'cancel', 'clear', 'compact', 'end'].includes(match[2]))
+      )))) throw Object.assign(new Error('Unsupported Eve playground route.'), { status: 404 });
+      if (!creating) {
+        const entry = sessions.get(decodeURIComponent(match[1]));
+        if (!entry || entry.agentId !== agent.id) throw Object.assign(new Error('Session not found in this Even launch.'), { status: 404 });
+      }
+      const { client } = await connection(agent.id);
+      const response = await client.fetch(path, options);
+      if (creating && response.ok) {
+        const receipt = await response.clone().json();
+        if (typeof receipt.sessionId !== 'string' || !receipt.sessionId) throw new Error('Eve returned an invalid session receipt.');
+        sessions.set(receipt.sessionId, { session: client.sessions.attach(receipt.sessionId), agentId: agent.id });
+      }
+      return response;
     },
     get,
     async close() {

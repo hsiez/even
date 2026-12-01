@@ -22,13 +22,14 @@ export function takeLaunchToken(browser = window) {
 }
 
 export function createApiClient({ fetch: transport = globalThis.fetch } = {}) {
-  async function request(path, { signal, method = "GET", headers } = {}) {
+  async function request(path, { signal, method = "GET", headers, body } = {}) {
     const response = await transport(`/api/v1${path}`, {
       method,
       headers,
       credentials: "same-origin",
       redirect: "error",
       signal,
+      ...(body !== undefined ? { body } : {}),
     });
     const data = await response.json();
     if (!response.ok) {
@@ -37,6 +38,15 @@ export function createApiClient({ fetch: transport = globalThis.fetch } = {}) {
     return data;
   }
   return {
+    playgroundBaseUrl: (agentId) =>
+      `/api/v1/agents/${encodeURIComponent(agentId)}`,
+    preflightAttachments: (agentId, metadata, { signal } = {}) =>
+      request(`/agents/${encodeURIComponent(agentId)}/attachments/preflight`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(metadata),
+        signal,
+      }),
     connect: (token) =>
       request("/browser-session", {
         method: "POST",

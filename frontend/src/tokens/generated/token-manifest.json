@@ -1024,6 +1024,13 @@
           "description": "Repeat-action recognition interval. Visual transitions this long are reserved for deliberately designed large surfaces.",
           "type": "duration"
         },
+        "options.duration.2000": {
+          "value": "2s",
+          "name": "even-duration-2000",
+          "reference": null,
+          "description": "Slow continuous state indication while work is active; not a one-shot transition.",
+          "type": "duration"
+        },
         "options.easing.ease": {
           "value": "cubic-bezier(0.25, 0.1, 0.25, 1)",
           "name": "even-easing-ease",
@@ -1612,6 +1619,13 @@
           "description": "Short visible settling when repeated pointer actions remove collection items. Continue from the current pose without replaying an anticipation hold or queuing movement.",
           "type": "duration"
         },
+        "decision.motion.duration.activity": {
+          "value": "2s",
+          "name": "even-motion-duration-activity",
+          "reference": "options.duration.2000",
+          "description": "A gentle repeating emphasis for active work; stops immediately on settlement and stays static under reduced motion.",
+          "type": "duration"
+        },
         "decision.motion.easing.feedback": {
           "value": "cubic-bezier(0.25, 0.1, 0.25, 1)",
           "name": "even-motion-easing-feedback",
@@ -1689,6 +1703,13 @@
           "description": "A restrained ease-out makes the short removal path readable while keeping repeated actions responsive.",
           "type": "cubicBezier"
         },
+        "decision.motion.easing.activity": {
+          "value": "cubic-bezier(0.25, 0.1, 0.25, 1)",
+          "name": "even-motion-easing-activity",
+          "reference": "options.easing.ease",
+          "description": "Gentle opacity variation for continuous active-work emphasis.",
+          "type": "cubicBezier"
+        },
         "decision.shadow.floating": {
           "value": "0rem 0.25rem 1rem 0rem oklch(0% 0 0 / 0.16)",
           "name": "even-shadow-floating",
@@ -1729,6 +1750,13 @@
           "name": "even-size-icon-large",
           "reference": "options.dimension.24",
           "description": "Icon dimensions.",
+          "type": "dimension"
+        },
+        "decision.size.control.small": {
+          "value": "1.5rem",
+          "name": "even-size-control-small",
+          "reference": "options.dimension.24",
+          "description": "Minimum size for small icon controls in dense layouts; preserve sufficient space between targets.",
           "type": "dimension"
         },
         "decision.size.control.compact": {
@@ -1798,7 +1826,7 @@
           "value": "9999px",
           "name": "even-size-radius-pill",
           "reference": "options.radius.full",
-          "description": "Fully rounded ends for capsule-shaped labels and pills, independent of control and floating-panel corners.",
+          "description": "Fully rounded ends for capsule-shaped labels, pills and circular controls, independent of control and floating-panel corners.",
           "type": "dimension"
         },
         "decision.size.radius.control": {
@@ -1848,6 +1876,13 @@
           "name": "even-size-focus-outline",
           "reference": "options.stroke.strong",
           "description": "Visible focus outline width, including the inset system-color fallback when shadows are suppressed. Use its negative for an inward outline offset.",
+          "type": "dimension"
+        },
+        "decision.size.glow.soft": {
+          "value": "0.5rem",
+          "name": "even-size-glow-soft",
+          "reference": "options.dimension.8",
+          "description": "Soft decorative text glow around an active status label; the base text remains opaque.",
           "type": "dimension"
         },
         "decision.space.gap.tight": {
@@ -2944,6 +2979,13 @@
           "description": "Repeat-action recognition interval. Visual transitions this long are reserved for deliberately designed large surfaces.",
           "type": "duration"
         },
+        "options.duration.2000": {
+          "value": "2s",
+          "name": "even-duration-2000",
+          "reference": null,
+          "description": "Slow continuous state indication while work is active; not a one-shot transition.",
+          "type": "duration"
+        },
         "options.easing.ease": {
           "value": "cubic-bezier(0.25, 0.1, 0.25, 1)",
           "name": "even-easing-ease",
@@ -3532,6 +3574,13 @@
           "description": "Short visible settling when repeated pointer actions remove collection items. Continue from the current pose without replaying an anticipation hold or queuing movement.",
           "type": "duration"
         },
+        "decision.motion.duration.activity": {
+          "value": "2s",
+          "name": "even-motion-duration-activity",
+          "reference": "options.duration.2000",
+          "description": "A gentle repeating emphasis for active work; stops immediately on settlement and stays static under reduced motion.",
+          "type": "duration"
+        },
         "decision.motion.easing.feedback": {
           "value": "cubic-bezier(0.25, 0.1, 0.25, 1)",
           "name": "even-motion-easing-feedback",
@@ -3609,6 +3658,13 @@
           "description": "A restrained ease-out makes the short removal path readable while keeping repeated actions responsive.",
           "type": "cubicBezier"
         },
+        "decision.motion.easing.activity": {
+          "value": "cubic-bezier(0.25, 0.1, 0.25, 1)",
+          "name": "even-motion-easing-activity",
+          "reference": "options.easing.ease",
+          "description": "Gentle opacity variation for continuous active-work emphasis.",
+          "type": "cubicBezier"
+        },
         "decision.shadow.floating": {
           "value": "0rem 0.25rem 1rem 0rem oklch(0% 0 0 / 0.16)",
           "name": "even-shadow-floating",
@@ -3649,6 +3705,13 @@
           "name": "even-size-icon-large",
           "reference": "options.dimension.24",
           "description": "Icon dimensions.",
+          "type": "dimension"
+        },
+        "decision.size.control.small": {
+          "value": "1.5rem",
+          "name": "even-size-control-small",
+          "reference": "options.dimension.24",
+          "description": "Minimum size for small icon controls in dense layouts; preserve sufficient space between targets.",
           "type": "dimension"
         },
         "decision.size.control.compact": {
@@ -3718,7 +3781,7 @@
           "value": "9999px",
           "name": "even-size-radius-pill",
           "reference": "options.radius.full",
-          "description": "Fully rounded ends for capsule-shaped labels and pills, independent of control and floating-panel corners.",
+          "description": "Fully rounded ends for capsule-shaped labels, pills and circular controls, independent of control and floating-panel corners.",
           "type": "dimension"
         },
         "decision.size.radius.control": {
@@ -3768,6 +3831,13 @@
           "name": "even-size-focus-outline",
           "reference": "options.stroke.strong",
           "description": "Visible focus outline width, including the inset system-color fallback when shadows are suppressed. Use its negative for an inward outline offset.",
+          "type": "dimension"
+        },
+        "decision.size.glow.soft": {
+          "value": "0.5rem",
+          "name": "even-size-glow-soft",
+          "reference": "options.dimension.8",
+          "description": "Soft decorative text glow around an active status label; the base text remains opaque.",
           "type": "dimension"
         },
         "decision.space.gap.tight": {
@@ -4866,6 +4936,13 @@
           "description": "Repeat-action recognition interval. Visual transitions this long are reserved for deliberately designed large surfaces.",
           "type": "duration"
         },
+        "options.duration.2000": {
+          "value": "2s",
+          "name": "even-duration-2000",
+          "reference": null,
+          "description": "Slow continuous state indication while work is active; not a one-shot transition.",
+          "type": "duration"
+        },
         "options.easing.ease": {
           "value": "cubic-bezier(0.25, 0.1, 0.25, 1)",
           "name": "even-easing-ease",
@@ -5454,6 +5531,13 @@
           "description": "Short visible settling when repeated pointer actions remove collection items. Continue from the current pose without replaying an anticipation hold or queuing movement.",
           "type": "duration"
         },
+        "decision.motion.duration.activity": {
+          "value": "2s",
+          "name": "even-motion-duration-activity",
+          "reference": "options.duration.2000",
+          "description": "A gentle repeating emphasis for active work; stops immediately on settlement and stays static under reduced motion.",
+          "type": "duration"
+        },
         "decision.motion.easing.feedback": {
           "value": "cubic-bezier(0.25, 0.1, 0.25, 1)",
           "name": "even-motion-easing-feedback",
@@ -5531,6 +5615,13 @@
           "description": "A restrained ease-out makes the short removal path readable while keeping repeated actions responsive.",
           "type": "cubicBezier"
         },
+        "decision.motion.easing.activity": {
+          "value": "cubic-bezier(0.25, 0.1, 0.25, 1)",
+          "name": "even-motion-easing-activity",
+          "reference": "options.easing.ease",
+          "description": "Gentle opacity variation for continuous active-work emphasis.",
+          "type": "cubicBezier"
+        },
         "decision.shadow.floating": {
           "value": "0rem 0.25rem 1rem 0rem oklch(0% 0 0 / 0.16)",
           "name": "even-shadow-floating",
@@ -5571,6 +5662,13 @@
           "name": "even-size-icon-large",
           "reference": "options.dimension.24",
           "description": "Icon dimensions.",
+          "type": "dimension"
+        },
+        "decision.size.control.small": {
+          "value": "1.5rem",
+          "name": "even-size-control-small",
+          "reference": "options.dimension.24",
+          "description": "Minimum size for small icon controls in dense layouts; preserve sufficient space between targets.",
           "type": "dimension"
         },
         "decision.size.control.compact": {
@@ -5640,7 +5738,7 @@
           "value": "9999px",
           "name": "even-size-radius-pill",
           "reference": "options.radius.full",
-          "description": "Fully rounded ends for capsule-shaped labels and pills, independent of control and floating-panel corners.",
+          "description": "Fully rounded ends for capsule-shaped labels, pills and circular controls, independent of control and floating-panel corners.",
           "type": "dimension"
         },
         "decision.size.radius.control": {
@@ -5690,6 +5788,13 @@
           "name": "even-size-focus-outline",
           "reference": "options.stroke.strong",
           "description": "Visible focus outline width, including the inset system-color fallback when shadows are suppressed. Use its negative for an inward outline offset.",
+          "type": "dimension"
+        },
+        "decision.size.glow.soft": {
+          "value": "0.5rem",
+          "name": "even-size-glow-soft",
+          "reference": "options.dimension.8",
+          "description": "Soft decorative text glow around an active status label; the base text remains opaque.",
           "type": "dimension"
         },
         "decision.space.gap.tight": {
@@ -6786,6 +6891,13 @@
           "description": "Repeat-action recognition interval. Visual transitions this long are reserved for deliberately designed large surfaces.",
           "type": "duration"
         },
+        "options.duration.2000": {
+          "value": "2s",
+          "name": "even-duration-2000",
+          "reference": null,
+          "description": "Slow continuous state indication while work is active; not a one-shot transition.",
+          "type": "duration"
+        },
         "options.easing.ease": {
           "value": "cubic-bezier(0.25, 0.1, 0.25, 1)",
           "name": "even-easing-ease",
@@ -7374,6 +7486,13 @@
           "description": "Short visible settling when repeated pointer actions remove collection items. Continue from the current pose without replaying an anticipation hold or queuing movement.",
           "type": "duration"
         },
+        "decision.motion.duration.activity": {
+          "value": "2s",
+          "name": "even-motion-duration-activity",
+          "reference": "options.duration.2000",
+          "description": "A gentle repeating emphasis for active work; stops immediately on settlement and stays static under reduced motion.",
+          "type": "duration"
+        },
         "decision.motion.easing.feedback": {
           "value": "cubic-bezier(0.25, 0.1, 0.25, 1)",
           "name": "even-motion-easing-feedback",
@@ -7451,6 +7570,13 @@
           "description": "A restrained ease-out makes the short removal path readable while keeping repeated actions responsive.",
           "type": "cubicBezier"
         },
+        "decision.motion.easing.activity": {
+          "value": "cubic-bezier(0.25, 0.1, 0.25, 1)",
+          "name": "even-motion-easing-activity",
+          "reference": "options.easing.ease",
+          "description": "Gentle opacity variation for continuous active-work emphasis.",
+          "type": "cubicBezier"
+        },
         "decision.shadow.floating": {
           "value": "0rem 0.25rem 1rem 0rem oklch(0% 0 0 / 0.16)",
           "name": "even-shadow-floating",
@@ -7491,6 +7617,13 @@
           "name": "even-size-icon-large",
           "reference": "options.dimension.24",
           "description": "Icon dimensions.",
+          "type": "dimension"
+        },
+        "decision.size.control.small": {
+          "value": "1.5rem",
+          "name": "even-size-control-small",
+          "reference": "options.dimension.24",
+          "description": "Minimum size for small icon controls in dense layouts; preserve sufficient space between targets.",
           "type": "dimension"
         },
         "decision.size.control.compact": {
@@ -7560,7 +7693,7 @@
           "value": "9999px",
           "name": "even-size-radius-pill",
           "reference": "options.radius.full",
-          "description": "Fully rounded ends for capsule-shaped labels and pills, independent of control and floating-panel corners.",
+          "description": "Fully rounded ends for capsule-shaped labels, pills and circular controls, independent of control and floating-panel corners.",
           "type": "dimension"
         },
         "decision.size.radius.control": {
@@ -7610,6 +7743,13 @@
           "name": "even-size-focus-outline",
           "reference": "options.stroke.strong",
           "description": "Visible focus outline width, including the inset system-color fallback when shadows are suppressed. Use its negative for an inward outline offset.",
+          "type": "dimension"
+        },
+        "decision.size.glow.soft": {
+          "value": "0.5rem",
+          "name": "even-size-glow-soft",
+          "reference": "options.dimension.8",
+          "description": "Soft decorative text glow around an active status label; the base text remains opaque.",
           "type": "dimension"
         },
         "decision.space.gap.tight": {

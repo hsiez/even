@@ -14,6 +14,7 @@ import { checkTraceViewer } from "./check-trace-viewer.mjs";
 import { checkTracePage } from "./check-trace-page.mjs";
 import { checkTraceHierarchy } from "./check-trace-hierarchy.mjs";
 import { checkPaneResizing } from "./check-pane-resizing.mjs";
+import { checkChatActivity } from "./check-chat-activity.mjs";
 import {
   contrastPairs,
   scaleNames,
@@ -128,6 +129,7 @@ try {
     }
   }
   for (const theme of themes) await checkTraceHierarchy(page, base, theme, axe);
+  for (const theme of themes) await checkChatActivity(page, base, theme, axe);
   for (const theme of themes) await checkHomePage(page, base, theme, axe);
   for (const theme of themes) await checkTracePage(page, base, theme, axe);
   for (const theme of themes) await checkPaneResizing(page, base, theme, axe);
@@ -434,14 +436,20 @@ try {
       .getByRole("button", { name: "Resolve execution links", exact: true })
       .click();
     await page
-      .getByRole("button", { name: "Follow latest activity" })
+      .getByRole("link", { name: "View execution 3", exact: true })
       .waitFor();
     assert.equal(
       await log.evaluate((node) => node.scrollTop),
       0,
       "Late trace links preserve the reader's position",
     );
-    await page.getByRole("button", { name: "Follow latest activity" }).click();
+    assert.equal(
+      await page
+        .getByRole("button", { name: "Follow latest activity" })
+        .count(),
+      0,
+    );
+    await log.press("End");
     await page.waitForFunction(
       (node) => node.scrollHeight - node.scrollTop - node.clientHeight < 1,
       await log.elementHandle(),

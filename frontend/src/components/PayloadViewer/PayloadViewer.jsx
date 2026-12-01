@@ -1,9 +1,9 @@
 import "../components.css";
-import React from "react";
+import React, { memo, useMemo } from "react";
 import { CopyButton } from "../CopyButton/CopyButton";
 import { serializeValue } from "../AttributeList/AttributeList";
 import { JsonText } from "./JsonText";
-export function PayloadViewer({
+export const PayloadViewer = memo(function PayloadViewer({
   value,
   label = "Payload",
   highlightJson = false,
@@ -11,22 +11,23 @@ export function PayloadViewer({
   showCopyButton = true,
   contentRef,
 }) {
+  const { raw, text, json } = useMemo(() => {
+    const raw = serializeValue(value);
+    if (typeof value === "string") {
+      try {
+        return { raw, text: serializeValue(JSON.parse(value)), json: true };
+      } catch {
+        return { raw, text: raw, json: false };
+      }
+    }
+    return { raw, text: raw, json: true };
+  }, [value]);
   if (value === undefined)
     return (
       <section className="even-payload" aria-label={label}>
         <p>Not captured.</p>
       </section>
     );
-  let text = serializeValue(value);
-  let json = typeof value !== "string";
-  if (typeof value === "string") {
-    try {
-      text = serializeValue(JSON.parse(value));
-      json = true;
-    } catch {
-      json = false;
-    }
-  }
   return (
     <section className="even-payload" aria-label={label}>
       {toolbar && <div className="even-payload-toolbar">{toolbar}</div>}
@@ -42,9 +43,7 @@ export function PayloadViewer({
           {highlightJson && json ? <JsonText text={text} /> : text}
         </pre>
       )}
-      {showCopyButton && (
-        <CopyButton value={serializeValue(value)} label={`Copy ${label}`} />
-      )}
+      {showCopyButton && <CopyButton value={raw} label={`Copy ${label}`} />}
     </section>
   );
-}
+});

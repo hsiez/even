@@ -1,4 +1,7 @@
 export { AgentNavigation } from "./AgentNavigation/AgentNavigation";
+export { Activity } from "./Activity/Activity";
+export { InteractionRequest } from "./InteractionRequest/InteractionRequest";
+export { Reasoning } from "./Reasoning/Reasoning";
 export { AgentSelector } from "./AgentSelector/AgentSelector";
 export { AttributeList } from "./AttributeList/AttributeList";
 export { Button } from "./Button/Button";
@@ -12,6 +15,8 @@ export { IconButton } from "./IconButton/IconButton";
 export { InspectorPanel } from "./InspectorPanel/InspectorPanel";
 export { Menu } from "./Menu/Menu";
 export { MessageComposer } from "./MessageComposer/MessageComposer";
+export { Markdown } from "./Markdown/Markdown";
+export { Playground } from "./Playground/Playground";
 export { Notice } from "./Notice/Notice";
 export { PayloadViewer } from "./PayloadViewer/PayloadViewer";
 export { Popover } from "./Popover/Popover";

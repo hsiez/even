@@ -2,9 +2,11 @@ import lockfile from 'proper-lockfile';
 import { loadEve } from './eve-adapter.js';
 import { stat } from 'node:fs/promises';
 import { join } from 'node:path';
+import { preflightAttachments } from './attachment-policy.js';
 
 let server;
 let stopping;
+let adapter;
 const startup = start();
 
 function send(message) {
@@ -12,7 +14,7 @@ function send(message) {
 }
 
 async function start() {
-  const adapter = await loadEve(process.cwd());
+  adapter = await loadEve(process.cwd());
   const { resolveDiscoveryProject } = await adapter.internal('discover/project.js');
   const roots = await resolveDiscoveryProject(adapter.project);
   if (roots.appRoot !== adapter.project) {
@@ -83,6 +85,12 @@ function stop(code = 0) {
 
 process.on('message', message => {
   if (message?.type === 'close') stop();
+  else if (message?.type === 'attachments') {
+    startup.then(() => preflightAttachments(adapter, message.metadata)).then(
+      result => send({ type: 'attachments-result', id: message.id, result }),
+      error => send({ type: 'attachments-result', id: message.id, error: { message: error.message, status: error.status ?? 503 } }),
+    );
+  }
 });
 process.once('disconnect', () => stop());
 process.once('SIGTERM', () => stop());

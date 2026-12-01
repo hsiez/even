@@ -1,0 +1,332 @@
+import React, { memo, useRef, useState } from "react";
+import { Activity } from "../Activity/Activity";
+import { Button } from "../Button/Button";
+import { Conversation } from "../Conversation/Conversation";
+import { CopyButton } from "../CopyButton/CopyButton";
+import { InteractionRequest } from "../InteractionRequest/InteractionRequest";
+import { MessageComposer } from "../MessageComposer/MessageComposer";
+import { Markdown } from "../Markdown/Markdown";
+import { Notice } from "../Notice/Notice";
+import { PayloadViewer } from "../PayloadViewer/PayloadViewer";
+import { Reasoning } from "../Reasoning/Reasoning";
+import { AgentIcon, SkillIcon, ToolIcon, UnknownOperationIcon } from "../icons";
+import { classes } from "../presentation";
+import "../components.css";
+
+export function activityLabel(activity, status = "idle") {
+  switch (activity?.kind) {
+    case "thinking":
+      return "Thinking…";
+    case "calling":
+      return `Calling ${activity.names.join(", ")}…`;
+    case "waiting-on-interaction":
+      return "Waiting for your response";
+    case "waiting-on-tasks":
+      return "Waiting for background work";
+    case "compacting":
+      return "Compacting context…";
+    default:
+      return status === "resuming"
+        ? "Reconnecting…"
+        : status === "busy"
+          ? "Sending or working…"
+          : "Ready";
+  }
+}
+
+export function Playground({
+  messages = [],
+  turns = [],
+  activity,
+  status = "idle",
+  error,
+  canCancel = false,
+  disabled = false,
+  onSend,
+  onValidateAttachments,
+  onRespond,
+  onCancel,
+  onResume,
+  className,
+  ...props
+}) {
+  const [command, setCommand] = useState(null);
+  const [commandError, setCommandError] = useState("");
+  const pendingCommand = useRef(false);
+  const showActivity =
+    status === "resuming" || activity?.kind === "waiting-on-interaction";
+  const turnsById = new Map(turns.map((turn) => [turn.turnId, turn]));
+  async function run(name, action) {
+    if (pendingCommand.current) return;
+    pendingCommand.current = true;
+    setCommand(name);
+    setCommandError("");
+    try {
+      await action();
+    } catch (failure) {
+      setCommandError(
+        failure instanceof Error ? failure.message : "The command failed.",
+      );
+    } finally {
+      pendingCommand.current = false;
+      setCommand(null);
+    }
+  }
+  return (
+    <section
+      {...props}
+      className={classes("even-playground", className)}
+      aria-label={props["aria-label"] ?? "Chat playground"}
+    >
+      {!messages.length && (
+        <p className="even-playground-empty">Start a conversation.</p>
+      )}
+      <Conversation
+        appearance="chat"
+        headingLevel={2}
+        messages={messages}
+        renderMessage={(message) => (
+          <MessageParts
+            message={message}
+            turn={turnsById.get(message.metadata?.turnId)}
+            onRespond={
+              disabled || status === "resuming" ? undefined : onRespond
+            }
+          />
+        )}
+      />
+      <footer className="even-playground-footer">
+        <div
+          className={`even-playground-activity${showActivity ? "" : " even-visually-hidden"}`}
+        >
+          <span role="status" aria-live="polite">
+            {activityLabel(activity, status)}
+          </span>
+        </div>
+        {(error || commandError) && (
+          <Notice urgent>{error?.message ?? error ?? commandError}</Notice>
+        )}
+        {error && onResume && (
+          <Button
+            disabled={disabled || !!command}
+            pending={command === "resume"}
+            onClick={() => run("resume", onResume)}
+          >
+            Reconnect conversation
+          </Button>
+        )}
+        <MessageComposer
+          appearance="chat"
+          allowAttachments
+          onSend={onSend}
+          onValidateAttachments={onValidateAttachments}
+          turnActive={canCancel}
+          onCancel={onCancel ? () => run("cancel", onCancel) : undefined}
+          cancelPending={command === "cancel"}
+          disabled={disabled || !!command || status === "resuming"}
+        />
+      </footer>
+    </section>
+  );
+}
+
+function MessageParts({ message, turn, onRespond }) {
+  const parts = message.parts ?? [];
+  const background =
+    message.role === "assistant"
+      ? parts.filter(
+          (part) =>
+            part.type === "reasoning" ||
+            (part.type === "tool" && part.kind !== "control"),
+        )
+      : [];
+  return (
+    <div className="even-message-parts">
+      {background.length > 0 && (
+        <WorkSummary
+          turn={turn}
+          streaming={message.metadata?.status === "streaming"}
+        >
+          {background.map((part, index) =>
+            part.type === "reasoning" ? (
+              <Reasoning key={part.id ?? `reasoning-${index}`} part={part} />
+            ) : (
+              <CallActivity key={part.callId} {...part} />
+            ),
+          )}
+        </WorkSummary>
+      )}
+      {parts.map((part, index) => {
+        const key =
+          part.id ??
+          part.callId ??
+          part.interactionId ??
+          `${part.type}-${index}`;
+        switch (part.type) {
+          case "text":
+            return message.role === "assistant" ? (
+              <Markdown key={key}>{part.text}</Markdown>
+            ) : (
+              <p key={key}>{part.text}</p>
+            );
+          case "reasoning":
+            return null;
+          case "tool":
+            return part.interaction ? (
+              <InteractionRequest
+                key={key}
+                interaction={part.interaction}
+                onRespond={onRespond}
+              />
+            ) : null;
+          case "interaction":
+            return (
+              <InteractionRequest
+                key={key}
+                interaction={part}
+                onRespond={onRespond}
+              />
+            );
+          case "file":
+            return (
+              <p key={key}>Attachment: {part.filename ?? part.mediaType}</p>
+            );
+          default:
+            return (
+              <PayloadViewer
+                key={key}
+                label={`Unsupported message part: ${part.type}`}
+                value={part}
+              />
+            );
+        }
+      })}
+      {message.metadata?.status === "submitted" && (
+        <p className="even-message-note">Sending…</p>
+      )}
+      {message.metadata?.status === "failed" && (
+        <p className="even-message-note">
+          This message failed. Check the connection before sending again.
+        </p>
+      )}
+      {message.metadata?.result !== undefined && (
+        <PayloadViewer
+          label="Structured result"
+          value={message.metadata.result}
+        />
+      )}
+    </div>
+  );
+}
+
+function WorkSummary({ turn, streaming, children }) {
+  const [readerOpen, setReaderOpen] = useState();
+  const running = turn ? turn.status === "running" : streaming;
+  const duration = Date.parse(turn?.endedAt) - Date.parse(turn?.startedAt);
+  const seconds =
+    Number.isFinite(duration) && duration >= 0
+      ? new Intl.NumberFormat(undefined, {
+          maximumFractionDigits: duration < 10000 ? 1 : 0,
+        }).format(duration / 1000)
+      : undefined;
+  return (
+    <Activity.Item
+      className="even-work-summary"
+      open={readerOpen ?? !!running}
+      onOpenChange={(next, details) => {
+        if (!details.isCanceled) setReaderOpen(next);
+      }}
+    >
+      <Activity.Trigger>
+        <Activity.Line
+          status={turn?.outcome === "failed" ? "error" : undefined}
+        >
+          <Activity.Title>
+            {running
+              ? "Working…"
+              : seconds !== undefined
+                ? `Worked for ${seconds}s`
+                : "Work details"}
+          </Activity.Title>
+          {turn?.outcome === "failed" && (
+            <Activity.Description className="even-visually-hidden">
+              Failed
+            </Activity.Description>
+          )}
+          {turn?.outcome === "cancelled" && (
+            <Activity.Description>Cancelled</Activity.Description>
+          )}
+        </Activity.Line>
+      </Activity.Trigger>
+      <Activity.Panel>{children}</Activity.Panel>
+    </Activity.Item>
+  );
+}
+
+const callPresentation = {
+  streaming: { label: "Preparing", status: "running" },
+  requested: { label: "Requested", status: "pending" },
+  approval: { label: "Needs approval", status: "pending" },
+  running: { label: "Running", status: "running" },
+  blocked: { label: "Waiting", status: "pending" },
+  completed: {},
+  failed: { label: "Failed", status: "error" },
+  rejected: { label: "Rejected" },
+  cancelled: { label: "Cancelled" },
+};
+const callIcons = { tool: ToolIcon, agent: AgentIcon, skill: SkillIcon };
+
+const CallActivity = memo(function CallActivity(part) {
+  const presentation = callPresentation[part.state] ?? { label: part.state };
+  const Icon = callIcons[part.kind] ?? UnknownOperationIcon;
+  return (
+    <Activity.Item>
+      <Activity.Trigger>
+        <Activity.Line status={presentation.status}>
+          <Activity.Icon>
+            <Icon />
+          </Activity.Icon>
+          <Activity.Title>{part.label || part.name}</Activity.Title>
+          {presentation.label && (
+            <Activity.Description
+              className={
+                presentation.status === "error" ||
+                presentation.status === "running"
+                  ? "even-visually-hidden"
+                  : undefined
+              }
+            >
+              {presentation.label}
+            </Activity.Description>
+          )}
+        </Activity.Line>
+      </Activity.Trigger>
+      <Activity.Panel>
+        <PayloadViewer
+          label={`${part.name} input`}
+          value={part.inputText ?? part.input}
+        />
+        {part.output !== undefined &&
+          (part.kind === "agent" &&
+          typeof part.output === "string" &&
+          part.output !== "" ? (
+            <section
+              className="even-payload"
+              aria-label={`${part.name} output`}
+            >
+              <Markdown>{part.output}</Markdown>
+              <CopyButton
+                value={part.output}
+                label={`Copy ${part.name} output`}
+              />
+            </section>
+          ) : (
+            <PayloadViewer label={`${part.name} output`} value={part.output} />
+          ))}
+        {part.error && (
+          <PayloadViewer label={`${part.name} error`} value={part.error} />
+        )}
+      </Activity.Panel>
+    </Activity.Item>
+  );
+});

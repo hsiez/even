@@ -96,6 +96,21 @@
 .even-home-playground h2 {
   margin: 0;
 }
+.even-home-live-playground {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--even-surface-secondary);
+}
+.even-home-live-playground > .even-field {
+  padding: var(--even-space-inset-default);
+  background: var(--even-surface-secondary);
+}
+.even-home-live-playground > .even-playground {
+  flex: 1;
+}
 @media (max-width: 85rem) {
   .even-home-explorer {
     display: block;

@@ -6,8 +6,8 @@
   },
   "frontend/src/components/Conversation/Conversation.jsx#Conversation.useLayoutEffect": {
     "count": 1,
-    "system": "Rendered message log geometry and content",
-    "cleanup": "Disconnect MutationObserver and ResizeObserver."
+    "system": "Rendered message log geometry, content observation and disclosure reading-position coordination",
+    "cleanup": "Disconnect MutationObserver and ResizeObserver, release reading-position styles and clear the viewport controller."
   },
   "frontend/src/components/TracePath/TraceRail.jsx#TraceRail.useLayoutEffect": {
     "count": 1,

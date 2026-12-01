@@ -1,0 +1,28 @@
+# Changelog
+
+## Unreleased
+
+### Added
+
+- Live chat playgrounds powered by Eve's React hook, with independent per-tab sessions and drafts, cancellation, reconnecting, and native approval, question, and sign-in requests.
+- Local file attachments through Eve's native message parts. A metadata preflight checks the authored channel's upload policy and Eve's message-part limit before reading bytes; rejected files and drafts remain available for retry.
+- Safe Markdown rendering for agent replies, reasoning, and text outputs from delegated agents.
+- Shared Activity, Reasoning, InteractionRequest, Markdown, and Playground components with stories and behavior coverage.
+- A deterministic Storybook chat-flow simulator for reasoning, streaming arguments, parallel tools, skills, subagents, approvals, replies, failures, cancellation, and multiple conversation turns.
+
+### Changed
+
+- Chat uses left-aligned agent replies, right-aligned user bubbles, and a bottom composer with attachment, send, and interrupt controls.
+- Background work is grouped under a disclosure that stays open during a turn and collapses on settlement, respecting reader choices. Elapsed time comes from Eve's recorded turn timestamps.
+- Active reasoning and calls use a token-driven text glow, with static reduced-motion and forced-color treatments. Routine Thinking and Running labels are visually hidden.
+- Completed turns offer a blue **View trace →** action using their recorded, sampled trace context.
+- Disclosure panels make space below their triggers. Conversation auto-follow yields to disclosure interaction so opening and closing keep the trigger under the cursor.
+
+### Fixed
+
+- Unchanged historical Markdown and collapsed tool payloads no longer repeat expensive formatting during streamed updates.
+- The simulator preserves completed turns and disclosure choices across new prompts; Reset clears the conversation.
+- Attachment preparation validates metadata first, reads files sequentially, and abandons preparation when its composer closes.
+- The simulator fills the viewport without borrowing a panel-width token for height, and parent work disclosures no longer have a vertical border.
+
+The integration targets Eve 1.0.0-rc.6. Eve remains responsible for session state, event reduction, execution, encoding, and final upload validation. The workbench adds no agent tools or extensions. The reviewed effect count remains nine.

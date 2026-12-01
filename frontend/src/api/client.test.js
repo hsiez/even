@@ -76,3 +76,29 @@ test("preserves request errors without asking users for credentials", async () =
   });
   await expect(client.inventory()).rejects.toMatchObject({ status: 401 });
 });
+
+test("attachment preflight sends only metadata with the same scoped authentication and cancellation", async () => {
+  const transport = vi.fn(async () => ({
+    ok: true,
+    json: async () => ({ accepted: true }),
+  }));
+  const client = createApiClient({ fetch: transport });
+  const controller = new AbortController();
+  const metadata = {
+    files: [{ filename: "local.txt", mediaType: "text/plain", size: 16 }],
+    textParts: 1,
+  };
+  await client.preflightAttachments("support agent", metadata, {
+    signal: controller.signal,
+  });
+  expect(transport).toHaveBeenCalledWith(
+    "/api/v1/agents/support%20agent/attachments/preflight",
+    expect.objectContaining({
+      method: "POST",
+      body: JSON.stringify(metadata),
+      signal: controller.signal,
+      credentials: "same-origin",
+      redirect: "error",
+    }),
+  );
+});
