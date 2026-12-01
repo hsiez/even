@@ -21,7 +21,26 @@ const props = {
 
 async function newTab(user, name) {
   await user.click(screen.getByRole("button", { name: "New tab" }));
-  await user.click(await screen.findByRole("menuitem", { name }));
+  if (name.startsWith("New Chat ")) {
+    await user.click(
+      screen.getByRole("button", { name: "New Chat", exact: true }),
+    );
+    const picker = await screen.findByRole("dialog", {
+      name: "Choose an agent",
+    });
+    await user.click(
+      within(picker).getByRole("button", {
+        name: name.slice("New Chat ".length),
+        exact: true,
+      }),
+    );
+    return;
+  }
+  await user.click(
+    await screen.findByRole("button", {
+      name: new RegExp(`^${name}`),
+    }),
+  );
   await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
 }
 
@@ -59,7 +78,7 @@ test("compact project navigation shows all agents and keeps search local to each
   );
   await user.keyboard("{Escape}");
   expect(screen.getByRole("status")).toHaveTextContent("4 traces");
-  await newTab(user, "New trace explorer");
+  await newTab(user, "Open traces dashboard");
   expect(screen.getByRole("combobox", { name: "Search traces" })).toHaveValue(
     "",
   );
@@ -240,7 +259,7 @@ test("trace tabs stay in their agent space and do not consume explorer numbering
     screen.getByRole("tab", { name: tracePageTrace.label }),
   ).toHaveAttribute("aria-selected", "true");
   expect(screen.getByRole("region", { name: "Trace viewer" })).toBeVisible();
-  await newTab(user, "New trace explorer");
+  await newTab(user, "Open traces dashboard");
   expect(
     screen.getByRole("tab", { name: "Traces 2", exact: true }),
   ).toHaveAttribute("aria-selected", "true");
@@ -256,7 +275,7 @@ test("each tab contains its own title below the tab strip", async () => {
       screen.getByRole("tabpanel", { name: "Traces", exact: true }),
     ).getByRole("heading", { level: 1, name: "Traces" }),
   ).toBeVisible();
-  await newTab(user, "New trace explorer");
+  await newTab(user, "Open traces dashboard");
   expect(
     within(
       screen.getByRole("tabpanel", { name: "Traces 2", exact: true }),
@@ -265,7 +284,7 @@ test("each tab contains its own title below the tab strip", async () => {
   expect(
     screen.queryByRole("heading", { level: 1, name: "Traces", exact: true }),
   ).toBeNull();
-  await newTab(user, "New chat playground");
+  await newTab(user, "New Chat Support");
   expect(
     within(
       screen.getByRole("tabpanel", { name: "Playground 1", exact: true }),
@@ -297,7 +316,7 @@ test("agent spaces retain independent explorers and restore inspector state with
   });
   resize.focus();
   await user.keyboard("{Home}");
-  await newTab(user, "New trace explorer");
+  await newTab(user, "Open traces dashboard");
   const second = within(list).getByRole("tab", { name: "Traces 2" });
   await waitFor(() => expect(second).toHaveFocus());
   expect(screen.getByRole("combobox", { name: "Search traces" })).toHaveValue(
@@ -326,7 +345,7 @@ test("agent spaces retain independent explorers and restore inspector state with
   );
   expect(screen.queryByRole("tab", { name: "Traces 2" })).toBeNull();
   expect(screen.queryByRole("complementary")).toBeNull();
-  await newTab(user, "New chat playground");
+  await newTab(user, "New Chat Support");
   expect(
     screen.getByRole("region", { name: "Playground preview" }),
   ).toBeVisible();
@@ -345,14 +364,14 @@ test("tab closure picks the right then left neighbor, preserves inactive selecti
   render(
     <HomePage {...props} initialAgentId="support" allowAllAgents={false} />,
   );
-  await newTab(user, "New trace explorer");
-  await newTab(user, "New chat playground");
+  await newTab(user, "Open traces dashboard");
+  await newTab(user, "New Chat Support");
   await user.click(screen.getByRole("tab", { name: "Traces 2" }));
   await user.keyboard("{Delete}");
   const playground = screen.getByRole("tab", { name: "Playground 1" });
   expect(playground).toHaveAttribute("aria-selected", "true");
   expect(playground).toHaveFocus();
-  await newTab(user, "New trace explorer");
+  await newTab(user, "Open traces dashboard");
   await user.click(screen.getByRole("button", { name: "Close Playground 1" }));
   expect(screen.getByRole("tab", { name: "Traces 3" })).toHaveFocus();
   expect(screen.getByRole("tab", { name: "Traces 3" })).toHaveAttribute(
@@ -400,7 +419,7 @@ test("closing a pending explorer aborts its request; playground previews make no
     />,
   );
   await screen.findByRole("button", { name: previewTraces[0].label });
-  await newTab(user, "New trace explorer");
+  await newTab(user, "Open traces dashboard");
   await waitFor(() => expect(source.search).toHaveBeenCalledTimes(2));
   const pending = source.search.mock.calls[1][0];
   expect(pending.agentId).toBe("support");
@@ -411,7 +430,7 @@ test("closing a pending explorer aborts its request; playground previews make no
     screen.getByRole("button", { name: previewTraces[0].label }),
   ).toBeVisible();
   expect(source.search).toHaveBeenCalledTimes(2);
-  await newTab(user, "New chat playground");
+  await newTab(user, "New Chat Support");
   expect(source.search).toHaveBeenCalledTimes(2);
   expect(source.createSession).not.toHaveBeenCalled();
 });
@@ -768,4 +787,47 @@ test("live autocomplete uses summary tools and inventory agents while the query 
   await user.type(search, "agent:");
   expect(screen.getByRole("option", { name: /agent:Support/ })).toBeVisible();
   await user.keyboard("{Escape}");
+});
+
+test("plus immediately opens a closable Home and choosing a view replaces it without opening another tab", async () => {
+  const user = userEvent.setup(),
+    dataSource = {
+      search: vi.fn().mockResolvedValue({ results: [], nextCursor: null }),
+      reloads: vi.fn().mockResolvedValue({ reloads: [] }),
+    };
+  render(<HomePage {...props} dataSource={dataSource} />);
+  await waitFor(() => expect(dataSource.search).toHaveBeenCalled());
+  const requests = dataSource.search.mock.calls.length;
+  const plus = screen.getByRole("button", { name: "New tab" });
+  plus.focus();
+  await user.keyboard("{Enter}");
+  const home = screen.getByRole("tab", { name: "+ New Tab", exact: true });
+  expect(home).toHaveFocus();
+  expect(home).toHaveAttribute("aria-selected", "true");
+  expect(
+    screen.getByRole("tabpanel", { name: "+ New Tab", exact: true }),
+  ).toBeVisible();
+  expect(
+    screen.getByRole("button", { name: /^Open traces dashboard/ }),
+  ).toBeVisible();
+  expect(screen.queryByRole("menu")).toBeNull();
+  expect(dataSource.search).toHaveBeenCalledTimes(requests);
+  const id = home.id;
+  await user.click(
+    screen.getByRole("button", { name: /^Open traces dashboard/ }),
+  );
+  const traces = screen.getByRole("tab", { name: "Traces 2", exact: true });
+  expect(traces.id).toBe(id);
+  expect(traces).toHaveFocus();
+  expect(screen.getAllByRole("tab")).toHaveLength(2);
+  expect(
+    screen.queryByRole("tab", { name: "+ New Tab", exact: true }),
+  ).toBeNull();
+  await user.click(plus);
+  await user.click(
+    screen.getByRole("button", { name: "Close + New Tab", exact: true }),
+  );
+  expect(
+    screen.getByRole("tab", { name: "Traces 2", exact: true }),
+  ).toHaveAttribute("aria-selected", "true");
 });

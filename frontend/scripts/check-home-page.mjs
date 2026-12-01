@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
+import { checkNewTabFlow } from "./check-new-tab-flow.mjs";
 
 export async function checkHomePage(page, base, theme, axe) {
+  await checkNewTabFlow(page, base, theme, axe);
   await page.setViewportSize({ width: 1600, height: 1000 });
   await page.goto(
     `${base}/iframe.html?id=pages-homepage--staging&viewMode=story&globals=theme:${theme}`,
@@ -307,7 +309,23 @@ async function checkAgentSpaces(page, base, theme, axe) {
   const tabs = page.getByRole("tablist", { name: "Support workbench tabs" });
   const add = async (name) => {
     await page.getByRole("button", { name: "New tab" }).click();
-    await page.getByRole("menuitem", { name, exact: true }).click();
+    if (name.startsWith("New Chat ")) {
+      await page.getByRole("button", { name: "New Chat", exact: true }).click();
+      await page
+        .getByRole("dialog", { name: "Choose an agent" })
+        .getByRole("button", {
+          name: name.slice("New Chat ".length),
+          exact: true,
+        })
+        .click();
+      return;
+    }
+    await page
+      .getByRole("button", {
+        name,
+        exact: false,
+      })
+      .click();
     await page.getByRole("menu").waitFor({ state: "hidden" });
   };
   const search = page.getByRole("combobox", { name: "Search traces" });
@@ -337,7 +355,7 @@ async function checkAgentSpaces(page, base, theme, axe) {
   });
   const left = await tableScroll.evaluate((node) => node.scrollLeft);
   assert.ok(left > 0, "Fixture table can scroll horizontally");
-  await add("New trace explorer");
+  await add("Open traces dashboard");
   await page.waitForFunction(
     () => document.activeElement?.textContent === "Traces 2",
   );
@@ -349,7 +367,7 @@ async function checkAgentSpaces(page, base, theme, axe) {
   );
   await search.fill("has:error");
   await search.press("Escape");
-  await add("New chat playground");
+  await add("New Chat Support");
   assert.ok(await page.getByLabel("Message", { exact: true }).isDisabled());
   await page.getByRole("tab", { name: "Traces 2", exact: true }).click();
   await page.getByRole("button", { name: "Research", exact: true }).click();
@@ -398,7 +416,7 @@ async function checkAgentSpaces(page, base, theme, axe) {
   await page.screenshot({ path: `/tmp/even-workbench-tabs-${theme}.png` });
 
   await page.setViewportSize({ width: 390, height: 900 });
-  for (let n = 0; n < 8; n++) await add("New trace explorer");
+  for (let n = 0; n < 8; n++) await add("Open traces dashboard");
   assert.ok(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,

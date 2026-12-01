@@ -1,6 +1,7 @@
 import React, { useCallback, useRef, useState } from "react";
 import { Tabs } from "../Tabs/Tabs";
 import { Menu } from "../Menu/Menu";
+import { Button } from "../Button/Button";
 import { IconButton } from "../IconButton/IconButton";
 import { classes, styledPart } from "../presentation";
 import { TabMotion } from "./TabMotion";
@@ -214,6 +215,22 @@ function List({ children, className, ...props }) {
 
 function New({ onCreate, finalFocus, className, ...props }) {
   const created = useRef(false);
+  if (!onCreate)
+    return (
+      <Button
+        aria-label="New tab"
+        variant="ghost"
+        size="compact"
+        {...props}
+        className={classes("even-workbench-new", className)}
+      >
+        <AddIcon
+          className="even-workbench-add-icon"
+          aria-hidden="true"
+          focusable="false"
+        />
+      </Button>
+    );
   return (
     <Menu
       onOpenChange={(open) => {

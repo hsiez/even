@@ -64,9 +64,7 @@ test("sidebar theme selection replaces the header action and updates the documen
     await user.click(
       screen.getByRole("button", { name: "New tab", exact: true }),
     );
-    await user.click(
-      await screen.findByRole("menuitem", { name: "New chat playground" }),
-    );
+    await user.click(await screen.findByRole("button", { name: /^New Chat/ }));
     await user.click(
       screen.getByRole("radio", { name: "Light theme", exact: true }),
     );

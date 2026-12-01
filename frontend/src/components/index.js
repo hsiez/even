@@ -17,6 +17,7 @@ export { Menu } from "./Menu/Menu";
 export { MessageComposer } from "./MessageComposer/MessageComposer";
 export { Markdown } from "./Markdown/Markdown";
 export { Playground } from "./Playground/Playground";
+export { TabHome } from "./TabHome/TabHome";
 export { Notice } from "./Notice/Notice";
 export { PayloadViewer } from "./PayloadViewer/PayloadViewer";
 export { Popover } from "./Popover/Popover";

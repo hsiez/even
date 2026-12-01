@@ -8,6 +8,24 @@ import ConnectedPlayground from "./ConnectedPlayground";
 
 vi.mock("eve/react", () => ({ useEveAgent: vi.fn() }));
 
+test("existing sessions replay through Eve's own resume option rather than creating a conversation", () => {
+  useEveAgent.mockReturnValue(snapshot());
+  const initialSession = { sessionId: "existing", streamIndex: 0 };
+  render(
+    <ConnectedPlayground
+      baseUrl="/fixture/research"
+      initialSession={initialSession}
+      onStart={vi.fn()}
+    />,
+  );
+  expect(useEveAgent).toHaveBeenCalledWith({
+    baseUrl: "/fixture/research",
+    initialSession,
+    resume: true,
+  });
+  expect(screen.getByText("Project access is missing.")).toBeVisible();
+});
+
 const trace = {
   traceId: "a".repeat(32),
   spanId: "b".repeat(16),

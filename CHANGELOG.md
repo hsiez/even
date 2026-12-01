@@ -4,6 +4,9 @@
 
 ### Added
 
+- The plus button opens **+ New Tab** immediately. Its launcher offers two actions and recent sessions from the current server run; New Chat opens a searchable agent picker only when multiple workspace roots are available. Choices replace the launcher in the same tab; resuming replays and continues through Eve's native hook without creating a new session.
+- Session rows show their first user message, agent and relative last activity, with the newest first. Details come from finite native Eve reads with incremental positions; no generated title or extra model call is needed.
+
 - Live chat playgrounds powered by Eve's React hook, with independent per-tab sessions and drafts, cancellation, reconnecting, and native approval, question, and sign-in requests.
 - Local file attachments through Eve's native message parts. A metadata preflight checks the authored channel's upload policy and Eve's message-part limit before reading bytes; rejected files and drafts remain available for retry.
 - Safe Markdown rendering for agent replies, reasoning, and text outputs from delegated agents.

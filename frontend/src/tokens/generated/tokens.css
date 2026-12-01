@@ -300,6 +300,7 @@
   --even-dimension-4: 0.25rem; /** 4px equivalent at a 16px root; do not fix the user's root font size. */
   --even-dimension-8: 0.5rem; /** 8px equivalent at a 16px root; do not fix the user's root font size. */
   --even-dimension-12: 0.75rem; /** 12px equivalent at a 16px root; do not fix the user's root font size. */
+  --even-dimension-14: 0.875rem; /** 14px equivalent at a 16px root; supports compact icons paired with 14px interface labels. */
   --even-dimension-16: 1rem; /** 16px equivalent at a 16px root; do not fix the user's root font size. */
   --even-dimension-20: 1.25rem; /** 20px equivalent at a 16px root; do not fix the user's root font size. */
   --even-dimension-24: 1.5rem; /** 24px equivalent at a 16px root; do not fix the user's root font size. */
@@ -604,6 +605,9 @@
     --even-dimension-256
   ); /** Minimum width for dense category/title rows; a narrow hierarchy pane scrolls rather than hiding the entire object title. */
   --even-size-icon-small: var(--even-dimension-12); /** Icon dimensions. */
+  --even-size-icon-compact: var(
+    --even-dimension-14
+  ); /** Compact icons paired with 14px interface labels at a 1:1 nominal size ratio. */
   --even-size-icon-default: var(--even-dimension-16); /** Icon dimensions. */
   --even-size-icon-large: var(--even-dimension-24); /** Icon dimensions. */
   --even-size-control-small: var(
@@ -667,12 +671,18 @@
   --even-space-gap-related: var(--even-dimension-8);
   --even-space-gap-group: var(--even-dimension-16);
   --even-space-gap-section: var(--even-dimension-24);
+  --even-space-gap-major: var(
+    --even-dimension-48
+  ); /** Separation between major groups of content, such as primary actions and a recent-items list. */
   --even-space-inset-tight: var(
     --even-dimension-4
   ); /** Small internal padding; independent of gaps between elements. */
   --even-space-inset-compact: var(--even-dimension-8);
   --even-space-inset-default: var(--even-dimension-16);
   --even-space-inset-spacious: var(--even-dimension-24);
+  --even-space-inset-generous: var(
+    --even-dimension-48
+  ); /** Generous internal padding for broad content sections, including breathing room above primary launcher actions. */
   --even-font-data: var(
     --even-font-mono
   ); /** Font family for dense technical and tabular data. */
@@ -987,6 +997,7 @@
   --even-dimension-4: 0.25rem; /** 4px equivalent at a 16px root; do not fix the user's root font size. */
   --even-dimension-8: 0.5rem; /** 8px equivalent at a 16px root; do not fix the user's root font size. */
   --even-dimension-12: 0.75rem; /** 12px equivalent at a 16px root; do not fix the user's root font size. */
+  --even-dimension-14: 0.875rem; /** 14px equivalent at a 16px root; supports compact icons paired with 14px interface labels. */
   --even-dimension-16: 1rem; /** 16px equivalent at a 16px root; do not fix the user's root font size. */
   --even-dimension-20: 1.25rem; /** 20px equivalent at a 16px root; do not fix the user's root font size. */
   --even-dimension-24: 1.5rem; /** 24px equivalent at a 16px root; do not fix the user's root font size. */
@@ -1291,6 +1302,9 @@
     --even-dimension-256
   ); /** Minimum width for dense category/title rows; a narrow hierarchy pane scrolls rather than hiding the entire object title. */
   --even-size-icon-small: var(--even-dimension-12); /** Icon dimensions. */
+  --even-size-icon-compact: var(
+    --even-dimension-14
+  ); /** Compact icons paired with 14px interface labels at a 1:1 nominal size ratio. */
   --even-size-icon-default: var(--even-dimension-16); /** Icon dimensions. */
   --even-size-icon-large: var(--even-dimension-24); /** Icon dimensions. */
   --even-size-control-small: var(
@@ -1354,12 +1368,18 @@
   --even-space-gap-related: var(--even-dimension-8);
   --even-space-gap-group: var(--even-dimension-16);
   --even-space-gap-section: var(--even-dimension-24);
+  --even-space-gap-major: var(
+    --even-dimension-48
+  ); /** Separation between major groups of content, such as primary actions and a recent-items list. */
   --even-space-inset-tight: var(
     --even-dimension-4
   ); /** Small internal padding; independent of gaps between elements. */
   --even-space-inset-compact: var(--even-dimension-8);
   --even-space-inset-default: var(--even-dimension-16);
   --even-space-inset-spacious: var(--even-dimension-24);
+  --even-space-inset-generous: var(
+    --even-dimension-48
+  ); /** Generous internal padding for broad content sections, including breathing room above primary launcher actions. */
   --even-font-data: var(
     --even-font-mono
   ); /** Font family for dense technical and tabular data. */

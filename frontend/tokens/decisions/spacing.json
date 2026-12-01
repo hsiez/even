@@ -17,6 +17,11 @@
         "section": {
           "$type": "dimension",
           "$value": "{options.dimension.24}"
+        },
+        "major": {
+          "$type": "dimension",
+          "$value": "{options.dimension.48}",
+          "$description": "Separation between major groups of content, such as primary actions and a recent-items list."
         }
       },
       "inset": {
@@ -36,6 +41,11 @@
         "spacious": {
           "$type": "dimension",
           "$value": "{options.dimension.24}"
+        },
+        "generous": {
+          "$type": "dimension",
+          "$value": "{options.dimension.48}",
+          "$description": "Generous internal padding for broad content sections, including breathing room above primary launcher actions."
         }
       }
     }

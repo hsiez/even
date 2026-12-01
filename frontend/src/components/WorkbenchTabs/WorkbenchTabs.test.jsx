@@ -164,3 +164,18 @@ test.each(["browser", "base-ui"])(
     expect(close).toHaveBeenCalledTimes(1);
   },
 );
+
+test("a direct New action supports immediate creation without a menu", async () => {
+  const user = userEvent.setup(),
+    create = vi.fn(),
+    ref = React.createRef();
+  render(<WorkbenchTabs.New onClick={create} ref={ref} />);
+  const trigger = screen.getByRole("button", { name: "New tab" });
+  expect(ref.current).toBe(trigger);
+  expect(trigger).not.toHaveAttribute("aria-haspopup");
+  await user.click(trigger);
+  expect(create).toHaveBeenCalledOnce();
+  expect(screen.queryByRole("menu")).toBeNull();
+  await user.keyboard("{Enter}");
+  expect(create).toHaveBeenCalledTimes(2);
+});

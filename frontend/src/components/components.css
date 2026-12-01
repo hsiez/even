@@ -1771,6 +1771,148 @@
     border: var(--even-size-border-control) solid var(--even-border-default);
     border-radius: var(--even-size-radius-control);
   }
+  :where(.even-tab-home) {
+    flex: 1;
+    min-height: 0;
+    padding: var(--even-space-inset-generous) var(--even-space-inset-default)
+      var(--even-space-inset-spacious);
+    overflow: auto;
+    background: var(--even-surface-secondary);
+    color: var(--even-text-primary);
+    font-family: var(--even-font-ui);
+  }
+  :where(.even-tab-home-content) {
+    display: grid;
+    gap: var(--even-space-gap-major);
+    width: min(100%, var(--even-size-panel-wide));
+    margin-inline: auto;
+  }
+  :where(.even-tab-home-start) {
+    display: grid;
+    gap: var(--even-space-gap-related);
+  }
+  :where(.even-agent-picker) {
+    max-width: calc(100vw - var(--even-space-inset-default) * 2);
+  }
+  :where(.even-agent-picker-list) {
+    display: grid;
+    gap: var(--even-space-gap-tight);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    max-height: var(--even-size-panel-minimum);
+    overflow-y: auto;
+  }
+  :where(.even-agent-picker-list .even-button) {
+    width: 100%;
+    justify-content: start;
+  }
+  :where(.even-tab-home section) {
+    display: grid;
+    gap: var(--even-space-gap-related);
+  }
+  :where(.even-tab-home h3, .even-tab-home p) {
+    margin: 0;
+  }
+  :where(.even-tab-home h3) {
+    font-size: 1rem;
+    font-weight: 500;
+  }
+  :where(.even-tab-home p) {
+    color: var(--even-text-secondary);
+    font-size: 0.875rem;
+  }
+  :where(.even-tab-home-choices) {
+    display: grid;
+    grid-template-columns: repeat(
+      auto-fit,
+      minmax(min(100%, var(--even-size-navigation-item-minimum)), 1fr)
+    );
+    gap: var(--even-space-gap-group);
+  }
+  :where(.even-tab-home-choice) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: var(--even-size-icon-default) 1fr;
+    justify-items: start;
+    align-content: start;
+    align-items: start;
+    min-width: 0;
+    width: 100%;
+    padding: var(--even-space-inset-spacious);
+    text-align: start;
+  }
+  :where(.even-tab-home-choice > svg) {
+    width: var(--even-size-icon-default);
+    height: var(--even-size-icon-default);
+  }
+  :where(.even-tab-home-choice > span) {
+    display: grid;
+    gap: var(--even-space-gap-tight);
+    overflow-wrap: anywhere;
+  }
+  :where(.even-tab-home-choice strong) {
+    font-size: 1rem;
+    font-weight: 600;
+  }
+  :where(.even-tab-home-choice > span > span) {
+    font-size: 0.8125rem;
+    font-weight: 400;
+    color: var(--even-text-secondary);
+  }
+  :where(.even-tab-home-sessions) {
+    display: grid;
+    gap: var(--even-space-gap-tight);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  :where(.even-tab-home-session) {
+    display: grid;
+    grid-template-columns: var(--even-size-icon-default) minmax(0, 1fr);
+    column-gap: var(--even-space-gap-group);
+    row-gap: var(--even-space-gap-tight);
+    align-items: center;
+    width: 100%;
+    padding: var(--even-space-inset-compact);
+    text-align: start;
+  }
+  :where(.even-tab-home-session > svg) {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: center;
+    width: var(--even-size-icon-default);
+    height: var(--even-size-icon-default);
+  }
+  :where(
+    .even-tab-home[data-session-icon-size="compact"]
+      .even-tab-home-session
+      > svg
+  ) {
+    width: var(--even-size-icon-compact);
+    height: var(--even-size-icon-compact);
+  }
+  :where(.even-tab-home-session strong) {
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 0;
+    font-size: 0.875rem;
+    font-weight: 500;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  :where(.even-tab-home-session > span) {
+    grid-column: 2;
+    grid-row: 2;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    color: var(--even-text-secondary);
+    font-size: 0.8125rem;
+  }
+  :where(.even-tab-home [role="alert"]) {
+    color: var(--even-status-error-text);
+  }
   :where(.even-playground) {
     display: flex;
     flex-direction: column;

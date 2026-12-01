@@ -1,0 +1,71 @@
+import { test, expect } from "vitest";
+import { createWorkspace, workspaceReducer } from "./workspaceState";
+
+test("home selection retains tab identity, allocates labels on selection and rejects repeated conversion", () => {
+  let state = createWorkspace("support");
+  state = workspaceReducer(state, { type: "open", kind: "home", id: "home-1" });
+  state = workspaceReducer(state, { type: "open", kind: "home", id: "home-2" });
+  expect(state.spaces[0].tabs.map((tab) => tab.label)).toEqual([
+    "Traces",
+    "+ New Tab",
+    "+ New Tab",
+  ]);
+  state = workspaceReducer(state, {
+    type: "choose-view",
+    id: "home-2",
+    kind: "playground",
+    chatAgentId: "research",
+    sessionId: "saved-research",
+  });
+  state = workspaceReducer(state, {
+    type: "choose-view",
+    id: "home-1",
+    kind: "traces",
+  });
+  expect(state.spaces[0].tabs.map((tab) => [tab.id, tab.label])).toEqual([
+    ["traces", "Traces"],
+    ["home-1", "Traces 2"],
+    ["home-2", "Playground 1"],
+  ]);
+  expect(state.spaces[0].tabs[2]).toMatchObject({
+    chatAgentId: "research",
+    sessionId: "saved-research",
+  });
+  const before = state.spaces[0];
+  state = workspaceReducer(state, {
+    type: "choose-view",
+    id: "home-1",
+    kind: "playground",
+  });
+  expect(state.spaces[0]).toBe(before);
+});
+
+test("home tabs stay scoped to their agent space and pinned traces cannot be converted or closed", () => {
+  let state = createWorkspace("support");
+  state = workspaceReducer(state, {
+    type: "open",
+    kind: "home",
+    id: "support-home",
+  });
+  state = workspaceReducer(state, { type: "visit", agentId: "research" });
+  state = workspaceReducer(state, {
+    type: "choose-view",
+    agentId: "support",
+    id: "support-home",
+    kind: "traces",
+  });
+  expect(state.agentId).toBe("research");
+  expect(state.spaces[0].tabs[1].label).toBe("Traces 2");
+  expect(state.spaces[1].tabs).toHaveLength(1);
+  state = workspaceReducer(state, {
+    type: "choose-view",
+    id: "traces",
+    kind: "playground",
+  });
+  state = workspaceReducer(state, { type: "close", id: "traces" });
+  expect(state.spaces[1].tabs[0]).toMatchObject({
+    id: "traces",
+    pinned: true,
+    kind: "traces",
+  });
+});

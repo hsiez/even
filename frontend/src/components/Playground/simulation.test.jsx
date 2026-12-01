@@ -233,7 +233,7 @@ test("a second turn keeps earlier disclosure choices and reset clears the whole 
     screen.getByRole("combobox", { name: "Checkpoint", exact: true }),
   );
   await user.click(
-    screen.getByRole("option", { name: "Turn completes", exact: true }),
+    await screen.findByRole("option", { name: "Turn completes", exact: true }),
   );
   const history = screen.getByRole("button", {
     name: "Worked for 24s",

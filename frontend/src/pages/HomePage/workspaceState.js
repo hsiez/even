@@ -61,21 +61,54 @@ export function workspaceReducer(state, action) {
               ],
         };
       }
-      if (action.type === "open") {
+      if (action.type === "choose-view") {
+        if (
+          !["traces", "playground"].includes(action.kind) ||
+          !space.tabs.some((tab) => tab.id === action.id && tab.kind === "home")
+        )
+          return space;
         const isTrace = action.kind === "traces";
         return {
           ...space,
           activeTabId: action.id,
           nextTrace: space.nextTrace + Number(isTrace),
           nextPlayground: space.nextPlayground + Number(!isTrace),
+          tabs: space.tabs.map((tab) =>
+            tab.id === action.id
+              ? {
+                  ...tab,
+                  kind: action.kind,
+                  label: isTrace
+                    ? `Traces ${space.nextTrace}`
+                    : `Playground ${space.nextPlayground}`,
+                  chatAgentId: isTrace ? undefined : action.chatAgentId,
+                  sessionId: isTrace ? undefined : action.sessionId,
+                }
+              : tab,
+          ),
+        };
+      }
+      if (action.type === "open") {
+        if (!["home", "traces", "playground"].includes(action.kind))
+          return space;
+        const isTrace = action.kind === "traces";
+        const isChat = action.kind === "playground";
+        const isHome = action.kind === "home";
+        return {
+          ...space,
+          activeTabId: action.id,
+          nextTrace: space.nextTrace + Number(isTrace),
+          nextPlayground: space.nextPlayground + Number(isChat),
           tabs: [
             ...space.tabs,
             {
               id: action.id,
               kind: action.kind,
-              label: isTrace
-                ? `Traces ${space.nextTrace}`
-                : `Playground ${space.nextPlayground}`,
+              label: isHome
+                ? "+ New Tab"
+                : isTrace
+                  ? `Traces ${space.nextTrace}`
+                  : `Playground ${space.nextPlayground}`,
             },
           ],
         };

@@ -21,6 +21,11 @@
           "$value": "{options.dimension.12}",
           "$description": "Icon dimensions."
         },
+        "compact": {
+          "$type": "dimension",
+          "$value": "{options.dimension.14}",
+          "$description": "Compact icons paired with 14px interface labels at a 1:1 nominal size ratio."
+        },
         "default": {
           "$type": "dimension",
           "$value": "{options.dimension.16}",

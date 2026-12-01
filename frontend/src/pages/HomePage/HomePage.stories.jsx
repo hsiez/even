@@ -194,3 +194,36 @@ export const TraceDrawer = {
     );
   },
 };
+
+export const NewTabFlow = {
+  render: (args) => (
+    <HomePage
+      {...data}
+      {...args}
+      navigation="project-bar"
+      tracePresentation="tab"
+      sessions={[
+        {
+          id: "session-support-001",
+          agentId: "support",
+          title: "What do you need for Linear integration?",
+          lastActivityAt: "2026-11-30T18:00:00Z",
+        },
+        {
+          id: "session-research-002",
+          agentId: "research",
+          title: "Find references for the retry policy",
+          lastActivityAt: "2026-11-30T17:40:00Z",
+        },
+      ]}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    await userEvent.click(
+      within(canvasElement).getByRole("button", {
+        name: "New tab",
+        exact: true,
+      }),
+    );
+  },
+};

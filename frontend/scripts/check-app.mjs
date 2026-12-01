@@ -239,10 +239,15 @@ try {
 
   const addTab = async (name) => {
     await page.getByRole("button", { name: "New tab" }).click();
-    await page.getByRole("menuitem", { name, exact: true }).click();
+    await page
+      .getByRole("button", {
+        name,
+        exact: false,
+      })
+      .click();
     await page.getByRole("menu").waitFor({ state: "hidden" });
   };
-  await addTab("New trace explorer");
+  await addTab("Open traces dashboard");
   await page.getByRole("button", { name: "Load more traces" }).waitFor();
   assert.equal(await search.inputValue(), "");
   assert.equal(await inspector.count(), 0);
@@ -255,11 +260,13 @@ try {
       .getAttribute("data-span-id"),
     selectedSpan,
   );
-  await addTab("New chat playground");
-  assert.ok(await page.getByLabel("Message", { exact: true }).isDisabled());
+  await addTab("New Chat");
+  const message = page.getByLabel("Message", { exact: true });
+  assert.ok(await message.isEnabled());
+  await message.fill("Unsent fixture draft");
   assert.ok(
-    urls.every((url) => !url.includes("/api/v1/sessions")),
-    "A playground preview does not create or read sessions",
+    urls.every((url) => !url.includes("/eve/v1/session")),
+    "Opening New Tab and chat and editing a draft do not create or stream sessions",
   );
   await page
     .getByRole("button", { name: "Close Playground 1", exact: true })

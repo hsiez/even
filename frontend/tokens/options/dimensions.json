@@ -36,6 +36,10 @@
         },
         "$description": "12px equivalent at a 16px root; do not fix the user's root font size."
       },
+      "14": {
+        "$value": { "value": 0.875, "unit": "rem" },
+        "$description": "14px equivalent at a 16px root; supports compact icons paired with 14px interface labels."
+      },
       "16": {
         "$value": {
           "value": 1,

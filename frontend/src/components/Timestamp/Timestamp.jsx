@@ -1,5 +1,6 @@
 import React from "react";
 import { Tooltip } from "../Tooltip/Tooltip";
+import { relativeTime } from "./relativeTime";
 
 export function Timestamp({
   value,
@@ -7,6 +8,8 @@ export function Timestamp({
   locale,
   emphasis = "uniform",
   format = "full",
+  now = Date.now(),
+  interactive = true,
 }) {
   const date = value == null ? null : new Date(value);
   if (!date || !Number.isFinite(date.getTime()))
@@ -49,10 +52,17 @@ export function Timestamp({
         ? displayFormatter.formatToParts(date)
         : [];
   const display =
-    format === "compact"
+    (format === "relative" ? relativeTime(date, now, locale) : undefined) ??
+    (format === "compact"
       ? displayParts.map(({ value }) => value).join("")
-      : displayFormatter.format(date);
+      : displayFormatter.format(date));
   const label = timeZone ? zone : `Local (${zone})`;
+  if (!interactive)
+    return (
+      <time className="even-timestamp" dateTime={date.toISOString()}>
+        {display}
+      </time>
+    );
   return (
     <Tooltip>
       <Tooltip.Trigger
@@ -63,7 +73,7 @@ export function Timestamp({
             data-emphasis={emphasis}
             dateTime={date.toISOString()}
             tabIndex={0}
-            aria-label={`${label}: ${local}; UTC: ${utc}`}
+            aria-label={`${format === "relative" ? `${display}; ` : ""}${label}: ${local}; UTC: ${utc}`}
           />
         )}
       >

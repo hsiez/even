@@ -1,6 +1,7 @@
 export {
   ListTree as TraceIcon,
   MessageSquare as ChatIcon,
+  MessageSquarePlus as NewChatIcon,
   Search as SearchIcon,
   RefreshCw as RefreshIcon,
   SunMedium as LightThemeIcon,
