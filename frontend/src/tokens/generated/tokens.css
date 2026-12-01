@@ -338,6 +338,7 @@
   --even-duration-300: 0.3s; /** Dismissal of large-area surfaces, allowing the eye to follow their departure. */
   --even-duration-350: 0.35s; /** Large-area entrances and relocations; longer settling time avoids an abrupt spatial change. */
   --even-duration-500: 0.5s; /** Repeat-action recognition interval. Visual transitions this long are reserved for deliberately designed large surfaces. */
+  --even-duration-2000: 2s; /** Slow continuous state indication while work is active; not a one-shot transition. */
   --even-easing-ease: cubic-bezier(
     0.25,
     0.1,
@@ -557,6 +558,9 @@
   --even-motion-duration-reflow-rapid: var(
     --even-duration-100
   ); /** Short visible settling when repeated pointer actions remove collection items. Continue from the current pose without replaying an anticipation hold or queuing movement. */
+  --even-motion-duration-activity: var(
+    --even-duration-2000
+  ); /** A gentle repeating emphasis for active work; stops immediately on settlement and stays static under reduced motion. */
   --even-motion-easing-feedback: var(
     --even-easing-ease
   ); /** Small changes in color, background or opacity. */
@@ -590,6 +594,9 @@
   --even-motion-easing-reflow-rapid: var(
     --even-easing-out-quad
   ); /** A restrained ease-out makes the short removal path readable while keeping repeated actions responsive. */
+  --even-motion-easing-activity: var(
+    --even-easing-ease
+  ); /** Gentle opacity variation for continuous active-work emphasis. */
   --even-size-label-category: var(
     --even-dimension-64
   ); /** Width reserved for short category labels in dense object rows so neighboring titles align. */
@@ -599,6 +606,9 @@
   --even-size-icon-small: var(--even-dimension-12); /** Icon dimensions. */
   --even-size-icon-default: var(--even-dimension-16); /** Icon dimensions. */
   --even-size-icon-large: var(--even-dimension-24); /** Icon dimensions. */
+  --even-size-control-small: var(
+    --even-dimension-24
+  ); /** Minimum size for small icon controls in dense layouts; preserve sufficient space between targets. */
   --even-size-control-compact: var(
     --even-dimension-32
   ); /** Minimum height; allow content to grow. */
@@ -628,7 +638,7 @@
   ); /** Maximum width for items sharing a horizontal navigation strip. Share available width equally between this bound and the minimum; leave spare room outside the items. */
   --even-size-radius-pill: var(
     --even-radius-full
-  ); /** Fully rounded ends for capsule-shaped labels and pills, independent of control and floating-panel corners. */
+  ); /** Fully rounded ends for capsule-shaped labels, pills and circular controls, independent of control and floating-panel corners. */
   --even-size-radius-control: var(
     --even-dimension-4
   ); /** Corner radius for controls and small surfaces. */
@@ -650,6 +660,9 @@
   --even-size-focus-outline: var(
     --even-stroke-strong
   ); /** Visible focus outline width, including the inset system-color fallback when shadows are suppressed. Use its negative for an inward outline offset. */
+  --even-size-glow-soft: var(
+    --even-dimension-8
+  ); /** Soft decorative text glow around an active status label; the base text remains opaque. */
   --even-space-gap-tight: var(--even-dimension-4);
   --even-space-gap-related: var(--even-dimension-8);
   --even-space-gap-group: var(--even-dimension-16);
@@ -1012,6 +1025,7 @@
   --even-duration-300: 0.3s; /** Dismissal of large-area surfaces, allowing the eye to follow their departure. */
   --even-duration-350: 0.35s; /** Large-area entrances and relocations; longer settling time avoids an abrupt spatial change. */
   --even-duration-500: 0.5s; /** Repeat-action recognition interval. Visual transitions this long are reserved for deliberately designed large surfaces. */
+  --even-duration-2000: 2s; /** Slow continuous state indication while work is active; not a one-shot transition. */
   --even-easing-ease: cubic-bezier(
     0.25,
     0.1,
@@ -1231,6 +1245,9 @@
   --even-motion-duration-reflow-rapid: var(
     --even-duration-100
   ); /** Short visible settling when repeated pointer actions remove collection items. Continue from the current pose without replaying an anticipation hold or queuing movement. */
+  --even-motion-duration-activity: var(
+    --even-duration-2000
+  ); /** A gentle repeating emphasis for active work; stops immediately on settlement and stays static under reduced motion. */
   --even-motion-easing-feedback: var(
     --even-easing-ease
   ); /** Small changes in color, background or opacity. */
@@ -1264,6 +1281,9 @@
   --even-motion-easing-reflow-rapid: var(
     --even-easing-out-quad
   ); /** A restrained ease-out makes the short removal path readable while keeping repeated actions responsive. */
+  --even-motion-easing-activity: var(
+    --even-easing-ease
+  ); /** Gentle opacity variation for continuous active-work emphasis. */
   --even-size-label-category: var(
     --even-dimension-64
   ); /** Width reserved for short category labels in dense object rows so neighboring titles align. */
@@ -1273,6 +1293,9 @@
   --even-size-icon-small: var(--even-dimension-12); /** Icon dimensions. */
   --even-size-icon-default: var(--even-dimension-16); /** Icon dimensions. */
   --even-size-icon-large: var(--even-dimension-24); /** Icon dimensions. */
+  --even-size-control-small: var(
+    --even-dimension-24
+  ); /** Minimum size for small icon controls in dense layouts; preserve sufficient space between targets. */
   --even-size-control-compact: var(
     --even-dimension-32
   ); /** Minimum height; allow content to grow. */
@@ -1302,7 +1325,7 @@
   ); /** Maximum width for items sharing a horizontal navigation strip. Share available width equally between this bound and the minimum; leave spare room outside the items. */
   --even-size-radius-pill: var(
     --even-radius-full
-  ); /** Fully rounded ends for capsule-shaped labels and pills, independent of control and floating-panel corners. */
+  ); /** Fully rounded ends for capsule-shaped labels, pills and circular controls, independent of control and floating-panel corners. */
   --even-size-radius-control: var(
     --even-dimension-4
   ); /** Corner radius for controls and small surfaces. */
@@ -1324,6 +1347,9 @@
   --even-size-focus-outline: var(
     --even-stroke-strong
   ); /** Visible focus outline width, including the inset system-color fallback when shadows are suppressed. Use its negative for an inward outline offset. */
+  --even-size-glow-soft: var(
+    --even-dimension-8
+  ); /** Soft decorative text glow around an active status label; the base text remains opaque. */
   --even-space-gap-tight: var(--even-dimension-4);
   --even-space-gap-related: var(--even-dimension-8);
   --even-space-gap-group: var(--even-dimension-16);

@@ -4,6 +4,10 @@ Run `npm run lint` before finishing changes. Follow [the quality policy](docs/de
 
 For frontend work, read [frontend/AGENTS.md](frontend/AGENTS.md) for the component development workflow, [frontend/README.md](frontend/README.md) for existing component contracts, and [the token guide](frontend/tokens/README.md) for design-system usage. Reuse existing components before adding new ones.
 
+## Live app handoffs
+
+Always include the working live app URL with its current launch token in the URL fragment (`#token=...`) when handing off app changes for testing or opening the app for the user. Use the launch URL from the running server. Storybook links may be included as additional previews. Keep actual token values out of repository files.
+
 ## Components
 
 Follow the **declarative compound headless component** pattern for UI controls with cooperating parts:

@@ -5,14 +5,15 @@ import { serveBrowser } from './browser.js';
 import { once } from 'node:events';
 import polka from 'polka';
 import { randomBytes, timingSafeEqual } from 'node:crypto';
+import { Readable } from 'node:stream';
+import { pipeline } from 'node:stream/promises';
 
-export async function startServer(adapter, { port = 0, eveHeaders, traceSearch = createTraceSearch(adapter), browserDirectory } = {}) {
+export async function startServer(adapter, { port = 0, eveHeaders, traceSearch = createTraceSearch(adapter), browserDirectory, sessions = createSessions(adapter, { eveHeaders }) } = {}) {
   const token = randomBytes(32).toString('hex');
   const expected = Buffer.from('Bearer ' + token);
   const browserSecret = randomBytes(32).toString('hex');
   const browserExpected = Buffer.from(browserSecret);
   const app = polka();
-  const sessions = createSessions(adapter, { eveHeaders });
   const reloads = createReloadMonitor(adapter);
   function json(response, status, value) {
     response.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store' });
@@ -127,6 +128,72 @@ export async function startServer(adapter, { port = 0, eveHeaders, traceSearch =
       throw Object.assign(new Error('Expected a JSON object.'), { status: 400 });
     }
   }
+  app.post('/api/v1/agents/:agentId/attachments/preflight', async (request, response) => {
+    const controller = new AbortController();
+    const abort = () => controller.abort();
+    response.once('close', abort);
+    request.once('aborted', abort);
+    try {
+      const metadata = await body(request);
+      const result = await sessions.preflightAttachments(request.params.agentId, metadata, { signal: controller.signal });
+      if (!response.destroyed) json(response, 200, result);
+    } catch (error) {
+      if (!response.destroyed) json(response, error.status ?? 503, { error: error.message });
+    } finally {
+      response.removeListener('close', abort);
+      request.removeListener('aborted', abort);
+    }
+  });
+  async function forwardEve(request, response, suffix) {
+    const controller = new AbortController();
+    const abort = () => controller.abort();
+    response.once('close', abort);
+    request.once('aborted', abort);
+    try {
+      const hasBody = request.method === 'POST' && (
+        Number(request.headers['content-length']) > 0 || request.headers['transfer-encoding'] !== undefined
+      );
+      const query = new URL(request.url, 'http://localhost').search;
+      const upstream = await sessions.forward(request.params.agentId, '/eve/v1/session' + suffix + query, {
+        method: request.method,
+        body: hasBody ? Readable.toWeb(request) : undefined,
+        duplex: hasBody ? 'half' : undefined,
+        headers: request.headers['content-type'] ? { 'content-type': request.headers['content-type'] } : undefined,
+        signal: controller.signal,
+      });
+      if (upstream.status >= 300 && upstream.status < 400) {
+        await upstream.body?.cancel();
+        throw new Error('Eve redirected the playground request.');
+      }
+      for (const name of ['content-type', 'x-eve-session-id', 'x-eve-stream-format', 'x-eve-stream-version', 'x-eve-stream-tail-index', 'x-eve-observation-key']) {
+        const value = upstream.headers.get(name);
+        if (value !== null) response.setHeader(name, value);
+      }
+      response.setHeader('cache-control', 'no-store');
+      response.setHeader('x-accel-buffering', 'no');
+      response.writeHead(upstream.status);
+      response.flushHeaders();
+      if (upstream.body) await pipeline(Readable.fromWeb(upstream.body), response, { signal: controller.signal });
+      else response.end();
+    } catch (error) {
+      if (!response.destroyed && !response.writableEnded) {
+        if (!response.headersSent) json(response, error.status ?? 502, { error: error.message });
+        else response.destroy(error);
+      }
+    } finally {
+      response.removeListener('close', abort);
+      request.removeListener('aborted', abort);
+    }
+  }
+  const sessionSuffix = request => '/' + encodeURIComponent(request.params.sessionId);
+  app.post('/api/v1/agents/:agentId/eve/v1/session', (request, response) => forwardEve(request, response, ''));
+  app.post('/api/v1/agents/:agentId/eve/v1/session/:sessionId', (request, response) => forwardEve(request, response, sessionSuffix(request)));
+  app.post('/api/v1/agents/:agentId/eve/v1/session/:sessionId/cancel', (request, response) => forwardEve(request, response, sessionSuffix(request) + '/cancel'));
+  app.post('/api/v1/agents/:agentId/eve/v1/session/:sessionId/clear', (request, response) => forwardEve(request, response, sessionSuffix(request) + '/clear'));
+  app.post('/api/v1/agents/:agentId/eve/v1/session/:sessionId/compact', (request, response) => forwardEve(request, response, sessionSuffix(request) + '/compact'));
+  app.post('/api/v1/agents/:agentId/eve/v1/session/:sessionId/end', (request, response) => forwardEve(request, response, sessionSuffix(request) + '/end'));
+  app.get('/api/v1/agents/:agentId/eve/v1/session/:sessionId/stream', (request, response) => forwardEve(request, response, sessionSuffix(request) + '/stream'));
+  app.get('/api/v1/agents/:agentId/eve/v1/session/:sessionId/descendants/stream', (request, response) => forwardEve(request, response, sessionSuffix(request) + '/descendants/stream'));
   app.get('/api/v1/sessions', (request, response) => {
     try {
       const agentId = new URL(request.url, 'http://localhost').searchParams.get('agentId') ?? undefined;

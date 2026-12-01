@@ -24,7 +24,10 @@
         "$description": "Brief feedback, reduced-motion fades, or quick settling after repeated collection updates."
       },
       "120": {
-        "$value": { "value": 120, "unit": "ms" },
+        "$value": {
+          "value": 120,
+          "unit": "ms"
+        },
         "$description": "Short idle interval before pointer feedback resumes after scrolling."
       },
       "150": {
@@ -68,6 +71,13 @@
           "unit": "ms"
         },
         "$description": "Repeat-action recognition interval. Visual transitions this long are reserved for deliberately designed large surfaces."
+      },
+      "2000": {
+        "$value": {
+          "value": 2000,
+          "unit": "ms"
+        },
+        "$description": "Slow continuous state indication while work is active; not a one-shot transition."
       }
     },
     "easing": {

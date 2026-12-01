@@ -33,6 +33,11 @@
         }
       },
       "control": {
+        "small": {
+          "$type": "dimension",
+          "$value": "{options.dimension.24}",
+          "$description": "Minimum size for small icon controls in dense layouts; preserve sufficient space between targets."
+        },
         "compact": {
           "$type": "dimension",
           "$value": "{options.dimension.32}",
@@ -89,7 +94,7 @@
         "pill": {
           "$type": "dimension",
           "$value": "{options.radius.full}",
-          "$description": "Fully rounded ends for capsule-shaped labels and pills, independent of control and floating-panel corners."
+          "$description": "Fully rounded ends for capsule-shaped labels, pills and circular controls, independent of control and floating-panel corners."
         },
         "control": {
           "$type": "dimension",
@@ -131,6 +136,13 @@
           "$type": "dimension",
           "$value": "{options.stroke.strong}",
           "$description": "Visible focus outline width, including the inset system-color fallback when shadows are suppressed. Use its negative for an inward outline offset."
+        }
+      },
+      "glow": {
+        "soft": {
+          "$type": "dimension",
+          "$value": "{options.dimension.8}",
+          "$description": "Soft decorative text glow around an active status label; the base text remains opaque."
         }
       }
     }

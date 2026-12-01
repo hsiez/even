@@ -466,6 +466,288 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+  /agents/{agentId}/attachments/preflight:
+    post:
+      operationId: preflightPlaygroundAttachments
+      description: Validates attachment metadata against the selected agent's Eve channel upload policy before the browser reads file bytes. May start or attach the local runtime for compiled channel inspection; creates no session or turn. Eve still validates the actual upload.
+      parameters:
+        - name: agentId
+          in: path
+          required: true
+          schema: {type: string}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [files, textParts]
+              properties:
+                textParts: {type: integer, enum: [0, 1]}
+                files:
+                  type: array
+                  items:
+                    type: object
+                    additionalProperties: false
+                    required: [filename, mediaType, size]
+                    properties:
+                      filename: {type: string}
+                      mediaType: {type: string}
+                      size: {type: integer, minimum: 0}
+      responses:
+        "200":
+          description: Metadata passes Eve's current upload policy.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [accepted]
+                properties:
+                  accepted: {type: boolean, enum: [true]}
+        "401": *a2
+        "403": *a3
+        default:
+          description: Invalid metadata, Eve upload-policy rejection, or unavailable channel configuration. No file bytes are read on rejection.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /agents/{agentId}/eve/v1/session:
+    post:
+      operationId: createPlaygroundSession
+      description: Eve-native playground proxy. Creates a session lazily on the selected agent; accepts the Eve 1.0.0-rc.6 JSON contract. Credentials are resolved server-side. Request bodies are streamed unchanged to Eve. Eve validates JSON and enforces its configured attachment upload policy; this proxy adds no attachment size or media-type policy.
+      parameters:
+        - name: agentId
+          in: path
+          required: true
+          schema: {type: string}
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        "2XX":
+          description: Unchanged Eve session or delivery receipt.
+          content:
+            application/json:
+              schema: {type: object, additionalProperties: true}
+        "401": *a2
+        "403": *a3
+        default:
+          description: Even validation or unchanged Eve failure; redirects are rejected.
+          content:
+            application/json:
+              schema: {type: object, additionalProperties: true}
+  /agents/{agentId}/eve/v1/session/{sessionId}:
+    post:
+      operationId: sendPlaygroundInput
+      description: Forwards the Eve-native JSON command for a session created by this Even launch on this agent. Eve owns validation and lifecycle semantics.
+      parameters:
+        - name: agentId
+          in: path
+          required: true
+          schema: {type: string}
+        - name: sessionId
+          in: path
+          required: true
+          schema: {type: string}
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        "2XX":
+          description: Unchanged Eve session or delivery receipt.
+          content:
+            application/json:
+              schema: {type: object, additionalProperties: true}
+        "401": *a2
+        "403": *a3
+        default:
+          description: Even validation or unchanged Eve failure; redirects are rejected.
+          content:
+            application/json:
+              schema: {type: object, additionalProperties: true}
+  /agents/{agentId}/eve/v1/session/{sessionId}/cancel:
+    post:
+      operationId: cancelPlaygroundSession
+      description: Forwards the Eve-native JSON command for a session created by this Even launch on this agent. Eve owns validation and lifecycle semantics.
+      parameters:
+        - name: agentId
+          in: path
+          required: true
+          schema: {type: string}
+        - name: sessionId
+          in: path
+          required: true
+          schema: {type: string}
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        "2XX":
+          description: Unchanged Eve session or delivery receipt.
+          content:
+            application/json:
+              schema: {type: object, additionalProperties: true}
+        "401": *a2
+        "403": *a3
+        default:
+          description: Even validation or unchanged Eve failure; redirects are rejected.
+          content:
+            application/json:
+              schema: {type: object, additionalProperties: true}
+  /agents/{agentId}/eve/v1/session/{sessionId}/clear:
+    post:
+      operationId: clearPlaygroundSession
+      description: Forwards the Eve-native JSON command for a session created by this Even launch on this agent. Eve owns validation and lifecycle semantics.
+      parameters:
+        - name: agentId
+          in: path
+          required: true
+          schema: {type: string}
+        - name: sessionId
+          in: path
+          required: true
+          schema: {type: string}
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        "2XX":
+          description: Unchanged Eve session or delivery receipt.
+          content:
+            application/json:
+              schema: {type: object, additionalProperties: true}
+        "401": *a2
+        "403": *a3
+        default:
+          description: Even validation or unchanged Eve failure; redirects are rejected.
+          content:
+            application/json:
+              schema: {type: object, additionalProperties: true}
+  /agents/{agentId}/eve/v1/session/{sessionId}/compact:
+    post:
+      operationId: compactPlaygroundSession
+      description: Forwards the Eve-native JSON command for a session created by this Even launch on this agent. Eve owns validation and lifecycle semantics.
+      parameters:
+        - name: agentId
+          in: path
+          required: true
+          schema: {type: string}
+        - name: sessionId
+          in: path
+          required: true
+          schema: {type: string}
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        "2XX":
+          description: Unchanged Eve session or delivery receipt.
+          content:
+            application/json:
+              schema: {type: object, additionalProperties: true}
+        "401": *a2
+        "403": *a3
+        default:
+          description: Even validation or unchanged Eve failure; redirects are rejected.
+          content:
+            application/json:
+              schema: {type: object, additionalProperties: true}
+  /agents/{agentId}/eve/v1/session/{sessionId}/end:
+    post:
+      operationId: endPlaygroundSession
+      description: Forwards the Eve-native JSON command for a session created by this Even launch on this agent. Eve owns validation and lifecycle semantics.
+      parameters:
+        - name: agentId
+          in: path
+          required: true
+          schema: {type: string}
+        - name: sessionId
+          in: path
+          required: true
+          schema: {type: string}
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        "2XX":
+          description: Unchanged Eve session or delivery receipt.
+          content:
+            application/json:
+              schema: {type: object, additionalProperties: true}
+        "401": *a2
+        "403": *a3
+        default:
+          description: Even validation or unchanged Eve failure; redirects are rejected.
+          content:
+            application/json:
+              schema: {type: object, additionalProperties: true}
+  /agents/{agentId}/eve/v1/session/{sessionId}/stream:
+    get:
+      operationId: streamPlaygroundSession
+      description: Streams unchanged Eve v27 NDJSON with cursor, tail-index and descendant-provenance headers. Query parameters retain their Eve meaning. Only a root session created in this Even launch for this agent is accepted; Eve verifies descendant relationships. Disconnecting stops observation, not execution.
+      parameters:
+        - name: agentId
+          in: path
+          required: true
+          schema: {type: string}
+        - name: sessionId
+          in: path
+          required: true
+          schema: {type: string}
+      responses:
+        "200":
+          description: Eve-native stream. x-eve-stream-version, x-eve-stream-format, x-eve-stream-tail-index and x-eve-observation-key are preserved when present.
+          content:
+            application/x-ndjson:
+              schema: {type: string}
+        "401": *a2
+        "403": *a3
+        default:
+          description: Even validation or unchanged Eve failure; redirects are rejected.
+          content:
+            application/json:
+              schema: {type: object, additionalProperties: true}
+  /agents/{agentId}/eve/v1/session/{sessionId}/descendants/stream:
+    get:
+      operationId: streamPlaygroundDescendants
+      description: Streams unchanged Eve v27 NDJSON with cursor, tail-index and descendant-provenance headers. Query parameters retain their Eve meaning. Only a root session created in this Even launch for this agent is accepted; Eve verifies descendant relationships. Disconnecting stops observation, not execution.
+      parameters:
+        - name: agentId
+          in: path
+          required: true
+          schema: {type: string}
+        - name: sessionId
+          in: path
+          required: true
+          schema: {type: string}
+      responses:
+        "200":
+          description: Eve-native stream. x-eve-stream-version, x-eve-stream-format, x-eve-stream-tail-index and x-eve-observation-key are preserved when present.
+          content:
+            application/x-ndjson:
+              schema: {type: string}
+        "401": *a2
+        "403": *a3
+        default:
+          description: Even validation or unchanged Eve failure; redirects are rejected.
+          content:
+            application/json:
+              schema: {type: object, additionalProperties: true}
 components:
   securitySchemes:
     browserSession:

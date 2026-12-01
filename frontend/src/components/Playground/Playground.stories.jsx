@@ -1,0 +1,628 @@
+import React, { useReducer, useState } from "react";
+import { Playground } from "./Playground";
+import { fixtureMessages } from "./fixtures";
+import { markdownExample } from "../Markdown/fixtures";
+import { Button } from "../Button/Button";
+import { Notice } from "../Notice/Notice";
+import { OpenExecutionIcon } from "../icons";
+import { Select } from "../Select/Select";
+import {
+  createSimulation,
+  simulationReducer,
+  simulationScenarios,
+  simulationSnapshot,
+} from "./simulation";
+
+export default {
+  title: "Workbench/Playground",
+  component: Playground,
+  parameters: {
+    docs: {
+      description: {
+        component:
+          "Synthetic Eve-shaped messages and activity. These stories never contact Eve or run an agent.",
+      },
+    },
+  },
+};
+
+function Interactive({ initialMessages = fixtureMessages }) {
+  const [messages, setMessages] = useState(() =>
+    initialMessages.map((message) =>
+      message.role === "assistant"
+        ? { ...message, metadata: { ...message.metadata, status: "streaming" } }
+        : message,
+    ),
+  );
+  const [waiting, setWaiting] = useState(true);
+  return (
+    <Playground
+      messages={messages}
+      activity={{ kind: waiting ? "waiting-on-interaction" : "idle" }}
+      canCancel={waiting}
+      onCancel={async () => {
+        setMessages((current) =>
+          current.map((message) => ({
+            ...message,
+            metadata: { ...message.metadata, status: "complete" },
+          })),
+        );
+        setWaiting(false);
+      }}
+      onRespond={async (answers) => {
+        setMessages((current) =>
+          current.map((message) => ({
+            ...message,
+            metadata: { ...message.metadata, status: "complete" },
+            parts: message.parts.map((part) =>
+              part.interaction
+                ? {
+                    ...part,
+                    state: "completed",
+                    output: { message: "Fixture logs read" },
+                    interaction: {
+                      ...part.interaction,
+                      status: "settled",
+                      outcome:
+                        answers[0].optionId === "approve"
+                          ? "accepted"
+                          : "declined",
+                    },
+                  }
+                : part,
+            ),
+          })),
+        );
+        setWaiting(false);
+      }}
+      onSend={async (text) =>
+        setMessages((current) => [
+          ...current,
+          {
+            id: `fixture-${current.length}`,
+            role: "user",
+            parts: typeof text === "string" ? [{ type: "text", text }] : text,
+          },
+        ])
+      }
+    />
+  );
+}
+export const Default = { render: () => <Interactive /> };
+function ChatSimulator() {
+  const [state, dispatch] = useReducer(
+    simulationReducer,
+    undefined,
+    createSimulation,
+  );
+  const [reducedMotion, setReducedMotion] = useState(false);
+  const snapshot = simulationSnapshot(state);
+  return (
+    <div
+      className="even-chat-simulator"
+      data-motion={reducedMotion ? "reduced" : undefined}
+    >
+      <section
+        className="even-chat-simulator-controls"
+        aria-label="Chat simulation controls"
+      >
+        <h2>Chat flow simulator</h2>
+        <p>
+          Synthetic Eve-shaped snapshots. Advance or jump between checkpoints to
+          inspect the chat. No agent runs or network calls.
+        </p>
+        <div className="even-chat-simulator-actions">
+          <Select
+            label="Scenario"
+            options={simulationScenarios}
+            value={state.scenario}
+            onValueChange={(value) => dispatch({ type: "scenario", value })}
+          />
+          <Select
+            label="Checkpoint"
+            options={snapshot.checkpoints}
+            value={snapshot.checkpoint}
+            onValueChange={(value) => dispatch({ type: "seek", value })}
+          />
+          <Button
+            size="compact"
+            disabled={!snapshot.canGoBack}
+            onClick={() => dispatch({ type: "previous" })}
+          >
+            Previous
+          </Button>
+          <Button
+            size="compact"
+            disabled={!snapshot.canAdvance}
+            onClick={() => dispatch({ type: "next" })}
+          >
+            {state.cursor === 0 ? "Start scenario" : "Next checkpoint"}
+          </Button>
+          <Button size="compact" onClick={() => dispatch({ type: "reset" })}>
+            Reset
+          </Button>
+          <Button
+            size="compact"
+            aria-pressed={reducedMotion}
+            onClick={() => setReducedMotion(!reducedMotion)}
+          >
+            Reduced motion
+          </Button>
+        </div>
+        <output aria-live="polite">
+          {snapshot.label} · Checkpoint {state.cursor + 1} of{" "}
+          {snapshot.checkpoints.length}
+        </output>
+      </section>
+      <Playground
+        key={state.generation}
+        messages={snapshot.messages}
+        turns={snapshot.turns}
+        activity={snapshot.activity}
+        status={snapshot.status}
+        canCancel={snapshot.canCancel}
+        onSend={async (content) => dispatch({ type: "send", content })}
+        onRespond={async (answers) => dispatch({ type: "answer", answers })}
+        onCancel={async () => dispatch({ type: "cancel" })}
+      />
+    </div>
+  );
+}
+export const FlowSimulator = {
+  render: () => <ChatSimulator />,
+  parameters: { layout: "fullscreen" },
+};
+export const WorkLifecycle = {
+  render: function Example() {
+    const [finished, setFinished] = useState(false);
+    return (
+      <>
+        <Button onClick={() => setFinished(!finished)}>
+          {finished ? "Show running fixture" : "Finish fixture turn"}
+        </Button>
+        <Playground
+          messages={[
+            {
+              id: "fixture-lifecycle-message",
+              role: "assistant",
+              metadata: {
+                turnId: "fixture-lifecycle-turn",
+                status: finished ? "complete" : "streaming",
+              },
+              parts: [
+                {
+                  id: "reason",
+                  type: "reasoning",
+                  state: finished ? "done" : "streaming",
+                  text: "I’m checking the recorded deployment logs.",
+                },
+                {
+                  type: "tool",
+                  callId: "logs",
+                  kind: "tool",
+                  name: "read_logs",
+                  label: "Read deployment logs",
+                  state: finished ? "completed" : "running",
+                  input: { deployment: "fixture-deploy" },
+                  ...(finished ? { output: "Project access denied" } : {}),
+                },
+                ...(finished
+                  ? [
+                      {
+                        type: "text",
+                        text: "The deployment account needs project access.",
+                      },
+                    ]
+                  : []),
+              ],
+            },
+          ]}
+          turns={[
+            {
+              turnId: "fixture-lifecycle-turn",
+              status: finished ? "settled" : "running",
+              ...(finished
+                ? { outcome: "completed", endedAt: "2026-11-30T18:00:12Z" }
+                : {}),
+              startedAt: "2026-11-30T18:00:00Z",
+            },
+          ]}
+          canCancel={!finished}
+          activity={{ kind: finished ? "idle" : "thinking" }}
+          onCancel={async () => setFinished(true)}
+          onSend={async () => {}}
+        />
+      </>
+    );
+  },
+};
+export const WorkedSummary = {
+  render: function Example() {
+    const [traceVisible, setTraceVisible] = useState(false);
+    const messages = [
+      {
+        id: "fixture-summary-user",
+        role: "user",
+        parts: [{ type: "text", text: "Why did the deployment fail?" }],
+      },
+      {
+        id: "fixture-summary-agent",
+        role: "assistant",
+        metadata: { turnId: "fixture-work", status: "complete" },
+        parts: [
+          {
+            id: "reason",
+            type: "reasoning",
+            state: "done",
+            text: "I’ll check the logs and ask Research to verify project permissions.",
+          },
+          {
+            type: "tool",
+            callId: "logs",
+            kind: "tool",
+            name: "read_logs",
+            label: "Read deployment logs",
+            state: "completed",
+            input: { deployment: "fixture-deploy" },
+            output: { message: "Project access denied" },
+          },
+          {
+            type: "tool",
+            callId: "research",
+            kind: "agent",
+            name: "Research",
+            label: "Check project permissions",
+            state: "completed",
+            input: { task: "Check project access" },
+            output: {
+              summary: "The deployment account has no access to this project.",
+            },
+          },
+          {
+            type: "text",
+            text: "The deployment account is missing **project access**. Grant it access to the target project, then retry the deployment.",
+          },
+        ],
+        executionAction: (
+          <Button
+            variant="ghost"
+            size="compact"
+            className="even-playground-trace"
+            onClick={() => setTraceVisible(!traceVisible)}
+          >
+            View trace
+            <OpenExecutionIcon aria-hidden="true" />
+          </Button>
+        ),
+      },
+    ];
+    return (
+      <>
+        <Playground
+          messages={messages}
+          turns={[
+            {
+              turnId: "fixture-work",
+              status: "settled",
+              outcome: "completed",
+              startedAt: "2026-11-30T18:00:00Z",
+              endedAt: "2026-11-30T18:00:12Z",
+            },
+          ]}
+          onSend={async () => {}}
+        />
+        {traceVisible && (
+          <Notice>
+            Fixture trace selected. The live app opens the recorded execution in
+            a trace tab.
+          </Notice>
+        )}
+      </>
+    );
+  },
+};
+export const ActivityFlow = {
+  render: (args) => <Interactive initialMessages={args.messages} />,
+  args: {
+    messages: [
+      {
+        id: "fixture-activity-user",
+        role: "user",
+        parts: [
+          {
+            type: "text",
+            text: "Check the deployment and tell me what needs to change.",
+          },
+        ],
+      },
+      {
+        id: "fixture-activity-agent",
+        role: "assistant",
+        parts: [
+          {
+            id: "plan",
+            type: "reasoning",
+            state: "done",
+            text: "I’ll read the deployment logs and ask Research to check the project permissions.",
+          },
+          {
+            type: "tool",
+            callId: "skill",
+            kind: "skill",
+            name: "deployment",
+            label: "Load deployment skill",
+            state: "completed",
+            input: {},
+            output: "Check project access before changing deployment settings.",
+          },
+          {
+            type: "tool",
+            callId: "logs",
+            kind: "tool",
+            name: "read_logs",
+            label: "Read deployment logs",
+            state: "completed",
+            input: { deployment: "fixture-deploy" },
+            output: { message: "Project access denied" },
+          },
+          {
+            type: "tool",
+            callId: "delegate",
+            kind: "agent",
+            name: "Research",
+            label: "Ask Research to check project permissions",
+            state: "completed",
+            input: { task: "Check project access" },
+            output: {
+              summary: "The deployment account does not have project access.",
+            },
+          },
+          {
+            type: "tool",
+            callId: "wait",
+            kind: "control",
+            name: "task_wait",
+            label: "Task wait",
+            state: "completed",
+          },
+          {
+            id: "explain",
+            type: "text",
+            text: "The deployment account is missing **project access**. I can read the account settings next, if you approve.",
+          },
+          {
+            type: "tool",
+            callId: "settings",
+            kind: "tool",
+            name: "read_settings",
+            label: "Read account settings",
+            state: "approval",
+            input: { account: "fixture-deploy" },
+            interaction: {
+              interactionId: "fixture-account-approval",
+              status: "open",
+              request: {
+                kind: "approval",
+                title: "Read account settings?",
+                prompt:
+                  "The agent needs your permission to inspect this account.",
+                options: [
+                  { id: "approve", label: "Allow" },
+                  { id: "deny", label: "Decline" },
+                ],
+              },
+            },
+          },
+        ],
+      },
+    ],
+    activity: { kind: "waiting-on-interaction" },
+    onRespond: async () => {},
+    onSend: async () => {},
+  },
+};
+export const MarkdownReply = {
+  args: {
+    messages: [
+      {
+        id: "fixture-user-markdown",
+        role: "user",
+        parts: [
+          {
+            type: "text",
+            text: "What can you do? Keep **this** exactly as I typed it.",
+          },
+        ],
+      },
+      {
+        id: "fixture-markdown-reply",
+        role: "assistant",
+        parts: [{ type: "text", text: markdownExample }],
+      },
+    ],
+    onSend: async () => {},
+  },
+};
+export const NaturalChat = {
+  render: function Example() {
+    const [messages, setMessages] = useState([
+      {
+        id: "fixture-user",
+        role: "user",
+        parts: [{ type: "text", text: "What happened in the last run?" }],
+      },
+      {
+        id: "fixture-agent",
+        role: "assistant",
+        parts: [
+          {
+            type: "text",
+            text: "The agent read the deployment logs and found a permissions error. The deployment account could not access the project.",
+          },
+        ],
+      },
+      {
+        id: "fixture-follow-up",
+        role: "user",
+        parts: [
+          {
+            type: "text",
+            text: "Can you explain what needs to change?\nI’d like to understand the next step.",
+          },
+        ],
+      },
+      {
+        id: "fixture-explanation",
+        role: "assistant",
+        parts: [
+          {
+            type: "text",
+            text: "Check that the deployment account has access to the target project, then try the deployment again.",
+          },
+        ],
+      },
+    ]);
+    return (
+      <Playground
+        messages={messages}
+        onSend={async (text) =>
+          setMessages((current) => [
+            ...current,
+            {
+              id: `fixture-${current.length}`,
+              role: "user",
+              parts: typeof text === "string" ? [{ type: "text", text }] : text,
+            },
+          ])
+        }
+      />
+    );
+  },
+};
+export const Empty = { args: { onSend: async () => {} } };
+export const FailedWork = {
+  args: {
+    messages: [
+      {
+        id: "fixture-failed-message",
+        role: "assistant",
+        metadata: { turnId: "fixture-failed-turn", status: "complete" },
+        parts: [
+          {
+            type: "tool",
+            callId: "logs",
+            kind: "tool",
+            name: "read_logs",
+            label: "Read deployment logs",
+            state: "failed",
+            input: { deployment: "fixture-deploy" },
+            error: { name: "Error", message: "Project access denied" },
+          },
+          {
+            type: "text",
+            text: "I couldn’t read the deployment logs because this account lacks project access.",
+          },
+        ],
+      },
+    ],
+    turns: [
+      {
+        turnId: "fixture-failed-turn",
+        status: "settled",
+        outcome: "failed",
+        startedAt: "2026-11-30T18:00:00Z",
+        endedAt: "2026-11-30T18:00:12Z",
+      },
+    ],
+    onSend: async () => {},
+  },
+};
+export const Thinking = {
+  args: {
+    messages: fixtureMessages.slice(0, 1),
+    status: "busy",
+    activity: { kind: "thinking" },
+    canCancel: true,
+    onCancel: async () => {},
+  },
+};
+export const Streaming = {
+  args: {
+    messages: fixtureMessages.map((message) => ({
+      ...message,
+      parts: message.parts.filter((part) => part.type !== "tool"),
+    })),
+    status: "busy",
+    activity: { kind: "thinking" },
+  },
+};
+export const Reconnecting = {
+  args: { messages: fixtureMessages, status: "resuming" },
+};
+export const Error = {
+  args: {
+    messages: fixtureMessages.slice(0, 1),
+    error: "The connection was interrupted.",
+    onResume: async () => {},
+  },
+};
+export const UnknownPart = {
+  args: {
+    messages: [
+      {
+        id: "future",
+        role: "assistant",
+        parts: [{ type: "future-part", value: "Preserved for inspection" }],
+      },
+    ],
+  },
+};
+export const ChildAgent = {
+  args: {
+    messages: [
+      {
+        id: "fixture-user",
+        role: "user",
+        parts: [{ type: "text", text: "Check the deployment logs." }],
+      },
+      {
+        id: "fixture-parent",
+        role: "assistant",
+        parts: [
+          {
+            type: "tool",
+            callId: "fixture-delegation",
+            stepIndex: 0,
+            kind: "agent",
+            name: "Research",
+            label: "Check deployment logs",
+            state: "completed",
+            input: { task: "Inspect the failed deployment" },
+            output: { summary: "The deployment account needs project access." },
+          },
+          {
+            type: "text",
+            text: "The deployment account needs access to the target project. Check its permissions, then try again.",
+          },
+        ],
+      },
+    ],
+  },
+};
+export const ChildAgentMarkdown = {
+  args: {
+    ...ChildAgent.args,
+    messages: ChildAgent.args.messages.map((message) => ({
+      ...message,
+      parts: message.parts.map((part) =>
+        part.kind === "agent"
+          ? {
+              ...part,
+              output:
+                "- **Finding:** The deployment account is missing project access.\n- **Next steps:**\n  - Open the project’s settings.\n  - Add the deployment account.\n  - Retry the deployment with `npm run deploy`.\n\nNo files were changed.",
+            }
+          : part,
+      ),
+    })),
+  },
+};

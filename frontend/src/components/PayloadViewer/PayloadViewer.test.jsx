@@ -51,3 +51,24 @@ test("a custom toolbar replaces the default copy action without changing the rec
     ),
   ).toEqual(value);
 });
+
+test("reuses formatting when presentation changes and updates the copied value with a new record", () => {
+  let reads = 0;
+  const value = {
+    get answer() {
+      reads++;
+      return 42;
+    },
+  };
+  const { rerender } = render(<PayloadViewer value={value} label="Record" />);
+  expect(reads).toBe(1);
+  rerender(<PayloadViewer value={value} label="Renamed" highlightJson />);
+  expect(reads).toBe(1);
+  expect(
+    screen.getByRole("region", { name: "Renamed content" }),
+  ).toHaveTextContent('"answer": 42');
+  rerender(<PayloadViewer value={{ answer: 84 }} label="Renamed" />);
+  expect(screen.getByRole("region", { name: "Renamed" })).toHaveTextContent(
+    '"answer": 84',
+  );
+});

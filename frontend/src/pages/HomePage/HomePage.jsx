@@ -4,8 +4,6 @@ import {
   Button,
   IconButton,
   Menu,
-  MessageComposer,
-  Notice,
   Sidebar,
   ThemeToggle,
   Timestamp,
@@ -23,6 +21,7 @@ import {
 import { TraceExplorer } from "./TraceExplorer";
 import { createWorkspace, workspaceReducer } from "./workspaceState";
 import { useTraceDetail } from "./useTraceData";
+import { PlaygroundTab } from "./PlaygroundTab";
 import "./HomePage.css";
 
 export function HomePage({
@@ -292,27 +291,21 @@ export function HomePage({
                 dataSource={explorerProps.dataSource}
               />
             ) : (
-              <WorkbenchTabs.Panel
-                key={tab.id}
-                value={tab.id}
-                keepMounted={false}
-              >
-                {item.agentId === agentId && item.activeTabId === tab.id && (
-                  <>
-                    <ViewHeader title={tab.label} />
-                    <section
-                      className="even-home-playground"
-                      aria-label="Playground preview"
-                    >
-                      <h2>Chat playground</h2>
-                      <Notice>
-                        Layout preview · Live conversations are not connected
-                        yet. Opening this tab does not start an agent.
-                      </Notice>
-                      <MessageComposer disabled />
-                    </section>
-                  </>
-                )}
+              <WorkbenchTabs.Panel key={tab.id} value={tab.id}>
+                <>
+                  <ViewHeader title={tab.label} />
+                  <PlaygroundTab
+                    agents={agents}
+                    onOpenTrace={openTrace}
+                    onValidateAttachments={
+                      explorerProps.dataSource?.preflightAttachments
+                    }
+                    initialAgentId={item.agentId}
+                    baseUrlForAgent={
+                      explorerProps.dataSource?.playgroundBaseUrl
+                    }
+                  />
+                </>
               </WorkbenchTabs.Panel>
             ),
           )}

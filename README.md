@@ -2,6 +2,8 @@
 
 Local browser workbench and backend adapter for a project's installed Eve. Requires Node.js 24 or later and Eve 1.0.0-rc.6 in the selected project's dependency tree.
 
+See the [changelog](CHANGELOG.md) for recent changes.
+
 ## Launch
 
 From this checkout, install and build once, then launch:
@@ -35,7 +37,7 @@ All API routes use the prefix `/api/v1`. The public `/` entry and `/assets/` ser
 | GET    | /agents/:agentId/traces/:traceId | One recorded trace                                                                                        |
 | GET    | /agents/:agentId/reloads         | Reload occurrences observed during this Even launch                                                       |
 
-POST bodies require JSON and are limited to 64 KiB. Unknown fields are rejected. Message input currently supports text strings.
+The Even-owned POST routes in the table above require JSON, enforce a 64 KiB body limit, and support text messages. The Eve-native playground routes described below stream request bodies unchanged and delegate message/attachment validation to Eve.
 
 Event IDs are `line:index` positions from Eve's durable stream. Reconnect with `Last-Event-ID` or `?after=line:index`. Replay starts after that event, including any remaining events in the same line. Use `?follow=false` for a finite replay through the observed durable tail. If the upstream stream ends before that tail, Even emits an SSE error; reconnect with the last received event ID to resume. Trace nanosecond values are serialized as decimal strings.
 
@@ -49,7 +51,13 @@ The connected app opens the first agent from the selected Eve project. Choose an
 
 Trace tabs retain their own query and recent searches, column widths, scroll position, loaded pages, selected trace/span, expanded spans, and inspector view. Switching agents or tabs restores that state without automatically refreshing. Use the `refresh-cw` icon button to request fresh results. Search and refresh reuse the existing trace APIs; opening or inspecting a tab does not execute an agent.
 
-The `list-tree` icon identifies trace tabs; `message-square` identifies chat playgrounds. **Playground tabs are layout previews with a disabled composer.** They do not create a session, send a message, or subscribe to events. Live conversation integration is future work.
+The `list-tree` icon identifies trace tabs; `message-square` identifies chat playgrounds. **Playground tabs support live conversations through Eve’s `useEveAgent` hook.** Select an agent, then send a message to create the session and start execution. Opening a tab alone does not start Eve. Each tab owns an independent session and draft, retained while switching tabs. Agent selection locks after the first send; open another playground to talk to a different agent. Closing a tab stops reading its stream; it does not cancel the agent. Use **Stop** to request cancellation while keeping the stream open until Eve confirms the outcome.
+
+The conversation renders Eve text, optional reasoning, tool/skill/subagent call states, input/output details, approval choices, freeform questions, sign-in links, attachments as filenames, and structured results. Delegated agent activity stays inline in the main conversation. The chat does not open nested child transcripts or subscribe to their separate streams; answer relayed requests in the parent conversation. Unknown part types remain inspectable. The composer shows Stop during an active Eve turn and preserves the next draft until the turn ends. **Reconnect conversation** catches up the existing session without submitting the prompt again. No session/draft persistence across page reloads or TUI-session import is provided yet. Storybook previews use synthetic data and do not run agents.
+
+The paperclip selects local files. Send submits text and file parts through `useEveAgent.send`; file-only messages are supported. Files are read only on Send, and rejected sends retain the draft and attachments. Eve owns encoding, its configured file-size/type policy, workspace staging and message projection. The bridge streams native bodies without imposing a separate upload policy or buffering/re-encoding attachment JSON. No external storage, URL upload or object URL is used.
+
+The same-origin bridge is mounted under `/api/v1/agents/:agentId/eve/v1/session`: POST creates a session; POST `/:sessionId` sends messages or interaction answers; POST `/:sessionId/{cancel,clear,compact,end}` forwards controls; GET `/:sessionId/stream` and `/:sessionId/descendants/stream` preserve Eve’s NDJSON protocol and replay headers. The hook uses `/api/v1/agents/:agentId` as its `baseUrl`. Even’s existing cookie authentication and origin checks apply, runtime credentials stay server-side, and session access remains scoped to the agent and current Even launch. The older `/sessions` SSE API remains available for programmatic clients.
 
 Use arrow keys, Home and End to navigate tabs. Delete closes a focused unpinned tab; its close button is also available by keyboard. Closing the active tab selects its right neighbor, otherwise its left; the pinned Traces tab cannot close. Closing a view discards its local state and does not delete trace files or cancel an Eve execution. Tabs and searches are in memory for this app instance and reset on a browser reload. URL sharing, saved views and tab reordering are not implemented.
 
@@ -144,7 +152,7 @@ Select an Eve application, workspace root, or workspace member. A standalone app
 
 For a workspace, supply `{"agentId":"support"}` when creating a session. Omitting agentId selects the only agent when the catalog contains exactly one. Session listings include agentId. Trace routes are nested under `/agents/:agentId/traces`. Session lists support `?agentId=support` filtering. Each inventory agent includes `runtime` with `state` (`disconnected`, `starting`, `ready`, or `unavailable`), `ownership` (`started`, `attached`, or null), and the Eve server URL when available. Runtime readiness is checked when inventory is requested, with a one-second timeout; it is a point-in-time observation. Inspecting inventory does not start a server. Each agent starts or attaches independently on its first session request. The adapter is version-gated because the discovery and hosting APIs are internal. Other Eve versions fail with an explicit compatibility error.
 
-The backend serves a real-data browser trace explorer; a separate staging preview is available for frontend review. Live playground wiring, comparison view, Even-specific filesystem watcher features, and TUI session import are deferred. Eve's normal development watcher is active.
+The backend serves a real-data browser trace explorer; a separate staging preview is available for frontend review. Comparison view, Even-specific filesystem watcher features, and TUI session import are deferred. Eve's normal development watcher is active.
 
 ## Verification
 
@@ -156,9 +164,12 @@ The [Quality GitHub Actions workflow](.github/workflows/quality.yml) runs on pus
 npm test
 EVEN_TEST_NODE_MODULES=/absolute/path/to/project/node_modules npm test
 EVEN_TEST_NODE_MODULES=/absolute/path/to/project/node_modules node scripts/verify-pack.js
+EVEN_TEST_NODE_MODULES=/absolute/path/to/project/node_modules npm run test:playground
 ```
 
 The integration fixture supplies a deterministic model through Eve's model interface. The tarball verifier runs `npm pack`, installs the tarball in a temporary directory, launches the installed `even` executable, and checks authentication, inventory, session creation, messaging, live events, replay, traces, indexed search, and shutdown.
+
+`test:playground` builds the app and drives the real Eve React hook against that deterministic fixture in Chromium. It verifies lazy session creation, streaming replies, independent tabs, retained drafts, closing without cancellation, and both-theme accessibility. Install Chromium once with `npm --prefix frontend exec -- playwright install chromium` if needed.
 
 Trace inspection reuses one project-installed Eve `TraceStore` per selected agent. Eve owns parsed-segment caching and incremental reads; Even adds no second full-span cache; indexed search uses the separate derived SQLite projection described above. Trace inspection operations queue separately for each agent so concurrent requests cannot observe partially loaded segments. Lists and details retain full trace objects, including spans. Empty or malformed traces are omitted until a valid segment is available. Segment files follow Eve's immutable spool naming and read behavior.
 
@@ -186,3 +197,5 @@ Start with [frontend/AGENTS.md](frontend/AGENTS.md) for the development workflow
 - **Composition:** Base UI owns primitive selection, keyboard navigation, focus, dismissal, and overlay presence. Product composites own tab coordination; page controllers own data and per-view state. Reuse existing controls and keep public component implementation/story/test files together.
 
 From `frontend`, run `npm run tokens:generate` after JSON edits, then `npm test`, `npm run build-storybook`, `npm run test:browser`, and `npm run format:check`. Commit generated token outputs with their JSON sources. **Foundations / Motion**, **Workbench / WorkbenchTabs**, **Primitives / ThemeToggle**, and **Pages / HomePage** provide the main review surfaces. Storybook displays generated tokens; it does not compile them.
+
+The playground preflights attachment metadata through `POST /api/v1/agents/:agentId/attachments/preflight` before reading file bytes. The local runtime helper reads the winning Eve channel configuration and uses Eve’s upload policy and message-part limit; no session, model call, agent tool or extension is added. Eve remains authoritative for the actual upload. The preflight can start/attach the runtime and evaluates the selected channel module through Eve’s native loader. Policy inspection errors keep the draft intact for retry.

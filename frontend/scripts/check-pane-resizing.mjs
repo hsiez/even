@@ -11,7 +11,7 @@ export async function checkPaneResizing(page, base, theme, axe) {
   const path = page.locator(
     ".even-home-trace-drawer-viewer .even-trace-viewer-path",
   );
-  const raw = page.getByRole("region", { name: "raw span JSON content" });
+  const raw = drawer.getByRole("region", { name: "raw span JSON content" });
   const table = page.getByRole("region", { name: "Recorded trace results" });
   await outer.waitFor();
   await drawer.evaluate(async (node) =>

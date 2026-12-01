@@ -12,6 +12,8 @@
 
 ## Construction and verification
 
+- Disclosures make space below their trigger. Opening or closing must not pull the trigger upward or move it away from a stationary cursor. Scroll-container auto-follow must yield to a reader's disclosure interaction. Verify nested disclosures, repeated opening/closing, bottom-of-scroll behavior, keyboard activation and both themes in a browser. Base UI continues to own disclosure state and keyboard behavior.
+
 - Run `npm run lint` from the repository root (or this frontend folder) before finishing. See `../docs/design-system/linting.md` for decision-value enforcement, the no-comment policy, reviewed effect sites and lifecycle cleanup requirements. New effects need an explicit external-system/lifetime review; do not add timers to defer React state resets or bypass lint.
 
 - Read `../docs/design-system/component-exemplar.md` and `README.md` before changing component APIs.
