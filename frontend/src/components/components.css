@@ -765,7 +765,7 @@
         2
     );
     margin-inline-end: var(--even-tab-close-offset);
-    color: var(--even-text-secondary);
+    color: var(--even-text-primary);
     opacity: 0;
     z-index: 1;
   }
@@ -794,11 +794,14 @@
   :where(.even-workbench-tab-close)::before {
     content: "";
     position: absolute;
-    inset: var(--even-space-inset-tight);
+    --even-tab-close-highlight-inset: calc(
+      var(--even-space-inset-tight) + var(--even-size-border-control)
+    );
+    inset: var(--even-tab-close-highlight-inset);
     border-radius: max(
       0px,
       calc(
-        var(--even-size-radius-panel) - var(--even-space-inset-tight) -
+        var(--even-size-radius-panel) - var(--even-tab-close-highlight-inset) -
           var(--even-size-border-control) - var(--even-tab-close-offset)
       )
     );
@@ -809,7 +812,7 @@
     border-radius: max(
       0px,
       calc(
-        var(--even-size-radius-panel) - var(--even-space-inset-tight) -
+        var(--even-size-radius-panel) - var(--even-tab-close-highlight-inset) -
           var(--even-tab-close-offset)
       )
     );

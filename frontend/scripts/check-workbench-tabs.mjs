@@ -1104,8 +1104,8 @@ async function checkSizeOptions(page, base, theme, axe) {
     const closeSize = await close.evaluate(closeGeometry);
     assertCloseGeometry(closeSize);
     assert.ok(
-      Math.abs(closeSize.width - (profile.closeWidth - 8)) < 1 &&
-        Math.abs(closeSize.height - (profile.closeHeight - 8)) < 1,
+      Math.abs(closeSize.width - (profile.closeWidth - 10)) < 1 &&
+        Math.abs(closeSize.height - (profile.closeHeight - 10)) < 1,
       `${profile.label} close highlight is inset within its target`,
     );
     const icon = await close.evaluate((node) => ({
