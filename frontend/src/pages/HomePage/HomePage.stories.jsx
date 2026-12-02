@@ -107,7 +107,7 @@ export const CompactProjectBar = {
     docs: {
       description: {
         story:
-          "Project-wide layout mockup with a compact project bar instead of agent navigation. All fixture agents share the home Traces tab; try agent:support or agent:research in search. The theme selector, workbench tabs and trace drawer remain interactive. The connected app keeps its existing sidebar.",
+          "Project-wide layout with a theme menu in the tab strip. All fixture agents share the home Traces tab; try agent:support or agent:research in search. The theme selector, workbench tabs and trace drawer remain interactive. The connected app keeps its existing sidebar.",
       },
     },
   },

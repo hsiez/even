@@ -222,7 +222,10 @@ function New({ onCreate, finalFocus, className, ...props }) {
         variant="ghost"
         size="compact"
         {...props}
-        className={classes("even-workbench-new", className)}
+        className={classes(
+          "even-workbench-new even-workbench-tab-action",
+          className,
+        )}
       >
         <AddIcon
           className="even-workbench-add-icon"
@@ -242,7 +245,10 @@ function New({ onCreate, finalFocus, className, ...props }) {
         data-variant="ghost"
         data-size="compact"
         {...props}
-        className={classes("even-workbench-new", className)}
+        className={classes(
+          "even-workbench-new even-workbench-tab-action",
+          className,
+        )}
       >
         <AddIcon
           className="even-workbench-add-icon"

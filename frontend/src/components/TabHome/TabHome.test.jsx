@@ -38,6 +38,27 @@ test("sessions lead with the recorded prompt and show agent plus relative activi
   });
 });
 
+test("shows the first five recent sessions for available agents", () => {
+  render(
+    <TabHome
+      agents={[{ id: "root" }]}
+      sessions={[
+        { id: "foreign", agentId: "missing", title: "Other workspace" },
+        ...Array.from({ length: 6 }, (_, index) => ({
+          id: `session-${index}`,
+          agentId: "root",
+          title: `Chat ${index + 1}`,
+        })),
+      ]}
+    />,
+  );
+  const recents = screen.getByRole("region", { name: "Recent sessions" });
+  expect(within(recents).getAllByRole("listitem")).toHaveLength(5);
+  expect(within(recents).getByText("Chat 5")).toBeVisible();
+  expect(within(recents).queryByText("Chat 6")).toBeNull();
+  expect(within(recents).queryByText("Other workspace")).toBeNull();
+});
+
 test("chooses a trace view or chat using pointer and keyboard with named descriptions", async () => {
   const user = userEvent.setup(),
     choose = vi.fn();

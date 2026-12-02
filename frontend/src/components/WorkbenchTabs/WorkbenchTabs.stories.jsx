@@ -138,7 +138,7 @@ function Example({
         {immediateCreation ? (
           <IconButton
             label="New trace tab"
-            className="even-workbench-new"
+            className="even-workbench-new even-workbench-tab-action"
             variant="ghost"
             size="compact"
             onClick={() => createTab("traces")}

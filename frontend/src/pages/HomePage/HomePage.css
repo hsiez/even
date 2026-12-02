@@ -12,41 +12,8 @@
   flex-direction: column;
   min-height: 0;
 }
-.even-home-project-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex: 0 0 auto;
-  gap: var(--even-space-gap-group);
-  min-height: var(--even-size-control-comfortable);
-  box-sizing: border-box;
-  padding: var(--even-space-inset-tight) var(--even-space-inset-default);
-  border-bottom: var(--even-size-border-control) solid
-    var(--even-border-default);
-  background: var(--even-surface-page);
-}
-.even-home-project-identity {
-  display: flex;
-  align-items: center;
-  gap: var(--even-space-gap-group);
-  min-width: 0;
-}
-.even-home-project-bar .even-home-brand {
-  flex-shrink: 0;
-  font-size: 1rem;
-}
-.even-home-project-separator {
-  color: var(--even-text-secondary);
-}
-.even-home-project-name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 0.875rem;
-  font-weight: 500;
-}
-.even-home-project-bar .even-icon-button {
-  flex-shrink: 0;
+.even-home .even-workbench-tab-bar:has(> .even-home-project-menu) {
+  padding-inline-end: 0;
 }
 .even-home .even-workbench-tabs:not([hidden]) {
   display: flex;

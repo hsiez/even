@@ -522,6 +522,14 @@
   }
   :where(.even-workbench-tabs) {
     min-width: 0;
+    margin-inline: var(--even-space-inset-spacious);
+    margin-block-end: var(--even-space-inset-default);
+  }
+  @media (max-width: 48rem) {
+    :where(.even-workbench-tabs) {
+      margin-inline: var(--even-space-inset-compact);
+      margin-block-end: var(--even-space-inset-compact);
+    }
   }
   :where(.even-workbench-tabs[hidden]) {
     display: none;
@@ -534,13 +542,6 @@
     align-items: stretch;
     min-width: 0;
     background-color: var(--even-surface-page);
-    background-image: linear-gradient(
-      var(--even-border-default),
-      var(--even-border-default)
-    );
-    background-size: 100% var(--even-size-border-control);
-    background-position: bottom;
-    background-repeat: no-repeat;
     padding-inline-start: var(--even-space-inset-compact);
     padding-inline-end: var(--even-space-inset-tight);
   }
@@ -1109,27 +1110,28 @@
   :where(.even-workbench-tab .even-tab[data-active]) {
     color: var(--even-text-primary);
   }
-  :where(.even-workbench-new) {
+  :where(.even-workbench-tab-action) {
     position: relative;
     isolation: isolate;
     flex: 0 0 auto;
     align-self: end;
-    margin-inline-start: calc(-1 * var(--even-space-inset-default));
-    width: calc(
-      var(--even-size-control-comfortable) + var(--even-size-radius-panel)
-    );
-    min-width: calc(
-      var(--even-size-control-comfortable) + var(--even-size-radius-panel)
-    );
+    min-inline-size: var(--even-size-control-comfortable);
     height: var(--even-tab-row-height);
-    min-height: calc(
-      var(--even-size-control-default) + var(--even-size-border-control)
-    );
+    min-height: var(--even-tab-row-height);
     padding: 0;
     border: var(--even-size-border-control) solid transparent;
     border-bottom: 0;
     border-radius: 0;
     color: var(--even-text-secondary);
+  }
+  :where(.even-workbench-tab-action:is(:hover, :active)) {
+    background: transparent;
+  }
+  :where(.even-workbench-new) {
+    margin-inline-start: calc(-1 * var(--even-space-inset-default));
+    inline-size: calc(
+      var(--even-size-control-comfortable) + var(--even-size-radius-panel)
+    );
     z-index: 3;
   }
   :where(
@@ -1137,29 +1139,24 @@
     .even-workbench-new:hover,
     .even-workbench-new:active
   ) {
-    background:
-      linear-gradient(var(--even-border-default), var(--even-border-default))
-        right bottom / calc(100% - var(--even-size-radius-panel))
-        var(--even-size-border-control) no-repeat,
-      linear-gradient(
+    background: linear-gradient(
         to right,
         transparent var(--even-size-radius-panel),
         var(--even-surface-page) var(--even-size-radius-panel)
-      );
+      )
+      top / 100% calc(100% - var(--even-size-border-control)) no-repeat;
     background-origin: border-box;
   }
-  :where(.even-workbench-new:hover, .even-workbench-new[data-popup-open]) {
+  :where(.even-workbench-tab-action:is(:hover, [data-popup-open])) {
     color: var(--even-text-primary);
   }
-  :where(.even-workbench-new)::before {
+  :where(.even-workbench-tab-action)::before {
     content: "";
     position: absolute;
     inset-block: calc(
       var(--even-space-inset-tight) + var(--even-size-border-control)
     );
-    inset-inline: calc(
-      var(--even-space-inset-tight) - var(--even-size-border-control)
-    );
+    inset-inline: calc((100% - var(--even-size-control-comfortable)) / 2);
     border-radius: max(
       0px,
       calc(
@@ -1172,13 +1169,10 @@
     pointer-events: none;
     z-index: -1;
   }
-  :where(
-    .even-workbench-new:hover,
-    .even-workbench-new[data-popup-open]
-  )::before {
+  :where(.even-workbench-tab-action:is(:hover, [data-popup-open]))::before {
     opacity: 1;
   }
-  :where(.even-workbench-new:active)::before {
+  :where(.even-workbench-tab-action:active)::before {
     background: var(--even-surface-active);
   }
   :where(.even-workbench-close-icon) {
@@ -1192,8 +1186,13 @@
     height: var(--even-size-icon-default);
   }
   :where(.even-workbench-tab-panel) {
+    box-sizing: border-box;
     padding: 0;
     min-width: 0;
+    margin-block-start: calc(-1 * var(--even-size-border-control));
+    border: var(--even-size-border-control) solid var(--even-border-default);
+    border-radius: var(--even-size-radius-panel);
+    background: var(--even-surface-secondary);
   }
   :where(.even-disclosure) {
     border: var(--even-size-border-control) solid var(--even-border-default);
@@ -2068,14 +2067,14 @@
     background: var(--even-surface-secondary);
   }
   :where(.even-playground-header) {
+    flex: 0 0 auto;
+  }
+  :where(.even-playground-header-row) {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto auto;
     align-items: center;
-    flex: 0 0 auto;
     gap: var(--even-space-gap-tight);
     min-height: var(--even-size-control-default);
-    margin-inline: calc(-1 * var(--even-space-inset-default));
-    padding-inline: var(--even-space-inset-default);
     padding-block-end: var(--even-space-inset-tight);
     border-block-end: var(--even-size-border-control) solid
       var(--even-border-default);
@@ -2096,7 +2095,7 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  :where(.even-playground-header > .even-copy-error) {
+  :where(.even-playground-header-row > .even-copy-error) {
     order: 1;
     grid-column: 1 / -1;
     text-align: end;
@@ -2483,6 +2482,8 @@
     display: grid;
     flex-shrink: 0;
     gap: var(--even-space-gap-related);
+  }
+  :where(.even-playground-header-row, .even-playground-footer) {
     width: min(100%, var(--even-size-panel-wide));
     margin-inline: auto;
   }
@@ -2772,7 +2773,7 @@
     .even-menu-item,
     .even-trace-operation-action,
     .even-workbench-tab-close,
-    .even-workbench-new
+    .even-workbench-tab-action
   ):focus-visible {
     outline-offset: calc(-1 * var(--even-size-focus-outline));
   }
