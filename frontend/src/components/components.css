@@ -3347,6 +3347,36 @@
   ) {
     margin: var(--even-space-inset-default);
   }
+  :where(.even-json-branch-trigger) {
+    position: relative;
+    padding: 0;
+    border: 0;
+    border-radius: var(--even-size-radius-control);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    white-space: inherit;
+    cursor: pointer;
+  }
+  :where(.even-json-branch-trigger:hover) {
+    background: var(--even-surface-hover);
+  }
+  :where(.even-json-branch-trigger > svg) {
+    position: absolute;
+    inset-inline-end: 100%;
+    inset-block-start: 50%;
+    width: var(--even-size-icon-small);
+    height: var(--even-size-icon-small);
+    color: var(--even-text-secondary);
+    transform: translateY(-50%);
+  }
+  :where(.even-json-branch-trigger[aria-expanded="true"] > svg) {
+    transform: translateY(-50%) rotate(90deg);
+  }
+  :where(.even-json-branch-trigger[aria-expanded="false"])::after {
+    color: var(--even-syntax-punctuation);
+    content: "…" attr(data-delimiter);
+  }
   :where(.even-json-key) {
     color: var(--even-syntax-key);
   }

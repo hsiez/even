@@ -3,10 +3,12 @@ import React, { memo, useMemo } from "react";
 import { CopyButton } from "../CopyButton/CopyButton";
 import { serializeValue } from "../AttributeList/AttributeList";
 import { JsonText } from "./JsonText";
+import { JsonTree } from "./JsonTree";
 export const PayloadViewer = memo(function PayloadViewer({
   value,
   label = "Payload",
   highlightJson = false,
+  collapsibleJson = false,
   toolbar,
   showCopyButton = true,
   contentRef,
@@ -22,6 +24,10 @@ export const PayloadViewer = memo(function PayloadViewer({
     }
     return { raw, text: raw, json: true };
   }, [value]);
+  const tree = useMemo(
+    () => (collapsibleJson && json ? JSON.parse(text) : undefined),
+    [collapsibleJson, json, text],
+  );
   if (value === undefined)
     return (
       <section className="even-payload" aria-label={label}>
@@ -40,7 +46,13 @@ export const PayloadViewer = memo(function PayloadViewer({
           role={highlightJson ? "region" : undefined}
           aria-label={highlightJson ? `${label} content` : undefined}
         >
-          {highlightJson && json ? <JsonText text={text} /> : text}
+          {tree !== undefined ? (
+            <JsonTree value={tree} />
+          ) : highlightJson && json ? (
+            <JsonText text={text} />
+          ) : (
+            text
+          )}
         </pre>
       )}
       {showCopyButton && <CopyButton value={raw} label={`Copy ${label}`} />}

@@ -36,7 +36,7 @@ test("preserves the complete supplied record and copies JSON without interpretin
   const pre = screen.getByRole("region", { name: "raw span JSON content" });
   expect(screen.queryByRole("heading")).toBeNull();
   expect(screen.getByText("JSON", { exact: true })).toBeVisible();
-  expect(screen.getAllByRole("button")).toHaveLength(1);
+  expect(screen.queryByRole("button", { name: "Raw" })).toBeNull();
   expect(
     screen.getByRole("button", { name: "Copy raw span JSON" }).textContent,
   ).toBe("");
@@ -50,7 +50,7 @@ test("preserves the complete supplied record and copies JSON without interpretin
     serializeValue(span),
   );
 });
-test("previews encoded message arrays while retaining exact raw copy and display", async () => {
+test("folds nested objects and arrays by pointer and keyboard while copying the raw span", async () => {
   const user = userEvent.setup();
   vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
   const messages = [
@@ -70,18 +70,36 @@ test("previews encoded message arrays while retaining exact raw copy and display
     ...span.attributes,
     "gen_ai.input.messages": messages,
   });
+  const array = screen.getByRole("button", {
+    name: "Toggle attributes.gen_ai.input.messages",
+    exact: true,
+  });
+  const item = screen.getByRole("button", {
+    name: "Toggle attributes.gen_ai.input.messages[0]",
+    exact: true,
+  });
+  const content = screen.getByText(
+    JSON.stringify(messages[0].parts[0].content),
+  );
+  expect(content).toBeVisible();
+  item.focus();
+  await user.keyboard("{Enter}");
+  expect(item).toHaveFocus();
+  expect(item).toHaveAttribute("aria-expanded", "false");
+  expect(content).not.toBeVisible();
+  await user.click(array);
+  expect(array).toHaveAttribute("aria-expanded", "false");
+  expect(item).not.toBeVisible();
   await user.click(screen.getByRole("button", { name: "Copy raw span JSON" }));
   expect(navigator.clipboard.writeText).toHaveBeenCalledWith(
     serializeValue(span),
   );
-  const raw = screen.getByRole("button", { name: "Raw" });
-  await user.click(raw);
-  expect(raw).toHaveAttribute("aria-pressed", "true");
-  expect(pre.textContent).toBe(serializeValue(span));
-  await user.click(raw);
-  expect(
-    JSON.parse(pre.textContent).attributes["gen_ai.input.messages"],
-  ).toEqual(messages);
+  await user.click(array);
+  expect(item).toBeVisible();
+  expect(item).toHaveAttribute("aria-expanded", "false");
+  await user.click(item);
+  expect(content).toBeVisible();
+  expect(screen.queryByRole("button", { name: "Raw" })).toBeNull();
 });
 test("shows loading/error/empty states and delegates retry", async () => {
   const user = userEvent.setup(),

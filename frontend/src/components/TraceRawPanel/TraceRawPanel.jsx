@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useMemo } from "react";
 import { PayloadViewer } from "../PayloadViewer/PayloadViewer";
 import { Notice } from "../Notice/Notice";
 import { LoadingState } from "../LoadingState/LoadingState";
@@ -32,15 +32,14 @@ function formatSpan(span) {
 }
 
 function SpanPayload({ span, usage, contentRef }) {
-  const [showRaw, setShowRaw] = useState(false);
-  const formatted = formatSpan(span);
-  const canFormat = formatted !== span;
+  const formatted = useMemo(() => formatSpan(span), [span]);
   return (
     <PayloadViewer
       contentRef={contentRef}
-      value={showRaw ? span : formatted}
+      value={formatted}
       label="raw span JSON"
       highlightJson
+      collapsibleJson
       showCopyButton={false}
       toolbar={
         <>
@@ -57,19 +56,7 @@ function SpanPayload({ span, usage, contentRef }) {
               </span>
             )}
           </div>
-          <span className="even-trace-raw-format">
-            {canFormat && !showRaw ? "Formatted JSON" : "JSON"}
-          </span>
-          {canFormat && (
-            <Button
-              size="compact"
-              variant="ghost"
-              aria-pressed={showRaw}
-              onClick={() => setShowRaw(!showRaw)}
-            >
-              Raw
-            </Button>
-          )}
+          <span className="even-trace-raw-format">JSON</span>
           <CopyButton
             iconOnly
             value={serializeValue(span)}
