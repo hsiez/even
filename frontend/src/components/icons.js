@@ -17,6 +17,7 @@ export {
   PenLine as WriteIcon,
   BrainCircuit as ModelIcon,
   Bot as AgentIcon,
+  ChevronsUpDown as AgentSelectionIcon,
   GitFork as DelegationIcon,
   Database as MemoryIcon,
   ShieldQuestion as ApprovalIcon,

@@ -30,6 +30,18 @@ export const stepRoles = {
 };
 
 export const contrastPairs = [
+  ...["surface.page", "surface.secondary"].map((background) => ({
+    foreground: "icon.muted",
+    background,
+    minimum: 3,
+    purpose: "Muted action icon",
+  })),
+  ...["surface.page", "surface.secondary"].map((background) => ({
+    foreground: "text.muted",
+    background,
+    minimum: 4.5,
+    purpose: "Low-emphasis context text",
+  })),
   ...[
     "surface.page",
     "surface.secondary",
@@ -150,6 +162,12 @@ export const contrastPairs = [
     background: "selection.background",
     minimum: 4.5,
     purpose: "Selected row text",
+  },
+  {
+    foreground: "selection.compact-foreground",
+    background: "selection.compact-background",
+    minimum: 4.5,
+    purpose: "Compact selection label text",
   },
   {
     foreground: "status.error.text",

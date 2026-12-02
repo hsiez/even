@@ -104,6 +104,12 @@ export function workspaceReducer(state, action) {
             {
               id: action.id,
               kind: action.kind,
+              ...(isTrace && action.sessionId
+                ? {
+                    sessionId: action.sessionId,
+                    initialQuery: `session:${JSON.stringify(action.sessionId)}`,
+                  }
+                : {}),
               label: isHome
                 ? "+ New Tab"
                 : isTrace

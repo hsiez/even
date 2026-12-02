@@ -48,7 +48,10 @@ test("chat appearance sends with Enter, keeps Shift+Enter multiline, and ignores
   const send = vi.fn().mockResolvedValue();
   render(<MessageComposer appearance="chat" onSend={send} />);
   const input = screen.getByRole("textbox", { name: "Message" });
-  expect(input).toHaveAttribute("placeholder", "Message the agent…");
+  expect(input).toHaveAttribute(
+    "placeholder",
+    "Ask a question or give your agent a task…",
+  );
   await user.type(input, "Hello{Shift>}{Enter}{/Shift}agent");
   expect(input).toHaveValue("Hello\nagent");
   expect(send).not.toHaveBeenCalled();

@@ -5,6 +5,7 @@ export function Conversation({
   messages = [],
   label = "Session conversation",
   renderMessage,
+  renderMessageActions,
   headingLevel = 3,
   appearance = "default",
 }) {
@@ -192,7 +193,9 @@ export function Conversation({
                 ) : (
                   <p>{message.content}</p>
                 )}
-                {message.executionAction}
+                {renderMessageActions
+                  ? renderMessageActions(message)
+                  : message.executionAction}
               </article>
             </li>
           ))}

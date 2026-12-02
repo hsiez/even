@@ -8,6 +8,7 @@ export function PlaygroundTab({
   initialAgentId,
   baseUrlForAgent,
   onOpenTrace,
+  onOpenSessionTraces,
   onValidateAttachments,
   sessionId,
 }) {
@@ -27,21 +28,35 @@ export function PlaygroundTab({
     );
   return (
     <div className="even-home-live-playground">
-      <AgentSelector
-        agents={agents}
-        value={agentId}
-        onValueChange={setAgentId}
-        disabled={started}
-      />
       {agentId ? (
         <Suspense fallback={<Notice>Loading conversation…</Notice>}>
           <ConnectedPlayground
             key={agentId}
             baseUrl={baseUrlForAgent(agentId)}
+            agentSelector={
+              agents.length ? (
+                <AgentSelector
+                  appearance="path"
+                  agents={agents}
+                  value={agentId}
+                  onValueChange={setAgentId}
+                  disabled={started}
+                />
+              ) : undefined
+            }
+            agentPath={
+              <AgentSelector
+                appearance="path"
+                agents={agents}
+                value={agentId}
+                readOnly
+              />
+            }
             initialSession={
               sessionId ? { sessionId, streamIndex: 0 } : undefined
             }
             onStart={() => setStarted(true)}
+            onOpenSessionTraces={onOpenSessionTraces}
             onValidateAttachments={
               onValidateAttachments
                 ? (metadata, options) =>
@@ -57,7 +72,15 @@ export function PlaygroundTab({
           />
         </Suspense>
       ) : (
-        <Notice>Select an agent to start a conversation.</Notice>
+        <>
+          <AgentSelector
+            appearance="compact"
+            agents={agents}
+            value={agentId}
+            onValueChange={setAgentId}
+          />
+          <Notice>Select an agent to start a conversation.</Notice>
+        </>
       )}
     </div>
   );

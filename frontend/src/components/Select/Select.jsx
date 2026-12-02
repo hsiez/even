@@ -9,13 +9,20 @@ export function Select({
   id: suppliedId,
   className,
   style,
+  hideLabel = false,
+  indicator = "▾",
+  alignItemWithTrigger = true,
   ...props
 }) {
   const generatedId = useId();
   const id = suppliedId ?? generatedId;
   return (
     <div className="even-field">
-      <label className="even-label" id={`${id}-label`} htmlFor={id}>
+      <label
+        className={classes("even-label", hideLabel && "even-visually-hidden")}
+        id={`${id}-label`}
+        htmlFor={id}
+      >
         {label}
       </label>
       <BaseSelect.Root
@@ -30,10 +37,13 @@ export function Select({
           style={style}
         >
           <BaseSelect.Value />
-          <BaseSelect.Icon aria-hidden="true">▾</BaseSelect.Icon>
+          <BaseSelect.Icon aria-hidden="true">{indicator}</BaseSelect.Icon>
         </BaseSelect.Trigger>
         <BaseSelect.Portal className="even-overlay-portal">
-          <BaseSelect.Positioner className="even-positioner">
+          <BaseSelect.Positioner
+            className="even-positioner"
+            alignItemWithTrigger={alignItemWithTrigger}
+          >
             <BaseSelect.Popup className="even-popup even-select-popup">
               <BaseSelect.List>
                 {options.map((option) => (
@@ -43,7 +53,12 @@ export function Select({
                     value={option.value}
                     disabled={option.disabled}
                   >
-                    <BaseSelect.ItemText>{option.label}</BaseSelect.ItemText>
+                    <BaseSelect.ItemText
+                      className="even-select-option-label"
+                      title={option.label}
+                    >
+                      {option.label}
+                    </BaseSelect.ItemText>
                     <BaseSelect.ItemIndicator aria-hidden="true">
                       ✓
                     </BaseSelect.ItemIndicator>

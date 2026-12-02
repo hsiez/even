@@ -1,11 +1,14 @@
 import React, { useReducer, useState } from "react";
+import { fn } from "storybook/test";
 import { Playground } from "./Playground";
 import { fixtureMessages } from "./fixtures";
 import { markdownExample } from "../Markdown/fixtures";
 import { Button } from "../Button/Button";
 import { Notice } from "../Notice/Notice";
-import { OpenExecutionIcon } from "../icons";
+import { IconButton } from "../IconButton/IconButton";
+import { TraceIcon } from "../icons";
 import { Select } from "../Select/Select";
+import { AgentSelector } from "../AgentSelector/AgentSelector";
 import {
   createSimulation,
   simulationReducer,
@@ -26,7 +29,7 @@ export default {
   },
 };
 
-function Interactive({ initialMessages = fixtureMessages }) {
+function Interactive({ initialMessages = fixtureMessages, ...props }) {
   const [messages, setMessages] = useState(() =>
     initialMessages.map((message) =>
       message.role === "assistant"
@@ -34,9 +37,10 @@ function Interactive({ initialMessages = fixtureMessages }) {
         : message,
     ),
   );
-  const [waiting, setWaiting] = useState(true);
+  const [waiting, setWaiting] = useState(initialMessages.length > 0);
   return (
     <Playground
+      {...props}
       messages={messages}
       activity={{ kind: waiting ? "waiting-on-interaction" : "idle" }}
       canCancel={waiting}
@@ -284,15 +288,15 @@ export const WorkedSummary = {
           },
         ],
         executionAction: (
-          <Button
+          <IconButton
+            label="View trace"
+            title="View trace"
             variant="ghost"
             size="compact"
-            className="even-playground-trace"
             onClick={() => setTraceVisible(!traceVisible)}
           >
-            View trace
-            <OpenExecutionIcon aria-hidden="true" />
-          </Button>
+            <TraceIcon aria-hidden="true" />
+          </IconButton>
         ),
       },
     ];
@@ -500,6 +504,83 @@ export const NaturalChat = {
   },
 };
 export const Empty = { args: { onSend: async () => {} } };
+export const CenteredStart = {
+  parameters: { layout: "fullscreen" },
+  render: () => (
+    <Interactive initialMessages={[]} style={{ height: "100dvh" }} />
+  ),
+};
+
+export const RootAgentStart = {
+  parameters: { layout: "fullscreen" },
+  render: () => (
+    <Interactive
+      initialMessages={[]}
+      style={{ height: "100dvh" }}
+      welcomeContext={
+        <AgentSelector
+          appearance="path"
+          agents={[{ id: "root" }]}
+          value="root"
+        />
+      }
+    />
+  ),
+};
+
+export const AgentSelection = {
+  parameters: { layout: "fullscreen" },
+  args: { onOpenSessionTraces: fn() },
+  render: function Example({ onOpenSessionTraces }) {
+    const [agentId, setAgentId] = useState("support");
+    const [messages, setMessages] = useState([]);
+    const agents = [
+      { id: "support" },
+      { id: "research" },
+      { id: "customer-support-and-deployment-investigation" },
+      {
+        id: "international-customer-support-and-production-deployment-investigation-coordinator",
+      },
+    ];
+    return (
+      <Playground
+        style={{ height: "100dvh" }}
+        messages={messages}
+        sessionId={messages.length ? "wrun_fixture_support_session" : undefined}
+        onOpenSessionTraces={onOpenSessionTraces}
+        welcomeContext={
+          <AgentSelector
+            appearance="path"
+            agents={agents}
+            value={agentId}
+            onValueChange={setAgentId}
+          />
+        }
+        conversationHeader={
+          <AgentSelector
+            appearance="path"
+            agents={agents}
+            value={agentId}
+            readOnly
+          />
+        }
+        onSend={async (content) =>
+          setMessages((current) => [
+            ...current,
+            {
+              id: `fixture-${current.length}`,
+              role: "user",
+              parts:
+                typeof content === "string"
+                  ? [{ type: "text", text: content }]
+                  : content,
+            },
+          ])
+        }
+      />
+    );
+  },
+};
 export const FailedWork = {
   args: {
     messages: [

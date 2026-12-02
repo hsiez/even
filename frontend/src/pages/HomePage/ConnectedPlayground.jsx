@@ -2,15 +2,18 @@ import React from "react";
 import { useEveAgent } from "eve/react";
 import { activity, activeTurn, turns } from "eve/events";
 import { Playground } from "../../components/Playground/Playground";
-import { Button } from "../../components/Button/Button";
-import { OpenExecutionIcon } from "../../components/icons";
+import { IconButton } from "../../components/IconButton/IconButton";
+import { TraceIcon } from "../../components/icons";
 
 export default function ConnectedPlayground({
   baseUrl,
   onStart,
   onOpenTrace,
+  onOpenSessionTraces,
   onValidateAttachments,
   initialSession,
+  agentSelector,
+  agentPath,
 }) {
   const agent = useEveAgent({
     baseUrl,
@@ -39,6 +42,11 @@ export default function ConnectedPlayground({
   );
   return (
     <Playground
+      welcomeContext={agentSelector}
+      conversationHeader={agentPath}
+      sessionId={agent.session?.sessionId ?? initialSession?.sessionId}
+      onOpenSessionTraces={onOpenSessionTraces}
+      sessionStarted={!!initialSession}
       turns={observedTurns}
       messages={agent.messages.map((message) => {
         const turnId = message.metadata?.turnId;
@@ -51,10 +59,11 @@ export default function ConnectedPlayground({
           ? {
               ...message,
               executionAction: (
-                <Button
+                <IconButton
+                  label="View trace"
+                  title="View trace"
                   variant="ghost"
                   size="compact"
-                  className="even-playground-trace"
                   onClick={() =>
                     onOpenTrace(
                       { traceId: trace.traceId, label: "Chat execution" },
@@ -62,9 +71,8 @@ export default function ConnectedPlayground({
                     )
                   }
                 >
-                  View trace
-                  <OpenExecutionIcon aria-hidden="true" />
-                </Button>
+                  <TraceIcon aria-hidden="true" />
+                </IconButton>
               ),
             }
           : message;

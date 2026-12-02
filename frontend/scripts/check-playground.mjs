@@ -520,9 +520,10 @@ export default defineSandbox(() => environment.open());
   });
   await restored.getByText("Fixture prompt two", { exact: true }).waitFor();
   await restored.getByText("Even fixture reply", { exact: true }).waitFor();
+  await restored.getByText("eve-workspace /", { exact: true }).waitFor();
   assert.equal(
-    await restored.getByRole("combobox", { name: "Agent" }).isDisabled(),
-    true,
+    await restored.getByRole("combobox", { name: "Agent" }).count(),
+    0,
   );
   assert.equal(
     await restored.getByText("Fixture prompt one", { exact: true }).count(),

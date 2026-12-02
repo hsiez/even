@@ -98,9 +98,9 @@ export function HomePage({
     },
     [workspace],
   );
-  function openTab(kind) {
+  function openTab(kind, sessionId) {
     focusRequested.current = true;
-    dispatch({ type: "open", kind, id: `tab-${++nextId.current}` });
+    dispatch({ type: "open", kind, sessionId, id: `tab-${++nextId.current}` });
     if (kind === "home") void refreshSessions();
   }
   function closeTab(id) {
@@ -309,7 +309,7 @@ export function HomePage({
                 {...explorerProps}
                 agents={agents}
                 traces={traces}
-                agentId={item.agentId}
+                agentId={tab.sessionId ? "" : item.agentId}
                 tabId={tab.id}
                 onOpenTrace={
                   tracePresentation === "tab" ? openTrace : undefined
@@ -339,10 +339,12 @@ export function HomePage({
             ) : (
               <WorkbenchTabs.Panel key={tab.id} value={tab.id}>
                 <>
-                  <ViewHeader title={tab.label} />
                   <PlaygroundTab
                     agents={agents}
                     onOpenTrace={openTrace}
+                    onOpenSessionTraces={(sessionId) =>
+                      openTab("traces", sessionId)
+                    }
                     onValidateAttachments={
                       explorerProps.dataSource?.preflightAttachments
                     }
