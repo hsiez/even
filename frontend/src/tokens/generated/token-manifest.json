@@ -1658,7 +1658,7 @@
           "value": "2s",
           "name": "even-motion-duration-activity",
           "reference": "options.duration.2000",
-          "description": "A gentle repeating emphasis for active work; stops immediately on settlement and stays static under reduced motion.",
+          "description": "A gentle repeating cycle for active work and indeterminate loading indicators; static under reduced motion.",
           "type": "duration"
         },
         "decision.motion.easing.feedback": {
@@ -1743,6 +1743,13 @@
           "name": "even-motion-easing-activity",
           "reference": "options.easing.ease",
           "description": "Gentle opacity variation for continuous active-work emphasis.",
+          "type": "cubicBezier"
+        },
+        "decision.motion.easing.loading": {
+          "value": "cubic-bezier(0, 0, 1, 1)",
+          "name": "even-motion-easing-loading",
+          "reference": "options.easing.linear",
+          "description": "Constant rotation for an indeterminate loading indicator.",
           "type": "cubicBezier"
         },
         "decision.shadow.floating": {
@@ -3683,7 +3690,7 @@
           "value": "2s",
           "name": "even-motion-duration-activity",
           "reference": "options.duration.2000",
-          "description": "A gentle repeating emphasis for active work; stops immediately on settlement and stays static under reduced motion.",
+          "description": "A gentle repeating cycle for active work and indeterminate loading indicators; static under reduced motion.",
           "type": "duration"
         },
         "decision.motion.easing.feedback": {
@@ -3768,6 +3775,13 @@
           "name": "even-motion-easing-activity",
           "reference": "options.easing.ease",
           "description": "Gentle opacity variation for continuous active-work emphasis.",
+          "type": "cubicBezier"
+        },
+        "decision.motion.easing.loading": {
+          "value": "cubic-bezier(0, 0, 1, 1)",
+          "name": "even-motion-easing-loading",
+          "reference": "options.easing.linear",
+          "description": "Constant rotation for an indeterminate loading indicator.",
           "type": "cubicBezier"
         },
         "decision.shadow.floating": {
@@ -5710,7 +5724,7 @@
           "value": "2s",
           "name": "even-motion-duration-activity",
           "reference": "options.duration.2000",
-          "description": "A gentle repeating emphasis for active work; stops immediately on settlement and stays static under reduced motion.",
+          "description": "A gentle repeating cycle for active work and indeterminate loading indicators; static under reduced motion.",
           "type": "duration"
         },
         "decision.motion.easing.feedback": {
@@ -5795,6 +5809,13 @@
           "name": "even-motion-easing-activity",
           "reference": "options.easing.ease",
           "description": "Gentle opacity variation for continuous active-work emphasis.",
+          "type": "cubicBezier"
+        },
+        "decision.motion.easing.loading": {
+          "value": "cubic-bezier(0, 0, 1, 1)",
+          "name": "even-motion-easing-loading",
+          "reference": "options.easing.linear",
+          "description": "Constant rotation for an indeterminate loading indicator.",
           "type": "cubicBezier"
         },
         "decision.shadow.floating": {
@@ -7735,7 +7756,7 @@
           "value": "2s",
           "name": "even-motion-duration-activity",
           "reference": "options.duration.2000",
-          "description": "A gentle repeating emphasis for active work; stops immediately on settlement and stays static under reduced motion.",
+          "description": "A gentle repeating cycle for active work and indeterminate loading indicators; static under reduced motion.",
           "type": "duration"
         },
         "decision.motion.easing.feedback": {
@@ -7820,6 +7841,13 @@
           "name": "even-motion-easing-activity",
           "reference": "options.easing.ease",
           "description": "Gentle opacity variation for continuous active-work emphasis.",
+          "type": "cubicBezier"
+        },
+        "decision.motion.easing.loading": {
+          "value": "cubic-bezier(0, 0, 1, 1)",
+          "name": "even-motion-easing-loading",
+          "reference": "options.easing.linear",
+          "description": "Constant rotation for an indeterminate loading indicator.",
           "type": "cubicBezier"
         },
         "decision.shadow.floating": {

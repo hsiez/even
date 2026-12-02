@@ -1,21 +1,30 @@
-const createSpace = (agentId, initialQuery = "") => ({
+const launcher = (id) => ({ id, kind: "home", label: "+ New Tab" });
+const traceLabel = (number) => (number === 1 ? "Traces" : `Traces ${number}`);
+
+const createSpace = (agentId, initialQuery = "", initialHome = false) => ({
   agentId,
-  activeTabId: "traces",
-  nextTrace: 2,
+  activeTabId: initialHome ? "launcher" : "traces",
+  nextTrace: initialHome ? 1 : 2,
   nextPlayground: 1,
-  tabs: [
-    {
-      id: "traces",
-      kind: "traces",
-      label: "Traces",
-      pinned: true,
-      initialQuery,
-    },
-  ],
+  tabs: initialHome
+    ? [{ ...launcher("launcher"), initialQuery, preloadTrace: true }]
+    : [
+        {
+          id: "traces",
+          kind: "traces",
+          label: "Traces",
+          pinned: true,
+          initialQuery,
+        },
+      ],
 });
 
-export function createWorkspace(agentId, initialQuery) {
-  return { agentId, spaces: [createSpace(agentId, initialQuery)] };
+export function createWorkspace(agentId, initialQuery, initialHome = false) {
+  return {
+    agentId,
+    initialHome,
+    spaces: [createSpace(agentId, initialQuery, initialHome)],
+  };
 }
 
 export function workspaceReducer(state, action) {
@@ -25,7 +34,10 @@ export function workspaceReducer(state, action) {
       agentId: action.agentId,
       spaces: state.spaces.some((space) => space.agentId === action.agentId)
         ? state.spaces
-        : [...state.spaces, createSpace(action.agentId)],
+        : [
+            ...state.spaces,
+            createSpace(action.agentId, undefined, state.initialHome),
+          ],
     };
   return {
     ...state,
@@ -79,7 +91,7 @@ export function workspaceReducer(state, action) {
                   ...tab,
                   kind: action.kind,
                   label: isTrace
-                    ? `Traces ${space.nextTrace}`
+                    ? traceLabel(space.nextTrace)
                     : `Playground ${space.nextPlayground}`,
                   chatAgentId: isTrace ? undefined : action.chatAgentId,
                   sessionId: isTrace ? undefined : action.sessionId,
@@ -113,7 +125,7 @@ export function workspaceReducer(state, action) {
               label: isHome
                 ? "+ New Tab"
                 : isTrace
-                  ? `Traces ${space.nextTrace}`
+                  ? traceLabel(space.nextTrace)
                   : `Playground ${space.nextPlayground}`,
             },
           ],
@@ -122,6 +134,8 @@ export function workspaceReducer(state, action) {
       if (action.type === "close") {
         const index = space.tabs.findIndex((tab) => tab.id === action.id);
         if (index < 0 || space.tabs[index].pinned) return space;
+        if (space.tabs.length === 1)
+          return { ...space, tabs: [launcher(action.id)] };
         return {
           ...space,
           tabs: space.tabs.filter((tab) => tab.id !== action.id),

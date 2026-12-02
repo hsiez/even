@@ -38,7 +38,13 @@ export function TraceToolbar({
           pending={refreshing}
           onClick={onRefresh}
         >
-          <RefreshIcon size="100%" aria-hidden="true" focusable="false" />
+          <RefreshIcon
+            className="even-refresh-icon"
+            data-refreshing={refreshing || undefined}
+            size="100%"
+            aria-hidden="true"
+            focusable="false"
+          />
         </IconButton>
       )}
       {children}

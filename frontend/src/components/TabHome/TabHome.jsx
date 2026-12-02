@@ -2,6 +2,7 @@ import React, { useId, useState } from "react";
 import { Button } from "../Button/Button";
 import { Popover } from "../Popover/Popover";
 import { TextField } from "../TextField/TextField";
+import { LoadingState } from "../LoadingState/LoadingState";
 import { ChatIcon, NewChatIcon, TraceIcon } from "../icons";
 import { classes } from "../presentation";
 import { Timestamp } from "../Timestamp/Timestamp";
@@ -12,6 +13,7 @@ export function TabHome({
   agents = [],
   sessions = [],
   sessionsLoading = false,
+  workspaceLoading = false,
   sessionsError,
   sessionIconSize = "compact",
   label,
@@ -44,7 +46,7 @@ export function TabHome({
           <div className="even-tab-home-choices">
             <Button
               className="even-tab-home-choice"
-              disabled={!onChoose}
+              disabled={!onChoose || workspaceLoading}
               onClick={() => onChoose("traces")}
             >
               <TraceIcon aria-hidden="true" />
@@ -56,18 +58,25 @@ export function TabHome({
               onChoose={onChoose}
             />
           </div>
-          {!agents.length && <p>No agents are available for chat.</p>}
+          {!agents.length && !workspaceLoading && (
+            <p>No agents are available for chat.</p>
+          )}
         </div>
         <section
           aria-labelledby={labelledBy("sessions")}
-          aria-busy={sessionsLoading || undefined}
+          aria-busy={workspaceLoading || sessionsLoading || undefined}
         >
           <h3 id={`${id}-sessions`}>Recent sessions</h3>
-          {sessionsLoading && <p role="status">Loading sessions…</p>}
+          {workspaceLoading ? (
+            <LoadingState appearance="rows" label="Loading workspace…" />
+          ) : sessionsLoading && !visibleSessions.length ? (
+            <LoadingState appearance="rows" label="Loading sessions…" />
+          ) : null}
           {sessionsError && <p role="alert">{sessionsError}</p>}
-          {!sessionsLoading && !sessionsError && !visibleSessions.length && (
-            <p>No sessions yet.</p>
-          )}
+          {!workspaceLoading &&
+            !sessionsLoading &&
+            !sessionsError &&
+            !visibleSessions.length && <p>No sessions yet.</p>}
           <ul className="even-tab-home-sessions">
             {visibleSessions.map((session) => (
               <li key={`${session.agentId}:${session.id}`}>

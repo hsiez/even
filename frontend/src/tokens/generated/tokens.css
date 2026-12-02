@@ -573,7 +573,7 @@
   ); /** Short visible settling when repeated pointer actions remove collection items. Continue from the current pose without replaying an anticipation hold or queuing movement. */
   --even-motion-duration-activity: var(
     --even-duration-2000
-  ); /** A gentle repeating emphasis for active work; stops immediately on settlement and stays static under reduced motion. */
+  ); /** A gentle repeating cycle for active work and indeterminate loading indicators; static under reduced motion. */
   --even-motion-easing-feedback: var(
     --even-easing-ease
   ); /** Small changes in color, background or opacity. */
@@ -610,6 +610,9 @@
   --even-motion-easing-activity: var(
     --even-easing-ease
   ); /** Gentle opacity variation for continuous active-work emphasis. */
+  --even-motion-easing-loading: var(
+    --even-easing-linear
+  ); /** Constant rotation for an indeterminate loading indicator. */
   --even-size-label-category: var(
     --even-dimension-64
   ); /** Width reserved for short category labels in dense object rows so neighboring titles align. */
@@ -1285,7 +1288,7 @@
   ); /** Short visible settling when repeated pointer actions remove collection items. Continue from the current pose without replaying an anticipation hold or queuing movement. */
   --even-motion-duration-activity: var(
     --even-duration-2000
-  ); /** A gentle repeating emphasis for active work; stops immediately on settlement and stays static under reduced motion. */
+  ); /** A gentle repeating cycle for active work and indeterminate loading indicators; static under reduced motion. */
   --even-motion-easing-feedback: var(
     --even-easing-ease
   ); /** Small changes in color, background or opacity. */
@@ -1322,6 +1325,9 @@
   --even-motion-easing-activity: var(
     --even-easing-ease
   ); /** Gentle opacity variation for continuous active-work emphasis. */
+  --even-motion-easing-loading: var(
+    --even-easing-linear
+  ); /** Constant rotation for an indeterminate loading indicator. */
   --even-size-label-category: var(
     --even-dimension-64
   ); /** Width reserved for short category labels in dense object rows so neighboring titles align. */

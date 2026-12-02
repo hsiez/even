@@ -11,6 +11,7 @@ import { TraceBreadcrumbs } from "../TraceBreadcrumbs/TraceBreadcrumbs";
 import { TracePath } from "../TracePath/TracePath";
 import { TraceRawPanel } from "../TraceRawPanel/TraceRawPanel";
 import { Notice } from "../Notice/Notice";
+import { LoadingState } from "../LoadingState/LoadingState";
 import { Button } from "../Button/Button";
 import { classes } from "../presentation";
 import {
@@ -179,7 +180,9 @@ function Controller({
           </>
         )}
         <span className="even-visually-hidden" role="status">
-          Viewing {items.at(-1)?.label} execution
+          {loading
+            ? "Loading trace details…"
+            : `Viewing ${items.at(-1)?.label} execution`}
         </span>
       </ScopeMotion>
     </Context.Provider>
@@ -300,7 +303,7 @@ function Path(props) {
           {error}
         </Notice>
       ) : loading ? (
-        <Notice>Loading execution path…</Notice>
+        <LoadingState appearance="rows" />
       ) : (
         <TracePath
           {...props}
@@ -358,6 +361,7 @@ function Raw(props) {
         span={selected}
         tokenUsage={tokenUsage}
         loading={loading}
+        announceLoading={false}
         error={error}
         onRetry={onRetry}
       />

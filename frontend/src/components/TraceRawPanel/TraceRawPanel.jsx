@@ -1,6 +1,7 @@
 import React from "react";
 import { PayloadViewer } from "../PayloadViewer/PayloadViewer";
 import { Notice } from "../Notice/Notice";
+import { LoadingState } from "../LoadingState/LoadingState";
 import { Button } from "../Button/Button";
 import { CopyButton } from "../CopyButton/CopyButton";
 import { serializeValue } from "../AttributeList/AttributeList";
@@ -13,6 +14,7 @@ export function TraceRawPanel({
   span,
   tokenUsage,
   loading = false,
+  announceLoading = true,
   error,
   onRetry,
   className,
@@ -36,7 +38,10 @@ export function TraceRawPanel({
           {error}
         </Notice>
       ) : loading ? (
-        <Notice>Loading span…</Notice>
+        <LoadingState
+          appearance="code"
+          label={announceLoading ? "Loading span…" : undefined}
+        />
       ) : span ? (
         <PayloadViewer
           contentRef={contentRef}

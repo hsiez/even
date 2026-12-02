@@ -1,5 +1,10 @@
 import React, { lazy, Suspense, useState } from "react";
-import { AgentSelector, MessageComposer, Notice } from "../../components";
+import {
+  AgentSelector,
+  LoadingState,
+  MessageComposer,
+  Notice,
+} from "../../components";
 
 const ConnectedPlayground = lazy(() => import("./ConnectedPlayground"));
 
@@ -29,7 +34,11 @@ export function PlaygroundTab({
   return (
     <div className="even-home-live-playground">
       {agentId ? (
-        <Suspense fallback={<Notice>Loading conversation…</Notice>}>
+        <Suspense
+          fallback={
+            <LoadingState appearance="composer" label="Loading conversation…" />
+          }
+        >
           <ConnectedPlayground
             key={agentId}
             baseUrl={baseUrlForAgent(agentId)}

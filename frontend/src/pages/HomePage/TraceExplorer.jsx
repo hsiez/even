@@ -4,6 +4,7 @@ import {
   Button,
   IconButton,
   InspectorPanel,
+  LoadingState,
   Notice,
   ResultsState,
   ResizeHandle,
@@ -55,6 +56,7 @@ export function TraceExplorer({
   agentId = "",
   dataSource,
   active,
+  preloadOnly = false,
   tabId,
   header,
   onOpenTrace,
@@ -190,6 +192,7 @@ export function TraceExplorer({
         : normalizedQuery
           ? "no-matches"
           : "empty";
+  if (preloadOnly) return null;
   return (
     <WorkbenchTabs.Panel value={tabId}>
       {active && (
@@ -253,7 +256,13 @@ export function TraceExplorer({
                       changeFilter(() => setQuery(value))
                     }
                     onRefresh={onRefresh}
-                    refreshing={refreshing}
+                    refreshing={
+                      refreshing ||
+                      (dataSource &&
+                        remote.loading &&
+                        !remote.loadingMore &&
+                        filtered.length > 0)
+                    }
                     filters={filters}
                     onRemoveFilter={(id) =>
                       changeFilter(() =>
@@ -329,6 +338,7 @@ export function TraceExplorer({
                   state={parsed.error && !error && !loading ? "ready" : state}
                   error={error}
                   onRetry={onRefresh}
+                  retainingResults={filtered.length > 0}
                 />
                 {dataSource && error && filtered.length > 0 && (
                   <Notice>Showing previously loaded traces.</Notice>
@@ -420,7 +430,9 @@ export function TraceExplorer({
                   )}
                 {dataSource && remote.nextCursor && (
                   <Button pending={remote.loading} onClick={remote.loadMore}>
-                    Load more traces
+                    {remote.loadingMore
+                      ? "Loading more traces…"
+                      : "Load more traces"}
                   </Button>
                 )}
               </section>
@@ -521,7 +533,10 @@ export function TraceExplorer({
                           {selected.label ?? selected.traceId}
                         </p>
                         {detail.loading && (
-                          <Notice>Loading trace details…</Notice>
+                          <LoadingState
+                            label="Loading trace details…"
+                            appearance="rows"
+                          />
                         )}
                         {detail.error && (
                           <Notice

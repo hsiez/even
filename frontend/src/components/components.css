@@ -1889,6 +1889,70 @@
     color: var(--even-status-error-text);
     border-color: var(--even-status-error-border);
   }
+  :where(.even-loading-inline) {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--even-space-gap-related);
+    color: var(--even-text-secondary);
+  }
+  :where(.even-loading-wheel) {
+    display: inline-block;
+    flex: none;
+    box-sizing: border-box;
+    inline-size: var(--even-size-icon-compact);
+    block-size: var(--even-size-icon-compact);
+    border: var(--even-size-border-strong) solid var(--even-border-default);
+    border-block-start-color: currentColor;
+    border-radius: var(--even-size-radius-pill);
+  }
+  @keyframes even-loading-spin {
+    to {
+      transform: rotate(1turn);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :where(.even-loading-wheel, .even-refresh-icon[data-refreshing]) {
+      animation: even-loading-spin var(--even-motion-duration-activity)
+        var(--even-motion-easing-loading) infinite;
+    }
+  }
+  :where(.even-loading-skeleton) {
+    padding: var(--even-space-inset-default);
+  }
+  :where(.even-loading-row) {
+    display: grid;
+    align-items: center;
+    min-block-size: var(--even-size-control-compact);
+  }
+  :where(.even-loading-row > span) {
+    display: block;
+    inline-size: min(64%, var(--even-size-panel-preferred));
+    block-size: var(--even-size-icon-small);
+    border-radius: var(--even-size-radius-control);
+    background: var(--even-surface-control);
+  }
+  :where(.even-loading-row:nth-child(even) > span) {
+    inline-size: 48%;
+  }
+  :where(.even-loading-skeleton[data-appearance="table"] .even-loading-row) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--even-space-gap-related);
+  }
+  :where(.even-loading-skeleton[data-appearance="code"] .even-loading-row) {
+    min-block-size: var(--even-size-icon-large);
+  }
+  :where(.even-loading-skeleton[data-appearance="composer"]) {
+    inline-size: min(100%, var(--even-size-panel-wide));
+    box-sizing: border-box;
+    margin: auto;
+  }
+  :where(
+    .even-loading-skeleton[data-appearance="composer"] .even-loading-row > span
+  ) {
+    inline-size: 100%;
+    block-size: var(--even-size-control-comfortable);
+    border-radius: var(--even-size-radius-panel);
+  }
   :where(.even-session-selector) {
     display: flex;
     flex-wrap: wrap;

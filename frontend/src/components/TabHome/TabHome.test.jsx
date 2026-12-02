@@ -219,3 +219,19 @@ test("session loading and failure stay explicit without extra section controls",
   );
   expect(screen.queryByText("No sessions yet.")).toBeNull();
 });
+
+test("refreshing recent sessions keeps loaded rows in place without a visible loader", () => {
+  const props = {
+    agents: [{ id: "root" }],
+    sessions: [{ id: "session-1", agentId: "root", title: "Recent chat" }],
+  };
+  const { rerender } = render(<TabHome {...props} />);
+  const row = screen.getByRole("button", { name: /Recent chat/ });
+  rerender(<TabHome {...props} sessionsLoading />);
+  expect(row).toBeVisible();
+  expect(screen.getByRole("button", { name: /Recent chat/ })).toBe(row);
+  expect(screen.queryByRole("status")).toBeNull();
+  expect(
+    screen.getByRole("region", { name: "Recent sessions" }),
+  ).toHaveAttribute("aria-busy", "true");
+});
