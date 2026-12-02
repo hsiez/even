@@ -50,6 +50,39 @@ test("preserves the complete supplied record and copies JSON without interpretin
     serializeValue(span),
   );
 });
+test("previews encoded message arrays while retaining exact raw copy and display", async () => {
+  const user = userEvent.setup();
+  vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
+  const messages = [
+    { role: "user", parts: [{ type: "text", content: "hi".repeat(2048) }] },
+  ];
+  const span = {
+    spanId: "messages",
+    attributes: {
+      "gen_ai.input.messages": JSON.stringify(messages),
+      "gen_ai.output.messages": "{incomplete",
+      "fixture.literal": '{"message":"leave as text"}',
+    },
+  };
+  render(<TraceRawPanel span={span} />);
+  const pre = screen.getByRole("region", { name: "raw span JSON content" });
+  expect(JSON.parse(pre.textContent).attributes).toEqual({
+    ...span.attributes,
+    "gen_ai.input.messages": messages,
+  });
+  await user.click(screen.getByRole("button", { name: "Copy raw span JSON" }));
+  expect(navigator.clipboard.writeText).toHaveBeenCalledWith(
+    serializeValue(span),
+  );
+  const raw = screen.getByRole("button", { name: "Raw" });
+  await user.click(raw);
+  expect(raw).toHaveAttribute("aria-pressed", "true");
+  expect(pre.textContent).toBe(serializeValue(span));
+  await user.click(raw);
+  expect(
+    JSON.parse(pre.textContent).attributes["gen_ai.input.messages"],
+  ).toEqual(messages);
+});
 test("shows loading/error/empty states and delegates retry", async () => {
   const user = userEvent.setup(),
     retry = vi.fn();
