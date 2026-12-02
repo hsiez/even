@@ -276,6 +276,9 @@
   margin: 0;
   overflow-wrap: anywhere;
 }
+.even-home-trace-page-id {
+  font-family: var(--even-font-data);
+}
 .even-home-trace-page-viewer {
   flex: 1;
   height: auto;

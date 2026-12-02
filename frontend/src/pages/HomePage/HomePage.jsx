@@ -542,6 +542,10 @@ function TraceHeader({ trace }) {
             <TraceStatus errorCount={trace.errorSpanCount} mode="errors" />
           </dd>
         </div>
+        <div>
+          <dt>Trace ID</dt>
+          <dd className="even-home-trace-page-id">{trace.traceId}</dd>
+        </div>
       </dl>
     </header>
   );
