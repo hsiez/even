@@ -55,6 +55,12 @@ export const contrastPairs = [
     purpose: "Passive label text on the composited overlay",
   })),
   {
+    foreground: "illustration.dark-detail",
+    background: "illustration.dark",
+    minimum: 3,
+    purpose: "Gray artwork details on a black fill",
+  },
+  {
     foreground: "selection.foreground",
     background: "label.selected-background",
     minimum: 4.5,
