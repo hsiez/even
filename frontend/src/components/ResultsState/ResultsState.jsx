@@ -1,11 +1,24 @@
 import React from "react";
 import { Button } from "../Button/Button";
 import { Notice } from "../Notice/Notice";
-export function ResultsState({ state = "ready", error, onRetry, children }) {
+import { LoadingState } from "../LoadingState/LoadingState";
+export function ResultsState({
+  state = "ready",
+  error,
+  onRetry,
+  retainingResults,
+  children,
+}) {
   if (state === "loading")
     return (
       <div aria-busy="true">
-        <Notice>Loading results…</Notice>
+        {retainingResults || children ? (
+          <span className="even-visually-hidden" role="status">
+            Loading results…
+          </span>
+        ) : (
+          <LoadingState label="Loading results…" appearance="table" />
+        )}
         {children}
       </div>
     );

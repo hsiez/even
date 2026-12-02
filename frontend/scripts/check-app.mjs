@@ -90,6 +90,9 @@ try {
   page.on("request", (request) => urls.push(request.url()));
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto(server.browserUrl);
+  await page
+    .getByRole("button", { name: "Open traces dashboard", exact: true })
+    .click();
   await page.getByRole("heading", { name: "Traces", exact: true }).waitFor();
   await page.getByRole("button", { name: "Load more traces" }).waitFor();
   assert.equal(new URL(page.url()).hash, "");
@@ -102,6 +105,9 @@ try {
   assert.equal(sessionCookie.sameSite, "Strict");
   assert.equal(sessionCookie.expires, -1);
   await page.reload();
+  await page
+    .getByRole("button", { name: "Open traces dashboard", exact: true })
+    .click();
   await page.getByRole("button", { name: "Load more traces" }).waitFor();
   assert.equal(
     await page.getByLabel("Launch token").count(),
@@ -110,6 +116,9 @@ try {
   );
   const another = await page.context().newPage();
   await another.goto(server.url);
+  await another
+    .getByRole("button", { name: "Open traces dashboard", exact: true })
+    .click();
   await another.getByRole("heading", { name: "Traces", exact: true }).waitFor();
   await another.close();
   assert.ok(
@@ -335,6 +344,9 @@ try {
   server = await startServer(await loadEve(project), { port });
   const reopened = await page.context().newPage();
   await reopened.goto(server.browserUrl);
+  await reopened
+    .getByRole("button", { name: "Open traces dashboard", exact: true })
+    .click();
   await reopened
     .getByRole("heading", { name: "Traces", exact: true })
     .waitFor();

@@ -50,31 +50,23 @@ export function ConnectedApp({
       controller.abort();
     };
   }, [client, attempt, initialize]);
-  if (!inventory)
+  if (error)
     return (
       <main className="even-connection" aria-label="Even workspace">
         <h1>Even</h1>
-        {error ? (
-          <Notice
-            urgent
-            action={
-              <Button
-                onClick={() => {
-                  setAttempt((value) => value + 1);
-                }}
-              >
-                Retry connection
-              </Button>
-            }
-          >
-            {error}
-          </Notice>
-        ) : (
-          <Notice>Loading workspace…</Notice>
-        )}
+        <Notice
+          urgent
+          action={
+            <Button onClick={() => setAttempt((value) => value + 1)}>
+              Retry connection
+            </Button>
+          }
+        >
+          {error}
+        </Notice>
       </main>
     );
-  if (!inventory.agents.length)
+  if (inventory && !inventory.agents.length)
     return (
       <main className="even-connection">
         <h1>Even</h1>
@@ -83,10 +75,13 @@ export function ConnectedApp({
     );
   return (
     <HomePage
+      key={inventory ? "connected" : "connecting"}
+      initialHome
+      workspaceLoading={!inventory}
       workspaceName={
         navigation === "project-bar" ? "Local project" : "Local workspace"
       }
-      agents={inventory.agents.map((agent) => ({
+      agents={inventory?.agents.map((agent) => ({
         ...agent,
         name:
           agent.id === "root" && (!agent.name || agent.name === "root")
@@ -94,12 +89,12 @@ export function ConnectedApp({
             : (agent.name ?? agent.id),
       }))}
       initialAgentId={
-        navigation === "project-bar" ? "" : inventory.agents[0].id
+        navigation === "project-bar" ? "" : inventory?.agents[0]?.id
       }
       allowAllAgents={navigation === "project-bar"}
       navigation={navigation}
       tracePresentation={navigation === "project-bar" ? "tab" : "inspector"}
-      dataSource={client}
+      dataSource={inventory ? client : undefined}
       theme={theme}
       onThemeChange={chooseTheme}
     />

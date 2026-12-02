@@ -52,7 +52,13 @@ export function useTraceData(source, { agentId, query }) {
       busy = true;
       controller = new AbortController();
       if (append || notice)
-        publish({ ...current, loading: true, error: undefined, notice });
+        publish({
+          ...current,
+          loading: true,
+          loadingMore: append || current.loadingMore,
+          error: undefined,
+          notice,
+        });
       try {
         const [search, reloads] = await Promise.allSettled([
           source.search({
@@ -126,6 +132,7 @@ export function useTraceData(source, { agentId, query }) {
               ? (reloads.value?.reloads ?? [])
               : [],
           loading: false,
+          loadingMore: false,
           error: undefined,
           notice,
         });
@@ -143,6 +150,7 @@ export function useTraceData(source, { agentId, query }) {
         publish({
           ...current,
           loading: false,
+          loadingMore: false,
           error: error.message ?? "Could not load traces.",
         });
       } finally {

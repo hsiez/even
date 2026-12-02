@@ -1,6 +1,6 @@
 import React from "react";
 import { expect, test, vi } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { ConnectedApp } from "./ConnectedApp";
 
@@ -27,6 +27,10 @@ test("project layout searches all agents and opens details through the trace's o
   render(
     <ConnectedApp navigation="project-bar" clientFactory={() => client} />,
   );
+  const dashboard = () =>
+    screen.getByRole("button", { name: "Open traces dashboard" });
+  await waitFor(() => expect(dashboard()).toBeEnabled());
+  await user.click(dashboard());
   await user.click(
     await screen.findByRole("button", {
       name: "Research execution",
@@ -110,6 +114,53 @@ test("loads inventory automatically without a token-entry screen", async () => {
     screen.queryByRole("button", { name: "Generate sample trace" }),
   ).toBeNull();
   expect(client.search.mock.calls[0][0].agentId).toBe("real-agent");
+  expect(
+    screen.getByRole("tab", { name: "+ New Tab", selected: true }),
+  ).toBeVisible();
+});
+
+test("shows the launcher before authentication and warms traces and recent sessions after connecting", async () => {
+  const user = userEvent.setup();
+  let connect;
+  const connection = new Promise((resolve) => {
+    connect = resolve;
+  });
+  const initialize = () => connection;
+  const client = {
+    inventory: vi.fn(async () => ({ agents: [{ id: "root" }] })),
+    search: vi.fn(async () => ({ results: [], total: 0 })),
+    sessions: vi.fn(async () => ({
+      sessions: [{ id: "recent", agentId: "root", title: "Recent chat" }],
+    })),
+  };
+  render(<ConnectedApp initialize={initialize} clientFactory={() => client} />);
+  const dashboard = () =>
+    screen.getByRole("button", { name: "Open traces dashboard" });
+  expect(
+    screen.getByRole("tab", { name: "+ New Tab", selected: true }),
+  ).toBeVisible();
+  expect(dashboard()).toBeDisabled();
+  expect(screen.getByText("Loading workspace…")).toBeInTheDocument();
+  expect(client.inventory).not.toHaveBeenCalled();
+  expect(client.search).not.toHaveBeenCalled();
+  expect(client.sessions).not.toHaveBeenCalled();
+  await act(async () => connect());
+  expect(
+    await screen.findByRole("button", { name: /Recent chat/ }),
+  ).toBeVisible();
+  expect(screen.getAllByRole("tab")).toHaveLength(1);
+  expect(client.search).toHaveBeenCalledTimes(1);
+  await user.click(dashboard());
+  expect(
+    screen.getByRole("tab", { name: "Traces", selected: true }),
+  ).toHaveFocus();
+  expect(client.search).toHaveBeenCalledTimes(1);
+  await user.click(screen.getByRole("button", { name: "Close Traces" }));
+  expect(screen.getAllByRole("tab")).toHaveLength(1);
+  expect(
+    screen.getByRole("tab", { name: "+ New Tab", selected: true }),
+  ).toHaveFocus();
+  expect(dashboard()).toBeEnabled();
 });
 
 test("retains a connection error and lets the user retry inventory", async () => {

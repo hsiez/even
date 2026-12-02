@@ -48,3 +48,4 @@ export { TraceRawPanel } from "./TraceRawPanel/TraceRawPanel";
 export { TraceViewer } from "./TraceViewer/TraceViewer";
 export { TraceObject } from "./TraceObject/TraceObject";
 export { ResizeHandle } from "./ResizeHandle/ResizeHandle";
+export { LoadingState } from "./LoadingState/LoadingState";

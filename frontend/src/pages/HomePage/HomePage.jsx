@@ -35,6 +35,8 @@ export function HomePage({
   onThemeChange,
   initialQuery = "",
   initialAgentId = "",
+  initialHome = false,
+  workspaceLoading = false,
   allowAllAgents = true,
   navigation = "sidebar",
   tracePresentation = "inspector",
@@ -45,6 +47,7 @@ export function HomePage({
     createWorkspace(
       initialAgentId || (allowAllAgents ? "" : (agents[0]?.id ?? "")),
       initialQuery,
+      initialHome,
     ),
   );
   const { agentId, spaces } = workspace;
@@ -53,11 +56,9 @@ export function HomePage({
   const focusRequested = useRef(false);
   const sessionRequest = useRef();
   const [sessionCatalog, setSessionCatalog] = useState();
-  const catalogLifetime = useCallback((node) => {
-    if (node) return () => sessionRequest.current?.abort();
-  }, []);
-  async function refreshSessions() {
-    if (!explorerProps.dataSource?.sessions) return;
+  const source = explorerProps.dataSource;
+  const refreshSessions = useCallback(async () => {
+    if (!source?.sessions) return;
     sessionRequest.current?.abort();
     const controller = new AbortController();
     sessionRequest.current = controller;
@@ -66,7 +67,7 @@ export function HomePage({
       loading: true,
     }));
     try {
-      const result = await explorerProps.dataSource.sessions({
+      const result = await source.sessions({
         signal: controller.signal,
       });
       if (!controller.signal.aborted)
@@ -75,7 +76,15 @@ export function HomePage({
       if (!controller.signal.aborted)
         setSessionCatalog({ items: [], error: error.message });
     }
-  }
+  }, [source]);
+  const catalogLifetime = useCallback(
+    (node) => {
+      if (!node) return;
+      if (initialHome) void refreshSessions();
+      return () => sessionRequest.current?.abort();
+    },
+    [initialHome, refreshSessions],
+  );
   const refKey = (source, tab) => JSON.stringify([source, tab]);
   const registerTab = useCallback(
     (key, node) => {
@@ -224,73 +233,97 @@ export function HomePage({
                   value={tab.id}
                   nodeKey={refKey(item.agentId, tab.id)}
                   register={registerTab}
-                  onClose={tab.pinned ? undefined : () => closeTab(tab.id)}
+                  onClose={
+                    tab.pinned ||
+                    workspaceLoading ||
+                    (tab.kind === "home" && item.tabs.length === 1)
+                      ? undefined
+                      : () => closeTab(tab.id)
+                  }
                 >
                   {tab.label}
                 </RegisteredTab>
               ))}
             </WorkbenchTabs.List>
-            <WorkbenchTabs.New onClick={() => openTab("home")} />
+            <WorkbenchTabs.New
+              disabled={workspaceLoading}
+              onClick={() => openTab("home")}
+            />
             {navigation === "project-bar" && onThemeChange && (
               <ProjectMenu theme={theme} onThemeChange={onThemeChange} />
             )}
           </WorkbenchTabs.Bar>
-          {item.tabs.map((tab) =>
-            tab.kind === "traces" ? (
-              <TraceExplorer
-                key={tab.id}
-                {...explorerProps}
-                agents={agents}
-                traces={traces}
-                agentId={tab.sessionId ? "" : item.agentId}
-                tabId={tab.id}
-                onOpenTrace={
-                  tracePresentation === "tab" ? openTrace : undefined
-                }
-                initialQuery={tab.initialQuery}
-                header={<ViewHeader title={tab.label} />}
-                active={item.agentId === agentId && item.activeTabId === tab.id}
-              />
-            ) : tab.kind === "trace" ? (
-              <TraceTab
-                key={tab.id}
-                tab={tab}
-                dataSource={explorerProps.dataSource}
-              />
-            ) : tab.kind === "home" ? (
-              <WorkbenchTabs.Panel key={tab.id} value={tab.id}>
-                <TabHome
+          {item.tabs
+            .flatMap((tab) =>
+              tab.kind === "home" && tab.preloadTrace
+                ? [tab, { ...tab, kind: "traces", preloadOnly: true }]
+                : [tab],
+            )
+            .map((tab) =>
+              tab.kind === "traces" ? (
+                <TraceExplorer
+                  key={tab.id}
+                  {...explorerProps}
                   agents={agents}
-                  sessions={sessionCatalog?.items ?? sessions}
-                  sessionsLoading={sessionCatalog?.loading}
-                  sessionsError={sessionCatalog?.error}
-                  onChoose={(kind, destination) =>
-                    chooseView(item.agentId, tab.id, kind, destination)
+                  traces={traces}
+                  agentId={tab.sessionId ? "" : item.agentId}
+                  tabId={tab.id}
+                  onOpenTrace={
+                    tracePresentation === "tab" ? openTrace : undefined
+                  }
+                  initialQuery={tab.initialQuery}
+                  header={<ViewHeader title={tab.label} />}
+                  preloadOnly={tab.preloadOnly}
+                  active={
+                    !tab.preloadOnly &&
+                    item.agentId === agentId &&
+                    item.activeTabId === tab.id
                   }
                 />
-              </WorkbenchTabs.Panel>
-            ) : (
-              <WorkbenchTabs.Panel key={tab.id} value={tab.id}>
-                <>
-                  <PlaygroundTab
+              ) : tab.kind === "trace" ? (
+                <TraceTab
+                  key={tab.id}
+                  tab={tab}
+                  dataSource={explorerProps.dataSource}
+                />
+              ) : tab.kind === "home" ? (
+                <WorkbenchTabs.Panel key={`home-${tab.id}`} value={tab.id}>
+                  <TabHome
                     agents={agents}
-                    onOpenTrace={openTrace}
-                    onOpenSessionTraces={(sessionId) =>
-                      openTab("traces", sessionId)
+                    sessions={sessionCatalog?.items ?? sessions}
+                    workspaceLoading={workspaceLoading}
+                    sessionsLoading={
+                      sessionCatalog?.loading ??
+                      (initialHome && !!source?.sessions && !sessionCatalog)
                     }
-                    onValidateAttachments={
-                      explorerProps.dataSource?.preflightAttachments
-                    }
-                    initialAgentId={tab.chatAgentId ?? item.agentId}
-                    sessionId={tab.sessionId}
-                    baseUrlForAgent={
-                      explorerProps.dataSource?.playgroundBaseUrl
+                    sessionsError={sessionCatalog?.error}
+                    onChoose={(kind, destination) =>
+                      chooseView(item.agentId, tab.id, kind, destination)
                     }
                   />
-                </>
-              </WorkbenchTabs.Panel>
-            ),
-          )}
+                </WorkbenchTabs.Panel>
+              ) : (
+                <WorkbenchTabs.Panel key={tab.id} value={tab.id}>
+                  <>
+                    <PlaygroundTab
+                      agents={agents}
+                      onOpenTrace={openTrace}
+                      onOpenSessionTraces={(sessionId) =>
+                        openTab("traces", sessionId)
+                      }
+                      onValidateAttachments={
+                        explorerProps.dataSource?.preflightAttachments
+                      }
+                      initialAgentId={tab.chatAgentId ?? item.agentId}
+                      sessionId={tab.sessionId}
+                      baseUrlForAgent={
+                        explorerProps.dataSource?.playgroundBaseUrl
+                      }
+                    />
+                  </>
+                </WorkbenchTabs.Panel>
+              ),
+            )}
         </WorkbenchTabs>
       ))}
     </WorkbenchLayout>

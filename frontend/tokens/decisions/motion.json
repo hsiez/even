@@ -53,7 +53,7 @@
         },
         "activity": {
           "$value": "{options.duration.2000}",
-          "$description": "A gentle repeating emphasis for active work; stops immediately on settlement and stays static under reduced motion."
+          "$description": "A gentle repeating cycle for active work and indeterminate loading indicators; static under reduced motion."
         }
       },
       "easing": {
@@ -105,6 +105,10 @@
         "activity": {
           "$value": "{options.easing.ease}",
           "$description": "Gentle opacity variation for continuous active-work emphasis."
+        },
+        "loading": {
+          "$value": "{options.easing.linear}",
+          "$description": "Constant rotation for an indeterminate loading indicator."
         }
       }
     }

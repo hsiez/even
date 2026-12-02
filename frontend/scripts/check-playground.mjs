@@ -80,7 +80,9 @@ export default defineSandbox(() => environment.open());
   const entry = new URL(server.browserUrl);
   entry.searchParams.set("layout", "project");
   await page.goto(entry.href);
-  await page.getByRole("heading", { name: "Traces", exact: true }).waitFor();
+  await page
+    .getByRole("button", { name: "Open traces dashboard", exact: true })
+    .click();
   let chatNumber = 0;
   async function newChat() {
     const before = requests.filter(
@@ -471,7 +473,6 @@ export default defineSandbox(() => environment.open());
   });
   assert.equal(saved.sessions.length, 2);
   await page.reload();
-  await page.getByRole("button", { name: "New tab", exact: true }).click();
   const resume = page
     .getByRole("region", { name: "Recent sessions" })
     .getByRole("button")
@@ -493,7 +494,8 @@ export default defineSandbox(() => environment.open());
     .getAttribute("aria-controls");
   const currentLauncher = page.locator(`[id="${launcherId}"]`);
   await currentLauncher
-    .getByText("Loading sessions…", { exact: true })
+    .getByRole("region", { name: "Recent sessions" })
+    .and(currentLauncher.locator('[aria-busy="true"]'))
     .waitFor({ state: "hidden" });
   const metadataReads = requests
     .slice(beforeRefresh)

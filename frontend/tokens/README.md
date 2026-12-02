@@ -207,6 +207,7 @@ The installed [animations.dev](https://animations.dev/) `animate`, `css-animatio
 | Movement       | `motion.duration.move` → 200ms        | `motion.easing.move` → in-out-cubic       | Deliberate relocation already on screen, such as pointer selection of a tab                           |
 | Feedback       | `motion.duration.feedback` → 150ms    | `motion.easing.feedback` → ease           | Optional small color/opacity changes; not a trailing hover highlight                                  |
 | Active work    | `motion.duration.activity` → 2000ms   | `motion.easing.activity` → ease           | Slow opacity cycle on a decorative text glow while native work is active; static under reduced motion |
+| Loading        | `motion.duration.activity` → 2000ms   | `motion.easing.loading` → linear          | Indeterminate inline and refresh wheels. Static under reduced motion.                                 |
 | Press          | `motion.duration.press` → 150ms       | `motion.easing.press` → out-quad          | Optional subtle press acknowledgement; no bounce                                                      |
 | Reduced        | `motion.duration.reduced` → 100ms     | `motion.easing.reduced` → ease            | Optional meaningful opacity change without travel; remove pure decoration                             |
 | Large entry    | `motion.duration.enter-large` → 350ms | `motion.easing.enter-large` → out-expo    | Broad drawers, dialogs or inspector surfaces entering the scene                                       |
