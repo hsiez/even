@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { ThemeToggle } from "./ThemeToggle";
 import { useGlobals } from "storybook/preview-api";
+import "./ThemeToggle.stories.css";
 
 export default { title: "Primitives/ThemeToggle", component: ThemeToggle };
 function Example(props) {
@@ -34,5 +35,18 @@ export const IndependentInstances = {
       <Example aria-label="First theme" />
       <Example aria-label="Second theme" />
     </>
+  ),
+};
+
+export const HelmetComparison = {
+  render: () => (
+    <div className="even-theme-preview-pair">
+      <div data-even-theme="light" className="even-theme-preview">
+        <ThemeToggle defaultValue="light" aria-label="Light surface preview" />
+      </div>
+      <div data-even-theme="dark" className="even-theme-preview">
+        <ThemeToggle defaultValue="dark" aria-label="Dark surface preview" />
+      </div>
+    </div>
   ),
 };
