@@ -445,7 +445,7 @@ function ProjectMenu({ theme, onThemeChange }) {
             onValueChange={onThemeChange}
             aria-label="Color theme"
           >
-            <Menu.RadioItem value="light" closeOnClick>
+            <Menu.RadioItem value="light">
               <span className="even-menu-item-label">
                 <LightThemeIcon
                   className="even-menu-icon"
@@ -458,7 +458,7 @@ function ProjectMenu({ theme, onThemeChange }) {
                 <SelectedIcon className="even-menu-icon" focusable="false" />
               </Menu.RadioItemIndicator>
             </Menu.RadioItem>
-            <Menu.RadioItem value="dark" closeOnClick>
+            <Menu.RadioItem value="dark">
               <span className="even-menu-item-label">
                 <DarkThemeIcon
                   className="even-menu-icon"

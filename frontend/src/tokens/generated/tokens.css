@@ -302,6 +302,7 @@
   --even-dimension-12: 0.75rem; /** 12px equivalent at a 16px root; do not fix the user's root font size. */
   --even-dimension-14: 0.875rem; /** 14px equivalent at a 16px root; supports compact icons paired with 14px interface labels. */
   --even-dimension-16: 1rem; /** 16px equivalent at a 16px root; do not fix the user's root font size. */
+  --even-dimension-18: 1.125rem; /** 18px equivalent at a 16px root. */
   --even-dimension-20: 1.25rem; /** 20px equivalent at a 16px root; do not fix the user's root font size. */
   --even-dimension-24: 1.5rem; /** 24px equivalent at a 16px root; do not fix the user's root font size. */
   --even-dimension-32: 2rem; /** 32px equivalent at a 16px root; do not fix the user's root font size. */
@@ -323,6 +324,9 @@
     "Geist Mono Variable", ui-monospace, monospace; /** Self-hosted Geist Mono variable font with monospace fallbacks. Assets are supplied by @fontsource-variable/geist-mono. */
   --even-font-sans:
     system-ui, sans-serif; /** System sans-serif stack for interface labels and readable text. */
+  --even-monochrome-white: rgb(100% 100% 100%);
+  --even-monochrome-gray: rgb(50.19607843% 50.19607843% 50.19607843%);
+  --even-monochrome-black: rgb(0% 0% 0%);
   --even-overlay-scrim: rgb(
     0% 0% 0% / 0.64
   ); /** Translucent black for modal dimming in either theme. */
@@ -372,6 +376,15 @@
   ); /** Constant progress only, such as a time indicator; not ordinary UI entrances. */
   --even-shadow-soft: var(--even-dimension-0) var(--even-dimension-4)
     var(--even-dimension-16) var(--even-dimension-0) var(--even-shadow-ink); /** Soft cast shadow: 0/4/16/0px equivalents at a 16px root. */
+  --even-illustration-light: var(
+    --even-monochrome-white
+  ); /** Fixed white for artwork whose light and dark regions encode meaning across themes. */
+  --even-illustration-dark-detail: var(
+    --even-monochrome-gray
+  ); /** Fixed gray for details on black artwork and edges against dark surfaces. */
+  --even-illustration-dark: var(
+    --even-monochrome-black
+  ); /** Fixed black for artwork whose light and dark regions encode meaning across themes. */
   --even-surface-page: var(--even-palette-background-1);
   --even-surface-secondary: var(--even-palette-background-2);
   --even-surface-control: var(--even-palette-neutral-1);
@@ -624,6 +637,9 @@
     --even-dimension-14
   ); /** Compact icons paired with 14px interface labels at a 1:1 nominal size ratio. */
   --even-size-icon-default: var(--even-dimension-16); /** Icon dimensions. */
+  --even-size-icon-emphasized: var(
+    --even-dimension-18
+  ); /** Inline icons with fine detail that need more space than the default icon. */
   --even-size-icon-large: var(--even-dimension-24); /** Icon dimensions. */
   --even-size-control-small: var(
     --even-dimension-24
@@ -1020,6 +1036,7 @@
   --even-dimension-12: 0.75rem; /** 12px equivalent at a 16px root; do not fix the user's root font size. */
   --even-dimension-14: 0.875rem; /** 14px equivalent at a 16px root; supports compact icons paired with 14px interface labels. */
   --even-dimension-16: 1rem; /** 16px equivalent at a 16px root; do not fix the user's root font size. */
+  --even-dimension-18: 1.125rem; /** 18px equivalent at a 16px root. */
   --even-dimension-20: 1.25rem; /** 20px equivalent at a 16px root; do not fix the user's root font size. */
   --even-dimension-24: 1.5rem; /** 24px equivalent at a 16px root; do not fix the user's root font size. */
   --even-dimension-32: 2rem; /** 32px equivalent at a 16px root; do not fix the user's root font size. */
@@ -1041,6 +1058,9 @@
     "Geist Mono Variable", ui-monospace, monospace; /** Self-hosted Geist Mono variable font with monospace fallbacks. Assets are supplied by @fontsource-variable/geist-mono. */
   --even-font-sans:
     system-ui, sans-serif; /** System sans-serif stack for interface labels and readable text. */
+  --even-monochrome-white: rgb(100% 100% 100%);
+  --even-monochrome-gray: rgb(50.19607843% 50.19607843% 50.19607843%);
+  --even-monochrome-black: rgb(0% 0% 0%);
   --even-overlay-scrim: rgb(
     0% 0% 0% / 0.64
   ); /** Translucent black for modal dimming in either theme. */
@@ -1090,6 +1110,15 @@
   ); /** Constant progress only, such as a time indicator; not ordinary UI entrances. */
   --even-shadow-soft: var(--even-dimension-0) var(--even-dimension-4)
     var(--even-dimension-16) var(--even-dimension-0) var(--even-shadow-ink); /** Soft cast shadow: 0/4/16/0px equivalents at a 16px root. */
+  --even-illustration-light: var(
+    --even-monochrome-white
+  ); /** Fixed white for artwork whose light and dark regions encode meaning across themes. */
+  --even-illustration-dark-detail: var(
+    --even-monochrome-gray
+  ); /** Fixed gray for details on black artwork and edges against dark surfaces. */
+  --even-illustration-dark: var(
+    --even-monochrome-black
+  ); /** Fixed black for artwork whose light and dark regions encode meaning across themes. */
   --even-surface-page: var(--even-palette-background-1);
   --even-surface-secondary: var(--even-palette-background-2);
   --even-surface-control: var(--even-palette-neutral-1);
@@ -1339,6 +1368,9 @@
     --even-dimension-14
   ); /** Compact icons paired with 14px interface labels at a 1:1 nominal size ratio. */
   --even-size-icon-default: var(--even-dimension-16); /** Icon dimensions. */
+  --even-size-icon-emphasized: var(
+    --even-dimension-18
+  ); /** Inline icons with fine detail that need more space than the default icon. */
   --even-size-icon-large: var(--even-dimension-24); /** Icon dimensions. */
   --even-size-control-small: var(
     --even-dimension-24

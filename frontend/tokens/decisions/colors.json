@@ -1,6 +1,23 @@
 {
   "decision": {
     "color": {
+      "illustration": {
+        "light": {
+          "$type": "color",
+          "$value": "{options.monochrome.white}",
+          "$description": "Fixed white for artwork whose light and dark regions encode meaning across themes."
+        },
+        "dark-detail": {
+          "$type": "color",
+          "$value": "{options.monochrome.gray}",
+          "$description": "Fixed gray for details on black artwork and edges against dark surfaces."
+        },
+        "dark": {
+          "$type": "color",
+          "$value": "{options.monochrome.black}",
+          "$description": "Fixed black for artwork whose light and dark regions encode meaning across themes."
+        }
+      },
       "surface": {
         "page": {
           "$type": "color",

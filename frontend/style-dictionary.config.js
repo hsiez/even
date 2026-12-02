@@ -24,6 +24,7 @@ export function createTokenConfig({ theme = "light", gamut = "srgb" } = {}) {
     sourcePath(`options/gray-alpha.${theme}.json`),
     sourcePath("options/dimensions.json"),
     sourcePath("options/fonts.json"),
+    sourcePath("options/monochrome.json"),
     sourcePath("options/overlays.json"),
     sourcePath("options/shadows.json"),
     sourcePath("options/motion.json"),
