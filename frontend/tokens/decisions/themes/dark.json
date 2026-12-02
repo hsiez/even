@@ -1,6 +1,20 @@
 {
   "decision": {
     "color": {
+      "icon": {
+        "muted": {
+          "$type": "color",
+          "$value": "{decision.color.text.muted}",
+          "$description": "Resting icons for low-emphasis actions on page and secondary surfaces."
+        }
+      },
+      "text": {
+        "muted": {
+          "$type": "color",
+          "$value": "{options.color.neutral.7}",
+          "$description": "Low-emphasis context text on page and secondary surfaces with at least 4.5:1 contrast."
+        }
+      },
       "surface": {
         "row-subtle": {
           "$type": "color",

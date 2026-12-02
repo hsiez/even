@@ -397,6 +397,9 @@
   ); /** Navigational text links on page and secondary surfaces. */
   --even-text-primary: var(--even-palette-neutral-10);
   --even-text-secondary: var(--even-palette-neutral-9);
+  --even-text-muted: var(
+    --even-palette-neutral-8
+  ); /** Low-emphasis context text on page and secondary surfaces with at least 4.5:1 contrast. */
   --even-label-background: var(
     --even-palette-gray-alpha-2
   ); /** Translucent passive label overlay that lets the containing row show through, including blue selection. Use on page, secondary, control, hover or selection surfaces; evaluate text against the composite. */
@@ -426,6 +429,12 @@
   --even-focus-ring: var(--even-palette-blue-6);
   --even-selection-background: var(--even-palette-blue-2);
   --even-selection-foreground: var(--even-palette-blue-10);
+  --even-selection-compact-background: var(
+    --even-palette-blue-3
+  ); /** Stronger blue tint for compact labels that show the current selection. Pair with selection.compact-foreground. */
+  --even-selection-compact-foreground: var(
+    --even-palette-blue-9
+  ); /** Chromatic blue text for compact selection labels in both themes. */
   --even-selection-indicator: var(
     --even-palette-blue-6
   ); /** Persistent mark for the selected item, independent of keyboard focus. */
@@ -514,6 +523,9 @@
   --even-syntax-punctuation: var(
     --even-palette-neutral-9
   ); /** JSON structure and punctuation. */
+  --even-icon-muted: var(
+    --even-palette-neutral-6
+  ); /** Resting icons for low-emphasis actions on page and secondary surfaces. */
   --even-interaction-delay-removal: var(
     --even-duration-75
   ); /** Brief visible gap after an item is removed, before surrounding items reflow. State changes immediately; skip the gap for keyboard and reduced-motion interactions. */
@@ -683,6 +695,12 @@
   --even-space-inset-generous: var(
     --even-dimension-48
   ); /** Generous internal padding for broad content sections, including breathing room above primary launcher actions. */
+  --even-font-size-ui: var(
+    --even-dimension-14
+  ); /** Default interface labels and compact context text. */
+  --even-font-size-context-heading: var(
+    --even-dimension-20
+  ); /** Prominent context that anchors an empty view, such as the agent path above a new chat. */
   --even-font-data: var(
     --even-font-mono
   ); /** Font family for dense technical and tabular data. */
@@ -1094,6 +1112,9 @@
   ); /** Navigational text links on page and secondary surfaces. */
   --even-text-primary: var(--even-palette-neutral-10);
   --even-text-secondary: var(--even-palette-neutral-9);
+  --even-text-muted: var(
+    --even-palette-neutral-7
+  ); /** Low-emphasis context text on page and secondary surfaces with at least 4.5:1 contrast. */
   --even-label-background: var(
     --even-palette-gray-alpha-2
   ); /** Translucent passive label overlay that lets the containing row show through, including blue selection. Use on page, secondary, control, hover or selection surfaces; evaluate text against the composite. */
@@ -1123,6 +1144,12 @@
   --even-focus-ring: var(--even-palette-blue-6);
   --even-selection-background: var(--even-palette-blue-2);
   --even-selection-foreground: var(--even-palette-blue-10);
+  --even-selection-compact-background: var(
+    --even-palette-blue-3
+  ); /** Stronger blue tint for compact labels that show the current selection. Pair with selection.compact-foreground. */
+  --even-selection-compact-foreground: var(
+    --even-palette-blue-9
+  ); /** Chromatic blue text for compact selection labels in both themes. */
   --even-selection-indicator: var(
     --even-palette-blue-6
   ); /** Persistent mark for the selected item, independent of keyboard focus. */
@@ -1380,6 +1407,12 @@
   --even-space-inset-generous: var(
     --even-dimension-48
   ); /** Generous internal padding for broad content sections, including breathing room above primary launcher actions. */
+  --even-font-size-ui: var(
+    --even-dimension-14
+  ); /** Default interface labels and compact context text. */
+  --even-font-size-context-heading: var(
+    --even-dimension-20
+  ); /** Prominent context that anchors an empty view, such as the agent path above a new chat. */
   --even-font-data: var(
     --even-font-mono
   ); /** Font family for dense technical and tabular data. */
@@ -1392,6 +1425,9 @@
   --even-action-border: var(
     --even-fill-border-neutral
   ); /** Persistent boundary for filled primary actions, including hover. */
+  --even-icon-muted: var(
+    --even-text-muted
+  ); /** Resting icons for low-emphasis actions on page and secondary surfaces. */
   --even-shadow-floating: var(
     --even-shadow-soft
   ); /** Shared cast shadow for floating menus, selects, popovers, tooltips and dialog panels. Apply by visual purpose, independently of z-index. */

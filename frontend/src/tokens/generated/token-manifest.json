@@ -1164,6 +1164,13 @@
           "description": "",
           "type": "color"
         },
+        "decision.color.text.muted": {
+          "value": "rgb(37.6470588235% 37.6470588235% 37.6470588235%)",
+          "name": "even-text-muted",
+          "reference": "options.color.neutral.8",
+          "description": "Low-emphasis context text on page and secondary surfaces with at least 4.5:1 contrast.",
+          "type": "color"
+        },
         "decision.color.label.background": {
           "value": "rgb(0% 0% 0% / 0.055556)",
           "name": "even-label-background",
@@ -1260,6 +1267,20 @@
           "name": "even-selection-foreground",
           "reference": "options.color.blue.10",
           "description": "",
+          "type": "color"
+        },
+        "decision.color.selection.compact-background": {
+          "value": "rgb(83.137254902% 90.1960784314% 100%)",
+          "name": "even-selection-compact-background",
+          "reference": "options.color.blue.3",
+          "description": "Stronger blue tint for compact labels that show the current selection. Pair with selection.compact-foreground.",
+          "type": "color"
+        },
+        "decision.color.selection.compact-foreground": {
+          "value": "rgb(0% 30.5882352941% 60.7843137255%)",
+          "name": "even-selection-compact-foreground",
+          "reference": "options.color.blue.9",
+          "description": "Chromatic blue text for compact selection labels in both themes.",
           "type": "color"
         },
         "decision.color.selection.indicator": {
@@ -1519,6 +1540,13 @@
           "name": "even-syntax-punctuation",
           "reference": "options.color.neutral.9",
           "description": "JSON structure and punctuation.",
+          "type": "color"
+        },
+        "decision.color.icon.muted": {
+          "value": "rgb(50.1960784314% 50.1960784314% 50.1960784314%)",
+          "name": "even-icon-muted",
+          "reference": "options.color.neutral.6",
+          "description": "Resting icons for low-emphasis actions on page and secondary surfaces.",
           "type": "color"
         },
         "decision.interaction.delay.removal": {
@@ -1967,6 +1995,20 @@
           "name": "even-space-inset-generous",
           "reference": "options.dimension.48",
           "description": "Generous internal padding for broad content sections, including breathing room above primary launcher actions.",
+          "type": "dimension"
+        },
+        "decision.font.size.ui": {
+          "value": "0.875rem",
+          "name": "even-font-size-ui",
+          "reference": "options.dimension.14",
+          "description": "Default interface labels and compact context text.",
+          "type": "dimension"
+        },
+        "decision.font.size.context-heading": {
+          "value": "1.25rem",
+          "name": "even-font-size-context-heading",
+          "reference": "options.dimension.20",
+          "description": "Prominent context that anchors an empty view, such as the agent path above a new chat.",
           "type": "dimension"
         },
         "decision.font.data": {
@@ -3147,6 +3189,13 @@
           "description": "",
           "type": "color"
         },
+        "decision.color.text.muted": {
+          "value": "oklch(49% 0 0)",
+          "name": "even-text-muted",
+          "reference": "options.color.neutral.8",
+          "description": "Low-emphasis context text on page and secondary surfaces with at least 4.5:1 contrast.",
+          "type": "color"
+        },
         "decision.color.label.background": {
           "value": "oklch(0% 0 0 / 0.053048)",
           "name": "even-label-background",
@@ -3243,6 +3292,20 @@
           "name": "even-selection-foreground",
           "reference": "options.color.blue.10",
           "description": "",
+          "type": "color"
+        },
+        "decision.color.selection.compact-background": {
+          "value": "oklch(92% 0.0429412 255)",
+          "name": "even-selection-compact-background",
+          "reference": "options.color.blue.3",
+          "description": "Stronger blue tint for compact labels that show the current selection. Pair with selection.compact-foreground.",
+          "type": "color"
+        },
+        "decision.color.selection.compact-foreground": {
+          "value": "oklch(43% 0.1811073 255)",
+          "name": "even-selection-compact-foreground",
+          "reference": "options.color.blue.9",
+          "description": "Chromatic blue text for compact selection labels in both themes.",
           "type": "color"
         },
         "decision.color.selection.indicator": {
@@ -3502,6 +3565,13 @@
           "name": "even-syntax-punctuation",
           "reference": "options.color.neutral.9",
           "description": "JSON structure and punctuation.",
+          "type": "color"
+        },
+        "decision.color.icon.muted": {
+          "value": "oklch(60.1% 0 0)",
+          "name": "even-icon-muted",
+          "reference": "options.color.neutral.6",
+          "description": "Resting icons for low-emphasis actions on page and secondary surfaces.",
           "type": "color"
         },
         "decision.interaction.delay.removal": {
@@ -3950,6 +4020,20 @@
           "name": "even-space-inset-generous",
           "reference": "options.dimension.48",
           "description": "Generous internal padding for broad content sections, including breathing room above primary launcher actions.",
+          "type": "dimension"
+        },
+        "decision.font.size.ui": {
+          "value": "0.875rem",
+          "name": "even-font-size-ui",
+          "reference": "options.dimension.14",
+          "description": "Default interface labels and compact context text.",
+          "type": "dimension"
+        },
+        "decision.font.size.context-heading": {
+          "value": "1.25rem",
+          "name": "even-font-size-context-heading",
+          "reference": "options.dimension.20",
+          "description": "Prominent context that anchors an empty view, such as the agent path above a new chat.",
           "type": "dimension"
         },
         "decision.font.data": {
@@ -5132,6 +5216,13 @@
           "description": "",
           "type": "color"
         },
+        "decision.color.text.muted": {
+          "value": "rgb(57.2549019608% 57.2549019608% 57.2549019608%)",
+          "name": "even-text-muted",
+          "reference": "options.color.neutral.7",
+          "description": "Low-emphasis context text on page and secondary surfaces with at least 4.5:1 contrast.",
+          "type": "color"
+        },
         "decision.color.label.background": {
           "value": "rgb(100% 100% 100% / 0.105263)",
           "name": "even-label-background",
@@ -5228,6 +5319,20 @@
           "name": "even-selection-foreground",
           "reference": "options.color.blue.10",
           "description": "",
+          "type": "color"
+        },
+        "decision.color.selection.compact-background": {
+          "value": "rgb(6.66666666667% 24.7058823529% 45.8823529412%)",
+          "name": "even-selection-compact-background",
+          "reference": "options.color.blue.3",
+          "description": "Stronger blue tint for compact labels that show the current selection. Pair with selection.compact-foreground.",
+          "type": "color"
+        },
+        "decision.color.selection.compact-foreground": {
+          "value": "rgb(61.1764705882% 78.0392156863% 100%)",
+          "name": "even-selection-compact-foreground",
+          "reference": "options.color.blue.9",
+          "description": "Chromatic blue text for compact selection labels in both themes.",
           "type": "color"
         },
         "decision.color.selection.indicator": {
@@ -5487,6 +5592,13 @@
           "name": "even-syntax-punctuation",
           "reference": "options.color.neutral.9",
           "description": "JSON structure and punctuation.",
+          "type": "color"
+        },
+        "decision.color.icon.muted": {
+          "value": "rgb(57.2549019608% 57.2549019608% 57.2549019608%)",
+          "name": "even-icon-muted",
+          "reference": "decision.color.text.muted",
+          "description": "Resting icons for low-emphasis actions on page and secondary surfaces.",
           "type": "color"
         },
         "decision.interaction.delay.removal": {
@@ -5935,6 +6047,20 @@
           "name": "even-space-inset-generous",
           "reference": "options.dimension.48",
           "description": "Generous internal padding for broad content sections, including breathing room above primary launcher actions.",
+          "type": "dimension"
+        },
+        "decision.font.size.ui": {
+          "value": "0.875rem",
+          "name": "even-font-size-ui",
+          "reference": "options.dimension.14",
+          "description": "Default interface labels and compact context text.",
+          "type": "dimension"
+        },
+        "decision.font.size.context-heading": {
+          "value": "1.25rem",
+          "name": "even-font-size-context-heading",
+          "reference": "options.dimension.20",
+          "description": "Prominent context that anchors an empty view, such as the agent path above a new chat.",
           "type": "dimension"
         },
         "decision.font.data": {
@@ -7115,6 +7241,13 @@
           "description": "",
           "type": "color"
         },
+        "decision.color.text.muted": {
+          "value": "oklch(66% 0 0)",
+          "name": "even-text-muted",
+          "reference": "options.color.neutral.7",
+          "description": "Low-emphasis context text on page and secondary surfaces with at least 4.5:1 contrast.",
+          "type": "color"
+        },
         "decision.color.label.background": {
           "value": "oklch(100% 0 0 / 0.105975)",
           "name": "even-label-background",
@@ -7211,6 +7344,20 @@
           "name": "even-selection-foreground",
           "reference": "options.color.blue.10",
           "description": "",
+          "type": "color"
+        },
+        "decision.color.selection.compact-background": {
+          "value": "oklch(37% 0.105 255)",
+          "name": "even-selection-compact-background",
+          "reference": "options.color.blue.3",
+          "description": "Stronger blue tint for compact labels that show the current selection. Pair with selection.compact-foreground.",
+          "type": "color"
+        },
+        "decision.color.selection.compact-foreground": {
+          "value": "oklch(82% 0.0998069 255)",
+          "name": "even-selection-compact-foreground",
+          "reference": "options.color.blue.9",
+          "description": "Chromatic blue text for compact selection labels in both themes.",
           "type": "color"
         },
         "decision.color.selection.indicator": {
@@ -7470,6 +7617,13 @@
           "name": "even-syntax-punctuation",
           "reference": "options.color.neutral.9",
           "description": "JSON structure and punctuation.",
+          "type": "color"
+        },
+        "decision.color.icon.muted": {
+          "value": "oklch(66% 0 0)",
+          "name": "even-icon-muted",
+          "reference": "decision.color.text.muted",
+          "description": "Resting icons for low-emphasis actions on page and secondary surfaces.",
           "type": "color"
         },
         "decision.interaction.delay.removal": {
@@ -7918,6 +8072,20 @@
           "name": "even-space-inset-generous",
           "reference": "options.dimension.48",
           "description": "Generous internal padding for broad content sections, including breathing room above primary launcher actions.",
+          "type": "dimension"
+        },
+        "decision.font.size.ui": {
+          "value": "0.875rem",
+          "name": "even-font-size-ui",
+          "reference": "options.dimension.14",
+          "description": "Default interface labels and compact context text.",
+          "type": "dimension"
+        },
+        "decision.font.size.context-heading": {
+          "value": "1.25rem",
+          "name": "even-font-size-context-heading",
+          "reference": "options.dimension.20",
+          "description": "Prominent context that anchors an empty view, such as the agent path above a new chat.",
           "type": "dimension"
         },
         "decision.font.data": {

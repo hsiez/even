@@ -1,5 +1,21 @@
 import { test, expect } from "vitest";
 import { createWorkspace, workspaceReducer } from "./workspaceState";
+import { parseTraceQuery } from "../../search/traceSearch";
+
+test("opening session traces activates a separate tab with an exact session filter", () => {
+  const state = workspaceReducer(createWorkspace("support", "agent:support"), {
+    type: "open",
+    kind: "traces",
+    id: "session-results",
+    sessionId: "wrun_support",
+  });
+  const [space] = state.spaces;
+  expect(space.activeTabId).toBe("session-results");
+  expect(space.tabs[0].initialQuery).toBe("agent:support");
+  expect(parseTraceQuery(space.tabs[1].initialQuery).tokens).toMatchObject([
+    { field: "session", value: "wrun_support" },
+  ]);
+});
 
 test("home selection retains tab identity, allocates labels on selection and rejects repeated conversion", () => {
   let state = createWorkspace("support");

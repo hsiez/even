@@ -176,7 +176,11 @@ export function MessageComposer({
         className="even-input"
         id={id}
         rows={appearance === "chat" ? 1 : undefined}
-        placeholder={appearance === "chat" ? "Message the agent…" : undefined}
+        placeholder={
+          appearance === "chat"
+            ? "Ask a question or give your agent a task…"
+            : undefined
+        }
         value={draft}
         disabled={disabled || !onSend}
         aria-describedby={`${id}-help`}

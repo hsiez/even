@@ -8,6 +8,90 @@ import ConnectedPlayground from "./ConnectedPlayground";
 
 vi.mock("eve/react", () => ({ useEveAgent: vi.fn() }));
 
+test("Eve's first message shows the session header and its trace action", async () => {
+  const user = userEvent.setup();
+  const write = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
+  const openSessionTraces = vi.fn();
+  const native = {
+    events: [],
+    view: emptySessionView(),
+    messages: [],
+    status: "idle",
+    send: vi.fn(),
+  };
+  useEveAgent.mockReturnValue(native);
+  const content = (
+    <ConnectedPlayground
+      baseUrl="/fixture"
+      onStart={vi.fn()}
+      agentSelector={<p>Choose agent</p>}
+      agentPath={<p>Selected agent path</p>}
+      onOpenSessionTraces={openSessionTraces}
+    />
+  );
+  const { rerender } = render(content);
+  const input = screen.getByRole("textbox", { name: "Message" });
+  expect(screen.getByText("Choose agent")).toBeVisible();
+  expect(
+    within(screen.getByRole("group", { name: "Message controls" })).queryByText(
+      "Choose agent",
+    ),
+  ).toBeNull();
+  expect(
+    screen.getByText("Choose agent").compareDocumentPosition(input) &
+      Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy();
+  expect(screen.queryByText("Selected agent path")).toBeNull();
+  expect(
+    screen.queryByRole("button", { name: "Traces", exact: true }),
+  ).toBeNull();
+  useEveAgent.mockReturnValue({
+    ...native,
+    session: { sessionId: "wrun_first", streamIndex: 1 },
+    messages: [
+      {
+        id: "first",
+        role: "user",
+        parts: [{ type: "text", text: "First prompt" }],
+      },
+    ],
+  });
+  rerender(React.cloneElement(content));
+  expect(screen.getByText("Selected agent path")).toBeVisible();
+  await user.click(screen.getByRole("button", { name: "Copy session ID" }));
+  expect(write).toHaveBeenCalledWith("wrun_first");
+  await user.click(screen.getByRole("button", { name: "Traces", exact: true }));
+  expect(openSessionTraces).toHaveBeenCalledWith("wrun_first");
+  expect(screen.queryByText("Choose agent")).toBeNull();
+  expect(screen.getByRole("textbox", { name: "Message" })).toBe(input);
+});
+
+test("an existing session does not show the new-chat welcome state during an empty replay", () => {
+  useEveAgent.mockReturnValue({
+    events: [],
+    view: emptySessionView(),
+    messages: [],
+    status: "idle",
+    send: vi.fn(),
+  });
+  render(
+    <ConnectedPlayground
+      baseUrl="/fixture/research"
+      initialSession={{ sessionId: "existing", streamIndex: 0 }}
+      onStart={vi.fn()}
+      agentSelector={<p>Choose agent</p>}
+      agentPath={<p>Selected agent path</p>}
+    />,
+  );
+  expect(
+    screen.queryByRole("heading", { name: "See your agent in action" }),
+  ).toBeNull();
+  expect(screen.getByText("Selected agent path")).toBeVisible();
+  expect(screen.getByRole("button", { name: "Copy session ID" })).toBeVisible();
+  expect(screen.queryByText("Choose agent")).toBeNull();
+  expect(screen.getByRole("textbox", { name: "Message" })).toBeVisible();
+});
+
 test("existing sessions replay through Eve's own resume option rather than creating a conversation", () => {
   useEveAgent.mockReturnValue(snapshot());
   const initialSession = { sessionId: "existing", streamIndex: 0 };

@@ -112,6 +112,16 @@
           "$type": "color",
           "$value": "{options.color.blue.10}"
         },
+        "compact-background": {
+          "$type": "color",
+          "$value": "{options.color.blue.3}",
+          "$description": "Stronger blue tint for compact labels that show the current selection. Pair with selection.compact-foreground."
+        },
+        "compact-foreground": {
+          "$type": "color",
+          "$value": "{options.color.blue.9}",
+          "$description": "Chromatic blue text for compact selection labels in both themes."
+        },
         "indicator": {
           "$type": "color",
           "$value": "{options.color.blue.6}",

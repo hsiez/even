@@ -104,10 +104,6 @@
   overflow: hidden;
   background: var(--even-surface-secondary);
 }
-.even-home-live-playground > .even-field {
-  padding: var(--even-space-inset-default);
-  background: var(--even-surface-secondary);
-}
 .even-home-live-playground > .even-playground {
   flex: 1;
 }

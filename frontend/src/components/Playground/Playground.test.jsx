@@ -4,6 +4,7 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Playground, activityLabel } from "./Playground";
 import { fixtureMessages, fixtureInteraction } from "./fixtures";
+import { AgentSelector } from "../AgentSelector/AgentSelector";
 
 const workedMessage = {
   id: "worked-message",
@@ -36,6 +37,110 @@ const workedTurn = {
   startedAt: "2026-11-30T18:00:00.000Z",
   endedAt: "2026-11-30T18:00:12.000Z",
 };
+
+test("the composer agent selector sits before Send without submitting or changing the draft", async () => {
+  const user = userEvent.setup();
+  const send = vi.fn();
+  const choose = vi.fn();
+  render(
+    <Playground
+      onSend={send}
+      composerActions={
+        <AgentSelector
+          appearance="compact"
+          agents={[{ id: "support" }, { id: "research" }]}
+          value="support"
+          onValueChange={choose}
+        />
+      }
+    />,
+  );
+  const controls = screen.getByRole("group", { name: "Message controls" });
+  const select = within(controls).getByRole("combobox", { name: "Agent" });
+  const submit = within(controls).getByRole("button", { name: "Send message" });
+  expect(
+    select.compareDocumentPosition(submit) & Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy();
+  const input = screen.getByRole("textbox", { name: "Message" });
+  await user.type(input, "Keep this draft");
+  await user.click(select);
+  await user.click(
+    await screen.findByRole("option", { name: "research", exact: true }),
+  );
+  expect(choose).toHaveBeenCalledWith("research");
+  expect(send).not.toHaveBeenCalled();
+  expect(input).toHaveValue("Keep this draft");
+});
+
+test("the first native message opens the conversation without replacing the draft or selected attachments", async () => {
+  const user = userEvent.setup();
+  const send = vi.fn();
+  const { rerender } = render(
+    <Playground
+      onSend={send}
+      welcomeContext={<p>Agent location</p>}
+      conversationHeader={<p>Conversation location</p>}
+    />,
+  );
+  expect(screen.queryByText("Conversation location")).toBeNull();
+  const input = screen.getByRole("textbox", { name: "Message" });
+  expect(
+    screen.queryByRole("heading", { name: "See your agent in action" }),
+  ).toBeNull();
+  expect(input).toHaveAttribute(
+    "placeholder",
+    "Ask a question or give your agent a task…",
+  );
+  await user.type(input, "Next question");
+  expect(screen.getByText("Agent location")).toBeVisible();
+  await user.upload(
+    screen.getByLabelText("Choose attachments"),
+    new File(["Notes"], "notes.txt", { type: "text/plain" }),
+  );
+  rerender(
+    <Playground
+      onSend={send}
+      welcomeContext={<p>Agent location</p>}
+      conversationHeader={<p>Conversation location</p>}
+      messages={[
+        {
+          id: "first",
+          role: "user",
+          parts: [{ type: "text", text: "First prompt" }],
+        },
+      ]}
+    />,
+  );
+  expect(
+    screen.queryByRole("heading", { name: "See your agent in action" }),
+  ).toBeNull();
+  expect(screen.getByRole("log", { name: "Messages" })).toBeVisible();
+  expect(screen.getByText("First prompt")).toBeVisible();
+  expect(screen.getByText("Conversation location")).toBeVisible();
+  expect(screen.queryByText("Agent location")).toBeNull();
+  expect(screen.getByRole("textbox", { name: "Message" })).toBe(input);
+  expect(input).toHaveValue("Next question");
+  expect(
+    screen.getByRole("button", { name: "Remove notes.txt" }),
+  ).toBeVisible();
+});
+
+test.each([
+  { sessionStarted: true },
+  { status: "resuming" },
+  { status: "busy" },
+  { canCancel: true },
+  { turns: [workedTurn] },
+])(
+  "existing or active session evidence keeps the normal conversation layout: %j",
+  (props) => {
+    render(<Playground {...props} />);
+    expect(
+      screen.queryByRole("heading", { name: "See your agent in action" }),
+    ).toBeNull();
+    expect(screen.getByRole("log", { name: "Messages" })).toBeVisible();
+  },
+);
 
 test("formats textual subagent output inside its existing box and copies the original Markdown", async () => {
   const user = userEvent.setup();
@@ -158,12 +263,16 @@ test("updates subagent Markdown in place and uses the existing safe rendering ru
   expect(within(output).getByText("Image: Remote")).toBeVisible();
 });
 
-test("groups background details above the response and trace action, with native elapsed time", async () => {
+test("groups background details above the response and its trace and copy actions", async () => {
   const user = userEvent.setup();
+  const write = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
   render(<Playground messages={[workedMessage]} turns={[workedTurn]} />);
   const summary = screen.getByRole("button", { name: "Worked for 12s" });
   const response = screen.getByText("The account needs access.");
-  const trace = screen.getByRole("link", { name: "View trace" });
+  const actions = within(screen.getByRole("group", { name: "Reply actions" }));
+  const trace = actions.getByRole("link", { name: "View trace" });
+  await user.click(actions.getByRole("button", { name: "Copy reply" }));
+  expect(write).toHaveBeenCalledWith("The account needs access.");
   expect(summary).toHaveAttribute("aria-expanded", "false");
   expect(screen.queryByText("Completed", { exact: true })).toBeNull();
   expect(screen.queryByText("Finished", { exact: true })).toBeNull();
@@ -566,7 +675,9 @@ test("updates streamed text in place and uses Eve turn state to swap send and st
     />,
   );
   expect(screen.getAllByRole("article")).toHaveLength(1);
-  expect(screen.getByRole("status")).toHaveTextContent("Thinking…");
+  expect(
+    screen.getByText("Thinking…", { selector: '[role="status"]' }),
+  ).toBeInTheDocument();
   await user.type(
     screen.getByRole("textbox", { name: "Message" }),
     "Focus on permissions",

@@ -9,7 +9,13 @@ import { Markdown } from "../Markdown/Markdown";
 import { Notice } from "../Notice/Notice";
 import { PayloadViewer } from "../PayloadViewer/PayloadViewer";
 import { Reasoning } from "../Reasoning/Reasoning";
-import { AgentIcon, SkillIcon, ToolIcon, UnknownOperationIcon } from "../icons";
+import {
+  AgentIcon,
+  OpenExecutionIcon,
+  SkillIcon,
+  ToolIcon,
+  UnknownOperationIcon,
+} from "../icons";
 import { classes } from "../presentation";
 import "../components.css";
 
@@ -39,6 +45,12 @@ export function Playground({
   turns = [],
   activity,
   status = "idle",
+  sessionStarted = false,
+  composerActions,
+  welcomeContext,
+  conversationHeader,
+  sessionId,
+  onOpenSessionTraces,
   error,
   canCancel = false,
   disabled = false,
@@ -56,6 +68,9 @@ export function Playground({
   const showActivity =
     status === "resuming" || activity?.kind === "waiting-on-interaction";
   const turnsById = new Map(turns.map((turn) => [turn.turnId, turn]));
+  const hasConversation =
+    sessionStarted || messages.length > 0 || turns.length > 0;
+  const welcome = !hasConversation && status === "idle" && !canCancel;
   async function run(name, action) {
     if (pendingCommand.current) return;
     pendingCommand.current = true;
@@ -76,15 +91,42 @@ export function Playground({
     <section
       {...props}
       className={classes("even-playground", className)}
+      data-layout={welcome ? "welcome" : "conversation"}
       aria-label={props["aria-label"] ?? "Chat playground"}
     >
-      {!messages.length && (
-        <p className="even-playground-empty">Start a conversation.</p>
+      {hasConversation && (conversationHeader || sessionId) && (
+        <header className="even-playground-header">
+          <div className="even-playground-header-context">
+            {conversationHeader}
+          </div>
+          {sessionId && (
+            <CopyButton
+              value={sessionId}
+              label="Copy session ID"
+              title="Copy session ID"
+              iconOnly
+            />
+          )}
+          {sessionId && onOpenSessionTraces && (
+            <Button
+              variant="ghost"
+              size="compact"
+              onClick={() => onOpenSessionTraces(sessionId)}
+            >
+              Traces
+              <OpenExecutionIcon
+                className="even-playground-header-trace-icon"
+                aria-hidden="true"
+              />
+            </Button>
+          )}
+        </header>
       )}
       <Conversation
         appearance="chat"
         headingLevel={2}
         messages={messages}
+        renderMessageActions={(message) => <MessageActions message={message} />}
         renderMessage={(message) => (
           <MessageParts
             message={message}
@@ -96,6 +138,11 @@ export function Playground({
         )}
       />
       <footer className="even-playground-footer">
+        {welcome && welcomeContext && (
+          <div className="even-playground-welcome-context">
+            {welcomeContext}
+          </div>
+        )}
         <div
           className={`even-playground-activity${showActivity ? "" : " even-visually-hidden"}`}
         >
@@ -117,6 +164,7 @@ export function Playground({
         )}
         <MessageComposer
           appearance="chat"
+          actions={composerActions}
           allowAttachments
           onSend={onSend}
           onValidateAttachments={onValidateAttachments}
@@ -127,6 +175,38 @@ export function Playground({
         />
       </footer>
     </section>
+  );
+}
+
+function MessageActions({ message }) {
+  if (message.role !== "assistant") return null;
+  const reply = (message.parts ?? [])
+    .filter(
+      (part) =>
+        part.type === "text" &&
+        typeof part.text === "string" &&
+        part.text.trim(),
+    )
+    .map((part) => part.text)
+    .join("\n\n");
+  if (!message.executionAction && !reply) return null;
+  return (
+    <div
+      className="even-message-actions"
+      role="group"
+      aria-label="Reply actions"
+    >
+      {message.executionAction}
+      {reply && (
+        <CopyButton
+          value={reply}
+          label="Copy reply"
+          title="Copy reply"
+          size="small"
+          iconOnly
+        />
+      )}
+    </div>
   );
 }
 

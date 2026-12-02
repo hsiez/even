@@ -288,8 +288,8 @@ test("each tab contains its own title below the tab strip", async () => {
   expect(
     within(
       screen.getByRole("tabpanel", { name: "Playground 1", exact: true }),
-    ).getByRole("heading", { level: 1, name: "Playground 1" }),
-  ).toBeVisible();
+    ).queryByRole("heading", { level: 1, name: "Playground 1" }),
+  ).toBeNull();
 });
 
 test("agent spaces retain independent explorers and restore inspector state without stealing tab focus", async () => {
