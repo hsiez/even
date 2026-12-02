@@ -4,6 +4,7 @@ import {
   LoadingState,
   MessageComposer,
   Notice,
+  Playground,
 } from "../../components";
 
 const ConnectedPlayground = lazy(() => import("./ConnectedPlayground"));
@@ -15,12 +16,26 @@ export function PlaygroundTab({
   onOpenTrace,
   onOpenSessionTraces,
   onValidateAttachments,
+  onAgentChange,
+  onSessionChange,
   sessionId,
+  restoring = false,
 }) {
   const [agentId, setAgentId] = useState(
     initialAgentId || (agents.length === 1 ? agents[0].id : ""),
   );
   const [started, setStarted] = useState(!!sessionId);
+  const [resumeId] = useState(sessionId);
+  function chooseAgent(id) {
+    setAgentId(id);
+    onAgentChange?.(id);
+  }
+  if (restoring)
+    return (
+      <div className="even-home-live-playground">
+        <Playground sessionStarted status="resuming" />
+      </div>
+    );
   if (!baseUrlForAgent)
     return (
       <section className="even-home-playground" aria-label="Playground preview">
@@ -31,12 +46,26 @@ export function PlaygroundTab({
         <MessageComposer disabled />
       </section>
     );
+  const agentPath = (
+    <AgentSelector appearance="path" agents={agents} value={agentId} readOnly />
+  );
   return (
     <div className="even-home-live-playground">
       {agentId ? (
         <Suspense
           fallback={
-            <LoadingState appearance="composer" label="Loading conversation…" />
+            resumeId ? (
+              <Playground
+                sessionStarted
+                status="resuming"
+                conversationHeader={agentPath}
+              />
+            ) : (
+              <LoadingState
+                appearance="composer"
+                label="Loading conversation…"
+              />
+            )
           }
         >
           <ConnectedPlayground
@@ -48,21 +77,22 @@ export function PlaygroundTab({
                   appearance="path"
                   agents={agents}
                   value={agentId}
-                  onValueChange={setAgentId}
+                  onValueChange={chooseAgent}
                   disabled={started}
                 />
               ) : undefined
             }
-            agentPath={
-              <AgentSelector
-                appearance="path"
-                agents={agents}
-                value={agentId}
-                readOnly
-              />
-            }
+            agentPath={agentPath}
             initialSession={
-              sessionId ? { sessionId, streamIndex: 0 } : undefined
+              resumeId ? { sessionId: resumeId, streamIndex: 0 } : undefined
+            }
+            onSessionChange={
+              onSessionChange
+                ? (session) => {
+                    if (session?.sessionId)
+                      onSessionChange(agentId, session.sessionId);
+                  }
+                : undefined
             }
             onStart={() => setStarted(true)}
             onOpenSessionTraces={onOpenSessionTraces}
@@ -86,7 +116,7 @@ export function PlaygroundTab({
             appearance="compact"
             agents={agents}
             value={agentId}
-            onValueChange={setAgentId}
+            onValueChange={chooseAgent}
           />
           <Notice>Select an agent to start a conversation.</Notice>
         </>

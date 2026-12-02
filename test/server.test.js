@@ -23,7 +23,9 @@ test('authentication and origin checks run before inspection', async t => {
   assert.equal(reboundStatus, 403);
   assert.equal(reads, 0);
   const response = await fetch(url, { headers });
-  assert.deepEqual(await response.json(), { agents: [] });
+  const inventory = await response.json();
+  assert.deepEqual(inventory.agents, []);
+  assert.match(inventory.workspaceId, /^[a-f0-9]{32}$/);
   assert.equal(reads, 1);
   assert.match(server.url, /^http:\/\/127\.0\.0\.1:/);
 });

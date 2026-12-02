@@ -2,12 +2,15 @@ import React, { useEffect, useMemo, useState } from "react";
 import { createApiClient } from "../../api/client";
 import { Button, Notice } from "../../components";
 import { HomePage } from "../HomePage/HomePage";
+import { hasSavedChatAddress } from "../HomePage/workspaceNavigation";
+import { saveThemePreference } from "./themePreference";
 import "./ConnectedApp.css";
 
 export function ConnectedApp({
   initialize,
   clientFactory = createApiClient,
   navigation = "sidebar",
+  browser,
 }) {
   const [connection, setConnection] = useState({});
   const [attempt, setAttempt] = useState(0);
@@ -23,6 +26,7 @@ export function ConnectedApp({
   function chooseTheme(nextTheme) {
     document.documentElement.dataset.evenTheme = nextTheme;
     setTheme(nextTheme);
+    saveThemePreference(browser, nextTheme);
   }
   useEffect(() => {
     let alive = true;
@@ -78,6 +82,13 @@ export function ConnectedApp({
       key={inventory ? "connected" : "connecting"}
       initialHome
       workspaceLoading={!inventory}
+      restoringChat={!inventory && hasSavedChatAddress(browser)}
+      browser={inventory ? browser : undefined}
+      persistenceScope={
+        inventory?.workspaceId
+          ? `${inventory.workspaceId}:${navigation}`
+          : undefined
+      }
       workspaceName={
         navigation === "project-bar" ? "Local project" : "Local workspace"
       }

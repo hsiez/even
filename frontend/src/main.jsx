@@ -1,10 +1,12 @@
 import React from "react";
 import { createRoot } from "react-dom/client";
 import { ConnectedApp } from "./pages";
+import { restoreThemePreference } from "./pages/ConnectedApp/themePreference";
 import { takeLaunchToken, createApiClient } from "./api/client";
 import "./app.css";
 
 let token = takeLaunchToken();
+restoreThemePreference(window);
 const navigation =
   new URLSearchParams(window.location.search).get("layout") === "project"
     ? "project-bar"
@@ -16,5 +18,9 @@ async function initialize() {
   }
 }
 createRoot(document.getElementById("root")).render(
-  <ConnectedApp initialize={initialize} navigation={navigation} />,
+  <ConnectedApp
+    initialize={initialize}
+    navigation={navigation}
+    browser={window}
+  />,
 );

@@ -640,6 +640,10 @@ export const Streaming = {
 export const Reconnecting = {
   args: { messages: fixtureMessages, status: "resuming" },
 };
+
+export const RestoringConversation = {
+  args: { sessionStarted: true, status: "resuming" },
+};
 export const Error = {
   args: {
     messages: fixtureMessages.slice(0, 1),

@@ -104,34 +104,42 @@ try {
   assert.ok(sessionCookie?.httpOnly);
   assert.equal(sessionCookie.sameSite, "Strict");
   assert.equal(sessionCookie.expires, -1);
+  await page.getByRole("button", { name: "New tab", exact: true }).click();
   await page.reload();
-  await page
-    .getByRole("button", { name: "Open traces dashboard", exact: true })
-    .click();
+  await page.getByRole("tab", { name: "+ New Tab", selected: true }).waitFor();
+  await page.getByRole("tab", { name: "Traces", exact: true }).click();
   await page.getByRole("button", { name: "Load more traces" }).waitFor();
+  await page
+    .getByRole("button", { name: "Close + New Tab", exact: true })
+    .click();
   assert.equal(
     await page.getByLabel("Launch token").count(),
     0,
     "Refresh reconnects without user input",
   );
   const another = await page.context().newPage();
-  await another.goto(server.url);
-  await another
-    .getByRole("button", { name: "Open traces dashboard", exact: true })
-    .click();
+  const deepLink = new URL(server.url);
+  deepLink.searchParams.set("view", "traces");
+  deepLink.searchParams.set("q", "tool:lookup");
+  await another.goto(deepLink.href);
   await another.getByRole("heading", { name: "Traces", exact: true }).waitFor();
+  assert.equal(
+    await another.getByRole("combobox", { name: "Search traces" }).inputValue(),
+    "tool:lookup",
+  );
   await another.close();
   assert.ok(
     urls.every((url) => !url.includes(server.token)),
     "The token never appears in an HTTP request URL",
   );
-  assert.deepEqual(
-    await page.evaluate(() => ({
-      local: localStorage.length,
-      session: sessionStorage.length,
-    })),
-    { local: 0, session: 0 },
-  );
+  const storage = await page.evaluate(() => ({
+    local: localStorage.length,
+    snapshot: sessionStorage.getItem("even.workspace.v1"),
+  }));
+  assert.equal(storage.local, 0);
+  assert.ok(storage.snapshot);
+  assert.ok(!storage.snapshot.includes(server.token));
+  assert.ok(!storage.snapshot.includes("recorded-1"));
   assert.equal(await page.locator(".even-trace-operation-action").count(), 50);
   const tablePresentation = await page
     .locator('.even-trace-table tbody tr[data-row-kind="trace"]')
@@ -338,6 +346,18 @@ try {
     [],
   );
   assert.deepEqual(await readdir(join(project, ".eve")), ["traces"]);
+  await page.reload();
+  await page.getByRole("tab", { name: "Traces", selected: true }).waitFor();
+  assert.equal(
+    await page.locator("html").getAttribute("data-even-theme"),
+    "light",
+  );
+  assert.equal(
+    await page
+      .getByRole("radio", { name: "Light theme" })
+      .getAttribute("aria-checked"),
+    "true",
+  );
 
   const port = Number(new URL(server.url).port);
   await server.close();

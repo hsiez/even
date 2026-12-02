@@ -1,4 +1,11 @@
-import React, { useCallback, useId, useReducer, useRef, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useId,
+  useReducer,
+  useRef,
+  useState,
+} from "react";
 import { RegisteredTab } from "../../components/WorkbenchTabs/RegisteredTab";
 import {
   Button,
@@ -21,6 +28,10 @@ import {
 } from "../../components/icons";
 import { TraceExplorer } from "./TraceExplorer";
 import { createWorkspace, workspaceReducer } from "./workspaceState";
+import {
+  initialWorkspaceNavigation,
+  syncWorkspaceNavigation,
+} from "./workspaceNavigation";
 import { useTraceDetail } from "./useTraceData";
 import { PlaygroundTab } from "./PlaygroundTab";
 import "./HomePage.css";
@@ -37,22 +48,48 @@ export function HomePage({
   initialAgentId = "",
   initialHome = false,
   workspaceLoading = false,
+  restoringChat = false,
   allowAllAgents = true,
   navigation = "sidebar",
   tracePresentation = "inspector",
+  browser,
+  persistenceScope,
   ...explorerProps
 }) {
   const agentsLabel = useId();
-  const [workspace, dispatch] = useReducer(workspaceReducer, null, () =>
-    createWorkspace(
+  const [workspace, dispatch] = useReducer(workspaceReducer, null, () => {
+    const fallback = createWorkspace(
       initialAgentId || (allowAllAgents ? "" : (agents[0]?.id ?? "")),
       initialQuery,
       initialHome,
-    ),
-  );
+    );
+    if (restoringChat)
+      return workspaceReducer(fallback, {
+        type: "choose-view",
+        id: "launcher",
+        kind: "playground",
+      });
+    return browser
+      ? initialWorkspaceNavigation({
+          browser,
+          scope: persistenceScope,
+          agents,
+          allowAllAgents,
+          fallback,
+        })
+      : fallback;
+  });
   const { agentId, spaces } = workspace;
+  useEffect(() => {
+    if (browser)
+      syncWorkspaceNavigation({
+        browser,
+        scope: persistenceScope,
+        workspace,
+        agents,
+      });
+  }, [agents, browser, persistenceScope, workspace]);
   const tabRefs = useRef(new Map());
-  const nextId = useRef(0);
   const focusRequested = useRef(false);
   const sessionRequest = useRef();
   const [sessionCatalog, setSessionCatalog] = useState();
@@ -109,7 +146,12 @@ export function HomePage({
   );
   function openTab(kind, sessionId) {
     focusRequested.current = true;
-    dispatch({ type: "open", kind, sessionId, id: `tab-${++nextId.current}` });
+    dispatch({
+      type: "open",
+      kind,
+      sessionId,
+      id: `tab-${crypto.randomUUID()}`,
+    });
     if (kind === "home") void refreshSessions();
   }
   function closeTab(id) {
@@ -135,7 +177,16 @@ export function HomePage({
       selectedSpanId: location?.spanId,
       initialActivationId: location?.activationId,
       record,
-      id: `tab-${++nextId.current}`,
+      id: `tab-${crypto.randomUUID()}`,
+    });
+  }
+  function updateTab(space, tab, patch) {
+    dispatch({
+      type: "update-tab",
+      agentId: space.agentId,
+      id: tab.id,
+      kind: tab.kind,
+      patch,
     });
   }
   return (
@@ -259,75 +310,116 @@ export function HomePage({
                 ? [tab, { ...tab, kind: "traces", preloadOnly: true }]
                 : [tab],
             )
-            .map((tab) =>
-              tab.kind === "traces" ? (
-                <TraceExplorer
-                  key={tab.id}
-                  {...explorerProps}
-                  agents={agents}
-                  traces={traces}
-                  agentId={tab.sessionId ? "" : item.agentId}
-                  tabId={tab.id}
-                  onOpenTrace={
-                    tracePresentation === "tab" ? openTrace : undefined
-                  }
-                  initialQuery={tab.initialQuery}
-                  header={<ViewHeader title={tab.label} />}
-                  preloadOnly={tab.preloadOnly}
-                  active={
-                    !tab.preloadOnly &&
-                    item.agentId === agentId &&
-                    item.activeTabId === tab.id
-                  }
-                />
-              ) : tab.kind === "trace" ? (
-                <TraceTab
-                  key={tab.id}
-                  tab={tab}
-                  dataSource={explorerProps.dataSource}
-                />
-              ) : tab.kind === "home" ? (
-                <WorkbenchTabs.Panel key={`home-${tab.id}`} value={tab.id}>
-                  <TabHome
+            .map((tab) => (
+              <RestoredPanel
+                key={tab.kind === "home" ? `home-${tab.id}` : tab.id}
+                deferred={tab.deferred}
+                active={item.agentId === agentId && item.activeTabId === tab.id}
+                tabId={tab.id}
+              >
+                {tab.kind === "traces" ? (
+                  <TraceExplorer
+                    key={tab.id}
+                    {...explorerProps}
                     agents={agents}
-                    sessions={sessionCatalog?.items ?? sessions}
-                    workspaceLoading={workspaceLoading}
-                    sessionsLoading={
-                      sessionCatalog?.loading ??
-                      (initialHome && !!source?.sessions && !sessionCatalog)
+                    traces={traces}
+                    agentId={tab.sessionId ? "" : item.agentId}
+                    tabId={tab.id}
+                    onOpenTrace={
+                      tracePresentation === "tab" ? openTrace : undefined
                     }
-                    sessionsError={sessionCatalog?.error}
-                    onChoose={(kind, destination) =>
-                      chooseView(item.agentId, tab.id, kind, destination)
+                    initialQuery={tab.initialQuery}
+                    controlledQuery={
+                      browser ? (tab.initialQuery ?? "") : undefined
+                    }
+                    onQueryChange={(query) =>
+                      updateTab(item, tab, { initialQuery: query })
+                    }
+                    header={<ViewHeader title={tab.label} />}
+                    preloadOnly={tab.preloadOnly}
+                    active={
+                      !tab.preloadOnly &&
+                      item.agentId === agentId &&
+                      item.activeTabId === tab.id
                     }
                   />
-                </WorkbenchTabs.Panel>
-              ) : (
-                <WorkbenchTabs.Panel key={tab.id} value={tab.id}>
-                  <>
-                    <PlaygroundTab
+                ) : tab.kind === "trace" ? (
+                  <TraceTab
+                    key={tab.id}
+                    tab={tab}
+                    dataSource={explorerProps.dataSource}
+                    onLocationChange={
+                      browser
+                        ? ({ activationId, spanId }) =>
+                            updateTab(item, tab, {
+                              initialActivationId: activationId,
+                              selectedSpanId: spanId,
+                            })
+                        : undefined
+                    }
+                  />
+                ) : tab.kind === "home" ? (
+                  <WorkbenchTabs.Panel key={`home-${tab.id}`} value={tab.id}>
+                    <TabHome
                       agents={agents}
-                      onOpenTrace={openTrace}
-                      onOpenSessionTraces={(sessionId) =>
-                        openTab("traces", sessionId)
+                      sessions={sessionCatalog?.items ?? sessions}
+                      workspaceLoading={workspaceLoading}
+                      sessionsLoading={
+                        sessionCatalog?.loading ??
+                        (initialHome && !!source?.sessions && !sessionCatalog)
                       }
-                      onValidateAttachments={
-                        explorerProps.dataSource?.preflightAttachments
-                      }
-                      initialAgentId={tab.chatAgentId ?? item.agentId}
-                      sessionId={tab.sessionId}
-                      baseUrlForAgent={
-                        explorerProps.dataSource?.playgroundBaseUrl
+                      sessionsError={sessionCatalog?.error}
+                      onChoose={(kind, destination) =>
+                        chooseView(item.agentId, tab.id, kind, destination)
                       }
                     />
-                  </>
-                </WorkbenchTabs.Panel>
-              ),
-            )}
+                  </WorkbenchTabs.Panel>
+                ) : (
+                  <WorkbenchTabs.Panel key={tab.id} value={tab.id}>
+                    <>
+                      <PlaygroundTab
+                        agents={agents}
+                        restoring={restoringChat}
+                        onOpenTrace={openTrace}
+                        onOpenSessionTraces={(sessionId) =>
+                          openTab("traces", sessionId)
+                        }
+                        onValidateAttachments={
+                          explorerProps.dataSource?.preflightAttachments
+                        }
+                        initialAgentId={tab.chatAgentId ?? item.agentId}
+                        sessionId={tab.sessionId}
+                        onAgentChange={
+                          browser
+                            ? (chatAgentId) =>
+                                updateTab(item, tab, { chatAgentId })
+                            : undefined
+                        }
+                        onSessionChange={
+                          browser
+                            ? (chatAgentId, sessionId) =>
+                                updateTab(item, tab, { chatAgentId, sessionId })
+                            : undefined
+                        }
+                        baseUrlForAgent={
+                          explorerProps.dataSource?.playgroundBaseUrl
+                        }
+                      />
+                    </>
+                  </WorkbenchTabs.Panel>
+                )}
+              </RestoredPanel>
+            ))}
         </WorkbenchTabs>
       ))}
     </WorkbenchLayout>
   );
+}
+
+function RestoredPanel({ deferred, active, tabId, children }) {
+  const [opened, setOpened] = useState(!deferred || active);
+  if (active && !opened) setOpened(true);
+  return opened || active ? children : <WorkbenchTabs.Panel value={tabId} />;
 }
 
 function ProjectMenu({ theme, onThemeChange }) {
@@ -386,7 +478,7 @@ function ProjectMenu({ theme, onThemeChange }) {
   );
 }
 
-function TraceTab({ tab, dataSource }) {
+function TraceTab({ tab, dataSource, onLocationChange }) {
   const detail = useTraceDetail(
     tab.record ? undefined : dataSource,
     tab.trace.agentId,
@@ -395,7 +487,7 @@ function TraceTab({ tab, dataSource }) {
   const trace = tab.record
     ? { ...tab.trace, ...tab.record }
     : dataSource
-      ? { ...tab.trace, spans: detail.trace?.spans ?? [] }
+      ? { ...tab.trace, ...detail.trace, spans: detail.trace?.spans ?? [] }
       : tab.trace;
   return (
     <WorkbenchTabs.Panel value={tab.id}>
@@ -420,6 +512,7 @@ function TraceTab({ tab, dataSource }) {
           trace={trace}
           initialActivationId={tab.initialActivationId}
           defaultSelectedSpanId={tab.selectedSpanId}
+          onLocationChange={onLocationChange}
           loading={detail.loading}
           error={detail.error}
           onRetry={detail.refresh}

@@ -4,6 +4,7 @@ import { Button } from "../Button/Button";
 import { Conversation } from "../Conversation/Conversation";
 import { CopyButton } from "../CopyButton/CopyButton";
 import { InteractionRequest } from "../InteractionRequest/InteractionRequest";
+import { LoadingState } from "../LoadingState/LoadingState";
 import { MessageComposer } from "../MessageComposer/MessageComposer";
 import { Markdown } from "../Markdown/Markdown";
 import { Notice } from "../Notice/Notice";
@@ -66,7 +67,9 @@ export function Playground({
   const [commandError, setCommandError] = useState("");
   const pendingCommand = useRef(false);
   const showActivity =
-    status === "resuming" || activity?.kind === "waiting-on-interaction";
+    status !== "resuming" && activity?.kind === "waiting-on-interaction";
+  const loadingHistory =
+    sessionStarted && status === "resuming" && !messages.length && !error;
   const turnsById = new Map(turns.map((turn) => [turn.turnId, turn]));
   const hasConversation =
     sessionStarted || messages.length > 0 || turns.length > 0;
@@ -94,40 +97,50 @@ export function Playground({
       data-layout={welcome ? "welcome" : "conversation"}
       aria-label={props["aria-label"] ?? "Chat playground"}
     >
-      {hasConversation && (conversationHeader || sessionId) && (
-        <header className="even-playground-header">
-          <div className="even-playground-header-row">
-            <div className="even-playground-header-context">
-              {conversationHeader}
-            </div>
-            {sessionId && (
-              <CopyButton
-                value={sessionId}
-                label="Copy session ID"
-                title="Copy session ID"
-                iconOnly
-              />
-            )}
-            {sessionId && onOpenSessionTraces && (
-              <Button
-                variant="ghost"
-                size="compact"
-                onClick={() => onOpenSessionTraces(sessionId)}
-              >
-                Traces
-                <OpenExecutionIcon
-                  className="even-playground-header-trace-icon"
-                  aria-hidden="true"
+      {hasConversation &&
+        (conversationHeader || sessionId || loadingHistory) && (
+          <header className="even-playground-header">
+            <div className="even-playground-header-row">
+              <div className="even-playground-header-context">
+                {conversationHeader ??
+                  (loadingHistory && (
+                    <span
+                      className="even-playground-path-placeholder"
+                      aria-hidden="true"
+                    />
+                  ))}
+              </div>
+              {sessionId && (
+                <CopyButton
+                  value={sessionId}
+                  label="Copy session ID"
+                  title="Copy session ID"
+                  iconOnly
                 />
-              </Button>
-            )}
-          </div>
-        </header>
-      )}
+              )}
+              {sessionId && onOpenSessionTraces && (
+                <Button
+                  variant="ghost"
+                  size="compact"
+                  onClick={() => onOpenSessionTraces(sessionId)}
+                >
+                  Traces
+                  <OpenExecutionIcon
+                    className="even-playground-header-trace-icon"
+                    aria-hidden="true"
+                  />
+                </Button>
+              )}
+            </div>
+          </header>
+        )}
       <Conversation
         appearance="chat"
         headingLevel={2}
         messages={messages}
+        emptyContent={
+          loadingHistory ? <LoadingState appearance="chat" /> : undefined
+        }
         renderMessageActions={(message) => <MessageActions message={message} />}
         renderMessage={(message) => (
           <MessageParts

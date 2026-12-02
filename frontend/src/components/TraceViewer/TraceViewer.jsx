@@ -65,7 +65,7 @@ function Controller({
   const [requestedScope, setScope] = useState(initialActivationId);
   const scopeId = model.scopes.has(requestedScope)
     ? requestedScope
-    : (model.initial ?? "trace");
+    : (model.owner(defaultSelectedSpanId) ?? model.initial ?? "trace");
   const scopedSpans = model.scopeSpans(scopeId);
   const [views, setViews] = useState({});
   const [storedWidth, setStoredWidth] = useState(defaultOutlineWidth);

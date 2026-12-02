@@ -142,6 +142,32 @@ test.each([
   },
 );
 
+test("places the resume skeleton in the message log and keeps the conversation controls mounted", () => {
+  const { rerender } = render(<Playground sessionStarted status="resuming" />);
+  const log = screen.getByRole("log", { name: "Messages" });
+  const composer = screen.getByRole("textbox", { name: "Message" });
+  expect(log).toHaveAttribute("aria-busy", "true");
+  expect(composer).toBeDisabled();
+  expect(screen.getByRole("status")).toHaveTextContent("Reconnecting…");
+  rerender(
+    <Playground
+      sessionStarted
+      onSend={vi.fn()}
+      messages={[
+        {
+          id: "restored",
+          role: "user",
+          parts: [{ type: "text", text: "Restored message" }],
+        },
+      ]}
+    />,
+  );
+  expect(screen.getByText("Restored message")).toBeVisible();
+  expect(log).not.toHaveAttribute("aria-busy");
+  expect(screen.getByRole("textbox", { name: "Message" })).toBe(composer);
+  expect(composer).toBeEnabled();
+});
+
 test("formats textual subagent output inside its existing box and copies the original Markdown", async () => {
   const user = userEvent.setup();
   const write = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
