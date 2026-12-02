@@ -57,9 +57,8 @@ export const contrastPairs = [
   {
     foreground: "selection.foreground",
     background: "label.selected-background",
-    underlay: "selection.background",
     minimum: 4.5,
-    purpose: "Label text over the selected row's composited overlay",
+    purpose: "Label text on the selected blue pill",
   },
   ...[
     "surface.page",

@@ -784,6 +784,7 @@ async function checkCategoryLabelDecisions(page, base, theme) {
           expectedBg: expected.backgroundColor,
           expectedRadius: expected.borderTopLeftRadius,
           composite: `rgb(${r}, ${g}, ${b})`,
+          rowFill,
           opacity: actual.opacity,
           height: node.getBoundingClientRect().height,
           corners: [
@@ -818,13 +819,9 @@ async function checkCategoryLabelDecisions(page, base, theme) {
         Math.abs(
           new Color(sample.bg).alpha - new Color(sample.expectedBg).alpha,
         ) < 0.00001,
-        "Labels preserve the overlay alpha",
+        "Labels preserve their decision alpha",
       );
-      assert.equal(
-        sample.opacity,
-        "1",
-        "Only the fill is translucent; text remains opaque",
-      );
+      assert.equal(sample.opacity, "1", "Label text remains opaque");
       assert.equal(
         sample.radius,
         sample.expectedRadius,
@@ -864,15 +861,11 @@ async function checkCategoryLabelDecisions(page, base, theme) {
   assert.ok(
     new Color(before[0].bg).alpha > 0 && new Color(before[0].bg).alpha < 1,
   );
-  assert.ok(
-    new Color(before[2].bg).alpha > new Color(before[0].bg).alpha &&
-      new Color(before[2].bg).alpha < 1,
-    "Selected pills use a stronger overlay while still showing the row beneath",
-  );
+  assert.equal(new Color(before[2].bg).alpha, 1);
   assert.notEqual(
-    before[0].composite,
-    before[2].composite,
-    "The selected row shows through the label",
+    before[2].bg,
+    before[2].rowFill,
+    "The selected pill has its own blue fill within the selected row",
   );
   await viewer.evaluate((root) => {
     root.style.setProperty("--even-surface-active", "rgb(255, 0, 255)");
@@ -909,7 +902,7 @@ async function checkCategoryLabelDecisions(page, base, theme) {
   assert.notEqual(
     overridden[2].bg,
     before[2].bg,
-    "Selected labels consume their selected overlay decision",
+    "Selected labels consume their selected fill decision",
   );
   assert.notEqual(overridden[0].radius, before[0].radius);
   await page.setViewportSize({ width: 390, height: 800 });

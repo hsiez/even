@@ -1175,7 +1175,7 @@
           "value": "rgb(0% 0% 0% / 0.055556)",
           "name": "even-label-background",
           "reference": "options.color.gray-alpha.2",
-          "description": "Translucent passive label overlay that lets the containing row show through, including blue selection. Use on page, secondary, control, hover or selection surfaces; evaluate text against the composite.",
+          "description": "Translucent resting label overlay for page, secondary, control, and hover surfaces. Evaluate text against the composite.",
           "type": "color"
         },
         "decision.color.label.foreground": {
@@ -1186,10 +1186,10 @@
           "type": "color"
         },
         "decision.color.label.selected-background": {
-          "value": "rgb(0% 0% 0% / 0.095238)",
+          "value": "rgb(67.8431372549% 81.9607843137% 100%)",
           "name": "even-label-selected-background",
-          "reference": "options.color.gray-alpha.3",
-          "description": "Stronger translucent overlay for selected labels over selection.background. The white-alpha overlay is brighter in dark mode; pair with selection.foreground.",
+          "reference": "options.color.blue.4",
+          "description": "Blue label fill nested inside a compact selection surface. Pair with selection.foreground.",
           "type": "color"
         },
         "decision.color.border.default": {
@@ -3207,7 +3207,7 @@
           "value": "oklch(0% 0 0 / 0.053048)",
           "name": "even-label-background",
           "reference": "options.color.gray-alpha.2",
-          "description": "Translucent passive label overlay that lets the containing row show through, including blue selection. Use on page, secondary, control, hover or selection surfaces; evaluate text against the composite.",
+          "description": "Translucent resting label overlay for page, secondary, control, and hover surfaces. Evaluate text against the composite.",
           "type": "color"
         },
         "decision.color.label.foreground": {
@@ -3218,10 +3218,10 @@
           "type": "color"
         },
         "decision.color.label.selected-background": {
-          "value": "oklch(0% 0 0 / 0.09247)",
+          "value": "oklch(85% 0.0823686 255)",
           "name": "even-label-selected-background",
-          "reference": "options.color.gray-alpha.3",
-          "description": "Stronger translucent overlay for selected labels over selection.background. The white-alpha overlay is brighter in dark mode; pair with selection.foreground.",
+          "reference": "options.color.blue.4",
+          "description": "Blue label fill nested inside a compact selection surface. Pair with selection.foreground.",
           "type": "color"
         },
         "decision.color.border.default": {
@@ -5241,7 +5241,7 @@
           "value": "rgb(100% 100% 100% / 0.105263)",
           "name": "even-label-background",
           "reference": "options.color.gray-alpha.2",
-          "description": "Translucent passive label overlay that lets the containing row show through, including blue selection. Use on page, secondary, control, hover or selection surfaces; evaluate text against the composite.",
+          "description": "Translucent resting label overlay for page, secondary, control, and hover surfaces. Evaluate text against the composite.",
           "type": "color"
         },
         "decision.color.label.foreground": {
@@ -5252,10 +5252,10 @@
           "type": "color"
         },
         "decision.color.label.selected-background": {
-          "value": "rgb(100% 100% 100% / 0.135965)",
+          "value": "rgb(0.78431372549% 30.5882352941% 60.3921568627%)",
           "name": "even-label-selected-background",
-          "reference": "options.color.gray-alpha.3",
-          "description": "Stronger translucent overlay for selected labels over selection.background. The white-alpha overlay is brighter in dark mode; pair with selection.foreground.",
+          "reference": "options.color.blue.4",
+          "description": "Blue label fill nested inside a compact selection surface. Pair with selection.foreground.",
           "type": "color"
         },
         "decision.color.border.default": {
@@ -7273,7 +7273,7 @@
           "value": "oklch(100% 0 0 / 0.105975)",
           "name": "even-label-background",
           "reference": "options.color.gray-alpha.2",
-          "description": "Translucent passive label overlay that lets the containing row show through, including blue selection. Use on page, secondary, control, hover or selection surfaces; evaluate text against the composite.",
+          "description": "Translucent resting label overlay for page, secondary, control, and hover surfaces. Evaluate text against the composite.",
           "type": "color"
         },
         "decision.color.label.foreground": {
@@ -7284,10 +7284,10 @@
           "type": "color"
         },
         "decision.color.label.selected-background": {
-          "value": "oklch(100% 0 0 / 0.139564)",
+          "value": "oklch(43% 0.14 255)",
           "name": "even-label-selected-background",
-          "reference": "options.color.gray-alpha.3",
-          "description": "Stronger translucent overlay for selected labels over selection.background. The white-alpha overlay is brighter in dark mode; pair with selection.foreground.",
+          "reference": "options.color.blue.4",
+          "description": "Blue label fill nested inside a compact selection surface. Pair with selection.foreground.",
           "type": "color"
         },
         "decision.color.border.default": {
