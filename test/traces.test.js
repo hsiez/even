@@ -40,6 +40,9 @@ test('Eve trace store follows linked spools, reads new segments, and filters exa
     adapter.traces(),
   ]);
   assert.equal(detail.spans.length, 2);
+  assert.equal(detail.stepCount, 0);
+  assert.equal(detail.usageCoverage.costUsd, 0);
+  assert.equal(detail.costUsd, undefined);
   assert.equal(listed[0].spans.length, 2);
   assert.equal(updated.length, 1);
   assert.equal(updated[0].spans.length, 2);

@@ -1,5 +1,5 @@
 import { searchContent } from './content.js';
-import { traceMetrics } from '../trace-metrics.js';
+import { summarizeTrace } from '../trace-metrics.js';
 
 export const fold = (value) => String(value ?? '').toLowerCase();
 
@@ -85,18 +85,7 @@ export function projectTrace(agentId, traceId, rawSpans, helpers) {
       }
     }
   }
-  const summary = { ...helpers.summarizeLocalTrace(traceId, spans), ...traceMetrics(spans, helpers), agentId };
-  const title = spans
-    .map((span) => span.attributes['agent.session.title'])
-    .find((value) => typeof value === 'string' && value.length);
-  const firstError = spans.find((span) => span.statusCode === 2);
-  if (firstError)
-    summary.firstError = { spanId: firstError.spanId, name: firstError.name };
-  summary.label = (
-    title ??
-    spans.find((span) => !span.parentSpanId)?.name ??
-    traceId
-  ).slice(0, 256);
+  const summary = { ...summarizeTrace(traceId, spans, helpers), agentId };
   const hasContent = documents.some((doc) => doc.field !== 'error');
   const policies = spans.flatMap((span) =>
     ['agent.trace.content.input', 'agent.trace.content.output'].map(

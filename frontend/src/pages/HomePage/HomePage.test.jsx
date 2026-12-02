@@ -142,6 +142,10 @@ test("keeps the table beside the trace drawer before promoting its location into
   expect(
     screen.getByRole("heading", { name: tracePageTrace.label }),
   ).toBeVisible();
+  const stats = screen.getByLabelText("Trace stats");
+  expect(within(stats).getByText("Support")).toBeVisible();
+  expect(within(stats).getByText("Cost")).toBeVisible();
+  expect(within(stats).getByText("4.80 s")).toBeVisible();
   expect(screen.queryByRole("table")).toBeNull();
   expect(screen.queryByRole("button", { name: "Back to traces" })).toBeNull();
   expect(screen.queryByRole("complementary")).toBeNull();

@@ -9,6 +9,7 @@ import React, {
 import { RegisteredTab } from "../../components/WorkbenchTabs/RegisteredTab";
 import {
   Button,
+  Duration,
   IconButton,
   Menu,
   Sidebar,
@@ -26,6 +27,11 @@ import {
   DarkThemeIcon,
   SelectedIcon,
 } from "../../components/icons";
+import {
+  metricValue,
+  traceAgentName,
+  traceSessionValue,
+} from "../../components/TraceTable/metrics";
 import { TraceExplorer } from "./TraceExplorer";
 import { createWorkspace, workspaceReducer } from "./workspaceState";
 import {
@@ -478,6 +484,69 @@ function ProjectMenu({ theme, onThemeChange }) {
   );
 }
 
+function TraceHeader({ trace }) {
+  const metrics = [
+    ["In tok", "inputTokens"],
+    ["Out tok", "outputTokens"],
+    ["Cost", "costUsd"],
+    ["Steps", "stepCount"],
+  ];
+  return (
+    <header className="even-home-trace-page-header">
+      <h1>{trace.label ?? "Recorded execution"}</h1>
+      <dl className="even-home-trace-page-metadata" aria-label="Trace stats">
+        <div>
+          <dt>Time</dt>
+          <dd>
+            <Timestamp
+              value={trace.startedAt}
+              format="compact"
+              emphasis="time"
+            />
+          </dd>
+        </div>
+        <div>
+          <dt>Duration</dt>
+          <dd>
+            <Duration milliseconds={trace.durationMs} />
+          </dd>
+        </div>
+        <div>
+          <dt>Agent</dt>
+          <dd>{traceAgentName(trace)}</dd>
+        </div>
+        <div>
+          <dt>Session</dt>
+          <dd
+            title={trace.primarySessionId}
+            aria-label={trace.primarySessionId || "Owning session not recorded"}
+          >
+            {traceSessionValue(trace)}
+          </dd>
+        </div>
+        {metrics.map(([label, field]) => {
+          const metric = metricValue(trace, field);
+          if (field === "costUsd" && metric.text === "—") return null;
+          return (
+            <div key={field}>
+              <dt>{label}</dt>
+              <dd title={metric.label} aria-label={metric.label}>
+                {metric.text}
+              </dd>
+            </div>
+          );
+        })}
+        <div>
+          <dt>Status</dt>
+          <dd>
+            <TraceStatus errorCount={trace.errorSpanCount} mode="errors" />
+          </dd>
+        </div>
+      </dl>
+    </header>
+  );
+}
+
 function TraceTab({ tab, dataSource, onLocationChange }) {
   const detail = useTraceDetail(
     tab.record ? undefined : dataSource,
@@ -492,21 +561,7 @@ function TraceTab({ tab, dataSource, onLocationChange }) {
   return (
     <WorkbenchTabs.Panel value={tab.id}>
       <section className="even-home-trace-page" aria-label="Trace details">
-        <header className="even-home-trace-page-header">
-          <div className="even-home-trace-page-title">
-            <h1>{trace.label ?? "Recorded execution"}</h1>
-            <TraceStatus
-              errorCount={trace.errorSpanCount}
-              complete={trace.complete}
-            />
-          </div>
-          <div className="even-home-trace-page-metadata">
-            <Timestamp value={trace.startedAt} />
-            <span className="even-home-trace-page-id">
-              Trace {trace.traceId}
-            </span>
-          </div>
-        </header>
+        <TraceHeader trace={trace} />
         <TraceViewer
           className="even-home-trace-page-viewer"
           trace={trace}

@@ -8,7 +8,7 @@ import { traceTimeline } from "./timeline";
 import { useColumnWidths } from "./useColumnWidths";
 import { ColumnResizeHandle } from "./ColumnResizeHandle";
 import { CellOverflow } from "./CellOverflow";
-import { metricValue } from "./metrics";
+import { metricValue, traceAgentName, traceSessionValue } from "./metrics";
 export function TraceTable({
   traces,
   reloads = [],
@@ -171,12 +171,7 @@ export function TraceTable({
                   </CellOverflow>
                 </td>
                 <td data-column-id="agent">
-                  <CellOverflow>
-                    {trace.primaryAgentName ||
-                      trace.agentId ||
-                      trace.agentNames?.join(", ") ||
-                      "Unknown agent"}
-                  </CellOverflow>
+                  <CellOverflow>{traceAgentName(trace)}</CellOverflow>
                 </td>
                 <td data-column-id="operation" className="even-trace-operation">
                   <Button
@@ -213,11 +208,7 @@ export function TraceTable({
                           : "Owning session not recorded"
                       }
                     >
-                      {trace.primarySessionId
-                        ? trace.primarySessionId.length > 20
-                          ? `${trace.primarySessionId.slice(0, 8)}…${trace.primarySessionId.slice(-8)}`
-                          : trace.primarySessionId
-                        : "—"}
+                      {traceSessionValue(trace)}
                     </span>
                   </CellOverflow>
                 </td>

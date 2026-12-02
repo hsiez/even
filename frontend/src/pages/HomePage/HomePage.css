@@ -251,24 +251,29 @@
   padding: var(--even-space-inset-default) var(--even-space-inset-spacious);
   background: var(--even-surface-secondary);
 }
-.even-home-trace-page-title,
-.even-home-trace-page-metadata {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--even-space-gap-group);
-  min-width: 0;
-}
-.even-home-trace-page-title h1 {
+.even-home-trace-page-header h1 {
   margin: 0;
   overflow-wrap: anywhere;
 }
 .even-home-trace-page-metadata {
-  color: var(--even-text-secondary);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: var(--even-space-gap-related) var(--even-space-gap-group);
+  min-width: 0;
+  margin: 0;
   font-size: 0.75rem;
 }
-.even-home-trace-page-id {
-  font-family: var(--even-font-data);
+.even-home-trace-page-metadata > div {
+  display: grid;
+  gap: var(--even-space-gap-tight);
+  min-width: 0;
+}
+.even-home-trace-page-metadata dt {
+  color: var(--even-text-secondary);
+}
+.even-home-trace-page-metadata dd {
+  margin: 0;
   overflow-wrap: anywhere;
 }
 .even-home-trace-page-viewer {

@@ -34,3 +34,17 @@ export function metricValue(trace, field) {
     label: `${labels[field]}: ${text}${partial ? `, partial total from ${recorded} of ${trace.stepCount} recorded steps` : ""}`,
   };
 }
+
+export function traceAgentName(trace) {
+  return (
+    trace.primaryAgentName ||
+    trace.agentId ||
+    trace.agentNames?.join(", ") ||
+    "Unknown agent"
+  );
+}
+
+export function traceSessionValue(trace) {
+  const id = trace.primarySessionId;
+  return id && id.length > 20 ? `${id.slice(0, 8)}…${id.slice(-8)}` : id || "—";
+}

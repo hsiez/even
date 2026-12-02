@@ -34,3 +34,19 @@ export function traceMetrics(spans, helpers = {}) {
     },
   };
 }
+
+export function summarizeTrace(traceId, spans, helpers) {
+  const summary = { ...helpers.summarizeLocalTrace(traceId, spans), ...traceMetrics(spans, helpers) };
+  const title = spans
+    .map((span) => span.attributes['agent.session.title'])
+    .find((value) => typeof value === 'string' && value.length);
+  const firstError = spans.find((span) => span.statusCode === 2);
+  if (firstError)
+    summary.firstError = { spanId: firstError.spanId, name: firstError.name };
+  summary.label = (
+    title ??
+    spans.find((span) => !span.parentSpanId)?.name ??
+    traceId
+  ).slice(0, 256);
+  return summary;
+}

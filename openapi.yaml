@@ -195,8 +195,9 @@ paths:
       operationId: getTrace
       description:
         Full recorded trace. Empty, missing, malformed-only or invalid-ID
-        traces return 404. Eve span fields are passed through; bigint values
-        serialize as decimal strings.
+        traces return 404. Detail includes the same trace-level summary metrics as
+        the trace search results. Eve span fields are passed through; bigint
+        values serialize as decimal strings.
       parameters:
         - *a4
         - name: traceId
