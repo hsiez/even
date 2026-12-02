@@ -25,8 +25,11 @@ export const PayloadViewer = memo(function PayloadViewer({
     return { raw, text: raw, json: true };
   }, [value]);
   const tree = useMemo(
-    () => (collapsibleJson && json ? JSON.parse(text) : undefined),
-    [collapsibleJson, json, text],
+    () =>
+      collapsibleJson && json && typeof raw === "string"
+        ? JSON.parse(raw)
+        : undefined,
+    [collapsibleJson, json, raw],
   );
   if (value === undefined)
     return (

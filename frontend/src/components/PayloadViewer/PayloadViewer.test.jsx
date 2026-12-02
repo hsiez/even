@@ -72,3 +72,17 @@ test("reuses formatting when presentation changes and updates the copied value w
     '"answer": 84',
   );
 });
+
+test("foldable JSON accepts encoded scalars without treating their text as another document", () => {
+  render(
+    <PayloadViewer
+      value={JSON.stringify("literal { text")}
+      label="Record"
+      highlightJson
+      collapsibleJson
+    />,
+  );
+  expect(
+    screen.getByRole("region", { name: "Record content" }),
+  ).toHaveTextContent('"literal { text"');
+});
