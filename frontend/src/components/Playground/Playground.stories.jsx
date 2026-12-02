@@ -292,7 +292,7 @@ export const WorkedSummary = {
             label="View trace"
             title="View trace"
             variant="ghost"
-            size="compact"
+            size="small"
             onClick={() => setTraceVisible(!traceVisible)}
           >
             <TraceIcon aria-hidden="true" />

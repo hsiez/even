@@ -35,7 +35,7 @@ test("workspace path shows the member name, supports keyboard selection and rest
     );
   }
   render(<Example />);
-  expect(screen.getByText("eve-workspace / agents /")).toBeVisible();
+  expect(screen.getByText("agents /")).toBeVisible();
   const trigger = screen.getByRole("combobox", { name: "Agent" });
   expect(trigger).toHaveTextContent("support");
   await user.tab();
@@ -95,7 +95,7 @@ test("a read-only selected agent is a static path with no dropdown or tab stop",
   expect(screen.getByText("eve-workspace /")).toBeVisible();
   expect(screen.getByText("agent", { exact: true })).toBeVisible();
   expect(screen.queryByRole("combobox")).toBeNull();
-  expect(screen.queryByText("eve-workspace / agents /")).toBeNull();
+  expect(screen.queryByText("agents /")).toBeNull();
   await user.tab();
   expect(screen.getByRole("button", { name: "Next control" })).toHaveFocus();
   expect(change).not.toHaveBeenCalled();
@@ -146,7 +146,7 @@ test("read-only workspace context is static text without a selectable control", 
       readOnly
     />,
   );
-  expect(screen.getByText("eve-workspace / agents /")).toBeVisible();
+  expect(screen.getByText("agents /")).toBeVisible();
   expect(screen.getByText("support", { exact: true })).toBeVisible();
   expect(screen.queryByRole("combobox")).toBeNull();
 });

@@ -63,7 +63,7 @@ export default function ConnectedPlayground({
                   label="View trace"
                   title="View trace"
                   variant="ghost"
-                  size="compact"
+                  size="small"
                   onClick={() =>
                     onOpenTrace(
                       { traceId: trace.traceId, label: "Chat execution" },

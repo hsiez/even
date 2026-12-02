@@ -1,6 +1,18 @@
 {
   "decision": {
     "font": {
+      "size": {
+        "ui": {
+          "$type": "dimension",
+          "$value": "{options.dimension.14}",
+          "$description": "Default interface labels and compact context text."
+        },
+        "context-heading": {
+          "$type": "dimension",
+          "$value": "{options.dimension.20}",
+          "$description": "Prominent context that anchors an empty view, such as the agent path above a new chat."
+        }
+      },
       "data": {
         "$type": "fontFamily",
         "$value": "{options.font.mono}",

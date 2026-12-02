@@ -1997,6 +1997,20 @@
           "description": "Generous internal padding for broad content sections, including breathing room above primary launcher actions.",
           "type": "dimension"
         },
+        "decision.font.size.ui": {
+          "value": "0.875rem",
+          "name": "even-font-size-ui",
+          "reference": "options.dimension.14",
+          "description": "Default interface labels and compact context text.",
+          "type": "dimension"
+        },
+        "decision.font.size.context-heading": {
+          "value": "1.25rem",
+          "name": "even-font-size-context-heading",
+          "reference": "options.dimension.20",
+          "description": "Prominent context that anchors an empty view, such as the agent path above a new chat.",
+          "type": "dimension"
+        },
         "decision.font.data": {
           "value": "'Geist Mono Variable', ui-monospace, monospace",
           "name": "even-font-data",
@@ -4006,6 +4020,20 @@
           "name": "even-space-inset-generous",
           "reference": "options.dimension.48",
           "description": "Generous internal padding for broad content sections, including breathing room above primary launcher actions.",
+          "type": "dimension"
+        },
+        "decision.font.size.ui": {
+          "value": "0.875rem",
+          "name": "even-font-size-ui",
+          "reference": "options.dimension.14",
+          "description": "Default interface labels and compact context text.",
+          "type": "dimension"
+        },
+        "decision.font.size.context-heading": {
+          "value": "1.25rem",
+          "name": "even-font-size-context-heading",
+          "reference": "options.dimension.20",
+          "description": "Prominent context that anchors an empty view, such as the agent path above a new chat.",
           "type": "dimension"
         },
         "decision.font.data": {
@@ -6021,6 +6049,20 @@
           "description": "Generous internal padding for broad content sections, including breathing room above primary launcher actions.",
           "type": "dimension"
         },
+        "decision.font.size.ui": {
+          "value": "0.875rem",
+          "name": "even-font-size-ui",
+          "reference": "options.dimension.14",
+          "description": "Default interface labels and compact context text.",
+          "type": "dimension"
+        },
+        "decision.font.size.context-heading": {
+          "value": "1.25rem",
+          "name": "even-font-size-context-heading",
+          "reference": "options.dimension.20",
+          "description": "Prominent context that anchors an empty view, such as the agent path above a new chat.",
+          "type": "dimension"
+        },
         "decision.font.data": {
           "value": "'Geist Mono Variable', ui-monospace, monospace",
           "name": "even-font-data",
@@ -8030,6 +8072,20 @@
           "name": "even-space-inset-generous",
           "reference": "options.dimension.48",
           "description": "Generous internal padding for broad content sections, including breathing room above primary launcher actions.",
+          "type": "dimension"
+        },
+        "decision.font.size.ui": {
+          "value": "0.875rem",
+          "name": "even-font-size-ui",
+          "reference": "options.dimension.14",
+          "description": "Default interface labels and compact context text.",
+          "type": "dimension"
+        },
+        "decision.font.size.context-heading": {
+          "value": "1.25rem",
+          "name": "even-font-size-context-heading",
+          "reference": "options.dimension.20",
+          "description": "Prominent context that anchors an empty view, such as the agent path above a new chat.",
           "type": "dimension"
         },
         "decision.font.data": {

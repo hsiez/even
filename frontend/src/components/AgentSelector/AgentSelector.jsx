@@ -1,6 +1,16 @@
 import React from "react";
 import { Select } from "../Select/Select";
 import { AgentSelectionIcon } from "../icons";
+
+function AgentPathPrefix({ multiple }) {
+  return (
+    <span className="even-agent-path-prefix">
+      eve-workspace /
+      {multiple && <span className="even-agent-path-directory"> agents /</span>}
+    </span>
+  );
+}
+
 export function AgentSelector({
   agents,
   value,
@@ -26,11 +36,7 @@ export function AgentSelector({
       <div className="even-agent-path" data-readonly={readOnly || undefined}>
         {known ? (
           <>
-            <span className="even-agent-path-prefix">
-              {agents.length > 1
-                ? "eve-workspace / agents /"
-                : "eve-workspace /"}
-            </span>
+            <AgentPathPrefix multiple={agents.length > 1} />
             <span
               className="even-agent-path-name"
               title={agents.length > 1 ? value : undefined}
@@ -73,11 +79,7 @@ export function AgentSelector({
   );
   return compact ? (
     <div className="even-agent-path" data-selected={known || undefined}>
-      {path && (
-        <span className="even-agent-path-prefix">
-          {agents.length === 1 ? "eve-workspace /" : "eve-workspace / agents /"}
-        </span>
-      )}
+      {path && <AgentPathPrefix multiple={agents.length !== 1} />}
       {control}
     </div>
   ) : (

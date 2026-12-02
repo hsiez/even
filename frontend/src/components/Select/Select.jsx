@@ -36,8 +36,10 @@ export function Select({
           className={classes("even-button even-select-trigger", className)}
           style={style}
         >
-          <BaseSelect.Value />
-          <BaseSelect.Icon aria-hidden="true">{indicator}</BaseSelect.Icon>
+          <BaseSelect.Value className="even-select-value" />
+          <BaseSelect.Icon className="even-select-indicator" aria-hidden="true">
+            {indicator}
+          </BaseSelect.Icon>
         </BaseSelect.Trigger>
         <BaseSelect.Portal className="even-overlay-portal">
           <BaseSelect.Positioner

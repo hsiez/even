@@ -202,6 +202,7 @@ function MessageActions({ message }) {
           value={reply}
           label="Copy reply"
           title="Copy reply"
+          size="small"
           iconOnly
         />
       )}

@@ -57,7 +57,7 @@ test("project-wide playground requires an agent and locks its destination after 
   expect(await screen.findByText("/fixture/research")).toBeVisible();
   await user.click(screen.getByRole("button", { name: "Start fixture" }));
   expect(screen.queryByRole("combobox", { name: "Agent" })).toBeNull();
-  expect(screen.getByText("eve-workspace / agents /")).toBeVisible();
+  expect(screen.getByText("agents /")).toBeVisible();
   expect(screen.getByText("research", { exact: true })).toBeVisible();
 });
 
@@ -74,7 +74,7 @@ test("attachment preparation locks the initial path selector before a message", 
     await screen.findByRole("button", { name: "Prepare attachments" }),
   );
   expect(screen.getByRole("combobox", { name: "Agent" })).toBeDisabled();
-  expect(screen.getByText("eve-workspace / agents /")).toBeVisible();
+  expect(screen.getByText("agents /")).toBeVisible();
 });
 
 test("single-agent chats show a selector while resumed chats keep their fixed path", async () => {
