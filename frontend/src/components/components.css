@@ -3101,7 +3101,7 @@
     --trace-row-background: var(--even-surface-hover);
   }
   :where(.even-trace-path-tree [aria-selected="true"]) {
-    --trace-row-background: var(--even-selection-background);
+    --trace-row-background: var(--even-selection-compact-background);
   }
   :where(.even-trace-path-node) {
     position: absolute;
@@ -3120,8 +3120,8 @@
     background: var(--even-surface-page);
   }
   :where(.even-trace-path-tree [aria-selected="true"]:hover) {
-    --trace-row-background: var(--even-selection-background);
-    color: var(--even-selection-foreground);
+    --trace-row-background: var(--even-selection-compact-background);
+    color: var(--even-selection-compact-foreground);
   }
   :where(.even-trace-path-tree) [role="treeitem"]:focus-visible {
     outline-offset: calc(-1 * var(--even-size-focus-outline));
@@ -3178,7 +3178,7 @@
   :where(
     .even-trace-path-tree [aria-selected="true"] .even-trace-object-category
   ) {
-    color: var(--even-selection-foreground);
+    color: var(--even-selection-compact-foreground);
   }
   :where(.even-trace-path-marker) {
     width: var(--even-size-icon-small);
@@ -3220,7 +3220,7 @@
     color: var(--even-text-primary);
   }
   :where(.even-trace-path-tree [aria-selected="true"] .even-trace-path-name) {
-    color: var(--even-selection-foreground);
+    color: var(--even-selection-compact-foreground);
   }
   :where(.even-trace-path-tree [aria-selected="true"] .even-trace-path-node) {
     color: var(--even-selection-indicator);

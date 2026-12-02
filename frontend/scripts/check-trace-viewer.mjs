@@ -193,7 +193,7 @@ async function checkTitleEmphasis(page, theme) {
         };
         probe.style.color = `var(--even-${iconRole})`;
         result.expectedIcon = getComputedStyle(probe).color;
-        probe.style.color = `var(--even-${role === "selection-foreground" ? "selection-foreground" : "text-secondary"})`;
+        probe.style.color = `var(--even-${role === "selection-compact-foreground" ? "selection-compact-foreground" : "text-secondary"})`;
         result.expectedMetrics = getComputedStyle(probe).color;
         result.iconBackground = getComputedStyle(
           row.querySelector(".even-trace-path-node"),
@@ -243,7 +243,7 @@ async function checkTitleEmphasis(page, theme) {
     assert.ok(
       new Color(sample.markerFill).deltaE(
         new Color(
-          role === "selection-foreground"
+          role === "selection-compact-foreground"
             ? sample.expectedIcon
             : sample.iconBackground,
         ),
@@ -283,22 +283,22 @@ async function checkTitleEmphasis(page, theme) {
   );
   await check(
     logs,
-    "selection-foreground",
-    "selection-background",
+    "selection-compact-foreground",
+    "selection-compact-background",
     "selection-indicator",
   );
   await page.keyboard.press("Enter");
   await check(
     model,
-    "selection-foreground",
-    "selection-background",
+    "selection-compact-foreground",
+    "selection-compact-background",
     "selection-indicator",
   );
   await model.hover();
   await check(
     model,
-    "selection-foreground",
-    "selection-background",
+    "selection-compact-foreground",
+    "selection-compact-background",
     "selection-indicator",
   );
   await logs.locator(".even-trace-path-node").click();
