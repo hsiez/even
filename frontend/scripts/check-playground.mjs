@@ -472,7 +472,72 @@ export default defineSandbox(() => environment.open());
     return response.json();
   });
   assert.equal(saved.sessions.length, 2);
-  await page.reload();
+  assert.equal(new URL(page.url()).searchParams.get("view"), "chat");
+  assert.ok(new URL(page.url()).searchParams.get("session"));
+  const inventoryGate = Promise.withResolvers();
+  const chunkGate = Promise.withResolvers();
+  const chunkRequested = Promise.withResolvers();
+  await page.route(
+    "**/api/v1/agents",
+    async (route) => {
+      await inventoryGate.promise;
+      await route.continue();
+    },
+    { times: 1 },
+  );
+  await page.route(
+    "**/assets/ConnectedPlayground-*.js",
+    async (route) => {
+      chunkRequested.resolve();
+      await chunkGate.promise;
+      await route.continue();
+    },
+    { times: 1 },
+  );
+  const chatGeometry = () =>
+    page
+      .locator(".even-playground[data-layout='conversation']:visible")
+      .evaluate((root) => {
+        const header = root
+          .querySelector(".even-playground-header")
+          .getBoundingClientRect();
+        const composer = root
+          .querySelector(".even-composer")
+          .getBoundingClientRect();
+        return [header.top, header.height, composer.top, composer.height];
+      });
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await page
+    .locator('.even-loading-skeleton[data-appearance="chat"]:visible')
+    .waitFor();
+  const connectingGeometry = await chatGeometry();
+  inventoryGate.resolve();
+  await chunkRequested.promise;
+  await page
+    .locator(".even-playground-header .even-agent-path:visible")
+    .waitFor();
+  const loadingGeometry = await chatGeometry();
+  chunkGate.resolve();
+  await page
+    .getByRole("tabpanel", { name: "Playground 1", exact: true })
+    .getByRole("article", { name: "assistant message" })
+    .first()
+    .waitFor();
+  const readyGeometry = await chatGeometry();
+  for (const geometry of [connectingGeometry, loadingGeometry]) {
+    for (const [index, value] of geometry.entries()) {
+      assert.ok(
+        Math.abs(value - readyGeometry[index]) < 1,
+        "Chat header and composer stay in place during reload",
+      );
+    }
+  }
+  assert.equal(creationRequests().length, 2);
+  await page.getByRole("button", { name: "New tab", exact: true }).click();
+  await page
+    .getByRole("region", { name: "Recent sessions" })
+    .and(page.locator('[aria-busy="true"]'))
+    .waitFor({ state: "hidden" });
   const resume = page
     .getByRole("region", { name: "Recent sessions" })
     .getByRole("button")
@@ -502,9 +567,14 @@ export default defineSandbox(() => environment.open());
     .filter(
       (request) =>
         request.method === "GET" &&
-        new URL(request.url).pathname.endsWith("/stream"),
+        new URL(request.url).pathname.endsWith("/stream") &&
+        new URL(request.url).searchParams.get("follow") === "false",
     );
-  assert.equal(metadataReads.length, 2);
+  assert.equal(
+    metadataReads.length,
+    2,
+    metadataReads.map(({ url }) => new URL(url).search).join(", "),
+  );
   assert.ok(
     metadataReads.every(
       (request) =>
@@ -516,10 +586,7 @@ export default defineSandbox(() => environment.open());
     .getByRole("button")
     .and(page.locator(`[data-session-id="${saved.sessions[1].id}"]`))
     .click();
-  const restored = page.getByRole("tabpanel", {
-    name: "Playground 1",
-    exact: true,
-  });
+  const restored = page.getByRole("tabpanel", { name: /^Playground/ });
   await restored.getByText("Fixture prompt two", { exact: true }).waitFor();
   await restored.getByText("Even fixture reply", { exact: true }).waitFor();
   await restored.getByText("eve-workspace /", { exact: true }).waitFor();

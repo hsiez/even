@@ -53,6 +53,8 @@ export function TraceExplorer({
   onRefresh: suppliedRefresh,
   refreshing = false,
   initialQuery = "",
+  controlledQuery,
+  onQueryChange,
   agentId = "",
   dataSource,
   active,
@@ -61,7 +63,10 @@ export function TraceExplorer({
   header,
   onOpenTrace,
 }) {
-  const [query, setQuery] = useState(initialQuery);
+  const [localQuery, setLocalQuery] = useState(initialQuery);
+  const query = controlledQuery ?? localQuery;
+  const setQuery =
+    controlledQuery === undefined ? setLocalQuery : onQueryChange;
   const [recentQueries, setRecentQueries] = useState([]);
   const [detailTab, setDetailTab] = useState("spans");
   const [columnWidths, setColumnWidths] = useState({});

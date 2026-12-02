@@ -34,6 +34,11 @@
     "system": "Authenticated inventory request",
     "cleanup": "Abort the request and invalidate stale result delivery."
   },
+  "frontend/src/pages/HomePage/HomePage.jsx#HomePage.useEffect": {
+    "count": 1,
+    "system": "Synchronize the committed active route and bounded workspace metadata with browser history and session storage",
+    "cleanup": "Immediate browser writes only; no retained resources or deferred work."
+  },
   "frontend/src/pages/HomePage/useTraceData.js#useTraceData.useEffect": {
     "count": 1,
     "system": "Search, pagination, reload metadata and text-query debounce",

@@ -809,6 +809,9 @@ components:
     Agents:
       type: object
       properties:
+        workspaceId:
+          type: string
+          description: Opaque storage scope for this server launch.
         agents:
           type: array
           items:

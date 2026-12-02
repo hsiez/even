@@ -159,5 +159,10 @@ export function traceScopes(spans) {
     } else collect(forest);
     return result;
   }
-  return { scopes, scopeSpans, initial: scopes.keys().next().value };
+  return {
+    scopes,
+    scopeSpans,
+    initial: scopes.keys().next().value,
+    owner: (spanId) => owners.get(spanId),
+  };
 }

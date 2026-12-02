@@ -47,6 +47,23 @@ export function workspaceReducer(state, action) {
         return space.tabs.some((tab) => tab.id === action.id)
           ? { ...space, activeTabId: action.id }
           : space;
+      if (action.type === "update-tab") {
+        const tab = space.tabs.find((item) => item.id === action.id);
+        if (
+          !tab ||
+          tab.kind !== action.kind ||
+          Object.keys(action.patch).every(
+            (key) => tab[key] === action.patch[key],
+          )
+        )
+          return space;
+        return {
+          ...space,
+          tabs: space.tabs.map((item) =>
+            item === tab ? { ...tab, ...action.patch } : item,
+          ),
+        };
+      }
       if (action.type === "open-trace") {
         const existing = space.tabs.find(
           (tab) =>
@@ -94,7 +111,8 @@ export function workspaceReducer(state, action) {
                     ? traceLabel(space.nextTrace)
                     : `Playground ${space.nextPlayground}`,
                   chatAgentId: isTrace ? undefined : action.chatAgentId,
-                  sessionId: isTrace ? undefined : action.sessionId,
+                  initialQuery: action.initialQuery ?? tab.initialQuery,
+                  sessionId: action.sessionId,
                 }
               : tab,
           ),

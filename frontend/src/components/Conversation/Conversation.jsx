@@ -6,6 +6,7 @@ export function Conversation({
   label = "Session conversation",
   renderMessage,
   renderMessageActions,
+  emptyContent,
   headingLevel = 3,
   appearance = "default",
 }) {
@@ -168,6 +169,7 @@ export function Conversation({
         role="log"
         aria-label="Messages"
         aria-live="off"
+        aria-busy={(!unique.length && !!emptyContent) || undefined}
         tabIndex={0}
         onClickCapture={(event) => viewport.current?.capture(event.target)}
         onScroll={() => viewport.current?.scroll()}
@@ -175,6 +177,7 @@ export function Conversation({
         onTouchMove={() => viewport.current?.touch()}
         onKeyDown={(event) => viewport.current?.key(event)}
       >
+        {!unique.length && emptyContent}
         <ol ref={contentRef}>
           {unique.map((message) => (
             <li key={message.id} data-role={message.role}>

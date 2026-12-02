@@ -12,6 +12,7 @@ export async function startServer(adapter, { port = 0, eveHeaders, traceSearch =
   const token = randomBytes(32).toString('hex');
   const expected = Buffer.from('Bearer ' + token);
   const browserSecret = randomBytes(32).toString('hex');
+  const workspaceId = randomBytes(16).toString('hex');
   const browserExpected = Buffer.from(browserSecret);
   const app = polka();
   const reloads = createReloadMonitor(adapter);
@@ -65,7 +66,7 @@ export async function startServer(adapter, { port = 0, eveHeaders, traceSearch =
       const agents = await Promise.all(inventory.agents.map(async agent => ({
         ...agent, runtime: await sessions.runtime(agent.id),
       })));
-      json(response, 200, { ...inventory, agents });
+      json(response, 200, { ...inventory, agents, workspaceId });
     } catch (error) {
       json(response, 422, { error: error.message });
     }

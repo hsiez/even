@@ -12,11 +12,13 @@ export default function ConnectedPlayground({
   onOpenSessionTraces,
   onValidateAttachments,
   initialSession,
+  onSessionChange,
   agentSelector,
   agentPath,
 }) {
   const agent = useEveAgent({
     baseUrl,
+    ...(onSessionChange ? { onSessionChange } : {}),
     ...(initialSession ? { initialSession, resume: true } : {}),
   });
   const observedTurns = turns(agent.view);
