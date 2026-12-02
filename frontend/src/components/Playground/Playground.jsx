@@ -96,30 +96,32 @@ export function Playground({
     >
       {hasConversation && (conversationHeader || sessionId) && (
         <header className="even-playground-header">
-          <div className="even-playground-header-context">
-            {conversationHeader}
-          </div>
-          {sessionId && (
-            <CopyButton
-              value={sessionId}
-              label="Copy session ID"
-              title="Copy session ID"
-              iconOnly
-            />
-          )}
-          {sessionId && onOpenSessionTraces && (
-            <Button
-              variant="ghost"
-              size="compact"
-              onClick={() => onOpenSessionTraces(sessionId)}
-            >
-              Traces
-              <OpenExecutionIcon
-                className="even-playground-header-trace-icon"
-                aria-hidden="true"
+          <div className="even-playground-header-row">
+            <div className="even-playground-header-context">
+              {conversationHeader}
+            </div>
+            {sessionId && (
+              <CopyButton
+                value={sessionId}
+                label="Copy session ID"
+                title="Copy session ID"
+                iconOnly
               />
-            </Button>
-          )}
+            )}
+            {sessionId && onOpenSessionTraces && (
+              <Button
+                variant="ghost"
+                size="compact"
+                onClick={() => onOpenSessionTraces(sessionId)}
+              >
+                Traces
+                <OpenExecutionIcon
+                  className="even-playground-header-trace-icon"
+                  aria-hidden="true"
+                />
+              </Button>
+            )}
+          </div>
         </header>
       )}
       <Conversation

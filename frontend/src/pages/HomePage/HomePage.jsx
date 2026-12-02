@@ -199,76 +199,6 @@ export function HomePage({
         )
       }
     >
-      {navigation === "project-bar" && (
-        <header className="even-home-project-bar">
-          <div className="even-home-project-identity">
-            <div className="even-home-brand">
-              <span className="even-home-mark" aria-hidden="true">
-                e
-              </span>
-              <span>even</span>
-            </div>
-            <span className="even-home-project-separator" aria-hidden="true">
-              /
-            </span>
-            <span className="even-home-project-name" title={workspaceName}>
-              {workspaceName}
-            </span>
-            {onThemeChange && (
-              <Menu>
-                <Menu.Trigger
-                  render={<IconButton label="Project menu" variant="ghost" />}
-                >
-                  <MoreOptionsIcon aria-hidden="true" focusable="false" />
-                </Menu.Trigger>
-                <Menu.Content align="end" aria-label="Project menu">
-                  <Menu.Group>
-                    <Menu.GroupLabel>Theme</Menu.GroupLabel>
-                    <Menu.RadioGroup
-                      value={theme}
-                      onValueChange={onThemeChange}
-                      aria-label="Color theme"
-                    >
-                      <Menu.RadioItem value="light" closeOnClick>
-                        <span className="even-menu-item-label">
-                          <LightThemeIcon
-                            className="even-menu-icon"
-                            aria-hidden="true"
-                            focusable="false"
-                          />
-                          Light
-                        </span>
-                        <Menu.RadioItemIndicator keepMounted aria-hidden="true">
-                          <SelectedIcon
-                            className="even-menu-icon"
-                            focusable="false"
-                          />
-                        </Menu.RadioItemIndicator>
-                      </Menu.RadioItem>
-                      <Menu.RadioItem value="dark" closeOnClick>
-                        <span className="even-menu-item-label">
-                          <DarkThemeIcon
-                            className="even-menu-icon"
-                            aria-hidden="true"
-                            focusable="false"
-                          />
-                          Dark
-                        </span>
-                        <Menu.RadioItemIndicator keepMounted aria-hidden="true">
-                          <SelectedIcon
-                            className="even-menu-icon"
-                            focusable="false"
-                          />
-                        </Menu.RadioItemIndicator>
-                      </Menu.RadioItem>
-                    </Menu.RadioGroup>
-                  </Menu.Group>
-                </Menu.Content>
-              </Menu>
-            )}
-          </div>
-        </header>
-      )}
       {actions && (
         <div className="even-home-actions-area">
           <div className="even-home-actions">{actions}</div>
@@ -301,6 +231,9 @@ export function HomePage({
               ))}
             </WorkbenchTabs.List>
             <WorkbenchTabs.New onClick={() => openTab("home")} />
+            {navigation === "project-bar" && onThemeChange && (
+              <ProjectMenu theme={theme} onThemeChange={onThemeChange} />
+            )}
           </WorkbenchTabs.Bar>
           {item.tabs.map((tab) =>
             tab.kind === "traces" ? (
@@ -361,6 +294,62 @@ export function HomePage({
         </WorkbenchTabs>
       ))}
     </WorkbenchLayout>
+  );
+}
+
+function ProjectMenu({ theme, onThemeChange }) {
+  return (
+    <Menu>
+      <Menu.Trigger
+        render={
+          <IconButton
+            className="even-workbench-tab-action even-home-project-menu"
+            label="Project menu"
+            variant="ghost"
+            size="medium"
+          />
+        }
+      >
+        <MoreOptionsIcon aria-hidden="true" focusable="false" />
+      </Menu.Trigger>
+      <Menu.Content align="end" aria-label="Project menu">
+        <Menu.Group>
+          <Menu.GroupLabel>Theme</Menu.GroupLabel>
+          <Menu.RadioGroup
+            value={theme}
+            onValueChange={onThemeChange}
+            aria-label="Color theme"
+          >
+            <Menu.RadioItem value="light" closeOnClick>
+              <span className="even-menu-item-label">
+                <LightThemeIcon
+                  className="even-menu-icon"
+                  aria-hidden="true"
+                  focusable="false"
+                />
+                Light
+              </span>
+              <Menu.RadioItemIndicator keepMounted aria-hidden="true">
+                <SelectedIcon className="even-menu-icon" focusable="false" />
+              </Menu.RadioItemIndicator>
+            </Menu.RadioItem>
+            <Menu.RadioItem value="dark" closeOnClick>
+              <span className="even-menu-item-label">
+                <DarkThemeIcon
+                  className="even-menu-icon"
+                  aria-hidden="true"
+                  focusable="false"
+                />
+                Dark
+              </span>
+              <Menu.RadioItemIndicator keepMounted aria-hidden="true">
+                <SelectedIcon className="even-menu-icon" focusable="false" />
+              </Menu.RadioItemIndicator>
+            </Menu.RadioItem>
+          </Menu.RadioGroup>
+        </Menu.Group>
+      </Menu.Content>
+    </Menu>
   );
 }
 

@@ -58,7 +58,7 @@ test("compact project navigation shows all agents and keeps search local to each
   expect(
     screen.queryByRole("navigation", { name: "Workspace navigation" }),
   ).toBeNull();
-  expect(screen.getByText(props.workspaceName)).toBeVisible();
+  expect(screen.queryByText(props.workspaceName)).not.toBeInTheDocument();
   expect(screen.getByRole("status")).toHaveTextContent("12 traces");
   const projectMenu = screen.getByRole("button", { name: "Project menu" });
   expect(screen.queryByRole("radio")).toBeNull();

@@ -21,9 +21,9 @@ export function TabHome({
 }) {
   const id = useId();
   const labelledBy = (part) => `${label ? `${id}-context ` : ""}${id}-${part}`;
-  const visibleSessions = sessions.filter((session) =>
-    agents.some((agent) => agent.id === session.agentId),
-  );
+  const visibleSessions = sessions
+    .filter((session) => agents.some((agent) => agent.id === session.agentId))
+    .slice(0, 5);
   return (
     <section
       aria-labelledby={labelledBy("heading")}
