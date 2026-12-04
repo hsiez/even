@@ -2,6 +2,8 @@
 
 Base UI-backed controls and React product components for the v1 trace explorer, inspector, and secondary playground. Shared defaults use decision tokens and support light/dark themes. Shared components have no model calls or API integration; the connected page owns API access. Each component has a colocated implementation, Storybook stories, and behavior tests.
 
+The Eve Reader website consumes selected components and the shared stylesheet through the private `even-ui` package exports. Add an export in `package.json` before importing a component from `website/`. Marketing styles live in the website and use the shared decision tokens.
+
 ## Trace table hierarchy mockup
 
 **Workbench / TraceTable / Hierarchy Mockup** compares Current and Quieter appearances using the same synthetic records, selection and column widths. The opt-in `TraceTable appearance="quiet"` uses softer darker-first zebra decisions, secondary Session text, and `Timestamp emphasis="time" format="compact"` to subdue date context while keeping the local clock prominent. All statuses are unfilled; recorded errors tint the full row with `status.error.surface` and retain a red tint through hover with `status.error.hover-surface`. Only finite positive recorded error-span counts trigger the tint. All error-row text, including date context, Session and metrics, uses `status.error.text` through rest, hover and selection. Blue selection takes precedence over error backgrounds; ordinary selected rows use the selection foreground. Status wording remains explicit. Pointer/keyboard behavior stays shared. Connected trace explorers use the approved Quieter appearance, compact density and monospace data by default. The story keeps the original appearance available for comparison.

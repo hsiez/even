@@ -22,6 +22,16 @@
           "$type": "dimension",
           "$value": "{options.dimension.48}",
           "$description": "Separation between major groups of content, such as primary actions and a recent-items list."
+        },
+        "page-section": {
+          "$type": "dimension",
+          "$value": "{options.dimension.96}",
+          "$description": "Maximum separation between independent sections on a spacious page."
+        },
+        "showcase": {
+          "$type": "dimension",
+          "$value": "{options.dimension.128}",
+          "$description": "Separation between an introduction and its featured preview."
         }
       },
       "inset": {
