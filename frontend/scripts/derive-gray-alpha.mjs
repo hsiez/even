@@ -63,7 +63,20 @@ for (const theme of ["light", "dark"])
           skill: "https://github.com/jakubkrehel/oklch-skill",
         },
       },
-      options: { color: { "gray-alpha": scale } },
+      options: {
+        color: { "gray-alpha": scale },
+        shadow: {
+          ink: {
+            $type: "color",
+            $value:
+              theme === "light"
+                ? "{options.color.gray-alpha.4}"
+                : { ...scale[4].$value, components: [0, 0, 0] },
+            $description:
+              "Black cast-shadow ink at the active theme's gray-alpha 4 opacity.",
+          },
+        },
+      },
     };
     const path = new URL(
       `../tokens/options/gray-alpha.${suffix}`,

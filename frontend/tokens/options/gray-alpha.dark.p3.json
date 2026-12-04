@@ -96,6 +96,17 @@
         "$type": "color",
         "$description": "Gray-alpha for shadows or overlays when the background must show through. Matches neutral steps over background.1; use opaque neutral by default."
       }
+    },
+    "shadow": {
+      "ink": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0, 0, 0],
+          "alpha": 0.197141
+        },
+        "$description": "Black cast-shadow ink at the active theme's gray-alpha 4 opacity."
+      }
     }
   }
 }

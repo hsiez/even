@@ -758,6 +758,20 @@
           "description": "Foreground for neutral step 8; use only with its matching fill.",
           "type": "color"
         },
+        "options.shadow.ink": {
+          "value": "rgb(0% 0% 0% / 0.18254)",
+          "name": "even-shadow-ink",
+          "reference": "options.color.gray-alpha.4",
+          "description": "Black cast-shadow ink at the active theme's gray-alpha 4 opacity.",
+          "type": "color"
+        },
+        "options.shadow.soft": {
+          "value": "0rem 0.25rem 1rem 0rem rgb(0% 0% 0% / 0.18254)",
+          "name": "even-shadow-soft",
+          "reference": null,
+          "description": "Soft cast shadow: 0/4/16/0px equivalents at a 16px root.",
+          "type": "shadow"
+        },
         "options.dimension.0": {
           "value": "0rem",
           "name": "even-dimension-0",
@@ -995,20 +1009,6 @@
           "reference": null,
           "description": "Translucent black for modal dimming in either theme.",
           "type": "color"
-        },
-        "options.shadow.ink": {
-          "value": "oklch(0% 0 0 / 0.16)",
-          "name": "even-shadow-ink",
-          "reference": null,
-          "description": "Translucent black cast-shadow ink in both themes, independent of white-alpha surface overlays and modal dimming.",
-          "type": "color"
-        },
-        "options.shadow.soft": {
-          "value": "0rem 0.25rem 1rem 0rem oklch(0% 0 0 / 0.16)",
-          "name": "even-shadow-soft",
-          "reference": null,
-          "description": "Soft cast shadow: 0/4/16/0px equivalents at a 16px root.",
-          "type": "shadow"
         },
         "options.duration.0": {
           "value": "0s",
@@ -1267,6 +1267,20 @@
           "name": "even-border-default",
           "reference": "options.color.neutral.3",
           "description": "Subtle decorative dividers for layout sections and table headers. Neutral 3 makes them lighter in light mode and darker in dark mode; meaningful control boundaries use border.control.",
+          "type": "color"
+        },
+        "decision.color.border.floating": {
+          "value": "rgb(0% 0% 0% / 0.055556)",
+          "name": "even-border-floating",
+          "reference": "options.color.gray-alpha.2",
+          "description": "Translucent edge for the tooltip bubble and its tail over the opaque tooltip surface.",
+          "type": "color"
+        },
+        "decision.color.border.muted": {
+          "value": "rgb(80.7843137255% 80.7843137255% 80.7843137255%)",
+          "name": "even-border-muted",
+          "reference": "options.color.neutral.4",
+          "description": "Quiet decorative edge for secondary buttons with independently readable labels or icons.",
           "type": "color"
         },
         "decision.color.border.hover": {
@@ -1837,7 +1851,7 @@
           "type": "cubicBezier"
         },
         "decision.shadow.floating": {
-          "value": "0rem 0.25rem 1rem 0rem oklch(0% 0 0 / 0.16)",
+          "value": "0rem 0.25rem 1rem 0rem rgb(0% 0% 0% / 0.18254)",
           "name": "even-shadow-floating",
           "reference": "options.shadow.soft",
           "description": "Shared cast shadow for floating menus, selects, popovers, tooltips and dialog panels. Apply by visual purpose, independently of z-index.",
@@ -2993,6 +3007,20 @@
           "description": "Foreground for neutral step 8; use only with its matching fill.",
           "type": "color"
         },
+        "options.shadow.ink": {
+          "value": "oklch(0% 0 0 / 0.183196)",
+          "name": "even-shadow-ink",
+          "reference": "options.color.gray-alpha.4",
+          "description": "Black cast-shadow ink at the active theme's gray-alpha 4 opacity.",
+          "type": "color"
+        },
+        "options.shadow.soft": {
+          "value": "0rem 0.25rem 1rem 0rem oklch(0% 0 0 / 0.183196)",
+          "name": "even-shadow-soft",
+          "reference": null,
+          "description": "Soft cast shadow: 0/4/16/0px equivalents at a 16px root.",
+          "type": "shadow"
+        },
         "options.dimension.0": {
           "value": "0rem",
           "name": "even-dimension-0",
@@ -3230,20 +3258,6 @@
           "reference": null,
           "description": "Translucent black for modal dimming in either theme.",
           "type": "color"
-        },
-        "options.shadow.ink": {
-          "value": "oklch(0% 0 0 / 0.16)",
-          "name": "even-shadow-ink",
-          "reference": null,
-          "description": "Translucent black cast-shadow ink in both themes, independent of white-alpha surface overlays and modal dimming.",
-          "type": "color"
-        },
-        "options.shadow.soft": {
-          "value": "0rem 0.25rem 1rem 0rem oklch(0% 0 0 / 0.16)",
-          "name": "even-shadow-soft",
-          "reference": null,
-          "description": "Soft cast shadow: 0/4/16/0px equivalents at a 16px root.",
-          "type": "shadow"
         },
         "options.duration.0": {
           "value": "0s",
@@ -3502,6 +3516,20 @@
           "name": "even-border-default",
           "reference": "options.color.neutral.3",
           "description": "Subtle decorative dividers for layout sections and table headers. Neutral 3 makes them lighter in light mode and darker in dark mode; meaningful control boundaries use border.control.",
+          "type": "color"
+        },
+        "decision.color.border.floating": {
+          "value": "oklch(0% 0 0 / 0.053048)",
+          "name": "even-border-floating",
+          "reference": "options.color.gray-alpha.2",
+          "description": "Translucent edge for the tooltip bubble and its tail over the opaque tooltip surface.",
+          "type": "color"
+        },
+        "decision.color.border.muted": {
+          "value": "oklch(85% 0 0)",
+          "name": "even-border-muted",
+          "reference": "options.color.neutral.4",
+          "description": "Quiet decorative edge for secondary buttons with independently readable labels or icons.",
           "type": "color"
         },
         "decision.color.border.hover": {
@@ -4072,7 +4100,7 @@
           "type": "cubicBezier"
         },
         "decision.shadow.floating": {
-          "value": "0rem 0.25rem 1rem 0rem oklch(0% 0 0 / 0.16)",
+          "value": "0rem 0.25rem 1rem 0rem oklch(0% 0 0 / 0.183196)",
           "name": "even-shadow-floating",
           "reference": "options.shadow.soft",
           "description": "Shared cast shadow for floating menus, selects, popovers, tooltips and dialog panels. Apply by visual purpose, independently of z-index.",
@@ -5230,6 +5258,20 @@
           "description": "Foreground for neutral step 8; use only with its matching fill.",
           "type": "color"
         },
+        "options.shadow.ink": {
+          "value": "rgb(0% 0% 0% / 0.197368)",
+          "name": "even-shadow-ink",
+          "reference": null,
+          "description": "Black cast-shadow ink at the active theme's gray-alpha 4 opacity.",
+          "type": "color"
+        },
+        "options.shadow.soft": {
+          "value": "0rem 0.25rem 1rem 0rem rgb(0% 0% 0% / 0.197368)",
+          "name": "even-shadow-soft",
+          "reference": null,
+          "description": "Soft cast shadow: 0/4/16/0px equivalents at a 16px root.",
+          "type": "shadow"
+        },
         "options.dimension.0": {
           "value": "0rem",
           "name": "even-dimension-0",
@@ -5467,20 +5509,6 @@
           "reference": null,
           "description": "Translucent black for modal dimming in either theme.",
           "type": "color"
-        },
-        "options.shadow.ink": {
-          "value": "oklch(0% 0 0 / 0.16)",
-          "name": "even-shadow-ink",
-          "reference": null,
-          "description": "Translucent black cast-shadow ink in both themes, independent of white-alpha surface overlays and modal dimming.",
-          "type": "color"
-        },
-        "options.shadow.soft": {
-          "value": "0rem 0.25rem 1rem 0rem oklch(0% 0 0 / 0.16)",
-          "name": "even-shadow-soft",
-          "reference": null,
-          "description": "Soft cast shadow: 0/4/16/0px equivalents at a 16px root.",
-          "type": "shadow"
         },
         "options.duration.0": {
           "value": "0s",
@@ -5739,6 +5767,20 @@
           "name": "even-border-default",
           "reference": "options.color.neutral.3",
           "description": "Subtle decorative dividers for layout sections and table headers. Neutral 3 makes them lighter in light mode and darker in dark mode; meaningful control boundaries use border.control.",
+          "type": "color"
+        },
+        "decision.color.border.floating": {
+          "value": "rgb(100% 100% 100% / 0.105263)",
+          "name": "even-border-floating",
+          "reference": "options.color.gray-alpha.2",
+          "description": "Translucent edge for the tooltip bubble and its tail over the opaque tooltip surface.",
+          "type": "color"
+        },
+        "decision.color.border.muted": {
+          "value": "rgb(28.2352941176% 28.2352941176% 28.2352941176%)",
+          "name": "even-border-muted",
+          "reference": "options.color.neutral.4",
+          "description": "Quiet decorative edge for secondary buttons with independently readable labels or icons.",
           "type": "color"
         },
         "decision.color.border.hover": {
@@ -6309,7 +6351,7 @@
           "type": "cubicBezier"
         },
         "decision.shadow.floating": {
-          "value": "0rem 0.25rem 1rem 0rem oklch(0% 0 0 / 0.16)",
+          "value": "0rem 0.25rem 1rem 0rem rgb(0% 0% 0% / 0.197368)",
           "name": "even-shadow-floating",
           "reference": "options.shadow.soft",
           "description": "Shared cast shadow for floating menus, selects, popovers, tooltips and dialog panels. Apply by visual purpose, independently of z-index.",
@@ -7465,6 +7507,20 @@
           "description": "Foreground for neutral step 8; use only with its matching fill.",
           "type": "color"
         },
+        "options.shadow.ink": {
+          "value": "oklch(0% 0 0 / 0.197141)",
+          "name": "even-shadow-ink",
+          "reference": null,
+          "description": "Black cast-shadow ink at the active theme's gray-alpha 4 opacity.",
+          "type": "color"
+        },
+        "options.shadow.soft": {
+          "value": "0rem 0.25rem 1rem 0rem oklch(0% 0 0 / 0.197141)",
+          "name": "even-shadow-soft",
+          "reference": null,
+          "description": "Soft cast shadow: 0/4/16/0px equivalents at a 16px root.",
+          "type": "shadow"
+        },
         "options.dimension.0": {
           "value": "0rem",
           "name": "even-dimension-0",
@@ -7702,20 +7758,6 @@
           "reference": null,
           "description": "Translucent black for modal dimming in either theme.",
           "type": "color"
-        },
-        "options.shadow.ink": {
-          "value": "oklch(0% 0 0 / 0.16)",
-          "name": "even-shadow-ink",
-          "reference": null,
-          "description": "Translucent black cast-shadow ink in both themes, independent of white-alpha surface overlays and modal dimming.",
-          "type": "color"
-        },
-        "options.shadow.soft": {
-          "value": "0rem 0.25rem 1rem 0rem oklch(0% 0 0 / 0.16)",
-          "name": "even-shadow-soft",
-          "reference": null,
-          "description": "Soft cast shadow: 0/4/16/0px equivalents at a 16px root.",
-          "type": "shadow"
         },
         "options.duration.0": {
           "value": "0s",
@@ -7974,6 +8016,20 @@
           "name": "even-border-default",
           "reference": "options.color.neutral.3",
           "description": "Subtle decorative dividers for layout sections and table headers. Neutral 3 makes them lighter in light mode and darker in dark mode; meaningful control boundaries use border.control.",
+          "type": "color"
+        },
+        "decision.color.border.floating": {
+          "value": "oklch(100% 0 0 / 0.105975)",
+          "name": "even-border-floating",
+          "reference": "options.color.gray-alpha.2",
+          "description": "Translucent edge for the tooltip bubble and its tail over the opaque tooltip surface.",
+          "type": "color"
+        },
+        "decision.color.border.muted": {
+          "value": "oklch(40% 0 0)",
+          "name": "even-border-muted",
+          "reference": "options.color.neutral.4",
+          "description": "Quiet decorative edge for secondary buttons with independently readable labels or icons.",
           "type": "color"
         },
         "decision.color.border.hover": {
@@ -8544,7 +8600,7 @@
           "type": "cubicBezier"
         },
         "decision.shadow.floating": {
-          "value": "0rem 0.25rem 1rem 0rem oklch(0% 0 0 / 0.16)",
+          "value": "0rem 0.25rem 1rem 0rem oklch(0% 0 0 / 0.197141)",
           "name": "even-shadow-floating",
           "reference": "options.shadow.soft",
           "description": "Shared cast shadow for floating menus, selects, popovers, tooltips and dialog panels. Apply by visual purpose, independently of z-index.",

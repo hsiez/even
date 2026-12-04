@@ -1,6 +1,8 @@
 import { test, expect } from "vitest";
 import { readFile } from "node:fs/promises";
+import Color from "colorjs.io";
 import StyleDictionary from "style-dictionary";
+import manifest from "./generated/token-manifest.json";
 import { createTokenConfig } from "../../style-dictionary.config";
 import {
   dimensionOptions,
@@ -134,4 +136,19 @@ test("broken or circular aliases fail the build instead of emitting invalid CSS"
       },
     }),
   ).rejects.toThrow();
+});
+
+test("floating shadow ink follows gray-alpha opacity and stays black in both themes", () => {
+  for (const theme of ["light", "dark"]) {
+    for (const gamut of ["srgb", "p3"]) {
+      const tokens = manifest.themes[theme][gamut];
+      const grayAlpha = new Color(tokens["options.color.gray-alpha.4"].value);
+      const ink = new Color(tokens["options.shadow.ink"].value);
+      expect(ink.to("srgb").coords).toEqual([0, 0, 0]);
+      expect(ink.alpha).toBe(grayAlpha.alpha);
+      expect(tokens["decision.shadow.floating"].value).toContain(
+        tokens["options.shadow.ink"].value,
+      );
+    }
+  }
 });

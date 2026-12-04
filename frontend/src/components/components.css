@@ -457,8 +457,85 @@
   :where(.even-menu-indicator[data-unchecked]) {
     visibility: hidden;
   }
+  :where(.even-tooltip-positioner) {
+    --tooltip-tail-size: var(--even-space-gap-related);
+    --tooltip-tail-inset: calc(
+      var(--tooltip-tail-size) / 2 + var(--even-size-border-control)
+    );
+  }
+  :where(.even-tooltip-positioner[data-side="top"]) {
+    padding-bottom: var(--tooltip-tail-size);
+    --tooltip-tail-angle: 45deg;
+  }
+  :where(.even-tooltip-positioner[data-side="bottom"]) {
+    padding-top: var(--tooltip-tail-size);
+    --tooltip-tail-angle: -135deg;
+  }
+  :where(
+    .even-tooltip-positioner:is(
+      [data-side="left"],
+      [data-side="inline-start"]:dir(ltr),
+      [data-side="inline-end"]:dir(rtl)
+    )
+  ) {
+    padding-right: var(--tooltip-tail-size);
+    --tooltip-tail-angle: -45deg;
+  }
+  :where(
+    .even-tooltip-positioner:is(
+      [data-side="right"],
+      [data-side="inline-end"]:dir(ltr),
+      [data-side="inline-start"]:dir(rtl)
+    )
+  ) {
+    padding-left: var(--tooltip-tail-size);
+    --tooltip-tail-angle: 135deg;
+  }
   :where(.even-tooltip-popup) {
     padding: var(--even-space-inset-compact);
+    border-color: var(--even-border-floating);
+  }
+  :where(.even-tooltip-arrow) {
+    inline-size: var(--tooltip-tail-size);
+    block-size: var(--tooltip-tail-size);
+    pointer-events: none;
+  }
+  :where(.even-tooltip-arrow[data-side="top"]) {
+    bottom: var(--tooltip-tail-inset);
+  }
+  :where(.even-tooltip-arrow[data-side="bottom"]) {
+    top: var(--tooltip-tail-inset);
+  }
+  :where(
+    .even-tooltip-arrow:is(
+      [data-side="left"],
+      [data-side="inline-start"]:dir(ltr),
+      [data-side="inline-end"]:dir(rtl)
+    )
+  ) {
+    right: var(--tooltip-tail-inset);
+  }
+  :where(
+    .even-tooltip-arrow:is(
+      [data-side="right"],
+      [data-side="inline-end"]:dir(ltr),
+      [data-side="inline-start"]:dir(rtl)
+    )
+  ) {
+    left: var(--tooltip-tail-inset);
+  }
+  :where(.even-tooltip-arrow)::before {
+    content: "";
+    display: block;
+    box-sizing: border-box;
+    inline-size: 100%;
+    block-size: 100%;
+    border-right: var(--even-size-border-control) solid
+      var(--even-border-floating);
+    border-bottom: var(--even-size-border-control) solid
+      var(--even-border-floating);
+    background: var(--even-surface-page);
+    transform: rotate(var(--tooltip-tail-angle));
   }
   :where(.even-timestamp) {
     font: inherit;
@@ -2948,7 +3025,8 @@
       outline: var(--even-size-focus-outline) solid Highlight;
       outline-offset: calc(-1 * var(--even-size-focus-outline));
     }
-    :where(.even-button, .even-input, .even-popup) {
+    :where(.even-button, .even-input, .even-popup),
+    :where(.even-tooltip-arrow)::before {
       border-color: ButtonText;
     }
     :where(.even-trace-search-input > .even-input):focus {

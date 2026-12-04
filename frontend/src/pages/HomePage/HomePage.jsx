@@ -525,6 +525,7 @@ function TraceIdentifierCopy({ kind, value }) {
             label={`${kind} ID`}
             aria-label={`Copy ${kind.toLowerCase()} ID`}
             className="even-home-trace-page-id-action"
+            variant="secondary"
             withIcon
           />
         }

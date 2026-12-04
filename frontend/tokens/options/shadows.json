@@ -1,15 +1,6 @@
 {
   "options": {
     "shadow": {
-      "ink": {
-        "$type": "color",
-        "$value": {
-          "colorSpace": "oklch",
-          "components": [0, 0, 0],
-          "alpha": 0.16
-        },
-        "$description": "Translucent black cast-shadow ink in both themes, independent of white-alpha surface overlays and modal dimming."
-      },
       "soft": {
         "$type": "shadow",
         "$value": {

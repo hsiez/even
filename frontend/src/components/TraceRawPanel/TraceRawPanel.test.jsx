@@ -56,11 +56,15 @@ test("folds nested objects and arrays by pointer and keyboard while copying the 
   const messages = [
     { role: "user", parts: [{ type: "text", content: "hi".repeat(2048) }] },
   ];
+  const instructions = [{ type: "text", content: "Answer briefly." }];
+  const tools = [{ name: "lookup", parameters: { type: "object" } }];
   const span = {
     spanId: "messages",
     attributes: {
       "gen_ai.input.messages": JSON.stringify(messages),
       "gen_ai.output.messages": "{incomplete",
+      "gen_ai.system_instructions": JSON.stringify(instructions),
+      "gen_ai.tool.definitions": JSON.stringify(tools),
       "fixture.literal": '{"message":"leave as text"}',
     },
   };
@@ -69,7 +73,21 @@ test("folds nested objects and arrays by pointer and keyboard while copying the 
   expect(JSON.parse(pre.textContent).attributes).toEqual({
     ...span.attributes,
     "gen_ai.input.messages": messages,
+    "gen_ai.system_instructions": instructions,
+    "gen_ai.tool.definitions": tools,
   });
+  const systemInstructions = screen.getByRole("button", {
+    name: "Toggle attributes.gen_ai.system_instructions",
+    exact: true,
+  });
+  const toolParameters = screen.getByRole("button", {
+    name: "Toggle attributes.gen_ai.tool.definitions[0].parameters",
+    exact: true,
+  });
+  await user.click(systemInstructions);
+  expect(systemInstructions).toHaveAttribute("aria-expanded", "false");
+  await user.click(toolParameters);
+  expect(toolParameters).toHaveAttribute("aria-expanded", "false");
   const array = screen.getByRole("button", {
     name: "Toggle attributes.gen_ai.input.messages",
     exact: true,
