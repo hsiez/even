@@ -19,10 +19,13 @@ jobs:
           cache-dependency-path: |
             package-lock.json
             frontend/package-lock.json
+            website/package-lock.json
       - name: Install root tooling
         run: npm ci
       - name: Install frontend dependencies
         run: npm --prefix frontend ci
+      - name: Install website dependencies
+        run: npm --prefix website ci
       - name: JavaScript and React rules
         run: npm run lint:js
       - name: Design-system rules

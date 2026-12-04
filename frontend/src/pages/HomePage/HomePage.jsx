@@ -341,7 +341,7 @@ export function HomePage({
                     onQueryChange={(query) =>
                       updateTab(item, tab, { initialQuery: query })
                     }
-                    header={<ViewHeader title={tab.label} />}
+                    title={tab.label}
                     preloadOnly={tab.preloadOnly}
                     active={
                       !tab.preloadOnly &&
@@ -540,13 +540,5 @@ function TraceTab({ tab, dataSource, onLocationChange }) {
         </TraceViewer>
       </section>
     </WorkbenchTabs.Panel>
-  );
-}
-
-function ViewHeader({ title }) {
-  return (
-    <header className="even-home-header even-home-control-area">
-      <h1>{title}</h1>
-    </header>
   );
 }

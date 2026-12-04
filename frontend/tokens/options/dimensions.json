@@ -149,6 +149,18 @@
         },
         "$description": "768px equivalent at a 16px root; do not fix the user's root font size."
       },
+      "1088": {
+        "$value": { "value": 68, "unit": "rem" },
+        "$description": "1088px equivalent at a 16px root, for a desktop demo with tabular content."
+      },
+      "1152": {
+        "$value": { "value": 72, "unit": "rem" },
+        "$description": "1152px equivalent at a 16px root, for wide page content."
+      },
+      "1440": {
+        "$value": { "value": 90, "unit": "rem" },
+        "$description": "1440px equivalent at a 16px root, for wide embedded workspaces."
+      },
       "$type": "dimension",
       "$description": "Curated dimension options: mainly 4px multiples, a 2px fine adjustment, and progressively larger gaps. Shared by spacing and sizing decisions."
     },

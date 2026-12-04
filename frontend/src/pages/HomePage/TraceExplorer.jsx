@@ -58,7 +58,7 @@ export function TraceExplorer({
   active,
   preloadOnly = false,
   tabId,
-  header,
+  title,
   onOpenTrace,
 }) {
   const [localQuery, setLocalQuery] = useState(initialQuery);
@@ -200,7 +200,9 @@ export function TraceExplorer({
     <WorkbenchTabs.Panel value={tabId}>
       {active && (
         <>
-          {header}
+          <header className="even-home-header even-home-control-area">
+            <h1>{title}</h1>
+          </header>
           <div
             className={`even-home-explorer${onOpenTrace ? " even-home-explorer-drawer-layout" : ""}`}
             data-drawer-open={(onOpenTrace && !!selected) || undefined}
