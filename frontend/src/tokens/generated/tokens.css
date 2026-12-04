@@ -734,6 +734,9 @@
   --even-space-gap-page-section: var(
     --even-dimension-96
   ); /** Maximum separation between independent sections on a spacious page. */
+  --even-space-gap-showcase: var(
+    --even-dimension-128
+  ); /** Separation between an introduction and its featured preview. */
   --even-space-inset-tight: var(
     --even-dimension-4
   ); /** Small internal padding; independent of gaps between elements. */
@@ -1509,6 +1512,9 @@
   --even-space-gap-page-section: var(
     --even-dimension-96
   ); /** Maximum separation between independent sections on a spacious page. */
+  --even-space-gap-showcase: var(
+    --even-dimension-128
+  ); /** Separation between an introduction and its featured preview. */
   --even-space-inset-tight: var(
     --even-dimension-4
   ); /** Small internal padding; independent of gaps between elements. */

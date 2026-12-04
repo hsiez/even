@@ -28,7 +28,7 @@ Style Dictionary loads and merges JSON, resolves aliases (failing on missing/cir
 - `motion.json`: DTCG durations (0, 75, 100, 120, 150, 200, 250, 300, 350, 500, 2000ms) and cubic Bézier options (`ease`, `out-expo`, `out-quad`, `in-out-cubic`, `linear`). These are ingredients, not permission to animate every state change. The 500ms option supplies repeat-action recognition; visual transitions this long still require a deliberately designed large surface. The 2000ms option is reserved for continuous activity indication, not one-shot transitions.
 - `dimensions.json`: shared dimension scale for spacing and sizing: `0, 2, 4, 8, 12, 14, 16, 18, 20, 24, 32, 40, 48, 64, 96, 128, 192, 256, 384, 512, 640, 768, 1088, 1152, 1440` px-equivalents at a 16px root. The 14px-equivalent addition supplies `size.icon.compact` for icons paired with 14px interface labels at a 1:1 nominal ratio; the global default icon size remains 16px-equivalent, while recent-session rows select the compact 14px decision. Theme helmets use the 18px-equivalent `size.icon.emphasized` decision for their visor and mouth details. **Workbench / TabHome / Icon Ratio Comparison** compares both pairings using the same text, spacing, column positions and interactions.
 
-The marketing hero and embedded workbench share `size.marketing.demo-width` (1088px-equivalent) and align at their start edge. The workbench uses the 512px and 640px options for its height bounds and contracts to the available width on narrow screens.
+The marketing hero and embedded workbench are centered and use `size.marketing.demo-width` (1088px-equivalent) as their width reference. The workbench uses the 512px and 640px options for its height bounds. Its desktop container uses 88% of both dimensions so tab measurements match the rendered layout.
 
 `options.radius.full` is a geometric 9999px sentinel for a fully rounded capsule, consumed through `size.radius.pill`. CSS clamps it to half the shorter side; it is not a layout dimension or a change to control/panel radii. Foundations / Dimensions shows radius tokens as shapes rather than oversized length bars.
 
@@ -244,5 +244,7 @@ Reduced motion is a behavior contract, not a global zero-duration switch. Skip s
 `size.control.small` aliases the existing 24px-equivalent dimension option for small icon controls in dense layouts. It is independent of the 32px compact control decision and does not shrink existing buttons. The chat composer uses it for its circular send/interrupt action, with `size.icon.small` and `size.radius.pill`.
 
 `space.gap.major` aliases the existing 48px-equivalent option for separation between major content groups. The launcher uses it between its primary action row and recent sessions; ordinary `space.gap.section` remains 24px-equivalent.
+
+`space.gap.showcase` uses the 128px-equivalent option between a page introduction and its featured preview.
 
 `space.inset.generous` aliases the existing 48px-equivalent option for broad content insets. The launcher uses it above the primary action boxes.

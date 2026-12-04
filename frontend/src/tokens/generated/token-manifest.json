@@ -2095,6 +2095,13 @@
           "description": "Maximum separation between independent sections on a spacious page.",
           "type": "dimension"
         },
+        "decision.space.gap.showcase": {
+          "value": "8rem",
+          "name": "even-space-gap-showcase",
+          "reference": "options.dimension.128",
+          "description": "Separation between an introduction and its featured preview.",
+          "type": "dimension"
+        },
         "decision.space.inset.tight": {
           "value": "0.25rem",
           "name": "even-space-inset-tight",
@@ -4321,6 +4328,13 @@
           "name": "even-space-gap-page-section",
           "reference": "options.dimension.96",
           "description": "Maximum separation between independent sections on a spacious page.",
+          "type": "dimension"
+        },
+        "decision.space.gap.showcase": {
+          "value": "8rem",
+          "name": "even-space-gap-showcase",
+          "reference": "options.dimension.128",
+          "description": "Separation between an introduction and its featured preview.",
           "type": "dimension"
         },
         "decision.space.inset.tight": {
@@ -6553,6 +6567,13 @@
           "description": "Maximum separation between independent sections on a spacious page.",
           "type": "dimension"
         },
+        "decision.space.gap.showcase": {
+          "value": "8rem",
+          "name": "even-space-gap-showcase",
+          "reference": "options.dimension.128",
+          "description": "Separation between an introduction and its featured preview.",
+          "type": "dimension"
+        },
         "decision.space.inset.tight": {
           "value": "0.25rem",
           "name": "even-space-inset-tight",
@@ -8779,6 +8800,13 @@
           "name": "even-space-gap-page-section",
           "reference": "options.dimension.96",
           "description": "Maximum separation between independent sections on a spacious page.",
+          "type": "dimension"
+        },
+        "decision.space.gap.showcase": {
+          "value": "8rem",
+          "name": "even-space-gap-showcase",
+          "reference": "options.dimension.128",
+          "description": "Separation between an introduction and its featured preview.",
           "type": "dimension"
         },
         "decision.space.inset.tight": {

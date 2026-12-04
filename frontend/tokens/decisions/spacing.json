@@ -27,6 +27,11 @@
           "$type": "dimension",
           "$value": "{options.dimension.96}",
           "$description": "Maximum separation between independent sections on a spacious page."
+        },
+        "showcase": {
+          "$type": "dimension",
+          "$value": "{options.dimension.128}",
+          "$description": "Separation between an introduction and its featured preview."
         }
       },
       "inset": {

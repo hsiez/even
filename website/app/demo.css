@@ -14,14 +14,15 @@
 
 .reader-intro,
 .reader-demo-section {
-  max-inline-size: var(--even-size-marketing-demo-width);
   margin-inline: auto;
 }
 
 .reader-intro {
   display: grid;
+  max-inline-size: var(--even-size-marketing-demo-width);
   gap: var(--even-space-gap-section);
-  margin-block-end: var(--even-space-gap-page-section);
+  margin-block-end: var(--even-space-gap-showcase);
+  text-align: center;
 }
 
 .reader-intro-copy {
@@ -30,10 +31,16 @@
 }
 
 .reader-demo-section {
-  height: clamp(
-    var(--even-size-marketing-demo-min-height),
-    76dvh,
-    var(--even-size-marketing-demo-max-height)
+  --reader-demo-proportion: 1;
+  inline-size: calc(
+    min(100%, var(--even-size-marketing-demo-width)) * var(--reader-demo-proportion)
+  );
+  block-size: calc(
+    clamp(
+      var(--even-size-marketing-demo-min-height),
+      76dvh,
+      var(--even-size-marketing-demo-max-height)
+    ) * var(--reader-demo-proportion)
   );
 }
 
@@ -45,6 +52,12 @@
 
 .even-reader-demo .even-workbench-tabs {
   margin-inline: 0;
+}
+
+@media (width > 48rem) {
+  .reader-demo-section {
+    --reader-demo-proportion: 0.88;
+  }
 }
 
 .reader-intro h1 {
@@ -83,7 +96,7 @@
 .reader-install-actions {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  justify-self: start;
+  justify-self: center;
   align-items: start;
   gap: var(--even-space-gap-related);
 }
@@ -120,6 +133,7 @@
   font-family: var(--even-font-data);
   font-size: var(--even-font-size-ui);
   line-height: var(--even-font-line-height-body);
+  text-align: start;
 }
 
 .reader-command-path {
