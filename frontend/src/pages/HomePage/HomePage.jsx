@@ -49,6 +49,7 @@ export function HomePage({
   initialHome = false,
   workspaceLoading = false,
   restoringChat = false,
+  startupTrace,
   allowAllAgents = true,
   navigation = "sidebar",
   tracePresentation = "inspector",
@@ -69,13 +70,14 @@ export function HomePage({
         id: "launcher",
         kind: "playground",
       });
-    return browser
+    return browser || startupTrace
       ? initialWorkspaceNavigation({
           browser,
           scope: persistenceScope,
           agents,
           allowAllAgents,
           fallback,
+          linkedTrace: startupTrace?.route,
         })
       : fallback;
   });
@@ -154,7 +156,18 @@ export function HomePage({
     });
     if (kind === "home") void refreshSessions();
   }
+  function traceStartup(tab) {
+    return tab?.kind === "trace" &&
+      tab.trace.agentId === startupTrace?.route.agent &&
+      tab.trace.traceId === startupTrace?.route.trace
+      ? startupTrace
+      : undefined;
+  }
   function closeTab(id) {
+    const tab = spaces
+      .find((space) => space.agentId === agentId)
+      ?.tabs.find((item) => item.id === id);
+    traceStartup(tab)?.onClose();
     focusRequested.current = true;
     dispatch({ type: "close", id });
   }
@@ -348,15 +361,18 @@ export function HomePage({
                     key={tab.id}
                     tab={tab}
                     dataSource={explorerProps.dataSource}
-                    onLocationChange={
-                      browser
-                        ? ({ activationId, spanId }) =>
-                            updateTab(item, tab, {
-                              initialActivationId: activationId,
-                              selectedSpanId: spanId,
-                            })
-                        : undefined
-                    }
+                    startupDetail={traceStartup(tab)?.detail}
+                    onLocationChange={({ activationId, spanId }) => {
+                      traceStartup(tab)?.onLocationChange?.({
+                        activationId,
+                        spanId,
+                      });
+                      if (browser)
+                        updateTab(item, tab, {
+                          initialActivationId: activationId,
+                          selectedSpanId: spanId,
+                        });
+                    }}
                   />
                 ) : tab.kind === "home" ? (
                   <WorkbenchTabs.Panel key={`home-${tab.id}`} value={tab.id}>
@@ -478,15 +494,16 @@ function ProjectMenu({ theme, onThemeChange }) {
   );
 }
 
-function TraceTab({ tab, dataSource, onLocationChange }) {
-  const detail = useTraceDetail(
-    tab.record ? undefined : dataSource,
+function TraceTab({ tab, dataSource, startupDetail, onLocationChange }) {
+  const fetched = useTraceDetail(
+    tab.record || startupDetail ? undefined : dataSource,
     tab.trace.agentId,
     tab.trace.traceId,
   );
+  const detail = startupDetail ?? fetched;
   const trace = tab.record
     ? { ...tab.trace, ...tab.record }
-    : dataSource
+    : dataSource || startupDetail
       ? { ...tab.trace, ...detail.trace, spans: detail.trace?.spans ?? [] }
       : tab.trace;
   return (

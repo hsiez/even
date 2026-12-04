@@ -31,7 +31,7 @@
   },
   "frontend/src/pages/ConnectedApp/ConnectedApp.jsx#ConnectedApp.useEffect": {
     "count": 1,
-    "system": "Authenticated inventory request",
+    "system": "Browser authentication and inventory request. Publish authentication readiness so a linked trace request can run independently.",
     "cleanup": "Abort the request and invalidate stale result delivery."
   },
   "frontend/src/pages/HomePage/HomePage.jsx#HomePage.useEffect": {
