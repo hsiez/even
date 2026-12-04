@@ -138,7 +138,9 @@ try {
     trace: "1".padStart(32, "0"),
   });
   const directResponse = detailPage.waitForResponse((response) =>
-    new URL(response.url()).pathname.endsWith("/traces/" + directTrace.searchParams.get("trace")),
+    new URL(response.url()).pathname.endsWith(
+      "/traces/" + directTrace.searchParams.get("trace"),
+    ),
   );
   await detailPage.goto(directTrace.href);
   assert.equal((await directResponse).status(), 200);
