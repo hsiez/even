@@ -35,9 +35,9 @@
     "cleanup": "Abort the request and invalidate stale result delivery."
   },
   "frontend/src/pages/HomePage/HomePage.jsx#HomePage.useEffect": {
-    "count": 1,
-    "system": "Synchronize the committed active route and bounded workspace metadata with browser history and session storage",
-    "cleanup": "Immediate browser writes only; no retained resources or deferred work."
+    "count": 2,
+    "system": "Synchronize the active route and workspace metadata with browser history and session storage. Release the linked trace request when its panel leaves the retained set.",
+    "cleanup": "Browser writes are immediate. The linked trace request owns its abort cleanup."
   },
   "frontend/src/pages/HomePage/useTraceData.js#useTraceData.useEffect": {
     "count": 1,

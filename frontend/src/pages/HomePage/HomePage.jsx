@@ -21,7 +21,10 @@ import { ThemeToggle } from "../../components/ThemeToggle/ThemeToggle";
 import { Timestamp } from "../../components/Timestamp/Timestamp";
 import { Tooltip } from "../../components/Tooltip/Tooltip";
 import { TraceStatus } from "../../components/TraceStatus/TraceStatus";
-import { TraceViewer } from "../../components/TraceViewer/TraceViewer";
+import {
+  TraceViewer,
+  useTraceViewState,
+} from "../../components/TraceViewer/TraceViewer";
 import { WorkbenchLayout } from "../../components/WorkbenchLayout/WorkbenchLayout";
 import { WorkbenchTabs } from "../../components/WorkbenchTabs/WorkbenchTabs";
 import {
@@ -32,7 +35,12 @@ import {
 } from "../../components/icons";
 import { metricValue } from "../../components/TraceTable/metrics";
 import { TraceExplorer } from "./TraceExplorer";
-import { createWorkspace, workspaceReducer } from "./workspaceState";
+import {
+  createWorkspace,
+  retainActiveTraceTab,
+  workspaceReducer,
+  workspaceTabKey,
+} from "./workspaceState";
 import {
   initialWorkspaceNavigation,
   syncWorkspaceNavigation,
@@ -81,17 +89,36 @@ export function HomePage({
         kind: "playground",
       });
     return browser || startupTrace
-      ? initialWorkspaceNavigation({
-          browser,
-          scope: persistenceScope,
-          agents,
-          allowAllAgents,
-          fallback,
-          linkedTrace: startupTrace?.route,
-        })
+      ? retainActiveTraceTab(
+          initialWorkspaceNavigation({
+            browser,
+            scope: persistenceScope,
+            agents,
+            allowAllAgents,
+            fallback,
+            linkedTrace: startupTrace?.route,
+          }),
+        )
       : fallback;
   });
-  const { agentId, spaces } = workspace;
+  const { agentId, spaces, retainedTraceTabs } = workspace;
+  const matchesStartup = (tab) =>
+    tab.kind === "trace" &&
+    tab.trace.agentId === startupTrace?.route.agent &&
+    tab.trace.traceId === startupTrace?.route.trace;
+  const releaseStartupTrace = startupTrace?.onRelease;
+  const retainsStartupTrace =
+    startupTrace &&
+    spaces.some((space) =>
+      space.tabs.some(
+        (tab) =>
+          matchesStartup(tab) &&
+          retainedTraceTabs.includes(workspaceTabKey(space.agentId, tab.id)),
+      ),
+    );
+  useEffect(() => {
+    if (!retainsStartupTrace) releaseStartupTrace?.();
+  }, [releaseStartupTrace, retainsStartupTrace]);
   useEffect(() => {
     if (browser)
       syncWorkspaceNavigation({
@@ -134,7 +161,6 @@ export function HomePage({
     },
     [initialHome, refreshSessions],
   );
-  const refKey = (source, tab) => JSON.stringify([source, tab]);
   const registerTab = useCallback(
     (key, node) => {
       if (!node) {
@@ -145,10 +171,10 @@ export function HomePage({
       const currentSpace = workspace.spaces.find(
         (item) => item.agentId === workspace.agentId,
       );
-      const activeKey = JSON.stringify([
+      const activeKey = workspaceTabKey(
         workspace.agentId,
         currentSpace.activeTabId,
-      ]);
+      );
       if (key === activeKey && focusRequested.current) {
         node.focus({ preventScroll: true });
         focusRequested.current = false;
@@ -166,18 +192,7 @@ export function HomePage({
     });
     if (kind === "home") void refreshSessions();
   }
-  function traceStartup(tab) {
-    return tab?.kind === "trace" &&
-      tab.trace.agentId === startupTrace?.route.agent &&
-      tab.trace.traceId === startupTrace?.route.trace
-      ? startupTrace
-      : undefined;
-  }
   function closeTab(id) {
-    const tab = spaces
-      .find((space) => space.agentId === agentId)
-      ?.tabs.find((item) => item.id === id);
-    traceStartup(tab)?.onClose();
     focusRequested.current = true;
     dispatch({ type: "close", id });
   }
@@ -305,7 +320,7 @@ export function HomePage({
                   key={tab.id}
                   kind={tab.kind}
                   value={tab.id}
-                  nodeKey={refKey(item.agentId, tab.id)}
+                  nodeKey={workspaceTabKey(item.agentId, tab.id)}
                   register={registerTab}
                   onClose={
                     tab.pinned ||
@@ -336,7 +351,7 @@ export function HomePage({
             .map((tab) => (
               <RestoredPanel
                 key={tab.kind === "home" ? `home-${tab.id}` : tab.id}
-                deferred={tab.deferred}
+                deferred={tab.kind !== "trace" && tab.deferred}
                 active={item.agentId === agentId && item.activeTabId === tab.id}
                 tabId={tab.id}
               >
@@ -367,16 +382,22 @@ export function HomePage({
                     }
                   />
                 ) : tab.kind === "trace" ? (
-                  <TraceTab
-                    key={tab.id}
+                  <TraceTabPanel
                     tab={tab}
-                    dataSource={explorerProps.dataSource}
-                    startupDetail={traceStartup(tab)?.detail}
+                    retained={retainedTraceTabs.includes(
+                      workspaceTabKey(item.agentId, tab.id),
+                    )}
+                    dataSource={source}
+                    traces={traces}
+                    startupDetail={
+                      matchesStartup(tab) ? startupTrace.detail : undefined
+                    }
                     onLocationChange={({ activationId, spanId }) => {
-                      traceStartup(tab)?.onLocationChange?.({
-                        activationId,
-                        spanId,
-                      });
+                      if (matchesStartup(tab))
+                        startupTrace.onLocationChange?.({
+                          activationId,
+                          spanId,
+                        });
                       if (browser)
                         updateTab(item, tab, {
                           initialActivationId: activationId,
@@ -621,7 +642,23 @@ function TraceHeader({ trace }) {
   );
 }
 
-function TraceTab({ tab, dataSource, startupDetail, onLocationChange }) {
+function TraceTabPanel({ tab, retained, ...props }) {
+  const viewState = useTraceViewState(tab.initialActivationId);
+  return (
+    <WorkbenchTabs.Panel value={tab.id}>
+      {retained && <TraceTab tab={tab} viewState={viewState} {...props} />}
+    </WorkbenchTabs.Panel>
+  );
+}
+
+function TraceTab({
+  tab,
+  dataSource,
+  traces,
+  startupDetail,
+  onLocationChange,
+  viewState,
+}) {
   const fetched = useTraceDetail(
     tab.record || startupDetail ? undefined : dataSource,
     tab.trace.agentId,
@@ -632,33 +669,35 @@ function TraceTab({ tab, dataSource, startupDetail, onLocationChange }) {
     ? { ...tab.trace, ...tab.record }
     : dataSource || startupDetail
       ? { ...tab.trace, ...detail.trace, spans: detail.trace?.spans ?? [] }
-      : tab.trace;
+      : (traces.find(
+          (trace) =>
+            trace.traceId === tab.trace.traceId &&
+            trace.agentId === tab.trace.agentId,
+        ) ?? tab.trace);
   return (
-    <WorkbenchTabs.Panel value={tab.id}>
-      <section className="even-home-trace-page" aria-label="Trace details">
-        <TraceHeader trace={trace} />
-        <TraceViewer
-          className="even-home-trace-page-viewer"
-          trace={trace}
-          resizable
-          initialActivationId={tab.initialActivationId}
-          defaultSelectedSpanId={tab.selectedSpanId}
-          onLocationChange={onLocationChange}
-          loading={detail.loading}
-          error={detail.error}
-          onRetry={detail.refresh}
+    <section className="even-home-trace-page" aria-label="Trace details">
+      <TraceHeader trace={trace} />
+      <TraceViewer
+        className="even-home-trace-page-viewer"
+        trace={trace}
+        resizable
+        viewState={viewState}
+        defaultSelectedSpanId={tab.selectedSpanId}
+        onLocationChange={onLocationChange}
+        loading={detail.loading}
+        error={detail.error}
+        onRetry={detail.refresh}
+      >
+        <section
+          className="even-home-trace-page-outline"
+          aria-label="Trace outline"
         >
-          <section
-            className="even-home-trace-page-outline"
-            aria-label="Trace outline"
-          >
-            <TraceViewer.Breadcrumbs />
-            <TraceViewer.Path categoryAppearance="label" />
-          </section>
-          <TraceViewer.ResizeHandle />
-          <TraceViewer.Raw />
-        </TraceViewer>
-      </section>
-    </WorkbenchTabs.Panel>
+          <TraceViewer.Breadcrumbs />
+          <TraceViewer.Path categoryAppearance="label" />
+        </section>
+        <TraceViewer.ResizeHandle />
+        <TraceViewer.Raw />
+      </TraceViewer>
+    </section>
   );
 }
