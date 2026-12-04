@@ -2,6 +2,16 @@
   "decision": {
     "font": {
       "size": {
+        "caption": {
+          "$type": "dimension",
+          "$value": "{options.dimension.12}",
+          "$description": "Small supporting text such as a caption or footer."
+        },
+        "body": {
+          "$type": "dimension",
+          "$value": "{options.dimension.16}",
+          "$description": "Readable running text on a page."
+        },
         "ui": {
           "$type": "dimension",
           "$value": "{options.dimension.14}",
@@ -11,6 +21,50 @@
           "$type": "dimension",
           "$value": "{options.dimension.20}",
           "$description": "Prominent context that anchors an empty view, such as the agent path above a new chat."
+        },
+        "marketing-heading-compact": {
+          "$type": "dimension",
+          "$value": "{options.dimension.40}",
+          "$description": "Lower end of the responsive scale for marketing headlines."
+        },
+        "marketing-heading": {
+          "$type": "dimension",
+          "$value": "{options.dimension.64}",
+          "$description": "Upper end of the responsive scale for marketing headlines."
+        },
+        "marketing-subtitle": {
+          "$type": "dimension",
+          "$value": "{options.dimension.16}",
+          "$description": "Supporting copy immediately below a marketing headline."
+        }
+      },
+      "weight": {
+        "emphasis": {
+          "$type": "fontWeight",
+          "$value": 600,
+          "$description": "Semibold emphasis for section headings and supporting labels."
+        },
+        "marketing-heading": {
+          "$type": "fontWeight",
+          "$value": 500,
+          "$description": "Medium weight for large marketing headlines."
+        },
+        "marketing-subtitle": {
+          "$type": "fontWeight",
+          "$value": 250,
+          "$description": "Light weight for supporting copy below a marketing headline."
+        }
+      },
+      "line-height": {
+        "marketing-heading": {
+          "$type": "number",
+          "$value": 1.1,
+          "$description": "Unitless leading for large marketing headlines."
+        },
+        "body": {
+          "$type": "number",
+          "$value": 1.6,
+          "$description": "Unitless leading for readable running text."
         }
       },
       "data": {

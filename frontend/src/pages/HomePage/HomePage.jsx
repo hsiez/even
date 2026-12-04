@@ -1,4 +1,6 @@
 import React, {
+  lazy,
+  Suspense,
   useCallback,
   useEffect,
   useId,
@@ -7,22 +9,21 @@ import React, {
   useState,
 } from "react";
 import { RegisteredTab } from "../../components/WorkbenchTabs/RegisteredTab";
-import {
-  Button,
-  CopyButton,
-  Duration,
-  IconButton,
-  Menu,
-  Sidebar,
-  TabHome,
-  ThemeToggle,
-  Timestamp,
-  Tooltip,
-  TraceStatus,
-  TraceViewer,
-  WorkbenchLayout,
-  WorkbenchTabs,
-} from "../../components";
+import { Button } from "../../components/Button/Button";
+import { CopyButton } from "../../components/CopyButton/CopyButton";
+import { Duration } from "../../components/Duration/Duration";
+import { IconButton } from "../../components/IconButton/IconButton";
+import { LoadingState } from "../../components/LoadingState/LoadingState";
+import { Menu } from "../../components/Menu/Menu";
+import { Sidebar } from "../../components/Sidebar/Sidebar";
+import { TabHome } from "../../components/TabHome/TabHome";
+import { ThemeToggle } from "../../components/ThemeToggle/ThemeToggle";
+import { Timestamp } from "../../components/Timestamp/Timestamp";
+import { Tooltip } from "../../components/Tooltip/Tooltip";
+import { TraceStatus } from "../../components/TraceStatus/TraceStatus";
+import { TraceViewer } from "../../components/TraceViewer/TraceViewer";
+import { WorkbenchLayout } from "../../components/WorkbenchLayout/WorkbenchLayout";
+import { WorkbenchTabs } from "../../components/WorkbenchTabs/WorkbenchTabs";
 import {
   MoreOptionsIcon,
   LightThemeIcon,
@@ -37,8 +38,13 @@ import {
   syncWorkspaceNavigation,
 } from "./workspaceNavigation";
 import { useTraceDetail } from "./useTraceData";
-import { PlaygroundTab } from "./PlaygroundTab";
 import "./HomePage.css";
+
+const PlaygroundTab = lazy(() =>
+  import("./PlaygroundTab").then(({ PlaygroundTab }) => ({
+    default: PlaygroundTab,
+  })),
+);
 
 export function HomePage({
   workspaceName = "Workspace",
@@ -53,6 +59,7 @@ export function HomePage({
   initialHome = false,
   workspaceLoading = false,
   restoringChat = false,
+  startupTrace,
   allowAllAgents = true,
   navigation = "sidebar",
   tracePresentation = "inspector",
@@ -73,13 +80,14 @@ export function HomePage({
         id: "launcher",
         kind: "playground",
       });
-    return browser
+    return browser || startupTrace
       ? initialWorkspaceNavigation({
           browser,
           scope: persistenceScope,
           agents,
           allowAllAgents,
           fallback,
+          linkedTrace: startupTrace?.route,
         })
       : fallback;
   });
@@ -158,7 +166,18 @@ export function HomePage({
     });
     if (kind === "home") void refreshSessions();
   }
+  function traceStartup(tab) {
+    return tab?.kind === "trace" &&
+      tab.trace.agentId === startupTrace?.route.agent &&
+      tab.trace.traceId === startupTrace?.route.trace
+      ? startupTrace
+      : undefined;
+  }
   function closeTab(id) {
+    const tab = spaces
+      .find((space) => space.agentId === agentId)
+      ?.tabs.find((item) => item.id === id);
+    traceStartup(tab)?.onClose();
     focusRequested.current = true;
     dispatch({ type: "close", id });
   }
@@ -339,7 +358,7 @@ export function HomePage({
                     onQueryChange={(query) =>
                       updateTab(item, tab, { initialQuery: query })
                     }
-                    header={<ViewHeader title={tab.label} />}
+                    title={tab.label}
                     preloadOnly={tab.preloadOnly}
                     active={
                       !tab.preloadOnly &&
@@ -352,15 +371,18 @@ export function HomePage({
                     key={tab.id}
                     tab={tab}
                     dataSource={explorerProps.dataSource}
-                    onLocationChange={
-                      browser
-                        ? ({ activationId, spanId }) =>
-                            updateTab(item, tab, {
-                              initialActivationId: activationId,
-                              selectedSpanId: spanId,
-                            })
-                        : undefined
-                    }
+                    startupDetail={traceStartup(tab)?.detail}
+                    onLocationChange={({ activationId, spanId }) => {
+                      traceStartup(tab)?.onLocationChange?.({
+                        activationId,
+                        spanId,
+                      });
+                      if (browser)
+                        updateTab(item, tab, {
+                          initialActivationId: activationId,
+                          selectedSpanId: spanId,
+                        });
+                    }}
                   />
                 ) : tab.kind === "home" ? (
                   <WorkbenchTabs.Panel key={`home-${tab.id}`} value={tab.id}>
@@ -380,7 +402,18 @@ export function HomePage({
                   </WorkbenchTabs.Panel>
                 ) : (
                   <WorkbenchTabs.Panel key={tab.id} value={tab.id}>
-                    <>
+                    <Suspense
+                      fallback={
+                        <LoadingState
+                          appearance="composer"
+                          label={
+                            tab.sessionId || restoringChat
+                              ? "Resuming conversation…"
+                              : "Loading conversation…"
+                          }
+                        />
+                      }
+                    >
                       <PlaygroundTab
                         agents={agents}
                         restoring={restoringChat}
@@ -409,7 +442,7 @@ export function HomePage({
                           explorerProps.dataSource?.playgroundBaseUrl
                         }
                       />
-                    </>
+                    </Suspense>
                   </WorkbenchTabs.Panel>
                 )}
               </RestoredPanel>
@@ -449,7 +482,7 @@ function ProjectMenu({ theme, onThemeChange }) {
             onValueChange={onThemeChange}
             aria-label="Color theme"
           >
-            <Menu.RadioItem value="light" closeOnClick>
+            <Menu.RadioItem value="light">
               <span className="even-menu-item-label">
                 <LightThemeIcon
                   className="even-menu-icon"
@@ -462,7 +495,7 @@ function ProjectMenu({ theme, onThemeChange }) {
                 <SelectedIcon className="even-menu-icon" focusable="false" />
               </Menu.RadioItemIndicator>
             </Menu.RadioItem>
-            <Menu.RadioItem value="dark" closeOnClick>
+            <Menu.RadioItem value="dark">
               <span className="even-menu-item-label">
                 <DarkThemeIcon
                   className="even-menu-icon"
@@ -587,15 +620,16 @@ function TraceHeader({ trace }) {
   );
 }
 
-function TraceTab({ tab, dataSource, onLocationChange }) {
-  const detail = useTraceDetail(
-    tab.record ? undefined : dataSource,
+function TraceTab({ tab, dataSource, startupDetail, onLocationChange }) {
+  const fetched = useTraceDetail(
+    tab.record || startupDetail ? undefined : dataSource,
     tab.trace.agentId,
     tab.trace.traceId,
   );
+  const detail = startupDetail ?? fetched;
   const trace = tab.record
     ? { ...tab.trace, ...tab.record }
-    : dataSource
+    : dataSource || startupDetail
       ? { ...tab.trace, ...detail.trace, spans: detail.trace?.spans ?? [] }
       : tab.trace;
   return (
@@ -625,13 +659,5 @@ function TraceTab({ tab, dataSource, onLocationChange }) {
         </TraceViewer>
       </section>
     </WorkbenchTabs.Panel>
-  );
-}
-
-function ViewHeader({ title }) {
-  return (
-    <header className="even-home-header even-home-control-area">
-      <h1>{title}</h1>
-    </header>
   );
 }

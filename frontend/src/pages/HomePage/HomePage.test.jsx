@@ -47,14 +47,21 @@ async function newTab(user, name) {
 test("compact project navigation shows all agents and keeps search local to each tab", async () => {
   const user = userEvent.setup();
   const onThemeChange = vi.fn();
-  render(
-    <HomePage
-      {...props}
-      navigation="project-bar"
-      theme="light"
-      onThemeChange={onThemeChange}
-    />,
-  );
+  function Example() {
+    const [theme, setTheme] = React.useState("light");
+    return (
+      <HomePage
+        {...props}
+        navigation="project-bar"
+        theme={theme}
+        onThemeChange={(value, details) => {
+          setTheme(value);
+          onThemeChange(value, details);
+        }}
+      />
+    );
+  }
+  render(<Example />);
   expect(
     screen.queryByRole("navigation", { name: "Workspace navigation" }),
   ).toBeNull();
@@ -70,6 +77,18 @@ test("compact project navigation shows all agents and keeps search local to each
     screen.getByRole("menuitemradio", { name: "Dark", exact: true }),
   );
   expect(onThemeChange).toHaveBeenCalledWith("dark", expect.anything());
+  const menu = screen.getByRole("menu", { name: "Project menu" });
+  expect(menu).toBeVisible();
+  expect(
+    within(menu).getByRole("menuitemradio", { name: "Dark" }),
+  ).toHaveAttribute("aria-checked", "true");
+  await user.click(within(menu).getByRole("menuitemradio", { name: "Light" }));
+  expect(onThemeChange).toHaveBeenCalledWith("light", expect.anything());
+  expect(menu).toBeVisible();
+  expect(
+    within(menu).getByRole("menuitemradio", { name: "Light" }),
+  ).toHaveAttribute("aria-checked", "true");
+  await user.keyboard("{Escape}");
   await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
   expect(projectMenu).toHaveFocus();
   await user.type(

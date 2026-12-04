@@ -83,6 +83,15 @@ export default defineSandbox(() => environment.open());
   await page
     .getByRole("button", { name: "Open traces dashboard", exact: true })
     .click();
+  const chatAssetRequests = () =>
+    requests.filter(({ url }) =>
+      /\/assets\/(?:PlaygroundTab|session-store)-/.test(new URL(url).pathname),
+    );
+  assert.equal(
+    chatAssetRequests().length,
+    0,
+    "The launcher and dashboard defer chat",
+  );
   let chatNumber = 0;
   async function newChat() {
     const before = requests.filter(
@@ -116,6 +125,7 @@ export default defineSandbox(() => environment.open());
     return panel;
   }
   let chat = await newChat();
+  assert.ok(chatAssetRequests().length > 0, "Opening chat loads its assets");
   const creationRequests = () =>
     requests.filter(
       (request) =>

@@ -1,6 +1,23 @@
 {
   "decision": {
     "color": {
+      "illustration": {
+        "light": {
+          "$type": "color",
+          "$value": "{options.monochrome.white}",
+          "$description": "Fixed white for artwork whose light and dark regions encode meaning across themes."
+        },
+        "dark-detail": {
+          "$type": "color",
+          "$value": "{options.monochrome.gray}",
+          "$description": "Fixed gray for details on black artwork and edges against dark surfaces."
+        },
+        "dark": {
+          "$type": "color",
+          "$value": "{options.monochrome.black}",
+          "$description": "Fixed black for artwork whose light and dark regions encode meaning across themes."
+        }
+      },
       "surface": {
         "page": {
           "$type": "color",
@@ -42,7 +59,7 @@
         "background": {
           "$type": "color",
           "$value": "{options.color.gray-alpha.2}",
-          "$description": "Translucent passive label overlay that lets the containing row show through, including blue selection. Use on page, secondary, control, hover or selection surfaces; evaluate text against the composite."
+          "$description": "Translucent resting label overlay for page, secondary, control, and hover surfaces. Evaluate text against the composite."
         },
         "foreground": {
           "$type": "color",
@@ -51,8 +68,8 @@
         },
         "selected-background": {
           "$type": "color",
-          "$value": "{options.color.gray-alpha.3}",
-          "$description": "Stronger translucent overlay for selected labels over selection.background. The white-alpha overlay is brighter in dark mode; pair with selection.foreground."
+          "$value": "{options.color.blue.4}",
+          "$description": "Blue label fill nested inside a compact selection surface. Pair with selection.foreground."
         }
       },
       "border": {
@@ -292,6 +309,16 @@
         }
       },
       "syntax": {
+        "command": {
+          "$type": "color",
+          "$value": "{options.color.purple.9}",
+          "$description": "Executable name in a terminal command on the secondary surface."
+        },
+        "argument": {
+          "$type": "color",
+          "$value": "{options.color.green.9}",
+          "$description": "Subcommands and arguments in a terminal command on the secondary surface."
+        },
         "key": {
           "$type": "color",
           "$value": "{options.color.blue.9}",

@@ -16,6 +16,24 @@ export const Default = {
     </div>
   ),
 };
+export const EncodedMessages = {
+  render: () => (
+    <div className="even-trace-raw-story">
+      <TraceRawPanel
+        span={{
+          ...viewerTrace.spans[0],
+          attributes: {
+            "gen_ai.input.messages": JSON.stringify([
+              { role: "user", parts: [{ type: "text", content: "hi" }] },
+            ]),
+            "gen_ai.output.messages": "{incomplete",
+            "fixture.literal": "{not an encoded message field}",
+          },
+        }}
+      />
+    </div>
+  ),
+};
 export const LongPayload = {
   render: () => (
     <div className="even-trace-raw-story">

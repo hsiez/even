@@ -1,23 +1,21 @@
 import React, { useCallback, useId, useRef, useState } from "react";
 import { Toolbar } from "@base-ui/react/toolbar";
-import {
-  Button,
-  IconButton,
-  InspectorPanel,
-  LoadingState,
-  Notice,
-  ResultsState,
-  ResizeHandle,
-  SpanDetails,
-  SpanWaterfall,
-  Tabs,
-  TraceSummary,
-  TraceViewer,
-  TraceSearch,
-  TraceTable,
-  TraceToolbar,
-  WorkbenchTabs,
-} from "../../components";
+import { Button } from "../../components/Button/Button";
+import { IconButton } from "../../components/IconButton/IconButton";
+import { InspectorPanel } from "../../components/InspectorPanel/InspectorPanel";
+import { LoadingState } from "../../components/LoadingState/LoadingState";
+import { Notice } from "../../components/Notice/Notice";
+import { ResizeHandle } from "../../components/ResizeHandle/ResizeHandle";
+import { ResultsState } from "../../components/ResultsState/ResultsState";
+import { SpanDetails } from "../../components/SpanDetails/SpanDetails";
+import { SpanWaterfall } from "../../components/SpanWaterfall/SpanWaterfall";
+import { Tabs } from "../../components/Tabs/Tabs";
+import { TraceSearch } from "../../components/TraceSearch/TraceSearch";
+import { TraceSummary } from "../../components/TraceSummary/TraceSummary";
+import { TraceTable } from "../../components/TraceTable/TraceTable";
+import { TraceToolbar } from "../../components/TraceToolbar/TraceToolbar";
+import { TraceViewer } from "../../components/TraceViewer/TraceViewer";
+import { WorkbenchTabs } from "../../components/WorkbenchTabs/WorkbenchTabs";
 import "./HomePage.css";
 import {
   parseTraceQuery,
@@ -60,7 +58,7 @@ export function TraceExplorer({
   active,
   preloadOnly = false,
   tabId,
-  header,
+  title,
   onOpenTrace,
 }) {
   const [localQuery, setLocalQuery] = useState(initialQuery);
@@ -202,7 +200,9 @@ export function TraceExplorer({
     <WorkbenchTabs.Panel value={tabId}>
       {active && (
         <>
-          {header}
+          <header className="even-home-header even-home-control-area">
+            <h1>{title}</h1>
+          </header>
           <div
             className={`even-home-explorer${onOpenTrace ? " even-home-explorer-drawer-layout" : ""}`}
             data-drawer-open={(onOpenTrace && !!selected) || undefined}

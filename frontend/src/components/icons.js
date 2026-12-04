@@ -1,11 +1,10 @@
+export { LightThemeIcon, DarkThemeIcon } from "./ThemeToggle/ThemeHelmets";
 export {
   ListTree as TraceIcon,
   MessageSquare as ChatIcon,
   MessageSquarePlus as NewChatIcon,
   Search as SearchIcon,
   RefreshCw as RefreshIcon,
-  SunMedium as LightThemeIcon,
-  Moon as DarkThemeIcon,
   EllipsisVertical as MoreOptionsIcon,
   Check as SelectedIcon,
   X as CloseIcon,

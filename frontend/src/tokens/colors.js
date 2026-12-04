@@ -55,11 +55,16 @@ export const contrastPairs = [
     purpose: "Passive label text on the composited overlay",
   })),
   {
+    foreground: "illustration.dark-detail",
+    background: "illustration.dark",
+    minimum: 3,
+    purpose: "Gray artwork details on a black fill",
+  },
+  {
     foreground: "selection.foreground",
     background: "label.selected-background",
-    underlay: "selection.background",
     minimum: 4.5,
-    purpose: "Label text over the selected row's composited overlay",
+    purpose: "Label text on the selected blue pill",
   },
   ...[
     "surface.page",
@@ -82,6 +87,12 @@ export const contrastPairs = [
       purpose: "Readable JSON syntax text",
     })),
   ),
+  ...["command", "argument"].map((kind) => ({
+    foreground: `syntax.${kind}`,
+    background: "surface.secondary",
+    minimum: 4.5,
+    purpose: "Readable terminal command text",
+  })),
   ...["surface.page", "surface.secondary"].map((background) => ({
     foreground: "text.link",
     background,

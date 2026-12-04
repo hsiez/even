@@ -1,0 +1,10 @@
+.even-theme-preview-pair {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--even-space-gap-related);
+}
+
+.even-theme-preview {
+  background: var(--even-surface-page);
+  padding: var(--even-space-inset-default);
+}

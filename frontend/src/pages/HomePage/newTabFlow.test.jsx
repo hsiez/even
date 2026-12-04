@@ -49,7 +49,7 @@ test("choosing a workspace root preserves the launcher identity and opens that a
     within(picker).getByRole("button", { name: "Research", exact: true }),
   );
   expect(
-    screen.getByRole("region", { name: "Selected chat" }),
+    await screen.findByRole("region", { name: "Selected chat" }),
   ).toHaveTextContent("research");
   const chat = screen.getByRole("tab", { name: "Playground 1", exact: true });
   expect(chat.id).toBe(id);
@@ -85,7 +85,7 @@ test("session-list failure can be retried before resuming the selected session i
   }).id;
   await user.click(resume);
   expect(
-    screen.getByRole("region", { name: "Selected chat" }),
+    await screen.findByRole("region", { name: "Selected chat" }),
   ).toHaveTextContent("research saved-research");
   expect(
     screen.getByRole("tab", { name: "Playground 1", exact: true }).id,

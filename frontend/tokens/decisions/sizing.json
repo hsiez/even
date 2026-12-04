@@ -31,6 +31,11 @@
           "$value": "{options.dimension.16}",
           "$description": "Icon dimensions."
         },
+        "emphasized": {
+          "$type": "dimension",
+          "$value": "{options.dimension.18}",
+          "$description": "Inline icons with fine detail that need more space than the default icon."
+        },
         "large": {
           "$type": "dimension",
           "$value": "{options.dimension.24}",
@@ -74,6 +79,28 @@
           "$type": "dimension",
           "$value": "{options.dimension.768}",
           "$description": "Preferred width for broad structured inspection panes; allow narrower containers to constrain it."
+        }
+      },
+      "marketing": {
+        "content-width": {
+          "$type": "dimension",
+          "$value": "{options.dimension.1152}",
+          "$description": "Maximum width for general marketing page content and the footer."
+        },
+        "demo-width": {
+          "$type": "dimension",
+          "$value": "{options.dimension.1088}",
+          "$description": "Maximum width shared by the embedded workbench and its introductory content."
+        },
+        "demo-min-height": {
+          "$type": "dimension",
+          "$value": "{options.dimension.512}",
+          "$description": "Minimum height that leaves room for demo tabs, content and the chat composer."
+        },
+        "demo-max-height": {
+          "$type": "dimension",
+          "$value": "{options.dimension.640}",
+          "$description": "Maximum height that keeps the install action near the embedded workbench."
         }
       },
       "navigation": {
