@@ -309,6 +309,16 @@
         }
       },
       "syntax": {
+        "command": {
+          "$type": "color",
+          "$value": "{options.color.purple.9}",
+          "$description": "Executable name in a terminal command on the secondary surface."
+        },
+        "argument": {
+          "$type": "color",
+          "$value": "{options.color.green.9}",
+          "$description": "Subcommands and arguments in a terminal command on the secondary surface."
+        },
         "key": {
           "$type": "color",
           "$value": "{options.color.blue.9}",

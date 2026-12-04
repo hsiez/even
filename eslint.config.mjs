@@ -10,6 +10,7 @@ export default [
       "**/node_modules/**",
       "**/dist/**",
       "**/storybook-static/**",
+      "**/.next/**",
       "**/generated/**",
       "**/.even/**",
       "**/coverage/**",

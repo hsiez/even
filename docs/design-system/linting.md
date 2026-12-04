@@ -1,6 +1,6 @@
 # Code quality gates
 
-Run `npm ci` at the repository root and `npm --prefix frontend ci` for frontend development. Current lint tooling needs Node 24.15 or newer within the Node 24 line; the workflow uses current Node 24. Lint dependencies are development-only and are not included in Even's published runtime files.
+Run `npm ci`, `npm --prefix frontend ci`, and `npm --prefix website ci` from the repository root to install the dependencies for the lint gates. The lint workflow uses Node 24, and the tooling requires Node 24.15 or newer within that release line. Lint dependencies are development-only and are not included in Even's published runtime files.
 
 ```sh
 npm run lint

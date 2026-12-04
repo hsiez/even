@@ -1,4 +1,5 @@
 import React, { useEffect } from "react";
+import "@fontsource-variable/geist-mono";
 import "../src/components/components.css";
 import "./preview.css";
 
