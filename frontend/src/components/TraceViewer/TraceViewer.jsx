@@ -28,9 +28,10 @@ const Context = createContext(null);
 const emptySpans = [];
 function measureOutline(handle) {
   const root = handle.closest(".even-trace-viewer");
+  const path = root.querySelector(".even-trace-viewer-path");
   const bounds = paneMeasurements(
     root,
-    root.querySelector(".even-trace-viewer-path"),
+    path.closest(".even-trace-viewer > *"),
     root.querySelector(".even-trace-viewer-raw"),
   );
   root.dataset.paneLayout = bounds.max <= bounds.min ? "stacked" : "columns";

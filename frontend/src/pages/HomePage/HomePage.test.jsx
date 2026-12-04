@@ -161,6 +161,59 @@ test("keeps the table beside the trace drawer before promoting its location into
   expect(
     screen.getByRole("heading", { name: tracePageTrace.label }),
   ).toBeVisible();
+  const outlinePane = screen.getByRole("region", { name: "Trace outline" });
+  const outline = within(outlinePane);
+  const resizeOutline = screen.getByRole("separator", {
+    name: "Resize trace outline",
+  });
+  expect(outlinePane).toContainElement(
+    document.getElementById(resizeOutline.getAttribute("aria-controls")),
+  );
+  expect(
+    outline.getByRole("navigation", { name: "Agent execution ancestry" }),
+  ).toHaveTextContent("Support/Research");
+  expect(outline.getByRole("tree", { name: "Execution path" })).toBeVisible();
+  expect(
+    outline.queryByRole("region", { name: "raw span JSON content" }),
+  ).toBeNull();
+  const stats = screen.getByLabelText("Trace stats");
+  expect(
+    [...stats.querySelectorAll("dt")].map((term) => term.textContent),
+  ).toEqual([
+    "Time",
+    "Duration",
+    "Steps",
+    "Input tokens",
+    "Output tokens",
+    "Cost",
+    "Status",
+  ]);
+  expect([...stats.querySelectorAll("dt")]).toEqual([
+    ...stats.querySelectorAll("dt.even-visually-hidden"),
+  ]);
+  expect(within(stats).getByText("4.80 s")).toBeVisible();
+  expect(within(stats).getByLabelText(/^Recorded steps:/)).toHaveTextContent(
+    /[0-9] steps?$/,
+  );
+  expect(within(stats).getByLabelText(/^Input tokens:/)).toHaveTextContent(
+    /^[\d,]+ tok in$/,
+  );
+  expect(within(stats).getByLabelText(/^Output tokens:/)).toHaveTextContent(
+    /^[\d,]+ tok out$/,
+  );
+  expect(within(stats).getByLabelText(/^Cost:/)).toHaveTextContent(/^\$/);
+  expect(within(stats).getByText("Errors recorded")).toBeVisible();
+  const copy = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
+  const sessionCopy = screen.getByRole("button", { name: "Copy session ID" });
+  const traceCopy = screen.getByRole("button", { name: "Copy trace ID" });
+  expect(within(stats).queryByText("Session")).toBeNull();
+  expect(within(stats).queryByText("Trace ID")).toBeNull();
+  await user.click(sessionCopy);
+  expect(copy).toHaveBeenLastCalledWith(tracePageTrace.primarySessionId);
+  await user.click(traceCopy);
+  expect(copy).toHaveBeenLastCalledWith(tracePageTrace.traceId);
+  copy.mockRestore();
+  await user.unhover(traceCopy);
   expect(screen.queryByRole("table")).toBeNull();
   expect(screen.queryByRole("button", { name: "Back to traces" })).toBeNull();
   expect(screen.queryByRole("complementary")).toBeNull();

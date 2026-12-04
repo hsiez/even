@@ -12,6 +12,7 @@ export function CopyButton({
   value,
   label = "Copy",
   iconOnly = false,
+  withIcon = false,
   ...props
 }) {
   const fresh = () => ({ value, status: "", pending: false, token: {} });
@@ -39,6 +40,7 @@ export function CopyButton({
     }
   }
   const Control = iconOnly ? IconButton : Button;
+  const showIcon = iconOnly || withIcon;
   const failed = status.startsWith("Copy failed");
   const Icon = failed
     ? ClipboardErrorIcon
@@ -55,20 +57,19 @@ export function CopyButton({
         pending={pending}
         onClick={copy}
       >
-        {iconOnly ? (
+        {showIcon && (
           <Icon
             className="even-copy-icon"
             aria-hidden="true"
             focusable="false"
           />
-        ) : (
-          label
         )}
+        {!iconOnly && label}
       </Control>
       <span
         role="status"
         className={
-          iconOnly
+          showIcon
             ? failed
               ? "even-copy-error"
               : "even-visually-hidden"

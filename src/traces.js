@@ -1,3 +1,5 @@
+import { summarizeTrace } from "./trace-metrics.js";
+
 export function createTraceReader(internal) {
   const stores = new Map();
   const pending = new Map();
@@ -10,7 +12,8 @@ export function createTraceReader(internal) {
   return async (appRoot, requestedId, sessionId) => {
 
     if (requestedId !== undefined && !/^[a-f0-9]{32}$/.test(requestedId)) return undefined;
-    const [{ createTraceStore }, { summarizeLocalTrace }, { queryLocalTraceSummaries }] = await helpers();
+    const [{ createTraceStore }, summaryHelpers, { queryLocalTraceSummaries }] = await helpers();
+    const { summarizeLocalTrace } = summaryHelpers;
     let store = stores.get(appRoot);
     if (!store) {
       store = createTraceStore({ appRoot });
@@ -18,7 +21,13 @@ export function createTraceReader(internal) {
     }
 
     const operation = (pending.get(appRoot) ?? Promise.resolve()).then(async () => {
-      if (requestedId !== undefined) return store.read(requestedId);
+      if (requestedId !== undefined) {
+        const trace = await store.read(requestedId);
+        return trace && {
+          ...trace,
+          ...summarizeTrace(requestedId, trace.spans, summaryHelpers),
+        };
+      }
       const traces = [];
       for (const { traceId } of await store.list()) {
         const trace = await store.read(traceId);

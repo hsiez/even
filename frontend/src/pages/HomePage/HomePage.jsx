@@ -10,6 +10,8 @@ import React, {
 } from "react";
 import { RegisteredTab } from "../../components/WorkbenchTabs/RegisteredTab";
 import { Button } from "../../components/Button/Button";
+import { CopyButton } from "../../components/CopyButton/CopyButton";
+import { Duration } from "../../components/Duration/Duration";
 import { IconButton } from "../../components/IconButton/IconButton";
 import { LoadingState } from "../../components/LoadingState/LoadingState";
 import { Menu } from "../../components/Menu/Menu";
@@ -17,6 +19,7 @@ import { Sidebar } from "../../components/Sidebar/Sidebar";
 import { TabHome } from "../../components/TabHome/TabHome";
 import { ThemeToggle } from "../../components/ThemeToggle/ThemeToggle";
 import { Timestamp } from "../../components/Timestamp/Timestamp";
+import { Tooltip } from "../../components/Tooltip/Tooltip";
 import { TraceStatus } from "../../components/TraceStatus/TraceStatus";
 import { TraceViewer } from "../../components/TraceViewer/TraceViewer";
 import { WorkbenchLayout } from "../../components/WorkbenchLayout/WorkbenchLayout";
@@ -27,6 +30,7 @@ import {
   DarkThemeIcon,
   SelectedIcon,
 } from "../../components/icons";
+import { metricValue } from "../../components/TraceTable/metrics";
 import { TraceExplorer } from "./TraceExplorer";
 import { createWorkspace, workspaceReducer } from "./workspaceState";
 import {
@@ -511,6 +515,111 @@ function ProjectMenu({ theme, onThemeChange }) {
   );
 }
 
+function TraceIdentifierCopy({ kind, value }) {
+  return (
+    <Tooltip>
+      <Tooltip.Trigger
+        render={
+          <CopyButton
+            value={value}
+            label={`${kind} ID`}
+            aria-label={`Copy ${kind.toLowerCase()} ID`}
+            className="even-home-trace-page-id-action"
+            withIcon
+          />
+        }
+      />
+      <Tooltip.Content>
+        <code className="even-home-trace-page-id">{value}</code>
+      </Tooltip.Content>
+    </Tooltip>
+  );
+}
+
+function TraceMetric({ trace, label, field, unit, suffix }) {
+  const metric = metricValue(trace, field);
+  if (field === "costUsd" && metric.text === "—") return null;
+  return (
+    <div>
+      <dt className="even-visually-hidden">{label}</dt>
+      <dd title={metric.label} aria-label={metric.label}>
+        {metric.text}
+        {unit && ` ${unit}`}
+        {suffix && (
+          <>
+            {" "}
+            <span className="even-home-trace-page-metric-suffix">{suffix}</span>
+          </>
+        )}
+      </dd>
+    </div>
+  );
+}
+
+function TraceHeader({ trace }) {
+  return (
+    <header className="even-home-trace-page-header">
+      <div className="even-home-trace-page-title-row">
+        <h1>{trace.label ?? "Recorded execution"}</h1>
+        <div className="even-home-trace-page-id-actions">
+          {trace.primarySessionId && (
+            <TraceIdentifierCopy
+              kind="Session"
+              value={trace.primarySessionId}
+            />
+          )}
+          <TraceIdentifierCopy kind="Trace" value={trace.traceId} />
+        </div>
+      </div>
+      <dl className="even-home-trace-page-metadata" aria-label="Trace stats">
+        <div>
+          <dt className="even-visually-hidden">Time</dt>
+          <dd>
+            <Timestamp
+              value={trace.startedAt}
+              format="compact"
+              emphasis="time"
+            />
+          </dd>
+        </div>
+        <div>
+          <dt className="even-visually-hidden">Duration</dt>
+          <dd>
+            <Duration milliseconds={trace.durationMs} />
+          </dd>
+        </div>
+        <TraceMetric
+          trace={trace}
+          label="Steps"
+          field="stepCount"
+          suffix={trace.stepCount === 1 ? "step" : "steps"}
+        />
+        <TraceMetric
+          trace={trace}
+          label="Input tokens"
+          field="inputTokens"
+          unit="tok"
+          suffix="in"
+        />
+        <TraceMetric
+          trace={trace}
+          label="Output tokens"
+          field="outputTokens"
+          unit="tok"
+          suffix="out"
+        />
+        <TraceMetric trace={trace} label="Cost" field="costUsd" />
+        <div>
+          <dt className="even-visually-hidden">Status</dt>
+          <dd>
+            <TraceStatus errorCount={trace.errorSpanCount} mode="errors" />
+          </dd>
+        </div>
+      </dl>
+    </header>
+  );
+}
+
 function TraceTab({ tab, dataSource, startupDetail, onLocationChange }) {
   const fetched = useTraceDetail(
     tab.record || startupDetail ? undefined : dataSource,
@@ -526,24 +635,11 @@ function TraceTab({ tab, dataSource, startupDetail, onLocationChange }) {
   return (
     <WorkbenchTabs.Panel value={tab.id}>
       <section className="even-home-trace-page" aria-label="Trace details">
-        <header className="even-home-trace-page-header">
-          <div className="even-home-trace-page-title">
-            <h1>{trace.label ?? "Recorded execution"}</h1>
-            <TraceStatus
-              errorCount={trace.errorSpanCount}
-              complete={trace.complete}
-            />
-          </div>
-          <div className="even-home-trace-page-metadata">
-            <Timestamp value={trace.startedAt} />
-            <span className="even-home-trace-page-id">
-              Trace {trace.traceId}
-            </span>
-          </div>
-        </header>
+        <TraceHeader trace={trace} />
         <TraceViewer
           className="even-home-trace-page-viewer"
           trace={trace}
+          resizable
           initialActivationId={tab.initialActivationId}
           defaultSelectedSpanId={tab.selectedSpanId}
           onLocationChange={onLocationChange}
@@ -551,8 +647,14 @@ function TraceTab({ tab, dataSource, startupDetail, onLocationChange }) {
           error={detail.error}
           onRetry={detail.refresh}
         >
-          <TraceViewer.Breadcrumbs />
-          <TraceViewer.Path categoryAppearance="label" />
+          <section
+            className="even-home-trace-page-outline"
+            aria-label="Trace outline"
+          >
+            <TraceViewer.Breadcrumbs />
+            <TraceViewer.Path categoryAppearance="label" />
+          </section>
+          <TraceViewer.ResizeHandle />
           <TraceViewer.Raw />
         </TraceViewer>
       </section>
