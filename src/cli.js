@@ -41,10 +41,13 @@ try {
         project: values.project, prefix, session: values.session, agent: values.agent,
       });
       if (values['no-open']) console.log(browserUrl);
-      else await openBrowser(browserUrl, {
-        waitForExit: true,
-        onFailure: () => console.error('Could not open a browser automatically. Open ' + browserUrl),
-      });
+      else {
+        const opened = await openBrowser(browserUrl, {
+          waitForExit: true,
+          onFailure: () => console.error('Could not open a browser automatically. Open ' + browserUrl),
+        });
+        if (!opened) process.exitCode = 1;
+      }
     }
   } else if (command === 'setup') {
     if (values.port !== '0' || values['eve-headers'] || values.session || values.agent || values.stop || values['no-open']) {
@@ -72,20 +75,15 @@ try {
       eveHeaders = Object.fromEntries(validated);
     }
     const adapter = await loadEve(values.project);
-    const registry = await readerRegistry(adapter.project);
-    const server = await registry.locked(async () => {
-      const existing = await registry.active();
-      const started = await startServer(adapter, { port, eveHeaders });
-      if (!existing) {
-        try {
-          await registry.publish(started);
-        } catch (error) {
-          await started.close();
-          throw error;
-        }
-      }
-      return started;
-    });
+    const server = await startServer(adapter, { port, eveHeaders });
+    try {
+      const registry = await readerRegistry(adapter.project);
+      await registry.locked(async () => {
+        if (!(await registry.active())) await registry.publish(server);
+      });
+    } catch (error) {
+      console.error('Could not register this Even launch for the reader: ' + error.message);
+    }
     console.log(JSON.stringify({ url: server.url, browserUrl: server.browserUrl, token: server.token, project: adapter.project, eveVersion: adapter.version }));
     if (!values['no-open']) openBrowser(server.browserUrl, {
       onFailure: () => console.error('Could not open a browser automatically. Open the browserUrl printed above.'),
