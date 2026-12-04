@@ -31,6 +31,7 @@ test('HTTP inspection and error responses conform to OpenAPI', async t => {
   const auth = {authorization:'Bearer '+server.token};
   for (const [path,method,headers,body] of [
     ['/agents','get',{}], ['/agents','get',{...auth,origin:'https://example.com'}],
+    ['/reader/status','get',{}], ['/reader/status','get',auth],
     ['/agents','get',auth], ['/sessions','get',auth],
     ['/agents/root/traces','get',auth], ['/agents/root/traces/'+'a'.repeat(32),'get',auth],
     ['/agents/root/reloads','get',{}], ['/agents/root/reloads','get',auth],

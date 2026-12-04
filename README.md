@@ -21,6 +21,13 @@ Even binds to 127.0.0.1. The launch link carries the initial credential in a URL
 
 Requests from foreign origins and unexpected Host headers are rejected. Browser cookies are accepted only with same-origin browser request metadata; public HTML never issues a credential. Programmatic bearer authentication remains available. Treat the printed launch token and browser link as local execution credentials. No token-entry form, account setup, password storage, localStorage, or sessionStorage is required.
 
+
+### Open recorded traces from a terminal
+
+Run `npm exec -- even reader` from an Eve project to open its recorded traces. Use `even reader --session SESSION_ID` to open a recorded session's trace list, or `even reader 0123abcd` to open the unique trace matching a hexadecimal prefix. `--agent AGENT_ID` scopes the handoff in multi-agent projects. `--no-open` prints the authenticated launch link for the local browser.
+
+The command reuses a verified Even launch for the current project and starts a background Even process on demand. `even reader --stop` stops a reader-started process. Even can read recorded traces while Eve is still running. Launch information is kept in a private OS temporary directory. The package install leaves Eve's command list unchanged. The Eve version this package supports has no public TUI command hook, so the shell launcher is available independently of `/eve-reader`.
+
 ## API
 
 All API routes use the prefix `/api/v1`. The public `/` entry and `/assets/` serve only built frontend files, with no embedded launch credential. Static files and API requests use the same origin.
