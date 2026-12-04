@@ -9,6 +9,7 @@ import React, {
 import { RegisteredTab } from "../../components/WorkbenchTabs/RegisteredTab";
 import {
   Button,
+  CopyButton,
   Duration,
   IconButton,
   Menu,
@@ -16,6 +17,7 @@ import {
   TabHome,
   ThemeToggle,
   Timestamp,
+  Tooltip,
   TraceStatus,
   TraceViewer,
   WorkbenchLayout,
@@ -27,11 +29,7 @@ import {
   DarkThemeIcon,
   SelectedIcon,
 } from "../../components/icons";
-import {
-  metricValue,
-  traceAgentName,
-  traceSessionValue,
-} from "../../components/TraceTable/metrics";
+import { metricValue } from "../../components/TraceTable/metrics";
 import { TraceExplorer } from "./TraceExplorer";
 import { createWorkspace, workspaceReducer } from "./workspaceState";
 import {
@@ -484,19 +482,65 @@ function ProjectMenu({ theme, onThemeChange }) {
   );
 }
 
+function TraceIdentifierCopy({ kind, value }) {
+  return (
+    <Tooltip>
+      <Tooltip.Trigger
+        render={
+          <CopyButton
+            value={value}
+            label={`${kind} ID`}
+            aria-label={`Copy ${kind.toLowerCase()} ID`}
+            className="even-home-trace-page-id-action"
+            withIcon
+          />
+        }
+      />
+      <Tooltip.Content>
+        <code className="even-home-trace-page-id">{value}</code>
+      </Tooltip.Content>
+    </Tooltip>
+  );
+}
+
+function TraceMetric({ trace, label, field, unit, suffix }) {
+  const metric = metricValue(trace, field);
+  if (field === "costUsd" && metric.text === "—") return null;
+  return (
+    <div>
+      <dt className="even-visually-hidden">{label}</dt>
+      <dd title={metric.label} aria-label={metric.label}>
+        {metric.text}
+        {unit && ` ${unit}`}
+        {suffix && (
+          <>
+            {" "}
+            <span className="even-home-trace-page-metric-suffix">{suffix}</span>
+          </>
+        )}
+      </dd>
+    </div>
+  );
+}
+
 function TraceHeader({ trace }) {
-  const metrics = [
-    ["In tok", "inputTokens"],
-    ["Out tok", "outputTokens"],
-    ["Cost", "costUsd"],
-    ["Steps", "stepCount"],
-  ];
   return (
     <header className="even-home-trace-page-header">
-      <h1>{trace.label ?? "Recorded execution"}</h1>
+      <div className="even-home-trace-page-title-row">
+        <h1>{trace.label ?? "Recorded execution"}</h1>
+        <div className="even-home-trace-page-id-actions">
+          {trace.primarySessionId && (
+            <TraceIdentifierCopy
+              kind="Session"
+              value={trace.primarySessionId}
+            />
+          )}
+          <TraceIdentifierCopy kind="Trace" value={trace.traceId} />
+        </div>
+      </div>
       <dl className="even-home-trace-page-metadata" aria-label="Trace stats">
         <div>
-          <dt>Time</dt>
+          <dt className="even-visually-hidden">Time</dt>
           <dd>
             <Timestamp
               value={trace.startedAt}
@@ -506,45 +550,37 @@ function TraceHeader({ trace }) {
           </dd>
         </div>
         <div>
-          <dt>Duration</dt>
+          <dt className="even-visually-hidden">Duration</dt>
           <dd>
             <Duration milliseconds={trace.durationMs} />
           </dd>
         </div>
+        <TraceMetric
+          trace={trace}
+          label="Steps"
+          field="stepCount"
+          suffix={trace.stepCount === 1 ? "step" : "steps"}
+        />
+        <TraceMetric
+          trace={trace}
+          label="Input tokens"
+          field="inputTokens"
+          unit="tok"
+          suffix="in"
+        />
+        <TraceMetric
+          trace={trace}
+          label="Output tokens"
+          field="outputTokens"
+          unit="tok"
+          suffix="out"
+        />
+        <TraceMetric trace={trace} label="Cost" field="costUsd" />
         <div>
-          <dt>Agent</dt>
-          <dd>{traceAgentName(trace)}</dd>
-        </div>
-        <div>
-          <dt>Session</dt>
-          <dd
-            title={trace.primarySessionId}
-            aria-label={trace.primarySessionId || "Owning session not recorded"}
-          >
-            {traceSessionValue(trace)}
-          </dd>
-        </div>
-        {metrics.map(([label, field]) => {
-          const metric = metricValue(trace, field);
-          if (field === "costUsd" && metric.text === "—") return null;
-          return (
-            <div key={field}>
-              <dt>{label}</dt>
-              <dd title={metric.label} aria-label={metric.label}>
-                {metric.text}
-              </dd>
-            </div>
-          );
-        })}
-        <div>
-          <dt>Status</dt>
+          <dt className="even-visually-hidden">Status</dt>
           <dd>
             <TraceStatus errorCount={trace.errorSpanCount} mode="errors" />
           </dd>
-        </div>
-        <div>
-          <dt>Trace ID</dt>
-          <dd className="even-home-trace-page-id">{trace.traceId}</dd>
         </div>
       </dl>
     </header>
@@ -569,6 +605,7 @@ function TraceTab({ tab, dataSource, onLocationChange }) {
         <TraceViewer
           className="even-home-trace-page-viewer"
           trace={trace}
+          resizable
           initialActivationId={tab.initialActivationId}
           defaultSelectedSpanId={tab.selectedSpanId}
           onLocationChange={onLocationChange}
@@ -576,8 +613,14 @@ function TraceTab({ tab, dataSource, onLocationChange }) {
           error={detail.error}
           onRetry={detail.refresh}
         >
-          <TraceViewer.Breadcrumbs />
-          <TraceViewer.Path categoryAppearance="label" />
+          <section
+            className="even-home-trace-page-outline"
+            aria-label="Trace outline"
+          >
+            <TraceViewer.Breadcrumbs />
+            <TraceViewer.Path categoryAppearance="label" />
+          </section>
+          <TraceViewer.ResizeHandle />
           <TraceViewer.Raw />
         </TraceViewer>
       </section>

@@ -247,45 +247,129 @@
 }
 .even-home-trace-page-header {
   display: grid;
-  gap: var(--even-space-gap-related);
-  padding: var(--even-space-inset-default) var(--even-space-inset-spacious);
+  gap: var(--even-space-gap-tight);
+  padding: var(--even-space-inset-compact) var(--even-space-inset-spacious);
   background: var(--even-surface-secondary);
+  border-block-end: var(--even-size-border-control) solid
+    var(--even-border-default);
 }
-.even-home-trace-page-header h1 {
+.even-home-trace-page-title-row {
+  display: flex;
+  align-items: center;
+  gap: var(--even-space-gap-related);
+}
+.even-home-trace-page-title-row h1 {
+  flex: 1;
+  min-width: 0;
   margin: 0;
+  font-size: var(--even-font-size-context-heading);
   overflow-wrap: anywhere;
 }
 .even-home-trace-page-metadata {
   display: flex;
   flex-wrap: wrap;
-  align-items: start;
-  gap: var(--even-space-gap-related) var(--even-space-gap-group);
+  align-items: baseline;
+  gap: var(--even-space-gap-tight) var(--even-space-gap-section);
   min-width: 0;
   margin: 0;
   font-size: 0.75rem;
 }
 .even-home-trace-page-metadata > div {
-  display: grid;
-  gap: var(--even-space-gap-tight);
   min-width: 0;
-}
-.even-home-trace-page-metadata dt {
-  color: var(--even-text-secondary);
+  max-width: 100%;
 }
 .even-home-trace-page-metadata dd {
   margin: 0;
   overflow-wrap: anywhere;
 }
+.even-home-trace-page-metric-suffix {
+  color: var(--even-text-muted);
+}
+.even-home-trace-page-metadata .even-trace-status {
+  padding-block: 0;
+  font-size: inherit;
+  vertical-align: baseline;
+}
+.even-home-trace-page-id-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--even-space-gap-tight);
+  margin-inline-start: auto;
+}
+.even-home-trace-page-id-action {
+  min-height: var(--even-size-control-small);
+  gap: var(--even-space-gap-tight);
+  border: 0;
+  background: var(--even-surface-hover);
+  color: var(--even-text-secondary);
+  font-size: 0.75rem;
+  font-weight: 400;
+  line-height: 1.25;
+}
+.even-home-trace-page-id-action:is(:hover, :active):not(:disabled) {
+  background: var(--even-surface-active);
+}
+.even-home-trace-page-id-action .even-copy-icon {
+  width: var(--even-size-icon-small);
+  height: var(--even-size-icon-small);
+}
+.even-home-trace-page-id-actions > .even-copy-error {
+  flex-basis: 100%;
+  text-align: end;
+}
 .even-home-trace-page-id {
   font-family: var(--even-font-data);
+  overflow-wrap: anywhere;
 }
 .even-home-trace-page-viewer {
   flex: 1;
+  grid-template-rows: minmax(0, 1fr);
   height: auto;
   border: 0;
   border-radius: 0;
 }
+.even-home-trace-page-viewer
+  > :is(.even-trace-pane-resizer, .even-trace-viewer-raw) {
+  grid-row: 1;
+}
+.even-home-trace-page-outline {
+  display: grid;
+  grid-column: 1;
+  grid-row: 1;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-width: var(--even-size-panel-minimum);
+  min-height: 0;
+  border-inline-end: var(--even-size-border-control) solid
+    var(--even-border-default);
+}
+.even-home-trace-page-outline > .even-trace-viewer-path {
+  max-height: none;
+  border: 0;
+}
+.even-home-trace-page-viewer[data-pane-layout="stacked"] {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.even-home-trace-page-viewer[data-pane-layout="stacked"]
+  > .even-trace-viewer-raw {
+  grid-row: 2;
+}
+.even-home-trace-page-viewer[data-pane-layout="stacked"]
+  > .even-home-trace-page-outline {
+  grid-template-rows: auto auto;
+  border-inline-end: 0;
+  border-block-end: var(--even-size-border-control) solid
+    var(--even-border-default);
+}
+.even-home-trace-page-viewer[data-pane-layout="stacked"]
+  .even-trace-viewer-path {
+  max-height: calc(var(--even-size-control-comfortable) * 5);
+}
 @media (max-width: 48rem) {
+  .even-home-trace-page-metadata {
+    column-gap: var(--even-space-gap-group);
+  }
   .even-home {
     flex-direction: column;
   }
@@ -336,7 +420,7 @@
     padding: var(--even-space-inset-default);
   }
   .even-home-trace-page-header {
-    padding: var(--even-space-inset-default);
+    padding-inline: var(--even-space-inset-default);
   }
 }
 .even-home-controls .even-trace-search {
