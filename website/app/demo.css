@@ -1,0 +1,173 @@
+.reader-site {
+  --reader-page-gutter: var(--even-space-inset-spacious);
+  --reader-section-spacing: clamp(
+    var(--even-space-gap-major),
+    6vw,
+    var(--even-space-gap-page-section)
+  );
+  min-height: 100dvh;
+  padding-block-start: var(--reader-section-spacing);
+  padding-inline: var(--reader-page-gutter);
+  background: var(--even-surface-page);
+  color: var(--even-text-primary);
+}
+
+.reader-intro,
+.reader-demo-section {
+  max-inline-size: var(--even-size-marketing-demo-width);
+  margin-inline: auto;
+}
+
+.reader-intro {
+  display: grid;
+  gap: var(--even-space-gap-section);
+  margin-block-end: var(--even-space-gap-page-section);
+}
+
+.reader-intro-copy {
+  display: grid;
+  gap: var(--even-space-gap-group);
+}
+
+.reader-demo-section {
+  height: clamp(
+    var(--even-size-marketing-demo-min-height),
+    76dvh,
+    var(--even-size-marketing-demo-max-height)
+  );
+}
+
+.even-reader-demo.even-home {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+.even-reader-demo .even-workbench-tabs {
+  margin-inline: 0;
+}
+
+.reader-intro h1 {
+  margin: 0;
+  font-size: clamp(
+    var(--even-font-size-marketing-heading-compact),
+    calc(1.5rem + 2.5vw),
+    var(--even-font-size-marketing-heading)
+  );
+  font-weight: var(--even-font-weight-marketing-heading);
+  line-height: var(--even-font-line-height-marketing-heading);
+  text-wrap: balance;
+}
+
+.reader-intro-copy > p {
+  margin: 0;
+  color: var(--even-text-secondary);
+  font-size: var(--even-font-size-marketing-subtitle);
+  font-weight: var(--even-font-weight-marketing-subtitle);
+  line-height: var(--even-font-line-height-body);
+  text-wrap: pretty;
+}
+
+.reader-install {
+  display: grid;
+  gap: var(--even-space-gap-related);
+}
+
+.reader-install > p {
+  margin: 0;
+  color: var(--even-text-muted);
+  font-size: var(--even-font-size-ui);
+  line-height: var(--even-font-line-height-body);
+}
+
+.reader-install-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  justify-self: start;
+  align-items: start;
+  gap: var(--even-space-gap-related);
+}
+
+.reader-command-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  justify-self: start;
+  align-items: center;
+  column-gap: var(--even-space-gap-tight);
+  padding: var(--even-space-inset-tight) var(--even-space-inset-compact);
+  border: var(--even-size-border-control) solid var(--even-border-default);
+  border-radius: var(--even-size-radius-panel);
+  background: var(--even-surface-secondary);
+}
+
+.reader-command-card::after {
+  content: "";
+  grid-area: 1 / 2;
+  align-self: stretch;
+  margin-block: calc(-1 * var(--even-space-inset-tight));
+  margin-inline-start: calc(
+    (var(--even-size-control-small) - var(--even-size-icon-compact)) / 2
+  );
+  border-inline-start: var(--even-size-border-control) dotted var(--even-border-default);
+}
+
+.reader-command-card code {
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--even-space-gap-tight) var(--even-space-gap-related);
+  font-family: var(--even-font-data);
+  font-size: var(--even-font-size-ui);
+  line-height: var(--even-font-line-height-body);
+}
+
+.reader-command-path {
+  color: var(--even-text-muted);
+  white-space: nowrap;
+}
+
+.reader-command-program {
+  color: var(--even-syntax-command);
+}
+
+.reader-command-arguments {
+  color: var(--even-syntax-argument);
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+.reader-fork-link:focus-visible {
+  outline: var(--even-size-focus-outline) solid var(--even-focus-ring);
+  outline-offset: var(--even-size-border-control);
+}
+
+.reader-fork-link {
+  display: grid;
+  place-items: center;
+  padding: var(--even-space-inset-compact);
+  border: var(--even-size-border-control) solid var(--even-border-default);
+  border-radius: var(--even-size-radius-panel);
+  background: var(--even-surface-secondary);
+  color: var(--even-text-primary);
+}
+
+.reader-fork-link:hover {
+  background: var(--even-surface-hover);
+}
+
+.reader-fork-link > svg {
+  inline-size: var(--even-size-icon-default);
+  block-size: var(--even-size-icon-default);
+}
+
+.reader-command-card > .even-copy-error {
+  grid-column: 1 / -1;
+  margin-block-start: var(--even-space-gap-related);
+}
+
+@media (max-width: 48rem) {
+  .reader-site {
+    --reader-page-gutter: var(--even-space-inset-default);
+  }
+}

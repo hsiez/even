@@ -87,6 +87,12 @@ export const contrastPairs = [
       purpose: "Readable JSON syntax text",
     })),
   ),
+  ...["command", "argument"].map((kind) => ({
+    foreground: `syntax.${kind}`,
+    background: "surface.secondary",
+    minimum: 4.5,
+    purpose: "Readable terminal command text",
+  })),
   ...["surface.page", "surface.secondary"].map((background) => ({
     foreground: "text.link",
     background,

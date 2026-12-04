@@ -317,6 +317,9 @@
   --even-dimension-512: 32rem; /** 512px equivalent at a 16px root; do not fix the user's root font size. */
   --even-dimension-640: 40rem; /** 640px equivalent at a 16px root; do not fix the user's root font size. */
   --even-dimension-768: 48rem; /** 768px equivalent at a 16px root; do not fix the user's root font size. */
+  --even-dimension-1088: 68rem; /** 1088px equivalent at a 16px root, for a desktop demo with tabular content. */
+  --even-dimension-1152: 72rem; /** 1152px equivalent at a 16px root, for wide page content. */
+  --even-dimension-1440: 90rem; /** 1440px equivalent at a 16px root, for wide embedded workspaces. */
   --even-radius-full: 9999px; /** Fully rounded geometry: CSS clamps this radius to half the shorter side. This is a shape sentinel, not a layout size. */
   --even-stroke-thin: 1px;
   --even-stroke-strong: 2px;
@@ -374,6 +377,11 @@
     1,
     1
   ); /** Constant progress only, such as a time indicator; not ordinary UI entrances. */
+  --even-font-weight-emphasis: 600; /** Semibold emphasis for section headings and supporting labels. */
+  --even-font-weight-marketing-heading: 500; /** Medium weight for large marketing headlines. */
+  --even-font-weight-marketing-subtitle: 250; /** Light weight for supporting copy below a marketing headline. */
+  --even-font-line-height-marketing-heading: 1.1; /** Unitless leading for large marketing headlines. */
+  --even-font-line-height-body: 1.6; /** Unitless leading for readable running text. */
   --even-shadow-soft: var(--even-dimension-0) var(--even-dimension-4)
     var(--even-dimension-16) var(--even-dimension-0) var(--even-shadow-ink); /** Soft cast shadow: 0/4/16/0px equivalents at a 16px root. */
   --even-illustration-light: var(
@@ -521,6 +529,12 @@
   --even-fill-border-neutral: var(
     --even-palette-neutral-9
   ); /** Visible edge for neutral strong fills on canvases, same-family backgrounds 1–3, and neutral backgrounds 1–3. Use for default and hovered fills. */
+  --even-syntax-command: var(
+    --even-palette-purple-9
+  ); /** Executable name in a terminal command on the secondary surface. */
+  --even-syntax-argument: var(
+    --even-palette-green-9
+  ); /** Subcommands and arguments in a terminal command on the secondary surface. */
   --even-syntax-key: var(
     --even-palette-blue-9
   ); /** JSON property names on page and secondary code surfaces. */
@@ -662,6 +676,18 @@
   --even-size-panel-wide: var(
     --even-dimension-768
   ); /** Preferred width for broad structured inspection panes; allow narrower containers to constrain it. */
+  --even-size-marketing-content-width: var(
+    --even-dimension-1152
+  ); /** Maximum width for general marketing page content and the footer. */
+  --even-size-marketing-demo-width: var(
+    --even-dimension-1088
+  ); /** Maximum width shared by the embedded workbench and its introductory content. */
+  --even-size-marketing-demo-min-height: var(
+    --even-dimension-512
+  ); /** Minimum height that leaves room for demo tabs, content and the chat composer. */
+  --even-size-marketing-demo-max-height: var(
+    --even-dimension-640
+  ); /** Maximum height that keeps the install action near the embedded workbench. */
   --even-size-navigation-preferred: var(
     --even-dimension-256
   ); /** Preferred width, not a fixed or minimum viewport width. */
@@ -705,6 +731,9 @@
   --even-space-gap-major: var(
     --even-dimension-48
   ); /** Separation between major groups of content, such as primary actions and a recent-items list. */
+  --even-space-gap-page-section: var(
+    --even-dimension-96
+  ); /** Maximum separation between independent sections on a spacious page. */
   --even-space-inset-tight: var(
     --even-dimension-4
   ); /** Small internal padding; independent of gaps between elements. */
@@ -714,12 +743,27 @@
   --even-space-inset-generous: var(
     --even-dimension-48
   ); /** Generous internal padding for broad content sections, including breathing room above primary launcher actions. */
+  --even-font-size-caption: var(
+    --even-dimension-12
+  ); /** Small supporting text such as a caption or footer. */
+  --even-font-size-body: var(
+    --even-dimension-16
+  ); /** Readable running text on a page. */
   --even-font-size-ui: var(
     --even-dimension-14
   ); /** Default interface labels and compact context text. */
   --even-font-size-context-heading: var(
     --even-dimension-20
   ); /** Prominent context that anchors an empty view, such as the agent path above a new chat. */
+  --even-font-size-marketing-heading-compact: var(
+    --even-dimension-40
+  ); /** Lower end of the responsive scale for marketing headlines. */
+  --even-font-size-marketing-heading: var(
+    --even-dimension-64
+  ); /** Upper end of the responsive scale for marketing headlines. */
+  --even-font-size-marketing-subtitle: var(
+    --even-dimension-16
+  ); /** Supporting copy immediately below a marketing headline. */
   --even-font-data: var(
     --even-font-mono
   ); /** Font family for dense technical and tabular data. */
@@ -1051,6 +1095,9 @@
   --even-dimension-512: 32rem; /** 512px equivalent at a 16px root; do not fix the user's root font size. */
   --even-dimension-640: 40rem; /** 640px equivalent at a 16px root; do not fix the user's root font size. */
   --even-dimension-768: 48rem; /** 768px equivalent at a 16px root; do not fix the user's root font size. */
+  --even-dimension-1088: 68rem; /** 1088px equivalent at a 16px root, for a desktop demo with tabular content. */
+  --even-dimension-1152: 72rem; /** 1152px equivalent at a 16px root, for wide page content. */
+  --even-dimension-1440: 90rem; /** 1440px equivalent at a 16px root, for wide embedded workspaces. */
   --even-radius-full: 9999px; /** Fully rounded geometry: CSS clamps this radius to half the shorter side. This is a shape sentinel, not a layout size. */
   --even-stroke-thin: 1px;
   --even-stroke-strong: 2px;
@@ -1108,6 +1155,11 @@
     1,
     1
   ); /** Constant progress only, such as a time indicator; not ordinary UI entrances. */
+  --even-font-weight-emphasis: 600; /** Semibold emphasis for section headings and supporting labels. */
+  --even-font-weight-marketing-heading: 500; /** Medium weight for large marketing headlines. */
+  --even-font-weight-marketing-subtitle: 250; /** Light weight for supporting copy below a marketing headline. */
+  --even-font-line-height-marketing-heading: 1.1; /** Unitless leading for large marketing headlines. */
+  --even-font-line-height-body: 1.6; /** Unitless leading for readable running text. */
   --even-shadow-soft: var(--even-dimension-0) var(--even-dimension-4)
     var(--even-dimension-16) var(--even-dimension-0) var(--even-shadow-ink); /** Soft cast shadow: 0/4/16/0px equivalents at a 16px root. */
   --even-illustration-light: var(
@@ -1255,6 +1307,12 @@
   --even-fill-border-neutral: var(
     --even-palette-neutral-9
   ); /** Visible edge for neutral strong fills on canvases, same-family backgrounds 1–3, and neutral backgrounds 1–3. Use for default and hovered fills. */
+  --even-syntax-command: var(
+    --even-palette-purple-9
+  ); /** Executable name in a terminal command on the secondary surface. */
+  --even-syntax-argument: var(
+    --even-palette-green-9
+  ); /** Subcommands and arguments in a terminal command on the secondary surface. */
   --even-syntax-key: var(
     --even-palette-blue-9
   ); /** JSON property names on page and secondary code surfaces. */
@@ -1393,6 +1451,18 @@
   --even-size-panel-wide: var(
     --even-dimension-768
   ); /** Preferred width for broad structured inspection panes; allow narrower containers to constrain it. */
+  --even-size-marketing-content-width: var(
+    --even-dimension-1152
+  ); /** Maximum width for general marketing page content and the footer. */
+  --even-size-marketing-demo-width: var(
+    --even-dimension-1088
+  ); /** Maximum width shared by the embedded workbench and its introductory content. */
+  --even-size-marketing-demo-min-height: var(
+    --even-dimension-512
+  ); /** Minimum height that leaves room for demo tabs, content and the chat composer. */
+  --even-size-marketing-demo-max-height: var(
+    --even-dimension-640
+  ); /** Maximum height that keeps the install action near the embedded workbench. */
   --even-size-navigation-preferred: var(
     --even-dimension-256
   ); /** Preferred width, not a fixed or minimum viewport width. */
@@ -1436,6 +1506,9 @@
   --even-space-gap-major: var(
     --even-dimension-48
   ); /** Separation between major groups of content, such as primary actions and a recent-items list. */
+  --even-space-gap-page-section: var(
+    --even-dimension-96
+  ); /** Maximum separation between independent sections on a spacious page. */
   --even-space-inset-tight: var(
     --even-dimension-4
   ); /** Small internal padding; independent of gaps between elements. */
@@ -1445,12 +1518,27 @@
   --even-space-inset-generous: var(
     --even-dimension-48
   ); /** Generous internal padding for broad content sections, including breathing room above primary launcher actions. */
+  --even-font-size-caption: var(
+    --even-dimension-12
+  ); /** Small supporting text such as a caption or footer. */
+  --even-font-size-body: var(
+    --even-dimension-16
+  ); /** Readable running text on a page. */
   --even-font-size-ui: var(
     --even-dimension-14
   ); /** Default interface labels and compact context text. */
   --even-font-size-context-heading: var(
     --even-dimension-20
   ); /** Prominent context that anchors an empty view, such as the agent path above a new chat. */
+  --even-font-size-marketing-heading-compact: var(
+    --even-dimension-40
+  ); /** Lower end of the responsive scale for marketing headlines. */
+  --even-font-size-marketing-heading: var(
+    --even-dimension-64
+  ); /** Upper end of the responsive scale for marketing headlines. */
+  --even-font-size-marketing-subtitle: var(
+    --even-dimension-16
+  ); /** Supporting copy immediately below a marketing headline. */
   --even-font-data: var(
     --even-font-mono
   ); /** Font family for dense technical and tabular data. */

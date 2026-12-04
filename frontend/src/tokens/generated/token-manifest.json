@@ -912,6 +912,27 @@
           "description": "768px equivalent at a 16px root; do not fix the user's root font size.",
           "type": "dimension"
         },
+        "options.dimension.1088": {
+          "value": "68rem",
+          "name": "even-dimension-1088",
+          "reference": null,
+          "description": "1088px equivalent at a 16px root, for a desktop demo with tabular content.",
+          "type": "dimension"
+        },
+        "options.dimension.1152": {
+          "value": "72rem",
+          "name": "even-dimension-1152",
+          "reference": null,
+          "description": "1152px equivalent at a 16px root, for wide page content.",
+          "type": "dimension"
+        },
+        "options.dimension.1440": {
+          "value": "90rem",
+          "name": "even-dimension-1440",
+          "reference": null,
+          "description": "1440px equivalent at a 16px root, for wide embedded workspaces.",
+          "type": "dimension"
+        },
         "options.radius.full": {
           "value": "9999px",
           "name": "even-radius-full",
@@ -1556,6 +1577,20 @@
           "description": "Visible edge for neutral strong fills on canvases, same-family backgrounds 1–3, and neutral backgrounds 1–3. Use for default and hovered fills.",
           "type": "color"
         },
+        "decision.color.syntax.command": {
+          "value": "rgb(42.7450980392% 1.96078431373% 67.8431372549%)",
+          "name": "even-syntax-command",
+          "reference": "options.color.purple.9",
+          "description": "Executable name in a terminal command on the secondary surface.",
+          "type": "color"
+        },
+        "decision.color.syntax.argument": {
+          "value": "rgb(0% 37.6470588235% 20.7843137255%)",
+          "name": "even-syntax-argument",
+          "reference": "options.color.green.9",
+          "description": "Subcommands and arguments in a terminal command on the secondary surface.",
+          "type": "color"
+        },
         "decision.color.syntax.key": {
           "value": "rgb(0% 30.5882352941% 60.7843137255%)",
           "name": "even-syntax-key",
@@ -1906,6 +1941,34 @@
           "description": "Preferred width for broad structured inspection panes; allow narrower containers to constrain it.",
           "type": "dimension"
         },
+        "decision.size.marketing.content-width": {
+          "value": "72rem",
+          "name": "even-size-marketing-content-width",
+          "reference": "options.dimension.1152",
+          "description": "Maximum width for general marketing page content and the footer.",
+          "type": "dimension"
+        },
+        "decision.size.marketing.demo-width": {
+          "value": "68rem",
+          "name": "even-size-marketing-demo-width",
+          "reference": "options.dimension.1088",
+          "description": "Maximum width shared by the embedded workbench and its introductory content.",
+          "type": "dimension"
+        },
+        "decision.size.marketing.demo-min-height": {
+          "value": "32rem",
+          "name": "even-size-marketing-demo-min-height",
+          "reference": "options.dimension.512",
+          "description": "Minimum height that leaves room for demo tabs, content and the chat composer.",
+          "type": "dimension"
+        },
+        "decision.size.marketing.demo-max-height": {
+          "value": "40rem",
+          "name": "even-size-marketing-demo-max-height",
+          "reference": "options.dimension.640",
+          "description": "Maximum height that keeps the install action near the embedded workbench.",
+          "type": "dimension"
+        },
         "decision.size.navigation.preferred": {
           "value": "16rem",
           "name": "even-size-navigation-preferred",
@@ -2025,6 +2088,13 @@
           "description": "Separation between major groups of content, such as primary actions and a recent-items list.",
           "type": "dimension"
         },
+        "decision.space.gap.page-section": {
+          "value": "6rem",
+          "name": "even-space-gap-page-section",
+          "reference": "options.dimension.96",
+          "description": "Maximum separation between independent sections on a spacious page.",
+          "type": "dimension"
+        },
         "decision.space.inset.tight": {
           "value": "0.25rem",
           "name": "even-space-inset-tight",
@@ -2060,6 +2130,20 @@
           "description": "Generous internal padding for broad content sections, including breathing room above primary launcher actions.",
           "type": "dimension"
         },
+        "decision.font.size.caption": {
+          "value": "0.75rem",
+          "name": "even-font-size-caption",
+          "reference": "options.dimension.12",
+          "description": "Small supporting text such as a caption or footer.",
+          "type": "dimension"
+        },
+        "decision.font.size.body": {
+          "value": "1rem",
+          "name": "even-font-size-body",
+          "reference": "options.dimension.16",
+          "description": "Readable running text on a page.",
+          "type": "dimension"
+        },
         "decision.font.size.ui": {
           "value": "0.875rem",
           "name": "even-font-size-ui",
@@ -2073,6 +2157,62 @@
           "reference": "options.dimension.20",
           "description": "Prominent context that anchors an empty view, such as the agent path above a new chat.",
           "type": "dimension"
+        },
+        "decision.font.size.marketing-heading-compact": {
+          "value": "2.5rem",
+          "name": "even-font-size-marketing-heading-compact",
+          "reference": "options.dimension.40",
+          "description": "Lower end of the responsive scale for marketing headlines.",
+          "type": "dimension"
+        },
+        "decision.font.size.marketing-heading": {
+          "value": "4rem",
+          "name": "even-font-size-marketing-heading",
+          "reference": "options.dimension.64",
+          "description": "Upper end of the responsive scale for marketing headlines.",
+          "type": "dimension"
+        },
+        "decision.font.size.marketing-subtitle": {
+          "value": "1rem",
+          "name": "even-font-size-marketing-subtitle",
+          "reference": "options.dimension.16",
+          "description": "Supporting copy immediately below a marketing headline.",
+          "type": "dimension"
+        },
+        "decision.font.weight.emphasis": {
+          "value": 600,
+          "name": "even-font-weight-emphasis",
+          "reference": null,
+          "description": "Semibold emphasis for section headings and supporting labels.",
+          "type": "fontWeight"
+        },
+        "decision.font.weight.marketing-heading": {
+          "value": 500,
+          "name": "even-font-weight-marketing-heading",
+          "reference": null,
+          "description": "Medium weight for large marketing headlines.",
+          "type": "fontWeight"
+        },
+        "decision.font.weight.marketing-subtitle": {
+          "value": 250,
+          "name": "even-font-weight-marketing-subtitle",
+          "reference": null,
+          "description": "Light weight for supporting copy below a marketing headline.",
+          "type": "fontWeight"
+        },
+        "decision.font.line-height.marketing-heading": {
+          "value": 1.1,
+          "name": "even-font-line-height-marketing-heading",
+          "reference": null,
+          "description": "Unitless leading for large marketing headlines.",
+          "type": "number"
+        },
+        "decision.font.line-height.body": {
+          "value": 1.6,
+          "name": "even-font-line-height-body",
+          "reference": null,
+          "description": "Unitless leading for readable running text.",
+          "type": "number"
         },
         "decision.font.data": {
           "value": "'Geist Mono Variable', ui-monospace, monospace",
@@ -3000,6 +3140,27 @@
           "description": "768px equivalent at a 16px root; do not fix the user's root font size.",
           "type": "dimension"
         },
+        "options.dimension.1088": {
+          "value": "68rem",
+          "name": "even-dimension-1088",
+          "reference": null,
+          "description": "1088px equivalent at a 16px root, for a desktop demo with tabular content.",
+          "type": "dimension"
+        },
+        "options.dimension.1152": {
+          "value": "72rem",
+          "name": "even-dimension-1152",
+          "reference": null,
+          "description": "1152px equivalent at a 16px root, for wide page content.",
+          "type": "dimension"
+        },
+        "options.dimension.1440": {
+          "value": "90rem",
+          "name": "even-dimension-1440",
+          "reference": null,
+          "description": "1440px equivalent at a 16px root, for wide embedded workspaces.",
+          "type": "dimension"
+        },
         "options.radius.full": {
           "value": "9999px",
           "name": "even-radius-full",
@@ -3644,6 +3805,20 @@
           "description": "Visible edge for neutral strong fills on canvases, same-family backgrounds 1–3, and neutral backgrounds 1–3. Use for default and hovered fills.",
           "type": "color"
         },
+        "decision.color.syntax.command": {
+          "value": "oklch(43% 0.22 305)",
+          "name": "even-syntax-command",
+          "reference": "options.color.purple.9",
+          "description": "Executable name in a terminal command on the secondary surface.",
+          "type": "color"
+        },
+        "decision.color.syntax.argument": {
+          "value": "oklch(43% 0.147243 155)",
+          "name": "even-syntax-argument",
+          "reference": "options.color.green.9",
+          "description": "Subcommands and arguments in a terminal command on the secondary surface.",
+          "type": "color"
+        },
         "decision.color.syntax.key": {
           "value": "oklch(43% 0.1811073 255)",
           "name": "even-syntax-key",
@@ -3994,6 +4169,34 @@
           "description": "Preferred width for broad structured inspection panes; allow narrower containers to constrain it.",
           "type": "dimension"
         },
+        "decision.size.marketing.content-width": {
+          "value": "72rem",
+          "name": "even-size-marketing-content-width",
+          "reference": "options.dimension.1152",
+          "description": "Maximum width for general marketing page content and the footer.",
+          "type": "dimension"
+        },
+        "decision.size.marketing.demo-width": {
+          "value": "68rem",
+          "name": "even-size-marketing-demo-width",
+          "reference": "options.dimension.1088",
+          "description": "Maximum width shared by the embedded workbench and its introductory content.",
+          "type": "dimension"
+        },
+        "decision.size.marketing.demo-min-height": {
+          "value": "32rem",
+          "name": "even-size-marketing-demo-min-height",
+          "reference": "options.dimension.512",
+          "description": "Minimum height that leaves room for demo tabs, content and the chat composer.",
+          "type": "dimension"
+        },
+        "decision.size.marketing.demo-max-height": {
+          "value": "40rem",
+          "name": "even-size-marketing-demo-max-height",
+          "reference": "options.dimension.640",
+          "description": "Maximum height that keeps the install action near the embedded workbench.",
+          "type": "dimension"
+        },
         "decision.size.navigation.preferred": {
           "value": "16rem",
           "name": "even-size-navigation-preferred",
@@ -4113,6 +4316,13 @@
           "description": "Separation between major groups of content, such as primary actions and a recent-items list.",
           "type": "dimension"
         },
+        "decision.space.gap.page-section": {
+          "value": "6rem",
+          "name": "even-space-gap-page-section",
+          "reference": "options.dimension.96",
+          "description": "Maximum separation between independent sections on a spacious page.",
+          "type": "dimension"
+        },
         "decision.space.inset.tight": {
           "value": "0.25rem",
           "name": "even-space-inset-tight",
@@ -4148,6 +4358,20 @@
           "description": "Generous internal padding for broad content sections, including breathing room above primary launcher actions.",
           "type": "dimension"
         },
+        "decision.font.size.caption": {
+          "value": "0.75rem",
+          "name": "even-font-size-caption",
+          "reference": "options.dimension.12",
+          "description": "Small supporting text such as a caption or footer.",
+          "type": "dimension"
+        },
+        "decision.font.size.body": {
+          "value": "1rem",
+          "name": "even-font-size-body",
+          "reference": "options.dimension.16",
+          "description": "Readable running text on a page.",
+          "type": "dimension"
+        },
         "decision.font.size.ui": {
           "value": "0.875rem",
           "name": "even-font-size-ui",
@@ -4161,6 +4385,62 @@
           "reference": "options.dimension.20",
           "description": "Prominent context that anchors an empty view, such as the agent path above a new chat.",
           "type": "dimension"
+        },
+        "decision.font.size.marketing-heading-compact": {
+          "value": "2.5rem",
+          "name": "even-font-size-marketing-heading-compact",
+          "reference": "options.dimension.40",
+          "description": "Lower end of the responsive scale for marketing headlines.",
+          "type": "dimension"
+        },
+        "decision.font.size.marketing-heading": {
+          "value": "4rem",
+          "name": "even-font-size-marketing-heading",
+          "reference": "options.dimension.64",
+          "description": "Upper end of the responsive scale for marketing headlines.",
+          "type": "dimension"
+        },
+        "decision.font.size.marketing-subtitle": {
+          "value": "1rem",
+          "name": "even-font-size-marketing-subtitle",
+          "reference": "options.dimension.16",
+          "description": "Supporting copy immediately below a marketing headline.",
+          "type": "dimension"
+        },
+        "decision.font.weight.emphasis": {
+          "value": 600,
+          "name": "even-font-weight-emphasis",
+          "reference": null,
+          "description": "Semibold emphasis for section headings and supporting labels.",
+          "type": "fontWeight"
+        },
+        "decision.font.weight.marketing-heading": {
+          "value": 500,
+          "name": "even-font-weight-marketing-heading",
+          "reference": null,
+          "description": "Medium weight for large marketing headlines.",
+          "type": "fontWeight"
+        },
+        "decision.font.weight.marketing-subtitle": {
+          "value": 250,
+          "name": "even-font-weight-marketing-subtitle",
+          "reference": null,
+          "description": "Light weight for supporting copy below a marketing headline.",
+          "type": "fontWeight"
+        },
+        "decision.font.line-height.marketing-heading": {
+          "value": 1.1,
+          "name": "even-font-line-height-marketing-heading",
+          "reference": null,
+          "description": "Unitless leading for large marketing headlines.",
+          "type": "number"
+        },
+        "decision.font.line-height.body": {
+          "value": 1.6,
+          "name": "even-font-line-height-body",
+          "reference": null,
+          "description": "Unitless leading for readable running text.",
+          "type": "number"
         },
         "decision.font.data": {
           "value": "'Geist Mono Variable', ui-monospace, monospace",
@@ -5090,6 +5370,27 @@
           "description": "768px equivalent at a 16px root; do not fix the user's root font size.",
           "type": "dimension"
         },
+        "options.dimension.1088": {
+          "value": "68rem",
+          "name": "even-dimension-1088",
+          "reference": null,
+          "description": "1088px equivalent at a 16px root, for a desktop demo with tabular content.",
+          "type": "dimension"
+        },
+        "options.dimension.1152": {
+          "value": "72rem",
+          "name": "even-dimension-1152",
+          "reference": null,
+          "description": "1152px equivalent at a 16px root, for wide page content.",
+          "type": "dimension"
+        },
+        "options.dimension.1440": {
+          "value": "90rem",
+          "name": "even-dimension-1440",
+          "reference": null,
+          "description": "1440px equivalent at a 16px root, for wide embedded workspaces.",
+          "type": "dimension"
+        },
         "options.radius.full": {
           "value": "9999px",
           "name": "even-radius-full",
@@ -5734,6 +6035,20 @@
           "description": "Visible edge for neutral strong fills on canvases, same-family backgrounds 1–3, and neutral backgrounds 1–3. Use for default and hovered fills.",
           "type": "color"
         },
+        "decision.color.syntax.command": {
+          "value": "rgb(83.5294117647% 69.4117647059% 100%)",
+          "name": "even-syntax-command",
+          "reference": "options.color.purple.9",
+          "description": "Executable name in a terminal command on the secondary surface.",
+          "type": "color"
+        },
+        "decision.color.syntax.argument": {
+          "value": "rgb(7.8431372549% 90.9803921569% 53.3333333333%)",
+          "name": "even-syntax-argument",
+          "reference": "options.color.green.9",
+          "description": "Subcommands and arguments in a terminal command on the secondary surface.",
+          "type": "color"
+        },
         "decision.color.syntax.key": {
           "value": "rgb(61.1764705882% 78.0392156863% 100%)",
           "name": "even-syntax-key",
@@ -6084,6 +6399,34 @@
           "description": "Preferred width for broad structured inspection panes; allow narrower containers to constrain it.",
           "type": "dimension"
         },
+        "decision.size.marketing.content-width": {
+          "value": "72rem",
+          "name": "even-size-marketing-content-width",
+          "reference": "options.dimension.1152",
+          "description": "Maximum width for general marketing page content and the footer.",
+          "type": "dimension"
+        },
+        "decision.size.marketing.demo-width": {
+          "value": "68rem",
+          "name": "even-size-marketing-demo-width",
+          "reference": "options.dimension.1088",
+          "description": "Maximum width shared by the embedded workbench and its introductory content.",
+          "type": "dimension"
+        },
+        "decision.size.marketing.demo-min-height": {
+          "value": "32rem",
+          "name": "even-size-marketing-demo-min-height",
+          "reference": "options.dimension.512",
+          "description": "Minimum height that leaves room for demo tabs, content and the chat composer.",
+          "type": "dimension"
+        },
+        "decision.size.marketing.demo-max-height": {
+          "value": "40rem",
+          "name": "even-size-marketing-demo-max-height",
+          "reference": "options.dimension.640",
+          "description": "Maximum height that keeps the install action near the embedded workbench.",
+          "type": "dimension"
+        },
         "decision.size.navigation.preferred": {
           "value": "16rem",
           "name": "even-size-navigation-preferred",
@@ -6203,6 +6546,13 @@
           "description": "Separation between major groups of content, such as primary actions and a recent-items list.",
           "type": "dimension"
         },
+        "decision.space.gap.page-section": {
+          "value": "6rem",
+          "name": "even-space-gap-page-section",
+          "reference": "options.dimension.96",
+          "description": "Maximum separation between independent sections on a spacious page.",
+          "type": "dimension"
+        },
         "decision.space.inset.tight": {
           "value": "0.25rem",
           "name": "even-space-inset-tight",
@@ -6238,6 +6588,20 @@
           "description": "Generous internal padding for broad content sections, including breathing room above primary launcher actions.",
           "type": "dimension"
         },
+        "decision.font.size.caption": {
+          "value": "0.75rem",
+          "name": "even-font-size-caption",
+          "reference": "options.dimension.12",
+          "description": "Small supporting text such as a caption or footer.",
+          "type": "dimension"
+        },
+        "decision.font.size.body": {
+          "value": "1rem",
+          "name": "even-font-size-body",
+          "reference": "options.dimension.16",
+          "description": "Readable running text on a page.",
+          "type": "dimension"
+        },
         "decision.font.size.ui": {
           "value": "0.875rem",
           "name": "even-font-size-ui",
@@ -6251,6 +6615,62 @@
           "reference": "options.dimension.20",
           "description": "Prominent context that anchors an empty view, such as the agent path above a new chat.",
           "type": "dimension"
+        },
+        "decision.font.size.marketing-heading-compact": {
+          "value": "2.5rem",
+          "name": "even-font-size-marketing-heading-compact",
+          "reference": "options.dimension.40",
+          "description": "Lower end of the responsive scale for marketing headlines.",
+          "type": "dimension"
+        },
+        "decision.font.size.marketing-heading": {
+          "value": "4rem",
+          "name": "even-font-size-marketing-heading",
+          "reference": "options.dimension.64",
+          "description": "Upper end of the responsive scale for marketing headlines.",
+          "type": "dimension"
+        },
+        "decision.font.size.marketing-subtitle": {
+          "value": "1rem",
+          "name": "even-font-size-marketing-subtitle",
+          "reference": "options.dimension.16",
+          "description": "Supporting copy immediately below a marketing headline.",
+          "type": "dimension"
+        },
+        "decision.font.weight.emphasis": {
+          "value": 600,
+          "name": "even-font-weight-emphasis",
+          "reference": null,
+          "description": "Semibold emphasis for section headings and supporting labels.",
+          "type": "fontWeight"
+        },
+        "decision.font.weight.marketing-heading": {
+          "value": 500,
+          "name": "even-font-weight-marketing-heading",
+          "reference": null,
+          "description": "Medium weight for large marketing headlines.",
+          "type": "fontWeight"
+        },
+        "decision.font.weight.marketing-subtitle": {
+          "value": 250,
+          "name": "even-font-weight-marketing-subtitle",
+          "reference": null,
+          "description": "Light weight for supporting copy below a marketing headline.",
+          "type": "fontWeight"
+        },
+        "decision.font.line-height.marketing-heading": {
+          "value": 1.1,
+          "name": "even-font-line-height-marketing-heading",
+          "reference": null,
+          "description": "Unitless leading for large marketing headlines.",
+          "type": "number"
+        },
+        "decision.font.line-height.body": {
+          "value": 1.6,
+          "name": "even-font-line-height-body",
+          "reference": null,
+          "description": "Unitless leading for readable running text.",
+          "type": "number"
         },
         "decision.font.data": {
           "value": "'Geist Mono Variable', ui-monospace, monospace",
@@ -7178,6 +7598,27 @@
           "description": "768px equivalent at a 16px root; do not fix the user's root font size.",
           "type": "dimension"
         },
+        "options.dimension.1088": {
+          "value": "68rem",
+          "name": "even-dimension-1088",
+          "reference": null,
+          "description": "1088px equivalent at a 16px root, for a desktop demo with tabular content.",
+          "type": "dimension"
+        },
+        "options.dimension.1152": {
+          "value": "72rem",
+          "name": "even-dimension-1152",
+          "reference": null,
+          "description": "1152px equivalent at a 16px root, for wide page content.",
+          "type": "dimension"
+        },
+        "options.dimension.1440": {
+          "value": "90rem",
+          "name": "even-dimension-1440",
+          "reference": null,
+          "description": "1440px equivalent at a 16px root, for wide embedded workspaces.",
+          "type": "dimension"
+        },
         "options.radius.full": {
           "value": "9999px",
           "name": "even-radius-full",
@@ -7822,6 +8263,20 @@
           "description": "Visible edge for neutral strong fills on canvases, same-family backgrounds 1–3, and neutral backgrounds 1–3. Use for default and hovered fills.",
           "type": "color"
         },
+        "decision.color.syntax.command": {
+          "value": "oklch(82% 0.1239728 305)",
+          "name": "even-syntax-command",
+          "reference": "options.color.purple.9",
+          "description": "Executable name in a terminal command on the secondary surface.",
+          "type": "color"
+        },
+        "decision.color.syntax.argument": {
+          "value": "oklch(82% 0.2 155)",
+          "name": "even-syntax-argument",
+          "reference": "options.color.green.9",
+          "description": "Subcommands and arguments in a terminal command on the secondary surface.",
+          "type": "color"
+        },
         "decision.color.syntax.key": {
           "value": "oklch(82% 0.0998069 255)",
           "name": "even-syntax-key",
@@ -8172,6 +8627,34 @@
           "description": "Preferred width for broad structured inspection panes; allow narrower containers to constrain it.",
           "type": "dimension"
         },
+        "decision.size.marketing.content-width": {
+          "value": "72rem",
+          "name": "even-size-marketing-content-width",
+          "reference": "options.dimension.1152",
+          "description": "Maximum width for general marketing page content and the footer.",
+          "type": "dimension"
+        },
+        "decision.size.marketing.demo-width": {
+          "value": "68rem",
+          "name": "even-size-marketing-demo-width",
+          "reference": "options.dimension.1088",
+          "description": "Maximum width shared by the embedded workbench and its introductory content.",
+          "type": "dimension"
+        },
+        "decision.size.marketing.demo-min-height": {
+          "value": "32rem",
+          "name": "even-size-marketing-demo-min-height",
+          "reference": "options.dimension.512",
+          "description": "Minimum height that leaves room for demo tabs, content and the chat composer.",
+          "type": "dimension"
+        },
+        "decision.size.marketing.demo-max-height": {
+          "value": "40rem",
+          "name": "even-size-marketing-demo-max-height",
+          "reference": "options.dimension.640",
+          "description": "Maximum height that keeps the install action near the embedded workbench.",
+          "type": "dimension"
+        },
         "decision.size.navigation.preferred": {
           "value": "16rem",
           "name": "even-size-navigation-preferred",
@@ -8291,6 +8774,13 @@
           "description": "Separation between major groups of content, such as primary actions and a recent-items list.",
           "type": "dimension"
         },
+        "decision.space.gap.page-section": {
+          "value": "6rem",
+          "name": "even-space-gap-page-section",
+          "reference": "options.dimension.96",
+          "description": "Maximum separation between independent sections on a spacious page.",
+          "type": "dimension"
+        },
         "decision.space.inset.tight": {
           "value": "0.25rem",
           "name": "even-space-inset-tight",
@@ -8326,6 +8816,20 @@
           "description": "Generous internal padding for broad content sections, including breathing room above primary launcher actions.",
           "type": "dimension"
         },
+        "decision.font.size.caption": {
+          "value": "0.75rem",
+          "name": "even-font-size-caption",
+          "reference": "options.dimension.12",
+          "description": "Small supporting text such as a caption or footer.",
+          "type": "dimension"
+        },
+        "decision.font.size.body": {
+          "value": "1rem",
+          "name": "even-font-size-body",
+          "reference": "options.dimension.16",
+          "description": "Readable running text on a page.",
+          "type": "dimension"
+        },
         "decision.font.size.ui": {
           "value": "0.875rem",
           "name": "even-font-size-ui",
@@ -8339,6 +8843,62 @@
           "reference": "options.dimension.20",
           "description": "Prominent context that anchors an empty view, such as the agent path above a new chat.",
           "type": "dimension"
+        },
+        "decision.font.size.marketing-heading-compact": {
+          "value": "2.5rem",
+          "name": "even-font-size-marketing-heading-compact",
+          "reference": "options.dimension.40",
+          "description": "Lower end of the responsive scale for marketing headlines.",
+          "type": "dimension"
+        },
+        "decision.font.size.marketing-heading": {
+          "value": "4rem",
+          "name": "even-font-size-marketing-heading",
+          "reference": "options.dimension.64",
+          "description": "Upper end of the responsive scale for marketing headlines.",
+          "type": "dimension"
+        },
+        "decision.font.size.marketing-subtitle": {
+          "value": "1rem",
+          "name": "even-font-size-marketing-subtitle",
+          "reference": "options.dimension.16",
+          "description": "Supporting copy immediately below a marketing headline.",
+          "type": "dimension"
+        },
+        "decision.font.weight.emphasis": {
+          "value": 600,
+          "name": "even-font-weight-emphasis",
+          "reference": null,
+          "description": "Semibold emphasis for section headings and supporting labels.",
+          "type": "fontWeight"
+        },
+        "decision.font.weight.marketing-heading": {
+          "value": 500,
+          "name": "even-font-weight-marketing-heading",
+          "reference": null,
+          "description": "Medium weight for large marketing headlines.",
+          "type": "fontWeight"
+        },
+        "decision.font.weight.marketing-subtitle": {
+          "value": 250,
+          "name": "even-font-weight-marketing-subtitle",
+          "reference": null,
+          "description": "Light weight for supporting copy below a marketing headline.",
+          "type": "fontWeight"
+        },
+        "decision.font.line-height.marketing-heading": {
+          "value": 1.1,
+          "name": "even-font-line-height-marketing-heading",
+          "reference": null,
+          "description": "Unitless leading for large marketing headlines.",
+          "type": "number"
+        },
+        "decision.font.line-height.body": {
+          "value": 1.6,
+          "name": "even-font-line-height-body",
+          "reference": null,
+          "description": "Unitless leading for readable running text.",
+          "type": "number"
         },
         "decision.font.data": {
           "value": "'Geist Mono Variable', ui-monospace, monospace",

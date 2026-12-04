@@ -1,5 +1,6 @@
 import React from "react";
 import { createRoot } from "react-dom/client";
+import "@fontsource-variable/geist-mono";
 import { ConnectedApp } from "./pages";
 import { restoreThemePreference } from "./pages/ConnectedApp/themePreference";
 import { takeLaunchToken, createApiClient } from "./api/client";
