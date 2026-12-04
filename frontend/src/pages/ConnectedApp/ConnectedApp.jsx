@@ -2,7 +2,11 @@ import React, { useEffect, useMemo, useState } from "react";
 import { createApiClient } from "../../api/client";
 import { Button, Notice } from "../../components";
 import { HomePage } from "../HomePage/HomePage";
-import { hasSavedChatAddress } from "../HomePage/workspaceNavigation";
+import { useTraceDetail } from "../HomePage/useTraceData";
+import {
+  hasSavedChatAddress,
+  readLinkedTrace,
+} from "../HomePage/workspaceNavigation";
 import { saveThemePreference } from "./themePreference";
 import "./ConnectedApp.css";
 
@@ -14,6 +18,9 @@ export function ConnectedApp({
 }) {
   const [connection, setConnection] = useState({});
   const [attempt, setAttempt] = useState(0);
+  const [linkedTrace, setLinkedTrace] = useState(() =>
+    readLinkedTrace(browser),
+  );
   const [theme, setTheme] = useState(
     () => document.documentElement.dataset.evenTheme ?? "dark",
   );
@@ -22,7 +29,29 @@ export function ConnectedApp({
     connection.client === client &&
     connection.attempt === attempt &&
     connection.initialize === initialize;
-  const { inventory, error } = current ? connection : {};
+  const { authenticated, inventory, error } = current ? connection : {};
+  const trace = useTraceDetail(
+    (authenticated || inventory) && linkedTrace ? client : undefined,
+    linkedTrace?.agent,
+    linkedTrace?.trace,
+  );
+  const startupTrace =
+    linkedTrace &&
+    (!inventory ||
+      inventory.agents.some((agent) => agent.id === linkedTrace.agent))
+      ? {
+          route: linkedTrace,
+          detail: authenticated || inventory ? trace : { loading: true },
+          onClose: () => setLinkedTrace(undefined),
+          onLocationChange: inventory
+            ? undefined
+            : ({ spanId, activationId }) =>
+                setLinkedTrace(
+                  (route) =>
+                    route && { ...route, span: spanId, scope: activationId },
+                ),
+        }
+      : undefined;
   function chooseTheme(nextTheme) {
     document.documentElement.dataset.evenTheme = nextTheme;
     setTheme(nextTheme);
@@ -33,7 +62,11 @@ export function ConnectedApp({
     const controller = new AbortController();
     Promise.resolve()
       .then(() => initialize?.())
-      .then(() => client.inventory({ signal: controller.signal }))
+      .then(() => {
+        if (!alive) return;
+        setConnection({ client, attempt, initialize, authenticated: true });
+        return client.inventory({ signal: controller.signal });
+      })
       .then(
         (value) => {
           if (alive)
@@ -82,6 +115,7 @@ export function ConnectedApp({
       key={inventory ? "connected" : "connecting"}
       initialHome
       workspaceLoading={!inventory}
+      startupTrace={startupTrace}
       restoringChat={!inventory && hasSavedChatAddress(browser)}
       browser={inventory ? browser : undefined}
       persistenceScope={
@@ -100,7 +134,9 @@ export function ConnectedApp({
             : (agent.name ?? agent.id),
       }))}
       initialAgentId={
-        navigation === "project-bar" ? "" : inventory?.agents[0]?.id
+        navigation === "project-bar"
+          ? ""
+          : (inventory?.agents[0]?.id ?? startupTrace?.route.agent)
       }
       allowAllAgents={navigation === "project-bar"}
       navigation={navigation}

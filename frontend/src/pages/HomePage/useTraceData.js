@@ -197,6 +197,7 @@ export function useTraceDetail(source, agentId, traceId) {
     () => ({ source, agentId, traceId, version }),
     [source, agentId, traceId, version],
   );
+  if (state.request && state.request !== request) setState({});
   useEffect(() => {
     if (!source || !traceId) return;
     let alive = true;

@@ -1,8 +1,9 @@
 import React from "react";
 import { expect, test, vi } from "vitest";
-import { act, render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { ConnectedApp } from "./ConnectedApp";
+import { tracePageTrace } from "../../test/traceViewerFixtures";
 
 test("project layout searches all agents and opens details through the trace's own agent", async () => {
   const user = userEvent.setup();
@@ -200,4 +201,88 @@ test("finishes automatic bootstrap before loading inventory and can retry a fail
     await screen.findByText("No agents were found in this project."),
   ).toBeVisible();
   expect(initialize).toHaveBeenCalledTimes(2);
+});
+
+test("inspects a linked trace and preserves the chosen span while inventory is pending", async () => {
+  const user = userEvent.setup();
+  const fixture = tracePageTrace;
+  const traceId = fixture.traceId;
+  const url = new URL(window.location.href);
+  url.search = new URLSearchParams({
+    view: "trace",
+    agent: "root",
+    trace: traceId,
+    span: "logs",
+  });
+  window.history.replaceState(null, "", url);
+  const auth = Promise.withResolvers();
+  const inventory = Promise.withResolvers();
+  const client = {
+    inventory: vi.fn(() => inventory.promise),
+    trace: vi.fn(async () => fixture),
+  };
+  try {
+    render(
+      <ConnectedApp
+        initialize={() => auth.promise}
+        clientFactory={() => client}
+        browser={window}
+      />,
+    );
+    expect(client.trace).not.toHaveBeenCalled();
+    await act(async () => auth.resolve());
+    const tree = await screen.findByRole("tree");
+    expect(
+      within(tree).getByRole("treeitem", { selected: true }),
+    ).toHaveTextContent("read_logs");
+    const nodes = within(tree).getAllByRole("treeitem");
+    const nextSpan = nodes.find(
+      (node) => node.getAttribute("aria-selected") !== "true",
+    );
+    expect(nextSpan).toBeDefined();
+    await user.click(nextSpan);
+    const selected = within(tree).getByRole("treeitem", {
+      selected: true,
+    }).textContent;
+    expect(client.inventory).toHaveBeenCalledTimes(1);
+    expect(client.trace).toHaveBeenCalledTimes(1);
+    expect(client.trace).toHaveBeenCalledWith(
+      expect.objectContaining({ agentId: "root", traceId }),
+    );
+    await act(async () => inventory.resolve({ agents: [{ id: "root" }] }));
+    expect(
+      await screen.findByRole("button", { name: "Root agent" }),
+    ).toBeVisible();
+    expect(
+      within(screen.getByRole("tree")).getByRole("treeitem", {
+        selected: true,
+      }),
+    ).toHaveTextContent(selected.trim());
+    expect(client.trace).toHaveBeenCalledTimes(1);
+  } finally {
+    window.history.replaceState(null, "", "/");
+  }
+});
+
+test("reports an unavailable deep-linked trace before inventory finishes", async () => {
+  window.history.replaceState(
+    null,
+    "",
+    "/?view=trace&agent=root&trace=" + "a".repeat(32),
+  );
+  const client = {
+    inventory: vi.fn(() => new Promise(() => {})),
+    trace: vi.fn(async () => {
+      throw Object.assign(new Error("Missing"), { status: 404 });
+    }),
+  };
+  try {
+    render(<ConnectedApp clientFactory={() => client} browser={window} />);
+    expect(
+      (await screen.findAllByText("This trace is no longer available."))[0],
+    ).toBeVisible();
+    expect(client.trace).toHaveBeenCalledTimes(1);
+  } finally {
+    window.history.replaceState(null, "", "/");
+  }
 });

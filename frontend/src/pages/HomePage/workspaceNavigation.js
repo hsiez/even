@@ -23,14 +23,14 @@ export function hasSavedChatAddress(browser) {
 export function readWorkspaceRoute(url, agentIds) {
   const { searchParams: params } = new URL(url);
   const agent = identifier(params.get("agent"));
-  if (params.has("agent") && !agentIds.has(agent)) return;
+  if (params.has("agent") && agentIds && !agentIds.has(agent)) return;
   const view = params.get("view");
   const session = identifier(params.get("session"));
   const trace = identifier(params.get("trace"));
   if (view === "chat") {
     const owner =
       agent ??
-      (agentIds.size === 1 ? agentIds.values().next().value : undefined);
+      (agentIds?.size === 1 ? agentIds.values().next().value : undefined);
     if (session && !owner) return;
     return { view, agent: owner, session };
   }
@@ -53,6 +53,13 @@ export function readWorkspaceRoute(url, agentIds) {
       span: identifier(params.get("span")),
       scope: identifier(params.get("scope")),
     };
+}
+
+export function readLinkedTrace(browser) {
+  if (!browser) return;
+  const route = readWorkspaceRoute(browser.location.href);
+  if (route?.view === "trace" && /^[a-f0-9]{32}$/.test(route.trace))
+    return route;
 }
 
 function tabRoute(tab, agentId) {
@@ -286,12 +293,16 @@ export function initialWorkspaceNavigation({
   agents,
   allowAllAgents,
   fallback,
+  linkedTrace,
 }) {
   const agentIds = new Set(agents.map((agent) => agent.id));
   const saved = scope
     ? readSnapshot(browser, scope, agentIds, allowAllAgents)
     : undefined;
-  let route = readWorkspaceRoute(browser.location.href, agentIds);
+  let route =
+    linkedTrace && (!browser || agentIds.has(linkedTrace.agent))
+      ? linkedTrace
+      : browser && readWorkspaceRoute(browser.location.href, agentIds);
   if (allowAllAgents && route?.view === "traces" && route.agent)
     route = {
       view: "traces",

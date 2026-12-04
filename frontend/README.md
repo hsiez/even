@@ -60,6 +60,8 @@ The drawer has a single breadcrumb header with a right-aligned Base UI toolbar c
 
 Even serves the production app and API from one local origin. Build with `npm run build:ui`, then launch `npm start -- --project /absolute/path/to/eve-project`. The CLI opens the browser automatically; `--no-open` is available for automation. The launch fragment is consumed and removed before rendering, exchanged for a temporary HttpOnly session cookie, and discarded. Refreshes and additional tabs use that cookie automatically. There is no manual token-entry or disconnect screen.
 
+A direct trace link can render its inspector before inventory arrives. After browser authentication, the workspace starts the direct detail request independently of inventory. The startup and connected inspector share the result for that tab, including a span selected before inventory finishes. Closing the linked tab releases the startup request and result.
+
 `pages/ConnectedApp` loads inventory and selects the first agent. It supplies an API client to HomePage through `dataSource`, with `initialAgentId` and `allowAllAgents={false}`. `useTraceData` owns debounced requests, newest-first search, retained per-source completion metadata, pagination, cursor invalidation, incomplete coverage, reload observations and cancellation. `useTraceDetail` fetches full spans on demand and keeps detail failures inside the inspector.
 
 Same-query refresh retains loaded rows during loading or failure, preserving the mounted table and focus. Each tab’s trace controller owns column widths and the selected summary so refreshing the first page does not discard an older inspected execution. A changed query or source clears selection and pagination while preserving column widths.
