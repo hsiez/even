@@ -78,6 +78,16 @@
           "$value": "{options.color.neutral.3}",
           "$description": "Subtle decorative dividers for layout sections and table headers. Neutral 3 makes them lighter in light mode and darker in dark mode; meaningful control boundaries use border.control."
         },
+        "floating": {
+          "$type": "color",
+          "$value": "{options.color.gray-alpha.2}",
+          "$description": "Translucent edge for the tooltip bubble and its tail over the opaque tooltip surface."
+        },
+        "muted": {
+          "$type": "color",
+          "$value": "{options.color.neutral.4}",
+          "$description": "Quiet decorative edge for secondary buttons with independently readable labels or icons."
+        },
         "hover": {
           "$type": "color",
           "$value": "{options.color.neutral.5}"

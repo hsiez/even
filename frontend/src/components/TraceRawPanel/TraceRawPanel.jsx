@@ -10,14 +10,16 @@ import { Duration } from "../Duration/Duration";
 import { spanTiming } from "../SpanWaterfall/SpanWaterfall";
 import { traceTokenUsage } from "../../traces/traceModel";
 
-const encodedMessageFields = [
+const structuredAttributeFields = [
   "gen_ai.input.messages",
   "gen_ai.output.messages",
+  "gen_ai.system_instructions",
+  "gen_ai.tool.definitions",
 ];
 
 function formatSpan(span) {
   const decoded = {};
-  for (const field of encodedMessageFields) {
+  for (const field of structuredAttributeFields) {
     const value = span.attributes?.[field];
     if (typeof value !== "string") continue;
     try {

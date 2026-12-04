@@ -301,7 +301,7 @@
 .even-home-trace-page-id-action {
   min-height: var(--even-size-control-small);
   gap: var(--even-space-gap-tight);
-  border: 0;
+  border-color: var(--even-border-muted);
   background: var(--even-surface-hover);
   color: var(--even-text-secondary);
   font-size: 0.75rem;

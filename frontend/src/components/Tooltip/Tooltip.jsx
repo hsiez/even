@@ -8,8 +8,12 @@ const Popup = styledPart(BaseTooltip.Popup, "even-popup even-tooltip-popup");
 function Content({ children, side = "top", ...props }) {
   return (
     <BaseTooltip.Portal className="even-overlay-portal">
-      <BaseTooltip.Positioner className="even-positioner" side={side}>
+      <BaseTooltip.Positioner
+        className="even-positioner even-tooltip-positioner"
+        side={side}
+      >
         <Popup {...props}>{children}</Popup>
+        <BaseTooltip.Arrow className="even-tooltip-arrow" />
       </BaseTooltip.Positioner>
     </BaseTooltip.Portal>
   );

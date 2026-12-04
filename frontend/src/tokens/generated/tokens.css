@@ -333,9 +333,6 @@
   --even-overlay-scrim: rgb(
     0% 0% 0% / 0.64
   ); /** Translucent black for modal dimming in either theme. */
-  --even-shadow-ink: oklch(
-    0% 0 0 / 0.16
-  ); /** Translucent black cast-shadow ink in both themes, independent of white-alpha surface overlays and modal dimming. */
   --even-duration-0: 0s; /** Immediate state changes; no decorative interpolation. */
   --even-duration-75: 0.075s; /** Brief interaction beat before a visual change continues. */
   --even-duration-100: 0.1s; /** Brief feedback, reduced-motion fades, or quick settling after repeated collection updates. */
@@ -382,8 +379,9 @@
   --even-font-weight-marketing-subtitle: 250; /** Light weight for supporting copy below a marketing headline. */
   --even-font-line-height-marketing-heading: 1.1; /** Unitless leading for large marketing headlines. */
   --even-font-line-height-body: 1.6; /** Unitless leading for readable running text. */
-  --even-shadow-soft: var(--even-dimension-0) var(--even-dimension-4)
-    var(--even-dimension-16) var(--even-dimension-0) var(--even-shadow-ink); /** Soft cast shadow: 0/4/16/0px equivalents at a 16px root. */
+  --even-shadow-ink: var(
+    --even-palette-gray-alpha-4
+  ); /** Black cast-shadow ink at the active theme's gray-alpha 4 opacity. */
   --even-illustration-light: var(
     --even-monochrome-white
   ); /** Fixed white for artwork whose light and dark regions encode meaning across themes. */
@@ -430,6 +428,12 @@
   --even-border-default: var(
     --even-palette-neutral-3
   ); /** Subtle decorative dividers for layout sections and table headers. Neutral 3 makes them lighter in light mode and darker in dark mode; meaningful control boundaries use border.control. */
+  --even-border-floating: var(
+    --even-palette-gray-alpha-2
+  ); /** Translucent edge for the tooltip bubble and its tail over the opaque tooltip surface. */
+  --even-border-muted: var(
+    --even-palette-neutral-4
+  ); /** Quiet decorative edge for secondary buttons with independently readable labels or icons. */
   --even-border-hover: var(--even-palette-neutral-5);
   --even-border-active: var(--even-palette-neutral-6);
   --even-border-control: var(
@@ -773,6 +777,8 @@
   --even-font-ui: var(
     --even-font-sans
   ); /** Font family for interface labels, names, and readable text. */
+  --even-shadow-soft: var(--even-dimension-0) var(--even-dimension-4)
+    var(--even-dimension-16) var(--even-dimension-0) var(--even-shadow-ink); /** Soft cast shadow: 0/4/16/0px equivalents at a 16px root. */
   --even-label-foreground: var(
     --even-text-secondary
   ); /** Readable secondary text on the translucent label composite. Selected labels use selection.foreground. */
@@ -1076,6 +1082,9 @@
   --even-palette-neutral-8-foreground: rgb(
     0% 0% 0%
   ); /** Foreground for neutral step 8; use only with its matching fill. */
+  --even-shadow-ink: rgb(
+    0% 0% 0% / 0.197368
+  ); /** Black cast-shadow ink at the active theme's gray-alpha 4 opacity. */
   --even-dimension-0: 0rem; /** 0px equivalent at a 16px root; do not fix the user's root font size. */
   --even-dimension-2: 0.125rem; /** 2px equivalent at a 16px root; do not fix the user's root font size. */
   --even-dimension-4: 0.25rem; /** 4px equivalent at a 16px root; do not fix the user's root font size. */
@@ -1114,9 +1123,6 @@
   --even-overlay-scrim: rgb(
     0% 0% 0% / 0.64
   ); /** Translucent black for modal dimming in either theme. */
-  --even-shadow-ink: oklch(
-    0% 0 0 / 0.16
-  ); /** Translucent black cast-shadow ink in both themes, independent of white-alpha surface overlays and modal dimming. */
   --even-duration-0: 0s; /** Immediate state changes; no decorative interpolation. */
   --even-duration-75: 0.075s; /** Brief interaction beat before a visual change continues. */
   --even-duration-100: 0.1s; /** Brief feedback, reduced-motion fades, or quick settling after repeated collection updates. */
@@ -1211,6 +1217,12 @@
   --even-border-default: var(
     --even-palette-neutral-3
   ); /** Subtle decorative dividers for layout sections and table headers. Neutral 3 makes them lighter in light mode and darker in dark mode; meaningful control boundaries use border.control. */
+  --even-border-floating: var(
+    --even-palette-gray-alpha-2
+  ); /** Translucent edge for the tooltip bubble and its tail over the opaque tooltip surface. */
+  --even-border-muted: var(
+    --even-palette-neutral-4
+  ); /** Quiet decorative edge for secondary buttons with independently readable labels or icons. */
   --even-border-hover: var(--even-palette-neutral-5);
   --even-border-active: var(--even-palette-neutral-6);
   --even-border-control: var(
@@ -1682,6 +1694,9 @@
       --even-palette-gray-alpha-10: oklch(
         0% 0 0 / 0.866745
       ); /** Translucent equivalent of neutral.10 over background.1. */
+      --even-shadow-ink: var(
+        --even-palette-gray-alpha-4
+      ); /** Black cast-shadow ink at the active theme's gray-alpha 4 opacity. */
     }
 
     [data-even-theme="dark"] {
@@ -1797,6 +1812,9 @@
       --even-palette-gray-alpha-10: oklch(
         100% 0 0 / 0.912368
       ); /** Translucent equivalent of neutral.10 over background.1. */
+      --even-shadow-ink: oklch(
+        0% 0 0 / 0.197141
+      ); /** Black cast-shadow ink at the active theme's gray-alpha 4 opacity. */
     }
   }
 }

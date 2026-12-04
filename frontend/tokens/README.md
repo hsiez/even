@@ -24,7 +24,7 @@ Style Dictionary loads and merges JSON, resolves aliases (failing on missing/cir
 - `fonts.json`: the self-hosted Geist Mono variable font stack (`options.font.mono`) and system sans-serif stack (`options.font.sans`). Its Fontsource package supplies local font assets; no runtime font CDN is used.
 - `monochrome.json`: literal white, black, and gray options for fixed-tone artwork. The matching `illustration` decisions retain their colors in both themes. Theme helmets pair a white shell with black details or a black shell with gray details.
 - `overlays.json`: Even’s supplementary translucent black scrim option (not part of the Geist grid).
-- `shadows.json`: zero-chroma OKLCH black cast-shadow ink at 16% alpha, plus a soft shadow geometry using dimension options. The same black ink works in both themes; it is separate from theme-dependent gray-alpha overlays and the stronger modal scrim.
+- `shadows.json`: soft shadow geometry using dimension options, with black ink derived from gray-alpha 4 by the gray-alpha build. The modal scrim has its own color decision.
 - `motion.json`: DTCG durations (0, 75, 100, 120, 150, 200, 250, 300, 350, 500, 2000ms) and cubic Bézier options (`ease`, `out-expo`, `out-quad`, `in-out-cubic`, `linear`). These are ingredients, not permission to animate every state change. The 500ms option supplies repeat-action recognition; visual transitions this long still require a deliberately designed large surface. The 2000ms option is reserved for continuous activity indication, not one-shot transitions.
 - `dimensions.json`: shared dimension scale for spacing and sizing: `0, 2, 4, 8, 12, 14, 16, 18, 20, 24, 32, 40, 48, 64, 96, 128, 192, 256, 384, 512, 640, 768, 1088, 1152, 1440` px-equivalents at a 16px root. The 14px-equivalent addition supplies `size.icon.compact` for icons paired with 14px interface labels at a 1:1 nominal ratio; the global default icon size remains 16px-equivalent, while recent-session rows select the compact 14px decision. Theme helmets use the 18px-equivalent `size.icon.emphasized` decision for their visor and mouth details. **Workbench / TabHome / Icon Ratio Comparison** compares both pairings using the same text, spacing, column positions and interactions.
 
@@ -150,7 +150,7 @@ The [OKLCH skill](https://github.com/jakubkrehel/oklch-skill) informs zero-chrom
 
 Light ink is `oklch(0 0 0)`; dark ink is `oklch(1 0 0)`. For each step and gamut, convert the neutral target and `background.1` canvas into encoded sRGB, then solve source-over: `alpha = (target - canvas) / (ink - canvas)`. Alpha is rounded to six decimals. Do not interpolate OKLCH lightness to solve alpha: CSS compositing is a separate operation from choosing a perceptually uniform color space.
 
-Each step reproduces its neutral target over the main canvas; over a different surface it intentionally blends to a different result. The split Storybook swatches demonstrate page versus blue-3 underlays. Dark white-alpha lightens overlays and is unsuitable for black cast shadows or modal dimming; `overlay.backdrop` retains its separate black 64% scrim. Floating panels use the separate black `shadow.floating` decision described below.
+Each step reproduces its neutral target over the main canvas; over a different surface it intentionally blends to a different result. The split Storybook swatches demonstrate page versus blue-3 underlays. Dark white-alpha lightens overlays and is unsuitable for black cast shadows or modal dimming; `overlay.backdrop` retains its separate black 64% scrim. Floating panels use `shadow.floating`, which takes the gray-alpha 4 opacity and uses black ink in both themes.
 
 `npm run tokens:derive-alpha` explicitly updates the four derived JSON sources. `tokens:check` rejects stale derivations as well as stale CSS/manifest output. After neutral/canvas edits, rederive and regenerate, then commit sources and outputs together. Derivation metadata records the source, canvas, ink and method; the opaque palette’s original bundle provenance is untouched.
 
@@ -185,17 +185,17 @@ These are additions; opaque neutral colors are unchanged. The sRGB and P3 column
 
 ## Floating surface shadows
 
-`decision.shadow.floating` supplies a shared soft cast shadow for floating menus, selects, popovers, tooltips and dialog panels. It resolves through `options.shadow.soft` to zero horizontal offset, 4px-equivalent vertical offset, 16px-equivalent blur and zero spread, with `options.shadow.ink` (`oklch(0 0 0 / 0.16)`). Dimensions follow root text sizing. Style Dictionary’s built-in `shadow/css/shorthand` transform compiles the DTCG shadow object and preserves its option references; no custom shadow compiler is needed.
+`decision.shadow.floating` supplies a shared soft cast shadow for floating menus, selects, popovers, tooltips and dialog panels. It resolves through `options.shadow.soft` to zero horizontal offset, 4px-equivalent vertical offset, 16px-equivalent blur and zero spread, with `options.shadow.ink`. Light mode aliases gray-alpha 4 directly. Dark mode uses the same step's opacity with black ink so the shadow darkens the canvas. Dimensions follow root text sizing. Style Dictionary’s built-in `shadow/css/shorthand` transform compiles the DTCG shadow object and preserves its option references; no custom shadow compiler is needed.
 
 The shared `.even-popup` presentation consumes `--even-shadow-floating`; caller classes, inline styles and decision overrides remain available. Stacking and dismissal behavior still belong to Base UI and the portal structure. A higher z-index does not automatically add a shadow, and ordinary panels, rows and page regions do not acquire one.
 
-The gray-alpha scale continues to express background blending, including white-alpha lightening in dark mode. Cast shadows use black in both themes, while `overlay.backdrop` retains its separate black 64% dimming role. Borders continue to provide the panel edge; the decorative shadow is not an accessibility boundary or a text/background contrast target.
+The gray-alpha scale continues to express background blending, including white-alpha lightening in dark mode. Cast shadows use black in both themes, while `overlay.backdrop` retains its separate black 64% dimming role. The tooltip uses the translucent `border.floating` edge (gray-alpha 2) over an opaque fill for both the bubble and its tail. Its bubble casts the shared shadow. Menus, selects, popovers, and dialogs use the opaque `border.default` edge. The decorative shadow has no contrast target.
 
 Review **Primitives / Popover / Initially Open**, **Primitives / Dialog / Initially Open**, and **Primitives / Dialog / Nested Overlays** in both themes.
 
 | Before                            | After                                                                               |
 | --------------------------------- | ----------------------------------------------------------------------------------- |
-| No cast-shadow color option       | `options.shadow.ink`: `oklch(0 0 0 / 0.16)` in both themes                          |
+| No cast-shadow color option       | `options.shadow.ink`: black with the theme's gray-alpha 4 opacity                   |
 | Floating panels had no box shadow | Shared `shadow.floating`: 0/4/16/0px-equivalent geometry with translucent black ink |
 
 ## Motion decisions
