@@ -1,4 +1,6 @@
 import React, {
+  lazy,
+  Suspense,
   useCallback,
   useEffect,
   useId,
@@ -7,19 +9,18 @@ import React, {
   useState,
 } from "react";
 import { RegisteredTab } from "../../components/WorkbenchTabs/RegisteredTab";
-import {
-  Button,
-  IconButton,
-  Menu,
-  Sidebar,
-  TabHome,
-  ThemeToggle,
-  Timestamp,
-  TraceStatus,
-  TraceViewer,
-  WorkbenchLayout,
-  WorkbenchTabs,
-} from "../../components";
+import { Button } from "../../components/Button/Button";
+import { IconButton } from "../../components/IconButton/IconButton";
+import { LoadingState } from "../../components/LoadingState/LoadingState";
+import { Menu } from "../../components/Menu/Menu";
+import { Sidebar } from "../../components/Sidebar/Sidebar";
+import { TabHome } from "../../components/TabHome/TabHome";
+import { ThemeToggle } from "../../components/ThemeToggle/ThemeToggle";
+import { Timestamp } from "../../components/Timestamp/Timestamp";
+import { TraceStatus } from "../../components/TraceStatus/TraceStatus";
+import { TraceViewer } from "../../components/TraceViewer/TraceViewer";
+import { WorkbenchLayout } from "../../components/WorkbenchLayout/WorkbenchLayout";
+import { WorkbenchTabs } from "../../components/WorkbenchTabs/WorkbenchTabs";
 import {
   MoreOptionsIcon,
   LightThemeIcon,
@@ -33,8 +34,13 @@ import {
   syncWorkspaceNavigation,
 } from "./workspaceNavigation";
 import { useTraceDetail } from "./useTraceData";
-import { PlaygroundTab } from "./PlaygroundTab";
 import "./HomePage.css";
+
+const PlaygroundTab = lazy(() =>
+  import("./PlaygroundTab").then(({ PlaygroundTab }) => ({
+    default: PlaygroundTab,
+  })),
+);
 
 export function HomePage({
   workspaceName = "Workspace",
@@ -376,7 +382,18 @@ export function HomePage({
                   </WorkbenchTabs.Panel>
                 ) : (
                   <WorkbenchTabs.Panel key={tab.id} value={tab.id}>
-                    <>
+                    <Suspense
+                      fallback={
+                        <LoadingState
+                          appearance="composer"
+                          label={
+                            tab.sessionId || restoringChat
+                              ? "Resuming conversation…"
+                              : "Loading conversation…"
+                          }
+                        />
+                      }
+                    >
                       <PlaygroundTab
                         agents={agents}
                         restoring={restoringChat}
@@ -405,7 +422,7 @@ export function HomePage({
                           explorerProps.dataSource?.playgroundBaseUrl
                         }
                       />
-                    </>
+                    </Suspense>
                   </WorkbenchTabs.Panel>
                 )}
               </RestoredPanel>

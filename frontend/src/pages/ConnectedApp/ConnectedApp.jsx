@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { createApiClient } from "../../api/client";
-import { Button, Notice } from "../../components";
+import { Button } from "../../components/Button/Button";
+import { Notice } from "../../components/Notice/Notice";
 import { HomePage } from "../HomePage/HomePage";
 import { hasSavedChatAddress } from "../HomePage/workspaceNavigation";
 import { saveThemePreference } from "./themePreference";

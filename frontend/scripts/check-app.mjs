@@ -127,6 +127,31 @@ try {
     await another.getByRole("combobox", { name: "Search traces" }).inputValue(),
     "tool:lookup",
   );
+  const detailPage = await page.context().newPage();
+  const detailRequests = [];
+  detailPage.on("request", (request) => detailRequests.push(request.url()));
+  const directTrace = new URL(server.url);
+  directTrace.search = new URLSearchParams({
+    layout: "project",
+    view: "trace",
+    agent: "root",
+    trace: "1".padStart(32, "0"),
+  });
+  const directResponse = detailPage.waitForResponse((response) =>
+    new URL(response.url()).pathname.endsWith("/traces/" + directTrace.searchParams.get("trace")),
+  );
+  await detailPage.goto(directTrace.href);
+  assert.equal((await directResponse).status(), 200);
+  assert.ok(
+    detailRequests.every(
+      (url) =>
+        !/\/assets\/(?:PlaygroundTab|session-store)-/.test(
+          new URL(url).pathname,
+        ),
+    ),
+    "A direct trace link defers chat assets",
+  );
+  await detailPage.close();
   await another.close();
   assert.ok(
     urls.every((url) => !url.includes(server.token)),
@@ -276,6 +301,15 @@ try {
       .getByRole("treeitem", { selected: true })
       .getAttribute("data-span-id"),
     selectedSpan,
+  );
+  assert.ok(
+    urls.every(
+      (url) =>
+        !/\/assets\/(?:PlaygroundTab|session-store)-/.test(
+          new URL(url).pathname,
+        ),
+    ),
+    "Trace browsing defers the chat assets",
   );
   await addTab("New Chat");
   const message = page.getByLabel("Message", { exact: true });
