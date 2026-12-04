@@ -43,3 +43,16 @@ test('an unavailable browser does not crash the running server', () => {
   child.emit('error', new Error('No browser installed'));
   assert.equal(failed, 1);
 });
+
+test('a one-shot reader waits for the launcher and reports failure before exiting', async () => {
+  let failed = 0;
+  const child = new EventEmitter();
+  const opened = openBrowser('http://127.0.0.1:5000/', {
+    launch: () => child,
+    waitForExit: true,
+    onFailure: () => failed++,
+  });
+  child.emit('exit', 1);
+  assert.equal(await opened, false);
+  assert.equal(failed, 1);
+});

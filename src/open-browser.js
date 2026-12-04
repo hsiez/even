@@ -2,7 +2,7 @@ import { spawn } from 'node:child_process';
 
 export function openBrowser(
   url,
-  { platform = process.platform, launch = spawn, onFailure = () => {} } = {}
+  { platform = process.platform, launch = spawn, onFailure = () => {}, waitForExit = false } = {}
 ) {
   const command =
     platform === 'darwin'
@@ -15,6 +15,18 @@ export function openBrowser(
       stdio: 'ignore',
       detached: true,
     });
+    if (waitForExit) {
+      return new Promise(resolve => {
+        child.once('error', () => {
+          onFailure();
+          resolve(false);
+        });
+        child.once('exit', (code) => {
+          if (code !== 0) onFailure();
+          resolve(code === 0);
+        });
+      });
+    }
     child.once('error', onFailure);
     child.once('exit', (code) => {
       if (code !== 0 && code !== null) onFailure();
@@ -22,5 +34,6 @@ export function openBrowser(
     child.unref();
   } catch {
     onFailure();
+    if (waitForExit) return false;
   }
 }

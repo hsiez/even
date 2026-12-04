@@ -1,0 +1,212 @@
+diff --git a/packages/eve/package.json b/packages/eve/package.json
+index 5265c24..59c60ee 100644
+--- a/packages/eve/package.json
++++ b/packages/eve/package.json
+@@ -566,6 +566,12 @@
+       "import": "./dist/src/computer-use/extension/lib/sandbox.js",
+       "default": "./dist/src/computer-use/extension/lib/sandbox.js"
+     },
++    "./experimental/trace-reader": {
++      "eve-source": "./src/cli/dev/tui/trace-reader.ts",
++      "types": "./dist/src/cli/dev/tui/trace-reader.d.ts",
++      "import": "./dist/src/cli/dev/tui/trace-reader.js",
++      "default": "./dist/src/cli/dev/tui/trace-reader.js"
++    },
+     "./experimental/connections": {
+       "eve-source": "./dist/src/public/experimental/connections/index.js",
+       "types": "./dist/src/public/experimental/connections/index.d.ts",
+diff --git a/packages/eve/src/cli/dev/tui/prompt-commands.ts b/packages/eve/src/cli/dev/tui/prompt-commands.ts
+index 003eddf..06d4fd1 100644
+--- a/packages/eve/src/cli/dev/tui/prompt-commands.ts
++++ b/packages/eve/src/cli/dev/tui/prompt-commands.ts
+@@ -13,6 +13,7 @@ export type PromptCommand =
+   | { type: "info" }
+   | { type: "loglevel"; argument: string }
+   | { type: "traces"; argument: string }
++  | { type: "eve-reader"; argument: string }
+   | { type: "extension"; name: PromptCommandExtensionName; argument: string };
+
+ /**
+@@ -135,6 +136,16 @@ const PROMPT_COMMAND_DEFINITIONS = [
+     build: (argument) => ({ type: "traces", argument }),
+     targets: ["local"],
+   },
++  {
++    name: "eve-reader",
++    history: "omit",
++    aliases: [],
++    description: "Open recorded traces in Even",
++    argumentHint: "[trace]",
++    takesArgument: true,
++    build: (argument) => ({ type: "eve-reader", argument }),
++    targets: ["local"],
++  },
+   {
+     name: "loglevel",
+     history: "omit",
+@@ -182,9 +193,13 @@ export type ArgumentTypeaheadCommand = Extract<
+
+ export const PROMPT_COMMANDS: readonly PromptCommandSpec[] = PROMPT_COMMAND_DEFINITIONS;
+
+-export function promptCommandsFor(target: PromptCommandTarget): readonly PromptCommandSpec[] {
+-  const commands = PROMPT_COMMAND_DEFINITIONS.filter((definition) =>
+-    definition.targets.some((supportedTarget) => supportedTarget === target),
++export function promptCommandsFor(
++  target: PromptCommandTarget,
++  traceReader = false,
++): readonly PromptCommandSpec[] {
++  const commands = PROMPT_COMMAND_DEFINITIONS.filter(
++    (definition) => definition.targets.some((supportedTarget) => supportedTarget === target)
++      && (traceReader || definition.name !== "eve-reader"),
+   );
+   // Remote sessions have no model picker, so keep bare `/` from defaulting to /new.
+   if (target === "remote") {
+diff --git a/packages/eve/src/cli/dev/tui/runner.ts b/packages/eve/src/cli/dev/tui/runner.ts
+index bdd83de..03ec6f8 100644
+--- a/packages/eve/src/cli/dev/tui/runner.ts
++++ b/packages/eve/src/cli/dev/tui/runner.ts
+@@ -336,6 +336,7 @@ type TuiStartup = {
+ };
+
+ export type EveTUIRunnerOptions = TuiDisplayOptions & {
++  openEveReader?: (prefix: string, sessionId?: string) => Promise<void>;
+   /** Production TUI probe injected by the launcher; omitted in hermetic runners. */
+   probeMcpConnection?: McpConnectionProbe;
+   /** Configured client for the conversation's sessions and their subagent streams. */
+@@ -437,6 +438,7 @@ export class EveTUIRunner {
+   readonly #onOnboardingTerminal?: EveTUIRunnerOptions["onOnboardingTerminal"];
+   #startupActive = true;
+   readonly #promptCommandHandler?: PromptCommandHandler;
++  readonly #openEveReader: EveTUIRunnerOptions["openEveReader"];
+   readonly #availablePromptCommands: readonly PromptCommandSpec[];
+   readonly #withExclusiveTerminal?: <T>(task: () => Promise<T>) => Promise<T>;
+   readonly #remoteConnection?: RemoteConnectionController;
+@@ -538,7 +540,9 @@ export class EveTUIRunner {
+     if (options.promptCommandHandler !== undefined) {
+       this.#promptCommandHandler = options.promptCommandHandler;
+     }
+-    this.#availablePromptCommands = options.availablePromptCommands ?? PROMPT_COMMANDS;
++    this.#openEveReader = options.openEveReader;
++    this.#availablePromptCommands = options.availablePromptCommands ??
++      PROMPT_COMMANDS.filter((entry) => entry.name !== "eve-reader" || this.#openEveReader !== undefined);
+     if (options.remote !== undefined) {
+       this.#remoteAuthFlow = options.remote.runAuthFlow;
+       this.#remoteConnection = createRemoteConnectionController({
+@@ -844,6 +848,21 @@ export class EveTUIRunner {
+       case "traces":
+         await this.#openTraceViewer(command.argument);
+         return;
++      case "eve-reader":
++        if (this.#openEveReader === undefined) {
++          this.#finishCommand({
++            kind: "result",
++            message: "Enable /eve-reader for this local project with npm exec -- even setup.",
++          });
++        } else {
++          try {
++            await this.#openEveReader(command.argument, this.#store.snapshot.session?.sessionId);
++            this.#finishCommand({ kind: "result", summary: "Opened recorded traces in Even." });
++          } catch (error) {
++            this.#finishCommand({ kind: "result", message: toErrorMessage(error) });
++          }
++        }
++        return;
+       case "extension":
+         await this.#executeExtensionCommand(command, title, { trigger: "command" });
+         return;
+diff --git a/packages/eve/src/cli/dev/tui/trace-reader.ts b/packages/eve/src/cli/dev/tui/trace-reader.ts
+new file mode 100644
+index 0000000..359e1da
+--- /dev/null
++++ b/packages/eve/src/cli/dev/tui/trace-reader.ts
+@@ -0,0 +1,52 @@
++import { execFile } from "node:child_process";
++import { createHash } from "node:crypto";
++import { mkdir, readFile, realpath, rm, writeFile } from "node:fs/promises";
++import { createRequire } from "node:module";
++import { homedir } from "node:os";
++import { dirname, join } from "node:path";
++import { promisify } from "node:util";
++
++const execute = promisify(execFile);
++
++async function consentPath(project: string): Promise<string> {
++  const root = await realpath(project);
++  const key = createHash("sha256").update(root).digest("hex");
++  return join(homedir(), ".config", "eve", "trace-readers", key);
++}
++
++export async function setTraceReaderEnabled(project: string, enabled: boolean): Promise<void> {
++  const path = await consentPath(project);
++  if (!enabled) {
++    await rm(path, { force: true });
++    return;
++  }
++  await mkdir(dirname(path), { recursive: true, mode: 0o700 });
++  await writeFile(path, "enabled\n", { mode: 0o600 });
++}
++
++export async function traceReaderEnabled(project: string): Promise<boolean> {
++  try {
++    return (await readFile(await consentPath(project), "utf8")) === "enabled\n";
++  } catch (error) {
++    if ((error as NodeJS.ErrnoException).code === "ENOENT") return false;
++    throw error;
++  }
++}
++
++export function createTraceReaderCommand(project: string, agentId?: string) {
++  return async (prefix: string, sessionId?: string): Promise<void> => {
++    if (!(await traceReaderEnabled(project))) {
++      throw new Error("Enable /eve-reader for this project with npm exec -- even setup.");
++    }
++    const require = createRequire(join(project, "package.json"));
++    const binary = require.resolve("even-workbench/src/cli.js");
++    await execute(process.execPath, [
++      binary,
++      "reader",
++      "--project",
++      project,
++      ...(agentId === undefined ? [] : ["--agent", agentId]),
++      ...(prefix !== "" ? [prefix] : sessionId === undefined ? [] : ["--session", sessionId]),
++    ], { cwd: project, timeout: 20000 });
++  };
++}
+diff --git a/packages/eve/src/cli/dev/tui/tui.ts b/packages/eve/src/cli/dev/tui/tui.ts
+index 7682d2a..3a5f616 100644
+--- a/packages/eve/src/cli/dev/tui/tui.ts
++++ b/packages/eve/src/cli/dev/tui/tui.ts
+@@ -20,6 +20,8 @@ import { createDevDiagnostics, type DevDiagnostics } from "../diagnostics.js";
+
+ import { createPromptCommandHandler } from "./prompt-command-handler.js";
+ import { promptCommandsFor } from "./prompt-commands.js";
++import { createTraceReaderCommand, traceReaderEnabled } from "./trace-reader.js";
++import { findEveProjectContext } from "#internal/project-context.js";
+ import { LOGIN_CONNECTION_COMMAND_OPTIONS } from "#setup/flows/model-login-options.js";
+ import { formatRemoteAuthChallengeMessage } from "./remote-auth-result.js";
+ import { probeMcpConnection } from "./mcp-connection-status.js";
+@@ -226,12 +228,23 @@ export async function runDevelopmentTui(input: RunDevelopmentTuiInput): Promise<
+         }),
+   );
+
++  const traceReader = target.kind === "local"
++    && await traceReaderEnabled(target.workspaceRoot).catch(() => false);
++  const project = traceReader && target.kind === "local" && target.agentRoot
++    ? await findEveProjectContext(target.agentRoot)
++    : undefined;
+   const options: EveTUIRunnerOptions = {
+     ...display,
+     client,
+     serverUrl,
+     promptCommandHandler: createPromptCommandHandler({ target }),
+-    availablePromptCommands: promptCommandsFor(target.kind),
++    availablePromptCommands: promptCommandsFor(target.kind, traceReader),
++    ...(traceReader && {
++      openEveReader: createTraceReaderCommand(
++        target.workspaceRoot,
++        project && project.kind === "workspace-member" ? project.member.name : undefined,
++      ),
++    }),
+     ...(target.kind === "local"
+       ? { argumentSuggestions: inlineArgumentSuggestions(target.workspaceRoot) }
+       : {}),
