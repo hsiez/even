@@ -1,6 +1,7 @@
 import React, { useEffect } from "react";
 import "@fontsource-variable/geist-mono";
 import "../src/components/components.css";
+import { Tooltip } from "../src/components/Tooltip/Tooltip";
 import "./preview.css";
 
 function Theme({ theme, children }) {
@@ -30,7 +31,11 @@ export default {
     (Story, context) =>
       React.createElement(Theme, {
         theme: context.globals.theme === "light" ? "light" : "dark",
-        children: React.createElement(Story),
+        children: React.createElement(
+          Tooltip.Provider,
+          null,
+          React.createElement(Story),
+        ),
       }),
   ],
   parameters: { layout: "padded", a11y: { test: "error" } },

@@ -85,7 +85,7 @@
         },
         "muted": {
           "$type": "color",
-          "$value": "{options.color.neutral.4}",
+          "$value": "{options.color.neutral.5}",
           "$description": "Quiet decorative edge for secondary buttons with independently readable labels or icons."
         },
         "hover": {

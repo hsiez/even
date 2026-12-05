@@ -1,5 +1,6 @@
 .reader-site {
   --reader-page-gutter: var(--even-space-inset-spacious);
+  --reader-demo-proportion: 1;
   --reader-section-spacing: clamp(
     var(--even-space-gap-major),
     6vw,
@@ -13,7 +14,8 @@
 }
 
 .reader-intro,
-.reader-demo-section {
+.reader-demo-section,
+.reader-details {
   margin-inline: auto;
 }
 
@@ -30,11 +32,14 @@
   gap: var(--even-space-gap-group);
 }
 
-.reader-demo-section {
-  --reader-demo-proportion: 1;
+.reader-demo-section,
+.reader-details {
   inline-size: calc(
     min(100%, var(--even-size-marketing-demo-width)) * var(--reader-demo-proportion)
   );
+}
+
+.reader-demo-section {
   block-size: calc(
     clamp(
       var(--even-size-marketing-demo-min-height),
@@ -55,7 +60,7 @@
 }
 
 @media (width > 48rem) {
-  .reader-demo-section {
+  .reader-site {
     --reader-demo-proportion: 0.88;
   }
 }
@@ -178,6 +183,233 @@
 .reader-command-card > .even-copy-error {
   grid-column: 1 / -1;
   margin-block-start: var(--even-space-gap-related);
+}
+
+.reader-details {
+  display: grid;
+  gap: var(--reader-section-spacing);
+  padding-block: var(--reader-section-spacing);
+}
+
+.reader-details h2 {
+  margin: 0 0 var(--even-space-gap-section);
+  font-size: clamp(1.75rem, 4vw, var(--even-font-size-marketing-heading-compact));
+  font-weight: var(--even-font-weight-marketing-heading);
+  line-height: var(--even-font-line-height-marketing-heading);
+  text-wrap: balance;
+}
+
+.reader-details p,
+.reader-details dd {
+  margin: 0;
+  color: var(--even-text-secondary);
+  line-height: var(--even-font-line-height-body);
+}
+
+.reader-machine {
+  display: grid;
+  gap: var(--even-space-gap-related);
+  margin: 0;
+}
+
+.reader-diagram {
+  display: block;
+  inline-size: 100%;
+  max-inline-size: var(--even-size-panel-wide);
+  block-size: auto;
+  justify-self: center;
+  font-family: var(--even-font-ui);
+}
+
+.reader-diagram polygon,
+.reader-diagram path,
+.reader-diagram rect,
+.reader-diagram circle,
+.reader-diagram ellipse {
+  stroke-width: var(--even-size-border-control);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.reader-diagram-base {
+  --diagram-top: var(--even-surface-page);
+  --diagram-front: var(--even-surface-page);
+  --diagram-side: var(--even-surface-page);
+}
+
+.reader-diagram-box {
+  --diagram-top: var(--even-surface-page);
+  --diagram-front: var(--even-surface-control);
+  --diagram-side: var(--even-surface-hover);
+}
+
+.reader-diagram-front,
+.reader-diagram-side,
+.reader-diagram-top,
+.reader-diagram-browser-outline,
+.reader-diagram-browser-seams {
+  stroke: var(--even-border-muted);
+}
+
+.reader-diagram-front {
+  fill: var(--diagram-front);
+}
+
+.reader-diagram-side {
+  fill: var(--diagram-side);
+}
+
+.reader-diagram-top {
+  fill: var(--diagram-top);
+}
+
+.reader-diagram-grid {
+  fill: none;
+  stroke: var(--even-border-default);
+}
+
+.reader-diagram-base .reader-diagram-grid {
+  stroke-linecap: butt;
+  vector-effect: none;
+}
+
+.reader-diagram-links {
+  fill: none;
+  stroke: var(--even-hierarchy-guide);
+}
+
+.reader-diagram-links path {
+  stroke-width: var(--even-size-border-strong);
+  vector-effect: none;
+}
+
+.reader-diagram-browser-toolbar {
+  fill: var(--even-surface-active);
+}
+
+.reader-diagram-browser :is(.reader-diagram-front, .reader-diagram-top, .reader-diagram-side) {
+  stroke: none;
+}
+
+.reader-diagram-browser-corner {
+  fill: var(--diagram-front);
+}
+
+.reader-diagram-browser-outline,
+.reader-diagram-browser-seams {
+  fill: none;
+}
+
+.reader-diagram-browser-seams {
+  stroke-linecap: butt;
+}
+
+.reader-diagram-browser-close {
+  fill: var(--even-status-error-border);
+}
+
+.reader-diagram-browser-minimize {
+  fill: var(--even-status-warning-border);
+}
+
+.reader-diagram-browser-expand {
+  fill: var(--even-status-success-border);
+}
+
+.reader-diagram-title,
+.reader-diagram-window-label,
+.reader-diagram-cylinder-label {
+  fill: var(--even-text-primary);
+  font-size: var(--even-font-size-body);
+  font-weight: var(--even-font-weight-emphasis);
+}
+
+.reader-diagram-detail {
+  fill: var(--even-text-secondary);
+  font-family: var(--even-font-data);
+  font-size: var(--even-font-size-caption);
+}
+
+.reader-machine figcaption,
+.reader-details .reader-architecture-note {
+  font-size: var(--even-font-size-ui);
+  line-height: var(--even-font-line-height-body);
+}
+
+.reader-machine figcaption {
+  color: var(--even-text-secondary);
+}
+
+.reader-details .reader-architecture-note {
+  margin-block-start: var(--even-space-gap-related);
+  color: var(--even-text-muted);
+}
+
+.reader-ecosystem code {
+  font-family: var(--even-font-data);
+  font-size: var(--even-font-size-caption);
+}
+
+.reader-ecosystem {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: var(--even-space-gap-major);
+  padding-block-start: var(--even-space-gap-major);
+  border-block-start: var(--even-size-border-control) solid var(--even-border-default);
+}
+
+.reader-ecosystem h2 {
+  margin-block-end: var(--even-space-gap-related);
+}
+
+.reader-ecosystem dl {
+  margin: 0;
+}
+
+.reader-ecosystem dl > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.5fr);
+  gap: var(--even-space-gap-group);
+  padding-block: var(--even-space-inset-default);
+  border-block-end: var(--even-size-border-control) solid var(--even-border-default);
+}
+
+.reader-ecosystem dl > div:first-child {
+  padding-block-start: 0;
+}
+
+.reader-ecosystem dt {
+  font-weight: var(--even-font-weight-emphasis);
+  line-height: var(--even-font-line-height-body);
+}
+
+@media (width <= 56rem) {
+  .reader-ecosystem {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--even-space-gap-section);
+  }
+}
+
+@media (width <= 36rem) {
+  .reader-diagram-title,
+  .reader-diagram-window-label,
+  .reader-diagram-cylinder-label {
+    font-size: 1.375rem;
+  }
+
+  .reader-diagram-box .reader-diagram-title {
+    transform: translateY(var(--even-space-gap-related));
+  }
+
+  .reader-diagram-detail {
+    display: none;
+  }
+
+  .reader-ecosystem dl > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--even-space-gap-tight);
+  }
 }
 
 @media (max-width: 48rem) {

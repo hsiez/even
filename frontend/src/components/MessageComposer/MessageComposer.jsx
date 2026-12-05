@@ -3,6 +3,7 @@ import React from "react";
 import { useState, useId, useRef, useCallback } from "react";
 import { Button } from "../Button/Button";
 import { IconButton } from "../IconButton/IconButton";
+import { Tooltip } from "../Tooltip/Tooltip";
 import {
   SendMessageIcon,
   InterruptTurnIcon,
@@ -150,9 +151,14 @@ export function MessageComposer({
             <ul className="even-composer-attachments" aria-label="Attachments">
               {files.map(({ id: fileId, file }) => (
                 <li key={fileId}>
-                  <span className="even-composer-filename" title={file.name}>
-                    {file.name}
-                  </span>
+                  <Tooltip>
+                    <Tooltip.Trigger
+                      render={<span className="even-composer-filename" />}
+                    >
+                      {file.name}
+                    </Tooltip.Trigger>
+                    <Tooltip.Content>{file.name}</Tooltip.Content>
+                  </Tooltip>
                   <IconButton
                     label={`Remove ${file.name}`}
                     variant="ghost"

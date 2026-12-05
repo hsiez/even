@@ -1277,9 +1277,9 @@
           "type": "color"
         },
         "decision.color.border.muted": {
-          "value": "rgb(80.7843137255% 80.7843137255% 80.7843137255%)",
+          "value": "rgb(69.4117647059% 69.4117647059% 69.4117647059%)",
           "name": "even-border-muted",
-          "reference": "options.color.neutral.4",
+          "reference": "options.color.neutral.5",
           "description": "Quiet decorative edge for secondary buttons with independently readable labels or icons.",
           "type": "color"
         },
@@ -2030,6 +2030,13 @@
           "name": "even-size-field-preferred",
           "reference": "options.dimension.256",
           "description": "Preferred width for a flexible form field; allow it to grow or shrink independently of navigation width.",
+          "type": "dimension"
+        },
+        "decision.size.tooltip.maximum": {
+          "value": "16rem",
+          "name": "even-size-tooltip-maximum",
+          "reference": "options.dimension.256",
+          "description": "Maximum reading width for short floating hints and supplementary values.",
           "type": "dimension"
         },
         "decision.size.border.strong": {
@@ -3526,9 +3533,9 @@
           "type": "color"
         },
         "decision.color.border.muted": {
-          "value": "oklch(85% 0 0)",
+          "value": "oklch(76% 0 0)",
           "name": "even-border-muted",
-          "reference": "options.color.neutral.4",
+          "reference": "options.color.neutral.5",
           "description": "Quiet decorative edge for secondary buttons with independently readable labels or icons.",
           "type": "color"
         },
@@ -4279,6 +4286,13 @@
           "name": "even-size-field-preferred",
           "reference": "options.dimension.256",
           "description": "Preferred width for a flexible form field; allow it to grow or shrink independently of navigation width.",
+          "type": "dimension"
+        },
+        "decision.size.tooltip.maximum": {
+          "value": "16rem",
+          "name": "even-size-tooltip-maximum",
+          "reference": "options.dimension.256",
+          "description": "Maximum reading width for short floating hints and supplementary values.",
           "type": "dimension"
         },
         "decision.size.border.strong": {
@@ -5777,9 +5791,9 @@
           "type": "color"
         },
         "decision.color.border.muted": {
-          "value": "rgb(28.2352941176% 28.2352941176% 28.2352941176%)",
+          "value": "rgb(34.5098039216% 34.5098039216% 34.5098039216%)",
           "name": "even-border-muted",
-          "reference": "options.color.neutral.4",
+          "reference": "options.color.neutral.5",
           "description": "Quiet decorative edge for secondary buttons with independently readable labels or icons.",
           "type": "color"
         },
@@ -6530,6 +6544,13 @@
           "name": "even-size-field-preferred",
           "reference": "options.dimension.256",
           "description": "Preferred width for a flexible form field; allow it to grow or shrink independently of navigation width.",
+          "type": "dimension"
+        },
+        "decision.size.tooltip.maximum": {
+          "value": "16rem",
+          "name": "even-size-tooltip-maximum",
+          "reference": "options.dimension.256",
+          "description": "Maximum reading width for short floating hints and supplementary values.",
           "type": "dimension"
         },
         "decision.size.border.strong": {
@@ -8026,9 +8047,9 @@
           "type": "color"
         },
         "decision.color.border.muted": {
-          "value": "oklch(40% 0 0)",
+          "value": "oklch(46% 0 0)",
           "name": "even-border-muted",
-          "reference": "options.color.neutral.4",
+          "reference": "options.color.neutral.5",
           "description": "Quiet decorative edge for secondary buttons with independently readable labels or icons.",
           "type": "color"
         },
@@ -8779,6 +8800,13 @@
           "name": "even-size-field-preferred",
           "reference": "options.dimension.256",
           "description": "Preferred width for a flexible form field; allow it to grow or shrink independently of navigation width.",
+          "type": "dimension"
+        },
+        "decision.size.tooltip.maximum": {
+          "value": "16rem",
+          "name": "even-size-tooltip-maximum",
+          "reference": "options.dimension.256",
+          "description": "Maximum reading width for short floating hints and supplementary values.",
           "type": "dimension"
         },
         "decision.size.border.strong": {

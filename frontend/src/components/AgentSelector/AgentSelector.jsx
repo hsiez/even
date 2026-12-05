@@ -1,5 +1,6 @@
 import React from "react";
 import { Select } from "../Select/Select";
+import { Tooltip } from "../Tooltip/Tooltip";
 import { AgentSelectionIcon } from "../icons";
 
 function AgentPathPrefix({ multiple }) {
@@ -37,12 +38,18 @@ export function AgentSelector({
         {known ? (
           <>
             <AgentPathPrefix multiple={agents.length > 1} />
-            <span
-              className="even-agent-path-name"
-              title={agents.length > 1 ? value : undefined}
-            >
-              {agents.length > 1 ? value : "agent"}
-            </span>
+            {agents.length > 1 ? (
+              <Tooltip>
+                <Tooltip.Trigger
+                  render={<span className="even-agent-path-name" />}
+                >
+                  {value}
+                </Tooltip.Trigger>
+                <Tooltip.Content>{value}</Tooltip.Content>
+              </Tooltip>
+            ) : (
+              <span className="even-agent-path-name">agent</span>
+            )}
           </>
         ) : (
           <span>Agent unavailable</span>

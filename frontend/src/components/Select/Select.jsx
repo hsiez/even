@@ -1,6 +1,7 @@
 import React, { useId } from "react";
 import { Select as BaseSelect } from "@base-ui/react/select";
 import { classes } from "../presentation";
+import { Tooltip } from "../Tooltip/Tooltip";
 
 export function Select({
   label,
@@ -55,12 +56,16 @@ export function Select({
                     value={option.value}
                     disabled={option.disabled}
                   >
-                    <BaseSelect.ItemText
-                      className="even-select-option-label"
-                      title={option.label}
-                    >
-                      {option.label}
-                    </BaseSelect.ItemText>
+                    <Tooltip>
+                      <Tooltip.Trigger
+                        render={
+                          <BaseSelect.ItemText className="even-select-option-label" />
+                        }
+                      >
+                        {option.label}
+                      </Tooltip.Trigger>
+                      <Tooltip.Content>{option.label}</Tooltip.Content>
+                    </Tooltip>
                     <BaseSelect.ItemIndicator aria-hidden="true">
                       ✓
                     </BaseSelect.ItemIndicator>
