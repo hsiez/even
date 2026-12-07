@@ -1,6 +1,7 @@
 export { LightThemeIcon, DarkThemeIcon } from "./ThemeHelmets";
 export {
   ListTree as TraceIcon,
+  Clock as TimelineIcon,
   MessageSquare as ChatIcon,
   MessageSquarePlus as NewChatIcon,
   Search as SearchIcon,

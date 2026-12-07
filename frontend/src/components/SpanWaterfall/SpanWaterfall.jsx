@@ -1,10 +1,20 @@
 import "../components.css";
-import React from "react";
-import { createContext, useContext, useId, useState } from "react";
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { useControllable } from "../state";
-import { Duration } from "../Duration/Duration";
+import { formatDuration } from "../Duration/Duration";
 import { Button } from "../Button/Button";
+import { ResizeHandle } from "../ResizeHandle/ResizeHandle";
+import { previewPaneSize } from "../ResizeHandle/paneSizing";
 import { classes } from "../presentation";
+import { measureTextRanges, segmentGraphemes } from "../textMeasurement";
 const Context = createContext(null);
 function useWaterfall() {
   const value = useContext(Context);
@@ -17,10 +27,10 @@ export function spanTiming(span, origin) {
     const start = BigInt(span.startTimeNs);
     const end = BigInt(span.endTimeNs);
     if (end < start) return undefined;
-    return {
-      durationMs: Number(end - start) / 1e6,
-      offsetMs: origin == null ? 0 : Number(start - BigInt(origin)) / 1e6,
-    };
+    const durationMs = Number(end - start) / 1e6;
+    const offsetMs = origin == null ? 0 : Number(start - BigInt(origin)) / 1e6;
+    if (Number.isFinite(durationMs) && Number.isFinite(offsetMs))
+      return { durationMs, offsetMs };
   } catch {
     return undefined;
   }
@@ -233,59 +243,537 @@ function Tree({
     </ul>
   );
 }
-function Timeline() {
-  const { spans, selected, select } = useWaterfall();
-  const starts = spans
-    .filter((span) => spanTiming(span))
-    .map((span) => BigInt(span.startTimeNs));
-  const origin = starts.length
-    ? starts.reduce((a, b) => (a < b ? a : b))
-    : undefined;
+function timelineBounds(spans) {
+  let start, end;
+  for (const span of spans) {
+    if (!spanTiming(span)) continue;
+    const spanStart = BigInt(span.startTimeNs);
+    const spanEnd = BigInt(span.endTimeNs);
+    if (start === undefined || spanStart < start) start = spanStart;
+    if (end === undefined || spanEnd > end) end = spanEnd;
+  }
+  const duration = spanTiming({
+    startTimeNs: start,
+    endTimeNs: end,
+  })?.durationMs;
+  return { start, duration };
+}
+
+function tickInterval(duration, divisions) {
+  const ideal = Math.max(duration / divisions, 1e-6);
+  const magnitude = 10 ** Math.floor(Math.log10(ideal));
+  const intervals = [1, 2, 5, 10].map((multiple) => magnitude * multiple);
+  const interval = intervals.find((value) => value >= ideal);
+  return interval <= duration
+    ? interval
+    : (intervals.findLast((value) => value <= duration) ?? intervals[0]);
+}
+
+function tickUnit(interval) {
+  if (interval >= 1000) return ["s", 1000];
+  if (interval >= 1) return ["ms", 1];
+  if (interval >= 0.001) return ["µs", 0.001];
+  return ["ns", 0.000001];
+}
+
+function timelineViewport(viewport, duration) {
+  const width = Math.min(duration, viewport?.width ?? duration);
+  return {
+    start: Math.max(0, Math.min(viewport?.start ?? 0, duration - width)),
+    width,
+  };
+}
+
+function changeTimelineViewport(
+  viewport,
+  duration,
+  { factor = 1, anchor = 0.5, pan = 0 },
+) {
+  const current = timelineViewport(viewport, duration);
+  const width = Math.min(
+    duration,
+    Math.max(Math.min(duration, 1), current.width * factor),
+  );
+  const start =
+    current.start + (current.width - width) * anchor + current.width * pan;
+  return timelineViewport({ start, width }, duration);
+}
+
+function useTimelineViewport(duration) {
+  const [requested, setRequested] = useState();
+  const cancelWheel = useRef(null);
+  const viewport = timelineViewport(requested, duration ?? 0);
+  const canZoom = duration > 1;
+  const attachZoom = useCallback(
+    (node) => {
+      if (!node || !canZoom) return;
+      const ruler = node.querySelector(".even-span-timeline-ruler");
+      let frame;
+      let pending = [];
+
+      function wheel(event) {
+        const overRuler = ruler.contains(event.target);
+        const overTrack = event.target.closest(".even-span-timeline-track");
+        const pinch = event.ctrlKey;
+        const horizontal = Math.abs(event.deltaX) > Math.abs(event.deltaY);
+        const zoom = pinch || (overRuler && !event.shiftKey && !horizontal);
+        const pan =
+          !zoom && (overRuler || overTrack) && (horizontal || event.shiftKey);
+        if (!event.cancelable || (!zoom && !pan)) return;
+        if (pan && !node.hasAttribute("data-zoomed")) return;
+        const bounds = ruler.getBoundingClientRect();
+        if (!bounds.width) return;
+        const multiplier =
+          event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? bounds.width : 1;
+        const delta =
+          (horizontal && pan ? event.deltaX : event.deltaY) * multiplier;
+        if (!delta) return;
+
+        event.preventDefault();
+        const anchor = Math.max(
+          0,
+          Math.min(1, (event.clientX - bounds.left) / bounds.width),
+        );
+        pending.push(
+          zoom
+            ? {
+                anchor,
+                factor: Math.exp(Math.max(-2, Math.min(2, delta * 0.004))),
+              }
+            : { pan: delta / bounds.width },
+        );
+        if (frame !== undefined) return;
+        frame = requestAnimationFrame(() => {
+          frame = undefined;
+          const updates = pending;
+          pending = [];
+          setRequested((previous) =>
+            updates.reduce(
+              (current, update) =>
+                changeTimelineViewport(current, duration, update),
+              previous,
+            ),
+          );
+        });
+      }
+
+      function cancel() {
+        if (frame !== undefined) cancelAnimationFrame(frame);
+        pending = [];
+        frame = undefined;
+      }
+
+      cancelWheel.current = cancel;
+      node.addEventListener("wheel", wheel, { passive: false });
+      return () => {
+        node.removeEventListener("wheel", wheel);
+        cancel();
+        cancelWheel.current = null;
+      };
+    },
+    [canZoom, duration],
+  );
+
+  function onKeyDown(event) {
+    if (
+      !canZoom ||
+      event.target !== event.currentTarget ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey
+    )
+      return;
+    const update = {
+      "+": { factor: 0.8 },
+      "=": { factor: 0.8 },
+      "-": { factor: 1.25 },
+      ArrowLeft: { pan: -0.1 },
+      ArrowRight: { pan: 0.1 },
+    }[event.key];
+    if (!update && event.key !== "0") return;
+    event.preventDefault();
+    cancelWheel.current?.();
+    if (update) {
+      setRequested((previous) =>
+        changeTimelineViewport(previous, duration, update),
+      );
+    } else setRequested(undefined);
+  }
+
+  function revealTiming(timing) {
+    if (!timing || !canZoom) return;
+    cancelWheel.current?.();
+    setRequested((previous) => {
+      const { start, width } = timelineViewport(previous, duration);
+      const spanStart = timing.offsetMs;
+      const spanEnd = spanStart + timing.durationMs;
+      const windowEnd = start + width;
+      const fits = timing.durationMs <= width;
+      const visible = fits
+        ? spanStart >= start && spanEnd <= windowEnd
+        : spanStart < windowEnd && spanEnd > start;
+      if (visible) return previous;
+
+      const centeredStart = spanStart + (timing.durationMs - width) / 2;
+      return timelineViewport(
+        { start: fits ? centeredStart : spanStart, width },
+        duration,
+      );
+    });
+  }
+
+  return { viewport, canZoom, attachZoom, onKeyDown, revealTiming };
+}
+
+function timelineEntries(spans, start, duration) {
+  const stepAncestry = new Map();
+  function visit(nodes, parentStep, stepDepth) {
+    for (const { span, children } of nodes) {
+      stepAncestry.set(span.spanId, { parentStep, stepDepth });
+      if (span.name === "agent.step") visit(children, span, stepDepth + 1);
+      else visit(children, parentStep, stepDepth);
+    }
+  }
+  visit(spanForest(spans), undefined, 0);
+  return spans
+    .map((span) => ({
+      span,
+      ...stepAncestry.get(span.spanId),
+      timing: duration === undefined ? undefined : spanTiming(span, start),
+    }))
+    .sort(
+      (a, b) =>
+        (a.timing?.offsetMs ?? Infinity) - (b.timing?.offsetMs ?? Infinity),
+    );
+}
+
+function measureTimelineSplit(handle) {
+  const split = handle.parentElement;
+  const limits = split.firstElementChild;
+  const { paddingInlineStart, paddingInlineEnd } = getComputedStyle(limits);
+  const [operations] = getComputedStyle(split).gridTemplateColumns.split(" ");
+  const min = parseFloat(paddingInlineStart) || 0;
+  return {
+    min,
+    max: Math.max(
+      min,
+      limits.getBoundingClientRect().width -
+        (parseFloat(paddingInlineEnd) || 0),
+    ),
+    value: parseFloat(operations) || min,
+    elements: [
+      split,
+      limits,
+      split.parentElement.querySelector(".even-span-timeline-ruler"),
+    ],
+  };
+}
+
+function TimelineLabel({ label, stepDepth }) {
+  const [layout, setLayout] = useState();
+  const attach = useCallback(
+    (node) => {
+      if (!node) return;
+      const source = node.lastElementChild;
+      const textBounds = measureTextRanges(source);
+      if (!textBounds) return;
+      let offsets;
+
+      const widthOf = (start, end) => textBounds(start, end)?.width ?? 0;
+
+      function measure() {
+        const width = node.getBoundingClientRect().width;
+        if (!width) return;
+        if (widthOf(0, label.length) <= width) {
+          setLayout(undefined);
+          return;
+        }
+
+        if (!offsets) {
+          const graphemes = segmentGraphemes?.(label);
+          const segments = graphemes
+            ? Array.from(graphemes, ({ segment }) => segment)
+            : Array.from(label);
+          offsets = [0];
+          for (const segment of segments)
+            offsets.push(offsets.at(-1) + segment.length);
+        }
+        const count = offsets.length - 1;
+        const available = width - widthOf(label.length, label.length + 1);
+        let kept = 0;
+        let upper = Math.max(0, count - 1);
+        while (kept < upper) {
+          const middle = Math.ceil((kept + upper) / 2);
+          const left = offsets[Math.ceil(middle / 2)];
+          const right = offsets[count - Math.floor(middle / 2)];
+          if (widthOf(0, left) + widthOf(right, label.length) <= available)
+            kept = middle;
+          else upper = middle - 1;
+        }
+        const prefix = label.slice(0, offsets[Math.ceil(kept / 2)]);
+        const suffix = label.slice(offsets[count - Math.floor(kept / 2)]);
+        const shortened = `${prefix}…${suffix}`;
+        setLayout((previous) =>
+          previous?.label === label && previous.shortened === shortened
+            ? previous
+            : { label, shortened },
+        );
+      }
+
+      measure();
+      if (typeof ResizeObserver === "undefined") return;
+      const observer = new ResizeObserver(measure);
+      observer.observe(node);
+      observer.observe(source);
+      return () => observer.disconnect();
+    },
+    [label],
+  );
+
   return (
-    <div
-      className="even-table-scroll"
-      tabIndex={0}
-      role="region"
-      aria-label="Span timing"
+    <span
+      className="even-span-timeline-label"
+      style={{ "--timeline-step-depth": stepDepth }}
+      aria-hidden="true"
     >
-      <table className="even-table">
-        <caption>Span timing relative to trace start</caption>
-        <thead>
-          <tr>
-            <th scope="col">Operation</th>
-            <th scope="col">Start offset</th>
-            <th scope="col">Duration</th>
-          </tr>
-        </thead>
-        <tbody>
-          {spans.map((span) => {
-            const timing = spanTiming(span, origin);
-            return (
-              <tr key={span.spanId}>
-                <td>
-                  <button
-                    className="even-button"
-                    data-variant="ghost"
-                    data-size="compact"
-                    type="button"
-                    aria-pressed={selected === span.spanId}
-                    onClick={() => select(span.spanId)}
+      <span className="even-span-timeline-label-text" ref={attach} dir="auto">
+        {layout?.label === label ? layout.shortened : label}
+        <span className="even-span-timeline-label-source">{`${label}…`}</span>
+      </span>
+    </span>
+  );
+}
+
+function Timeline({
+  getLabel = (span) => span.name,
+  getDescription,
+  onActivateSpan,
+  traceSpans,
+  operationsWidth,
+  onOperationsWidthChange,
+}) {
+  const [storedWidth, setStoredWidth] = useState();
+  const listId = useId();
+  const requestedWidth = operationsWidth ?? storedWidth;
+  const previewWidth = useCallback(
+    (width, { element, reason }) => {
+      previewPaneSize(
+        element.closest(".even-span-timeline"),
+        "--timeline-operations-width",
+        reason === "cancel" ? requestedWidth : width,
+      );
+    },
+    [requestedWidth],
+  );
+  const { spans, selected, select } = useWaterfall();
+  const domainSpans = traceSpans ?? spans;
+  const { start, duration } = useMemo(
+    () => timelineBounds(domainSpans),
+    [domainSpans],
+  );
+  const { viewport, canZoom, attachZoom, onKeyDown, revealTiming } =
+    useTimelineViewport(duration);
+  const entries = useMemo(
+    () => timelineEntries(spans, start, duration),
+    [spans, start, duration],
+  );
+  const durationLabels = useMemo(
+    () =>
+      entries.map(({ timing }) =>
+        timing ? formatDuration(timing.durationMs) : "—",
+      ),
+    [entries],
+  );
+  const durationLength = durationLabels.reduce(
+    (longest, label) => Math.max(longest, label.length),
+    0,
+  );
+  const [divisions, setDivisions] = useState(4);
+  const attachRuler = useCallback((node) => {
+    if (!node) return;
+    const measure = () => {
+      if (node.clientWidth === 0) return;
+      const fontSize = parseFloat(getComputedStyle(node).fontSize);
+      if (fontSize > 0) {
+        setDivisions(
+          Math.max(1, Math.floor(node.clientWidth / (fontSize * 7))),
+        );
+      }
+    };
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+  if (!spans.length)
+    return <p className="even-trace-empty">No spans recorded.</p>;
+
+  const percent = (milliseconds) =>
+    viewport.width ? `${(milliseconds / viewport.width) * 100}%` : "0%";
+  const interval =
+    viewport.width > 0 ? tickInterval(viewport.width, divisions) : undefined;
+  const firstTick = interval ? Math.ceil(viewport.start / interval) : 0;
+  const end = viewport.start + viewport.width;
+  const lastTick = interval ? Math.floor(end / interval) : 0;
+  const firstLabelTick = Math.max(1, firstTick);
+  const labelCount = Math.max(0, lastTick - firstLabelTick + 1);
+  const [unit, divisor] = tickUnit(interval ?? 1);
+
+  return (
+    <section
+      className="even-span-timeline"
+      dir="ltr"
+      aria-label="Span timing"
+      aria-description={
+        canZoom
+          ? "Use plus and minus to zoom, left and right arrows to pan, and zero to fit the trace."
+          : undefined
+      }
+      tabIndex={canZoom ? 0 : undefined}
+      ref={attachZoom}
+      onKeyDown={onKeyDown}
+      data-zoomed={viewport.width < duration ? "" : undefined}
+      style={{
+        "--timeline-duration-length": durationLength,
+        "--timeline-operations-width":
+          requestedWidth === undefined ? undefined : `${requestedWidth}px`,
+        ...(interval && {
+          "--timeline-first-tick": percent(
+            firstTick * interval - viewport.start,
+          ),
+          "--timeline-tick-spacing": percent(interval),
+        }),
+      }}
+    >
+      <div className="even-span-timeline-split">
+        <span className="even-span-timeline-split-limits" aria-hidden="true" />
+        <ResizeHandle
+          className="even-span-timeline-resizer"
+          aria-label="Resize timeline operations"
+          aria-controls={listId}
+          measure={measureTimelineSplit}
+          onValueChange={previewWidth}
+          onValueCommit={(value) => {
+            setStoredWidth(value);
+            onOperationsWidthChange?.(value);
+          }}
+        />
+      </div>
+      <div className="even-span-timeline-header" aria-hidden="true">
+        <span
+          className="even-span-timeline-ruler"
+          ref={attachRuler}
+          title={
+            canZoom
+              ? "Scroll here to zoom. Pinch or hold Ctrl while scrolling in the timeline."
+              : undefined
+          }
+        >
+          {duration === undefined
+            ? "Timing unavailable"
+            : Array.from({ length: labelCount }, (_, index) => {
+                const time = (firstLabelTick + index) * interval;
+                const offset = time - viewport.start;
+                return (
+                  <span
+                    key={time}
+                    className="even-span-timeline-tick"
+                    style={{ "--timeline-tick-position": percent(offset) }}
                   >
-                    {span.name}
-                  </button>
-                </td>
-                <td>
-                  <Duration milliseconds={timing?.offsetMs} />
-                </td>
-                <td>
-                  <Duration milliseconds={timing?.durationMs} />
-                </td>
-              </tr>
+                    {Number((time / divisor).toFixed(6))}
+                  </span>
+                );
+              })}
+        </span>
+        {duration !== undefined && (
+          <span className="even-span-timeline-unit">{unit}</span>
+        )}
+      </div>
+      <div className="even-span-timeline-body">
+        {interval && (
+          <div className="even-span-timeline-grid" aria-hidden="true" />
+        )}
+        <ul id={listId} className="even-span-timeline-list" role="list">
+          {entries.map(({ span, timing, parentStep, stepDepth }, index) => {
+            const barStart =
+              timing && Math.max(viewport.start, timing.offsetMs);
+            const barEnd =
+              timing && Math.min(end, timing.offsetMs + timing.durationMs);
+            const instant = timing?.durationMs === 0;
+            const visible = instant ? barEnd === barStart : barEnd > barStart;
+            const label = String(getLabel(span) ?? "");
+            const [durationValue, durationUnit] =
+              durationLabels[index].split(" ");
+            const failed = span.statusCode === 2;
+            const timingText = timing
+              ? `Starts at ${formatDuration(timing.offsetMs)}. Duration ${formatDuration(timing.durationMs)}.`
+              : "Timing unavailable.";
+            const description = [
+              failed && "Error.",
+              getDescription?.(span),
+              parentStep && `In ${getLabel(parentStep)}.`,
+              timingText,
+            ]
+              .filter(Boolean)
+              .join(" ");
+            return (
+              <li
+                key={span.spanId}
+                data-step={span.name === "agent.step" || undefined}
+              >
+                <Button
+                  variant="ghost"
+                  size="compact"
+                  className="even-span-timeline-row"
+                  data-span-id={span.spanId}
+                  data-error={failed || undefined}
+                  aria-label={label}
+                  aria-description={description}
+                  aria-pressed={selected === span.spanId}
+                  title={`${label}. ${description}`}
+                  onClick={() => {
+                    revealTiming(timing);
+                    select(span.spanId);
+                    onActivateSpan?.(span.spanId);
+                  }}
+                >
+                  <span className="even-span-timeline-entry">
+                    <TimelineLabel label={label} stepDepth={stepDepth} />
+                    <span
+                      className="even-span-timeline-duration"
+                      aria-hidden="true"
+                    >
+                      {durationValue}
+                      {durationUnit && (
+                        <>
+                          {" "}
+                          <span className="even-span-timeline-duration-unit">
+                            {durationUnit}
+                          </span>
+                        </>
+                      )}
+                    </span>
+                  </span>
+                  <span className="even-span-timeline-track" aria-hidden="true">
+                    {visible && (
+                      <span
+                        className="even-span-timeline-bar"
+                        data-instant={instant || undefined}
+                        style={{
+                          "--span-start": percent(barStart - viewport.start),
+                          "--span-duration": percent(barEnd - barStart),
+                        }}
+                      />
+                    )}
+                  </span>
+                </Button>
+              </li>
             );
           })}
-        </tbody>
-      </table>
-    </div>
+        </ul>
+      </div>
+    </section>
   );
 }
 export const SpanWaterfall = Object.assign(Root, { Tree, Timeline });

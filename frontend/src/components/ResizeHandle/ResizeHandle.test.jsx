@@ -124,3 +124,26 @@ test("measured handles detach layout observers and forwarded refs", () => {
     vi.unstubAllGlobals();
   }
 });
+
+test("a horizontal divider resizes with up, down, and vertical pointer movement", async () => {
+  const user = userEvent.setup();
+  render(<Example orientation="horizontal" />);
+  const handle = screen.getByRole("separator");
+  handle.focus();
+  await user.keyboard("{ArrowRight}{ArrowUp}");
+  expect(handle).toHaveAttribute("aria-valuenow", "192");
+  await user.keyboard("{ArrowDown}");
+  expect(handle).toHaveAttribute("aria-valuenow", "200");
+  handle.setPointerCapture = vi.fn();
+  handle.hasPointerCapture = () => true;
+  handle.releasePointerCapture = vi.fn();
+  const pointer = (type, clientY) => {
+    const event = new Event(type, { bubbles: true });
+    Object.assign(event, { button: 0, pointerId: 1, clientX: 100, clientY });
+    fireEvent(handle, event);
+  };
+  pointer("pointerdown", 100);
+  pointer("pointermove", 150);
+  pointer("pointerup", 150);
+  expect(handle).toHaveAttribute("aria-valuenow", "250");
+});

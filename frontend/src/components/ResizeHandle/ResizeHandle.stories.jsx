@@ -1,6 +1,6 @@
 import React, { useCallback, useState } from "react";
 import { ResizeHandle } from "./ResizeHandle";
-import { paneMeasurements, previewPaneWidth } from "./paneSizing";
+import { paneMeasurements, previewPaneSize } from "./paneSizing";
 import { Button } from "../Button/Button";
 import "./ResizeHandle.stories.css";
 
@@ -18,7 +18,7 @@ function Example({ edge = "end" }) {
   const [width, setWidth] = useState();
   const preview = useCallback(
     (value, { element, reason }) => {
-      previewPaneWidth(
+      previewPaneSize(
         element.closest(".even-resize-story"),
         "--example-pane-width",
         reason === "cancel" ? width : value,

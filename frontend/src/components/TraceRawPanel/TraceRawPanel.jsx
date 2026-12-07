@@ -4,6 +4,8 @@ import { Notice } from "../Notice/Notice";
 import { LoadingState } from "../LoadingState/LoadingState";
 import { Button } from "../Button/Button";
 import { CopyButton } from "../CopyButton/CopyButton";
+import { IconButton } from "../IconButton/IconButton";
+import { CloseIcon } from "../icons";
 import { serializeValue } from "../AttributeList/AttributeList";
 import { classes } from "../presentation";
 import { Duration } from "../Duration/Duration";
@@ -29,7 +31,7 @@ function formatSpan(span) {
   };
 }
 
-function SpanPayload({ span, usage, contentRef }) {
+function SpanPayload({ span, usage, contentRef, onClose }) {
   const formatted = useMemo(() => formatSpan(span), [span]);
   return (
     <PayloadViewer
@@ -41,25 +43,41 @@ function SpanPayload({ span, usage, contentRef }) {
       showCopyButton={false}
       toolbar={
         <>
-          <div
-            className="even-trace-raw-metrics"
-            role="group"
-            aria-label="Selected span metrics"
-          >
-            <Duration milliseconds={spanTiming(span)?.durationMs} />{" "}
-            {usage && (
-              <span>
-                {usage.partial ? "≥" : ""}
-                {usage.count.toLocaleString("en-US")} tokens
-              </span>
-            )}
+          <div className="even-trace-raw-heading">
+            <span>JSON</span>
+            <span aria-hidden="true">·</span>
+            <div
+              className="even-trace-raw-metrics"
+              role="group"
+              aria-label="Selected span metrics"
+            >
+              <Duration milliseconds={spanTiming(span)?.durationMs} />{" "}
+              {usage && (
+                <span>
+                  {usage.partial ? "≥" : ""}
+                  {usage.count.toLocaleString("en-US")} tokens
+                </span>
+              )}
+            </div>
           </div>
-          <span className="even-trace-raw-format">JSON</span>
           <CopyButton
             iconOnly
+            variant="secondary"
+            size="small"
             value={serializeValue(span)}
             label="Copy raw span JSON"
           />
+          {onClose && (
+            <IconButton
+              label="Close span inspector"
+              tooltip="Close span inspector"
+              variant="secondary"
+              size="small"
+              onClick={onClose}
+            >
+              <CloseIcon focusable="false" />
+            </IconButton>
+          )}
         </>
       }
     />
@@ -75,6 +93,7 @@ export function TraceRawPanel({
   onRetry,
   className,
   contentRef,
+  onClose,
   ...props
 }) {
   const usage =
@@ -104,6 +123,7 @@ export function TraceRawPanel({
           span={span}
           usage={usage}
           contentRef={contentRef}
+          onClose={onClose}
         />
       ) : (
         <p className="even-trace-empty">

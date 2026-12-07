@@ -6,6 +6,7 @@ export function ResizeHandle({
   min = 0,
   max = 100,
   edge = "end",
+  orientation = "vertical",
   measure,
   getValue,
   onValueChange,
@@ -22,6 +23,7 @@ export function ResizeHandle({
   ref,
   ...props
 }) {
+  const horizontal = orientation === "horizontal";
   const drag = useRef(null);
   const [resizing, setResizing] = useState(false);
   const [measured, setMeasured] = useState();
@@ -91,7 +93,7 @@ export function ResizeHandle({
   }
   function direction(element) {
     return (
-      (getComputedStyle(element).direction === "rtl" ? -1 : 1) *
+      (!horizontal && getComputedStyle(element).direction === "rtl" ? -1 : 1) *
       (edge === "start" ? -1 : 1)
     );
   }
@@ -102,7 +104,7 @@ export function ResizeHandle({
       ref={attach}
       role="separator"
       tabIndex={0}
-      aria-orientation="vertical"
+      aria-orientation={orientation}
       aria-valuemin={Math.round(bounds.min)}
       aria-valuemax={Math.round(bounds.max)}
       aria-valuenow={Math.round(bounds.value)}
@@ -126,7 +128,7 @@ export function ResizeHandle({
         event.currentTarget.focus({ preventScroll: true });
         drag.current = {
           pointerId: event.pointerId,
-          x: event.clientX,
+          position: horizontal ? event.clientY : event.clientX,
           value: read(event.currentTarget).value,
           direction: direction(event.currentTarget),
         };
@@ -142,9 +144,10 @@ export function ResizeHandle({
           current.pointerId !== event.pointerId
         )
           return;
+        const position = horizontal ? event.clientY : event.clientX;
         change(
           event.currentTarget,
-          current.value + (event.clientX - current.x) * current.direction,
+          current.value + (position - current.position) * current.direction,
           "drag",
         );
       }}
@@ -175,9 +178,9 @@ export function ResizeHandle({
         const current = read(event.currentTarget);
         const step = event.shiftKey ? 32 : 8;
         let next;
-        if (event.key === "ArrowLeft")
+        if (event.key === (horizontal ? "ArrowUp" : "ArrowLeft"))
           next = current.value - step * direction(event.currentTarget);
-        if (event.key === "ArrowRight")
+        if (event.key === (horizontal ? "ArrowDown" : "ArrowRight"))
           next = current.value + step * direction(event.currentTarget);
         if (event.key === "Home") next = current.min;
         if (event.key === "End") next = current.max;

@@ -7,12 +7,17 @@ import React, {
   useRef,
   useState,
 } from "react";
+import { Radio } from "@base-ui/react/radio";
+import { RadioGroup } from "@base-ui/react/radio-group";
 import { TraceBreadcrumbs } from "../TraceBreadcrumbs/TraceBreadcrumbs";
 import { TracePath } from "../TracePath/TracePath";
 import { TraceRawPanel } from "../TraceRawPanel/TraceRawPanel";
 import { Notice } from "../Notice/Notice";
 import { LoadingState } from "../LoadingState/LoadingState";
 import { Button } from "../Button/Button";
+import { SpanWaterfall } from "../SpanWaterfall/SpanWaterfall";
+import { IconButton } from "../IconButton/IconButton";
+import { TimelineIcon, TraceIcon } from "../icons";
 import { classes } from "../presentation";
 import {
   describeSpan,
@@ -22,10 +27,14 @@ import {
 } from "../../traces/traceModel";
 import { ScopeMotion } from "./ScopeMotion";
 import { ResizeHandle } from "../ResizeHandle/ResizeHandle";
-import { paneMeasurements, previewPaneWidth } from "../ResizeHandle/paneSizing";
+import { paneMeasurements, previewPaneSize } from "../ResizeHandle/paneSizing";
 
 const Context = createContext(null);
 const emptySpans = [];
+const viewModes = [
+  { value: "tree", label: "Tree", Icon: TraceIcon },
+  { value: "timeline", label: "Timeline", Icon: TimelineIcon },
+];
 function measureOutline(handle) {
   const root = handle.closest(".even-trace-viewer");
   const path = root.querySelector(".even-trace-viewer-path");
@@ -37,6 +46,25 @@ function measureOutline(handle) {
   root.dataset.paneLayout = bounds.max <= bounds.min ? "stacked" : "columns";
   return bounds;
 }
+function measureTimeline(handle) {
+  const root = handle.closest(".even-trace-viewer");
+  const path = root.querySelector(".even-trace-viewer-path");
+  const bounds = paneMeasurements(
+    root,
+    path.closest(".even-trace-viewer > *"),
+    root.querySelector(".even-trace-viewer-raw"),
+    "horizontal",
+  );
+  previewPaneSize(root, "--trace-timeline-max-height", bounds.max);
+  return bounds;
+}
+function focusPathSpan(path, id) {
+  const targets = path?.querySelectorAll("[data-span-id]") ?? [];
+  const target =
+    [...targets].find((item) => item.dataset.spanId === id) ?? targets[0];
+  target?.focus({ preventScroll: true });
+  return Boolean(target);
+}
 function useViewer() {
   const context = useContext(Context);
   if (!context) throw new Error("TraceViewer parts require <TraceViewer>.");
@@ -46,6 +74,10 @@ export function useTraceViewState(initialActivationId, defaultOutlineWidth) {
   const [requestedScope, setScope] = useState(initialActivationId);
   const [views, setViews] = useState({});
   const [storedWidth, setStoredWidth] = useState(defaultOutlineWidth);
+  const [storedHeight, setStoredHeight] = useState();
+  const [operationsWidth, setOperationsWidth] = useState();
+  const [viewMode, setMode] = useState("tree");
+  const [inspectorClosed, setInspectorClosed] = useState(false);
   const scrollPositions = useRef(new Map());
   return {
     requestedScope,
@@ -54,6 +86,14 @@ export function useTraceViewState(initialActivationId, defaultOutlineWidth) {
     setViews,
     storedWidth,
     setStoredWidth,
+    storedHeight,
+    setStoredHeight,
+    operationsWidth,
+    setOperationsWidth,
+    viewMode,
+    setMode,
+    inspectorClosed,
+    setInspectorClosed,
     scrollPositions,
   };
 }
@@ -73,6 +113,7 @@ function Controller({
   defaultSelectedSpanId,
   onLocationChange,
   resizable = false,
+  withTimeline = false,
   outlineWidth,
   onOutlineWidthChange,
   loading = false,
@@ -94,17 +135,26 @@ function Controller({
     setViews,
     storedWidth,
     setStoredWidth,
+    storedHeight,
+    setStoredHeight,
+    operationsWidth,
+    setOperationsWidth,
+    viewMode,
+    setMode,
+    inspectorClosed,
+    setInspectorClosed,
     scrollPositions,
   } = viewState;
   const scopeId = model.scopes.has(requestedScope)
     ? requestedScope
     : (model.owner(defaultSelectedSpanId) ?? model.initial ?? "trace");
   const scopedSpans = model.scopeSpans(scopeId);
+  const mode = withTimeline ? viewMode : "tree";
   const pathId = useId();
   const requestedWidth = outlineWidth ?? storedWidth;
   const previewWidth = useCallback(
     (value, { element, reason }) => {
-      previewPaneWidth(
+      previewPaneSize(
         element.closest(".even-trace-viewer"),
         "--trace-outline-width",
         reason === "cancel" ? requestedWidth : value,
@@ -134,8 +184,10 @@ function Controller({
   }
   const view = viewFor(scopeId);
   function updateView(update) {
-    if (Object.hasOwn(update, "selected"))
+    if (Object.hasOwn(update, "selected")) {
+      setInspectorClosed(false);
       onLocationChange?.({ activationId: scopeId, spanId: update.selected });
+    }
     setViews((previous) => ({
       ...previous,
       [scopeId]: { ...view, ...update },
@@ -153,7 +205,23 @@ function Controller({
     }));
     onLocationChange?.({ activationId: id, spanId: viewFor(id).selected });
     focusRequested.current = true;
+    setInspectorClosed(false);
     setScope(id);
+  }
+  function closeInspector(event) {
+    const root = event.currentTarget.closest(".even-trace-viewer");
+    if (
+      !focusPathSpan(
+        root.querySelector(".even-trace-viewer-path"),
+        view.selected,
+      )
+    )
+      root
+        .querySelector(
+          '.even-trace-breadcrumbs button[aria-current="location"]',
+        )
+        ?.focus({ preventScroll: true });
+    setInspectorClosed(true);
   }
   const selected = scopedSpans.find((span) => span.spanId === view.selected);
   const ancestry = model.scopes.get(scopeId)?.path ?? [];
@@ -164,6 +232,7 @@ function Controller({
       }))
     : [{ id: "trace", label: trace?.label ?? "Trace" }];
   const value = {
+    traceSpans: spans,
     scopedSpans,
     scopeId,
     selected,
@@ -179,6 +248,15 @@ function Controller({
     focusRequested,
     pathId,
     resizable,
+    inspectorClosed,
+    closeInspector,
+    withTimeline,
+    mode,
+    setMode,
+    storedHeight,
+    setStoredHeight,
+    operationsWidth,
+    setOperationsWidth,
     previewWidth,
     commitWidth,
   };
@@ -190,6 +268,8 @@ function Controller({
         scopeId={scopeId}
         depth={items.length}
         aria-label={props["aria-label"] ?? "Trace viewer"}
+        data-view-mode={mode}
+        data-inspector-closed={inspectorClosed || undefined}
         className={classes(
           `even-trace-viewer${resizable ? " even-trace-viewer-resizable" : ""}`,
           className,
@@ -197,6 +277,9 @@ function Controller({
         style={{
           ...(resizable && requestedWidth !== undefined
             ? { "--trace-outline-width": `${requestedWidth}px` }
+            : {}),
+          ...(resizable && storedHeight !== undefined
+            ? { "--trace-outline-height": `${storedHeight}px` }
             : {}),
           ...style,
         }}
@@ -223,8 +306,9 @@ function Root(props) {
   return <Viewer key={props.trace?.traceId ?? "empty"} {...props} />;
 }
 function Breadcrumbs(props) {
-  const { items, navigate, scopedSpans, scopeId, updateView } = useViewer();
-  return (
+  const { items, navigate, scopedSpans, scopeId, updateView, withTimeline } =
+    useViewer();
+  const crumbs = (
     <TraceBreadcrumbs
       {...props}
       items={items}
@@ -236,24 +320,82 @@ function Breadcrumbs(props) {
       }
     />
   );
+  if (!withTimeline) return crumbs;
+  return (
+    <div className="even-trace-outline-header">
+      {crumbs}
+      <ViewSwitch />
+    </div>
+  );
+}
+function ViewSwitch() {
+  const { mode, setMode, pathId } = useViewer();
+  return (
+    <RadioGroup
+      aria-label="Trace view"
+      aria-controls={pathId}
+      className="even-trace-viewer-switch"
+      value={mode}
+      onValueChange={setMode}
+    >
+      {viewModes.map(({ value, label, Icon }) => (
+        <Radio.Root
+          key={value}
+          nativeButton
+          value={value}
+          render={
+            <IconButton label={label} size="small" tooltip={label}>
+              <Icon focusable="false" />
+            </IconButton>
+          }
+        />
+      ))}
+    </RadioGroup>
+  );
 }
 function PaneResize(props) {
-  const { pathId, resizable, previewWidth, commitWidth } = useViewer();
-  if (!resizable) return null;
+  const {
+    pathId,
+    resizable,
+    inspectorClosed,
+    mode,
+    storedHeight,
+    setStoredHeight,
+    previewWidth,
+    commitWidth,
+  } = useViewer();
+  const timeline = mode === "timeline";
+  const previewHeight = useCallback(
+    (value, { element, reason }) => {
+      previewPaneSize(
+        element.closest(".even-trace-viewer"),
+        "--trace-outline-height",
+        reason === "cancel" ? storedHeight : value,
+      );
+    },
+    [storedHeight],
+  );
+  if (!resizable || inspectorClosed) return null;
   return (
     <ResizeHandle
       {...props}
+      key={mode}
       className={classes("even-trace-pane-resizer", props.className)}
-      aria-label={props["aria-label"] ?? "Resize trace outline"}
+      aria-label={
+        props["aria-label"] ??
+        (timeline ? "Resize timeline" : "Resize trace outline")
+      }
       aria-controls={pathId}
-      measure={measureOutline}
-      onValueChange={previewWidth}
-      onValueCommit={commitWidth}
+      orientation={timeline ? "horizontal" : "vertical"}
+      measure={timeline ? measureTimeline : measureOutline}
+      onValueChange={timeline ? previewHeight : previewWidth}
+      onValueCommit={timeline ? setStoredHeight : commitWidth}
     />
   );
 }
 function Path(props) {
   const {
+    traceSpans,
     scopedSpans,
     scopeId,
     view,
@@ -265,7 +407,12 @@ function Path(props) {
     scrollPositions,
     focusRequested,
     pathId,
+    mode,
+    operationsWidth,
+    setOperationsWidth,
   } = useViewer();
+  const timeline = mode === "timeline";
+  const scrollKey = timeline ? JSON.stringify(["timeline", scopeId]) : scopeId;
   const restored = useRef(null);
   const hasSpans = scopedSpans.length > 0;
   const attach = useCallback(
@@ -277,27 +424,19 @@ function Path(props) {
       }
       if (
         restored.current?.node === node &&
-        restored.current.scopeId === scopeId &&
+        restored.current.key === scrollKey &&
         !focusRequested.current
       )
         return;
-      const position = scrollPositions.current.get(scopeId);
+      const position = scrollPositions.current.get(scrollKey);
       node.scrollTop = position?.top ?? 0;
       node.scrollLeft = position?.left ?? 0;
-      if (focusRequested.current) {
-        const target =
-          [...node.querySelectorAll('[role="treeitem"]')].find(
-            (item) => item.dataset.spanId === view.selected,
-          ) ?? node.querySelector('[role="treeitem"]');
-        if (target) {
-          target.focus({ preventScroll: true });
-          focusRequested.current = false;
-        }
-      }
-      restored.current = { node, scopeId };
+      if (focusRequested.current && focusPathSpan(node, view.selected))
+        focusRequested.current = false;
+      restored.current = { node, key: scrollKey };
     },
     [
-      scopeId,
+      scrollKey,
       scrollPositions,
       focusRequested,
       view.selected,
@@ -306,53 +445,67 @@ function Path(props) {
       hasSpans,
     ],
   );
-  return (
-    <div
-      className="even-trace-viewer-path"
-      id={pathId}
-      data-trace-surface="path"
-      ref={attach}
-      onScroll={(event) => {
-        if (
-          !loading &&
-          !error &&
-          hasSpans &&
-          event.target === event.currentTarget
-        )
-          scrollPositions.current.set(scopeId, {
-            top: event.currentTarget.scrollTop,
-            left: event.currentTarget.scrollLeft,
-          });
-      }}
+
+  function activateSpan(id) {
+    const span = scopedSpans.find((span) => span.spanId === id);
+    if (span && describeSpan(span).activation && id !== scopeId) navigate(id);
+    else updateView({ selected: id });
+  }
+
+  const content = error ? (
+    <Notice urgent action={onRetry && <Button onClick={onRetry}>Retry</Button>}>
+      {error}
+    </Notice>
+  ) : loading ? (
+    <LoadingState appearance="rows" />
+  ) : timeline ? (
+    <SpanWaterfall
+      spans={pathSpans(scopedSpans, scopeId)}
+      selectedSpanId={view.selected}
     >
-      {error ? (
-        <Notice
-          urgent
-          action={onRetry && <Button onClick={onRetry}>Retry</Button>}
-        >
-          {error}
-        </Notice>
-      ) : loading ? (
-        <LoadingState appearance="rows" />
-      ) : (
-        <TracePath
-          {...props}
-          spans={scopedSpans}
-          selectedSpanId={view.selected}
-          expandedSpanIds={view.expanded}
-          currentActivationId={scopeId}
-          onExpandedChange={(expanded) => updateView({ expanded })}
-          onSelectSpan={(id) => {
-            const span = scopedSpans.find((span) => span.spanId === id);
-            if (span && describeSpan(span).activation && id !== scopeId)
-              navigate(id);
-            else updateView({ selected: id });
-          }}
-        />
-      )}
-    </div>
+      <SpanWaterfall.Timeline
+        traceSpans={traceSpans}
+        operationsWidth={operationsWidth}
+        onOperationsWidthChange={setOperationsWidth}
+        onActivateSpan={activateSpan}
+        getLabel={(span) => describeSpan(span).label}
+        getDescription={(span) =>
+          describeSpan(span).activation ? "Opens agent execution." : undefined
+        }
+      />
+    </SpanWaterfall>
+  ) : (
+    <TracePath
+      {...props}
+      spans={scopedSpans}
+      selectedSpanId={view.selected}
+      expandedSpanIds={view.expanded}
+      currentActivationId={scopeId}
+      onExpandedChange={(expanded) => updateView({ expanded })}
+      onSelectSpan={activateSpan}
+    />
   );
+  const surface = {
+    id: pathId,
+    "data-trace-surface": "path",
+    className: "even-trace-viewer-path",
+    ref: attach,
+    onScroll(event) {
+      if (
+        !loading &&
+        !error &&
+        hasSpans &&
+        event.target === event.currentTarget
+      )
+        scrollPositions.current.set(scrollKey, {
+          top: event.currentTarget.scrollTop,
+          left: event.currentTarget.scrollLeft,
+        });
+    },
+  };
+  return <div {...surface}>{content}</div>;
 }
+
 function Raw(props) {
   const {
     selected,
@@ -362,6 +515,8 @@ function Raw(props) {
     onRetry,
     scopeId,
     scrollPositions,
+    inspectorClosed,
+    closeInspector,
   } = useViewer();
   const key = JSON.stringify(["raw", scopeId, selected?.spanId]);
   const attachContent = useCallback(
@@ -373,6 +528,8 @@ function Raw(props) {
     },
     [key, scrollPositions],
   );
+  if (inspectorClosed) return null;
+
   return (
     <div
       className="even-trace-viewer-raw"
@@ -394,6 +551,7 @@ function Raw(props) {
         announceLoading={false}
         error={error}
         onRetry={onRetry}
+        onClose={closeInspector}
       />
     </div>
   );

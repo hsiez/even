@@ -218,3 +218,113 @@ test("keeps the explorer to type/name while the data header follows selection wi
     screen.getByRole("group", { name: "Selected span metrics" }),
   ).toHaveTextContent(/^420 ms$/);
 });
+
+test("shares selection and navigation between the tree and timeline", async () => {
+  const user = userEvent.setup();
+  render(
+    <TraceViewer
+      trace={viewerTrace}
+      defaultSelectedSpanId="logs"
+      resizable
+      withTimeline
+    >
+      <TraceViewer.Breadcrumbs />
+      <TraceViewer.Path />
+      <TraceViewer.ResizeHandle />
+      <TraceViewer.Raw />
+    </TraceViewer>,
+  );
+
+  const tree = screen.getByRole("radio", { name: "Tree" });
+  const timeline = screen.getByRole("radio", { name: "Timeline" });
+  expect(tree).toBeChecked();
+  expect(
+    screen.getByRole("separator", { name: "Resize trace outline" }),
+  ).toHaveAttribute("aria-orientation", "vertical");
+  await user.tab();
+  await user.click(tree);
+  await user.keyboard("{ArrowRight}");
+  expect(timeline).toBeChecked();
+  expect(
+    screen.getByRole("separator", { name: "Resize timeline" }),
+  ).toHaveAttribute("aria-orientation", "horizontal");
+  const operation = screen.getByRole("button", { name: "read_logs" });
+  const step = screen.getByRole("button", { name: "Step 0" });
+  const depth = (row) =>
+    row
+      .querySelector(".even-span-timeline-label")
+      .style.getPropertyValue("--timeline-step-depth");
+  expect(operation).toHaveAttribute("aria-pressed", "true");
+  expect(operation).toHaveAccessibleDescription(/In Step 0\./);
+  expect(depth(operation)).toBe("1");
+  expect(depth(step)).toBe("0");
+  const skill = screen.getByRole("button", { name: "deployment_debugging" });
+  await user.click(skill);
+  expect(skill).toHaveAttribute("aria-pressed", "true");
+  await user.click(tree);
+  expect(
+    screen.getByRole("treeitem", { name: /deployment_debugging/ }),
+  ).toHaveAttribute("aria-selected", "true");
+
+  await user.click(timeline);
+  const timelineRegion = () =>
+    screen.getByRole("region", { name: "Span timing" });
+  const gridSpacing = () =>
+    timelineRegion().style.getPropertyValue("--timeline-tick-spacing");
+  const traceSpacing = gridSpacing();
+  expect(traceSpacing).not.toBe("");
+  await user.click(screen.getByRole("button", { name: "Research" }));
+  expect(gridSpacing()).toBe(traceSpacing);
+  const breadcrumbs = screen.getByRole("navigation", {
+    name: "Agent execution ancestry",
+  });
+  expect(breadcrumbs).toHaveTextContent(/Support.*Research/);
+  expect(screen.getByRole("button", { name: "Step 0" })).toHaveFocus();
+});
+
+test("closes span details, restores focus, and reopens from the same operation", async () => {
+  const user = userEvent.setup();
+  const onLocationChange = vi.fn();
+  render(
+    <TraceViewer
+      trace={viewerTrace}
+      defaultSelectedSpanId="logs"
+      onLocationChange={onLocationChange}
+      resizable
+      withTimeline
+    >
+      <TraceViewer.Breadcrumbs />
+      <TraceViewer.Path />
+      <TraceViewer.ResizeHandle />
+      <TraceViewer.Raw />
+    </TraceViewer>,
+  );
+  const close = () =>
+    screen.getByRole("button", { name: "Close span inspector" });
+  const inspector = () =>
+    screen.queryByRole("region", { name: "Raw span inspector" });
+
+  await user.click(screen.getByRole("radio", { name: "Timeline" }));
+  const logs = screen.getByRole("button", { name: "read_logs" });
+  close().focus();
+  await user.keyboard("{Enter}");
+  expect(inspector()).toBeNull();
+  expect(
+    screen.queryByRole("separator", { name: "Resize timeline", exact: true }),
+  ).toBeNull();
+  expect(logs).toHaveFocus();
+  expect(logs).toHaveAttribute("aria-pressed", "true");
+  expect(onLocationChange).not.toHaveBeenCalled();
+
+  await user.keyboard("{Enter}");
+  expect(raw().spanId).toBe("logs");
+  expect(
+    screen.getByRole("separator", { name: "Resize timeline", exact: true }),
+  ).toBeInTheDocument();
+
+  await user.click(close());
+  await user.click(screen.getByRole("radio", { name: "Tree" }));
+  expect(inspector()).toBeNull();
+  await user.click(screen.getByRole("treeitem", { name: "Tool read_logs" }));
+  expect(raw().spanId).toBe("logs");
+});

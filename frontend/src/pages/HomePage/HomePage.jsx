@@ -458,6 +458,7 @@ function TraceTab({
         className="even-home-trace-page-viewer"
         trace={trace}
         resizable
+        withTimeline
         viewState={viewState}
         defaultSelectedSpanId={tab.selectedSpanId}
         onLocationChange={onLocationChange}
