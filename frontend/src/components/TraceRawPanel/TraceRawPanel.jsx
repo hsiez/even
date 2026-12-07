@@ -43,20 +43,23 @@ function SpanPayload({ span, usage, contentRef, onClose }) {
       showCopyButton={false}
       toolbar={
         <>
-          <div
-            className="even-trace-raw-metrics"
-            role="group"
-            aria-label="Selected span metrics"
-          >
-            <Duration milliseconds={spanTiming(span)?.durationMs} />{" "}
-            {usage && (
-              <span>
-                {usage.partial ? "≥" : ""}
-                {usage.count.toLocaleString("en-US")} tokens
-              </span>
-            )}
+          <div className="even-trace-raw-heading">
+            <span>JSON</span>
+            <span aria-hidden="true">·</span>
+            <div
+              className="even-trace-raw-metrics"
+              role="group"
+              aria-label="Selected span metrics"
+            >
+              <Duration milliseconds={spanTiming(span)?.durationMs} />{" "}
+              {usage && (
+                <span>
+                  {usage.partial ? "≥" : ""}
+                  {usage.count.toLocaleString("en-US")} tokens
+                </span>
+              )}
+            </div>
           </div>
-          <span className="even-trace-raw-format">JSON</span>
           <CopyButton
             iconOnly
             variant="secondary"

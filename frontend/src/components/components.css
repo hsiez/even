@@ -3404,7 +3404,7 @@
   :where(.even-trace-viewer-path .even-trace-path) {
     overflow: visible;
   }
-  :where(.even-trace-raw-format, .even-trace-empty) {
+  :where(.even-trace-empty) {
     color: var(--even-text-secondary);
     font-size: 0.75rem;
   }
@@ -3630,15 +3630,19 @@
     background: var(--even-label-selected-background);
     color: var(--even-selection-foreground);
   }
-  :where(.even-trace-raw-metrics) {
+  :where(.even-trace-raw-heading, .even-trace-raw-metrics) {
     display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    margin-inline-end: auto;
+    align-items: baseline;
     min-width: 0;
     gap: var(--even-space-gap-related);
+  }
+  :where(.even-trace-raw-heading) {
+    margin-inline-end: auto;
     color: var(--even-text-secondary);
-    font-size: 0.75rem;
+    font-size: var(--even-font-size-caption);
+  }
+  :where(.even-trace-raw-metrics) {
+    flex-wrap: wrap;
   }
   :where(.even-trace-path-error) {
     color: var(--even-status-error-text);
@@ -3690,6 +3694,7 @@
     background: var(--even-surface-secondary);
   }
   :where(.even-trace-raw-panel .even-payload-toolbar) {
+    column-gap: var(--even-space-gap-tight);
     padding-block: calc(
       (var(--even-size-control-comfortable) - var(--even-size-control-small)) /
         2
