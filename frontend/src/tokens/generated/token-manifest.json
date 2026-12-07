@@ -765,11 +765,25 @@
           "description": "Black cast-shadow ink at the active theme's gray-alpha 4 opacity.",
           "type": "color"
         },
+        "options.shadow.subtle-ink": {
+          "value": "oklch(0% 0 0 / 0.08)",
+          "name": "even-shadow-subtle-ink",
+          "reference": null,
+          "description": "Low-opacity black cast-shadow ink in both themes.",
+          "type": "color"
+        },
         "options.shadow.soft": {
           "value": "0rem 0.25rem 1rem 0rem rgb(0% 0% 0% / 0.18254)",
           "name": "even-shadow-soft",
           "reference": null,
           "description": "Soft cast shadow: 0/4/16/0px equivalents at a 16px root.",
+          "type": "shadow"
+        },
+        "options.shadow.subtle": {
+          "value": "0rem 0.25rem 1rem 0rem oklch(0% 0 0 / 0.08)",
+          "name": "even-shadow-subtle",
+          "reference": null,
+          "description": "Soft cast-shadow geometry with lighter ink.",
           "type": "shadow"
         },
         "options.dimension.0": {
@@ -840,6 +854,13 @@
           "name": "even-dimension-24",
           "reference": null,
           "description": "24px equivalent at a 16px root; do not fix the user's root font size.",
+          "type": "dimension"
+        },
+        "options.dimension.28": {
+          "value": "1.75rem",
+          "name": "even-dimension-28",
+          "reference": null,
+          "description": "28px equivalent at a 16px root.",
           "type": "dimension"
         },
         "options.dimension.32": {
@@ -1857,6 +1878,13 @@
           "description": "Shared cast shadow for floating menus, selects, popovers, tooltips and dialog panels. Apply by visual purpose, independently of z-index.",
           "type": "shadow"
         },
+        "decision.shadow.floating-subtle": {
+          "value": "0rem 0.25rem 1rem 0rem oklch(0% 0 0 / 0.08)",
+          "name": "even-shadow-floating-subtle",
+          "reference": "options.shadow.subtle",
+          "description": "Lower-emphasis cast shadow for inline callouts that float over an illustration.",
+          "type": "shadow"
+        },
         "decision.size.label.category": {
           "value": "4rem",
           "name": "even-size-label-category",
@@ -2032,6 +2060,13 @@
           "description": "Preferred width for a flexible form field; allow it to grow or shrink independently of navigation width.",
           "type": "dimension"
         },
+        "decision.size.tooltip.maximum": {
+          "value": "16rem",
+          "name": "even-size-tooltip-maximum",
+          "reference": "options.dimension.256",
+          "description": "Maximum reading width for short floating hints and supplementary values.",
+          "type": "dimension"
+        },
         "decision.size.border.strong": {
           "value": "2px",
           "name": "even-size-border-strong",
@@ -2177,6 +2212,13 @@
           "name": "even-font-size-context-heading",
           "reference": "options.dimension.20",
           "description": "Prominent context that anchors an empty view, such as the agent path above a new chat.",
+          "type": "dimension"
+        },
+        "decision.font.size.marketing-section-heading": {
+          "value": "1.75rem",
+          "name": "even-font-size-marketing-section-heading",
+          "reference": "options.dimension.28",
+          "description": "Minimum size of section headings on the marketing site.",
           "type": "dimension"
         },
         "decision.font.size.marketing-heading-compact": {
@@ -3014,11 +3056,25 @@
           "description": "Black cast-shadow ink at the active theme's gray-alpha 4 opacity.",
           "type": "color"
         },
+        "options.shadow.subtle-ink": {
+          "value": "oklch(0% 0 0 / 0.08)",
+          "name": "even-shadow-subtle-ink",
+          "reference": null,
+          "description": "Low-opacity black cast-shadow ink in both themes.",
+          "type": "color"
+        },
         "options.shadow.soft": {
           "value": "0rem 0.25rem 1rem 0rem oklch(0% 0 0 / 0.183196)",
           "name": "even-shadow-soft",
           "reference": null,
           "description": "Soft cast shadow: 0/4/16/0px equivalents at a 16px root.",
+          "type": "shadow"
+        },
+        "options.shadow.subtle": {
+          "value": "0rem 0.25rem 1rem 0rem oklch(0% 0 0 / 0.08)",
+          "name": "even-shadow-subtle",
+          "reference": null,
+          "description": "Soft cast-shadow geometry with lighter ink.",
           "type": "shadow"
         },
         "options.dimension.0": {
@@ -3089,6 +3145,13 @@
           "name": "even-dimension-24",
           "reference": null,
           "description": "24px equivalent at a 16px root; do not fix the user's root font size.",
+          "type": "dimension"
+        },
+        "options.dimension.28": {
+          "value": "1.75rem",
+          "name": "even-dimension-28",
+          "reference": null,
+          "description": "28px equivalent at a 16px root.",
           "type": "dimension"
         },
         "options.dimension.32": {
@@ -4106,6 +4169,13 @@
           "description": "Shared cast shadow for floating menus, selects, popovers, tooltips and dialog panels. Apply by visual purpose, independently of z-index.",
           "type": "shadow"
         },
+        "decision.shadow.floating-subtle": {
+          "value": "0rem 0.25rem 1rem 0rem oklch(0% 0 0 / 0.08)",
+          "name": "even-shadow-floating-subtle",
+          "reference": "options.shadow.subtle",
+          "description": "Lower-emphasis cast shadow for inline callouts that float over an illustration.",
+          "type": "shadow"
+        },
         "decision.size.label.category": {
           "value": "4rem",
           "name": "even-size-label-category",
@@ -4281,6 +4351,13 @@
           "description": "Preferred width for a flexible form field; allow it to grow or shrink independently of navigation width.",
           "type": "dimension"
         },
+        "decision.size.tooltip.maximum": {
+          "value": "16rem",
+          "name": "even-size-tooltip-maximum",
+          "reference": "options.dimension.256",
+          "description": "Maximum reading width for short floating hints and supplementary values.",
+          "type": "dimension"
+        },
         "decision.size.border.strong": {
           "value": "2px",
           "name": "even-size-border-strong",
@@ -4426,6 +4503,13 @@
           "name": "even-font-size-context-heading",
           "reference": "options.dimension.20",
           "description": "Prominent context that anchors an empty view, such as the agent path above a new chat.",
+          "type": "dimension"
+        },
+        "decision.font.size.marketing-section-heading": {
+          "value": "1.75rem",
+          "name": "even-font-size-marketing-section-heading",
+          "reference": "options.dimension.28",
+          "description": "Minimum size of section headings on the marketing site.",
           "type": "dimension"
         },
         "decision.font.size.marketing-heading-compact": {
@@ -5265,11 +5349,25 @@
           "description": "Black cast-shadow ink at the active theme's gray-alpha 4 opacity.",
           "type": "color"
         },
+        "options.shadow.subtle-ink": {
+          "value": "oklch(0% 0 0 / 0.08)",
+          "name": "even-shadow-subtle-ink",
+          "reference": null,
+          "description": "Low-opacity black cast-shadow ink in both themes.",
+          "type": "color"
+        },
         "options.shadow.soft": {
           "value": "0rem 0.25rem 1rem 0rem rgb(0% 0% 0% / 0.197368)",
           "name": "even-shadow-soft",
           "reference": null,
           "description": "Soft cast shadow: 0/4/16/0px equivalents at a 16px root.",
+          "type": "shadow"
+        },
+        "options.shadow.subtle": {
+          "value": "0rem 0.25rem 1rem 0rem oklch(0% 0 0 / 0.08)",
+          "name": "even-shadow-subtle",
+          "reference": null,
+          "description": "Soft cast-shadow geometry with lighter ink.",
           "type": "shadow"
         },
         "options.dimension.0": {
@@ -5340,6 +5438,13 @@
           "name": "even-dimension-24",
           "reference": null,
           "description": "24px equivalent at a 16px root; do not fix the user's root font size.",
+          "type": "dimension"
+        },
+        "options.dimension.28": {
+          "value": "1.75rem",
+          "name": "even-dimension-28",
+          "reference": null,
+          "description": "28px equivalent at a 16px root.",
           "type": "dimension"
         },
         "options.dimension.32": {
@@ -6357,6 +6462,13 @@
           "description": "Shared cast shadow for floating menus, selects, popovers, tooltips and dialog panels. Apply by visual purpose, independently of z-index.",
           "type": "shadow"
         },
+        "decision.shadow.floating-subtle": {
+          "value": "0rem 0.25rem 1rem 0rem oklch(0% 0 0 / 0.08)",
+          "name": "even-shadow-floating-subtle",
+          "reference": "options.shadow.subtle",
+          "description": "Lower-emphasis cast shadow for inline callouts that float over an illustration.",
+          "type": "shadow"
+        },
         "decision.size.label.category": {
           "value": "4rem",
           "name": "even-size-label-category",
@@ -6532,6 +6644,13 @@
           "description": "Preferred width for a flexible form field; allow it to grow or shrink independently of navigation width.",
           "type": "dimension"
         },
+        "decision.size.tooltip.maximum": {
+          "value": "16rem",
+          "name": "even-size-tooltip-maximum",
+          "reference": "options.dimension.256",
+          "description": "Maximum reading width for short floating hints and supplementary values.",
+          "type": "dimension"
+        },
         "decision.size.border.strong": {
           "value": "2px",
           "name": "even-size-border-strong",
@@ -6677,6 +6796,13 @@
           "name": "even-font-size-context-heading",
           "reference": "options.dimension.20",
           "description": "Prominent context that anchors an empty view, such as the agent path above a new chat.",
+          "type": "dimension"
+        },
+        "decision.font.size.marketing-section-heading": {
+          "value": "1.75rem",
+          "name": "even-font-size-marketing-section-heading",
+          "reference": "options.dimension.28",
+          "description": "Minimum size of section headings on the marketing site.",
           "type": "dimension"
         },
         "decision.font.size.marketing-heading-compact": {
@@ -7514,11 +7640,25 @@
           "description": "Black cast-shadow ink at the active theme's gray-alpha 4 opacity.",
           "type": "color"
         },
+        "options.shadow.subtle-ink": {
+          "value": "oklch(0% 0 0 / 0.08)",
+          "name": "even-shadow-subtle-ink",
+          "reference": null,
+          "description": "Low-opacity black cast-shadow ink in both themes.",
+          "type": "color"
+        },
         "options.shadow.soft": {
           "value": "0rem 0.25rem 1rem 0rem oklch(0% 0 0 / 0.197141)",
           "name": "even-shadow-soft",
           "reference": null,
           "description": "Soft cast shadow: 0/4/16/0px equivalents at a 16px root.",
+          "type": "shadow"
+        },
+        "options.shadow.subtle": {
+          "value": "0rem 0.25rem 1rem 0rem oklch(0% 0 0 / 0.08)",
+          "name": "even-shadow-subtle",
+          "reference": null,
+          "description": "Soft cast-shadow geometry with lighter ink.",
           "type": "shadow"
         },
         "options.dimension.0": {
@@ -7589,6 +7729,13 @@
           "name": "even-dimension-24",
           "reference": null,
           "description": "24px equivalent at a 16px root; do not fix the user's root font size.",
+          "type": "dimension"
+        },
+        "options.dimension.28": {
+          "value": "1.75rem",
+          "name": "even-dimension-28",
+          "reference": null,
+          "description": "28px equivalent at a 16px root.",
           "type": "dimension"
         },
         "options.dimension.32": {
@@ -8606,6 +8753,13 @@
           "description": "Shared cast shadow for floating menus, selects, popovers, tooltips and dialog panels. Apply by visual purpose, independently of z-index.",
           "type": "shadow"
         },
+        "decision.shadow.floating-subtle": {
+          "value": "0rem 0.25rem 1rem 0rem oklch(0% 0 0 / 0.08)",
+          "name": "even-shadow-floating-subtle",
+          "reference": "options.shadow.subtle",
+          "description": "Lower-emphasis cast shadow for inline callouts that float over an illustration.",
+          "type": "shadow"
+        },
         "decision.size.label.category": {
           "value": "4rem",
           "name": "even-size-label-category",
@@ -8781,6 +8935,13 @@
           "description": "Preferred width for a flexible form field; allow it to grow or shrink independently of navigation width.",
           "type": "dimension"
         },
+        "decision.size.tooltip.maximum": {
+          "value": "16rem",
+          "name": "even-size-tooltip-maximum",
+          "reference": "options.dimension.256",
+          "description": "Maximum reading width for short floating hints and supplementary values.",
+          "type": "dimension"
+        },
         "decision.size.border.strong": {
           "value": "2px",
           "name": "even-size-border-strong",
@@ -8926,6 +9087,13 @@
           "name": "even-font-size-context-heading",
           "reference": "options.dimension.20",
           "description": "Prominent context that anchors an empty view, such as the agent path above a new chat.",
+          "type": "dimension"
+        },
+        "decision.font.size.marketing-section-heading": {
+          "value": "1.75rem",
+          "name": "even-font-size-marketing-section-heading",
+          "reference": "options.dimension.28",
+          "description": "Minimum size of section headings on the marketing site.",
           "type": "dimension"
         },
         "decision.font.size.marketing-heading-compact": {

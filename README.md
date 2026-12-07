@@ -63,6 +63,10 @@ Use arrow keys, Home and End to navigate tabs. Delete closes a focused unpinned 
 
 The sun/moon selector at the bottom-left of the sidebar changes the page and portalled controls together. At narrow widths it appears below the agent navigation. The tab strip compresses within its width bounds, then scrolls; its active tab stays visible. Keyboard-driven changes are immediate, and reduced-motion preferences are honored. [Component contracts and Storybook previews](frontend/README.md#workbench-tabs) describe the detailed behavior.
 
+### Post-beta v1 · Discover sessions created outside Even
+
+Use conversation IDs in the selected project's recorded Eve traces to discover candidate sessions, including chats started in the Eve CLI. Verify access and load the conversation through Eve's session API when opened. Keep externally discovered conversations read-only initially. This covers sessions with recorded traces. Eve's diagnostic log catalog is incomplete in headless mode, so it cannot provide a complete session list.
+
 ## Using the search bar
 
 The live browser opens from the `browserUrl` printed by Even. A separate simulated preview runs at http://127.0.0.1:5173/staging.html after `npm run dev:ui`. Click **Search traces...** for examples and field suggestions. Type to preview matching rows, use Up/Down and Enter to choose a suggestion, and Escape to dismiss the menu. Enter also remembers a valid query in the active trace tab’s recent searches. Each tab keeps its own recent queries until that tab closes or the app reloads. Remove a filter chip to remove its term, use the clear action to clear the query, or **Reset view** to clear that tab’s query. Reset view keeps the sidebar’s selected agent.

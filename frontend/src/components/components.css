@@ -41,6 +41,9 @@
     text-decoration: none;
     cursor: pointer;
   }
+  :where(.even-button[data-variant="secondary"]) {
+    border-color: var(--even-border-muted);
+  }
   :where(.even-button[data-variant="ghost"]) {
     background: transparent;
     border-color: transparent;
@@ -492,7 +495,14 @@
     --tooltip-tail-angle: 135deg;
   }
   :where(.even-tooltip-popup) {
-    padding: var(--even-space-inset-compact);
+    padding: var(--even-space-inset-tight) var(--even-space-inset-compact);
+    border-radius: var(--even-size-radius-control);
+    max-inline-size: min(
+      var(--even-size-tooltip-maximum),
+      var(--available-width, 100vw),
+      calc(100vw - 2 * var(--even-space-inset-default))
+    );
+    overflow-wrap: anywhere;
     border-color: var(--even-border-floating);
   }
   :where(.even-tooltip-arrow) {

@@ -34,7 +34,7 @@ export function TraceToolbar({
       {(onRefresh || refreshing) && (
         <IconButton
           label="Refresh"
-          title={refreshing ? "Refreshing…" : "Refresh"}
+          tooltip="Refresh"
           pending={refreshing}
           onClick={onRefresh}
         >

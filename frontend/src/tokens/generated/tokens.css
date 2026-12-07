@@ -295,6 +295,9 @@
   --even-palette-neutral-8-foreground: rgb(
     100% 100% 100%
   ); /** Foreground for neutral step 8; use only with its matching fill. */
+  --even-shadow-subtle-ink: oklch(
+    0% 0 0 / 0.08
+  ); /** Low-opacity black cast-shadow ink in both themes. */
   --even-dimension-0: 0rem; /** 0px equivalent at a 16px root; do not fix the user's root font size. */
   --even-dimension-2: 0.125rem; /** 2px equivalent at a 16px root; do not fix the user's root font size. */
   --even-dimension-4: 0.25rem; /** 4px equivalent at a 16px root; do not fix the user's root font size. */
@@ -305,6 +308,7 @@
   --even-dimension-18: 1.125rem; /** 18px equivalent at a 16px root. */
   --even-dimension-20: 1.25rem; /** 20px equivalent at a 16px root; do not fix the user's root font size. */
   --even-dimension-24: 1.5rem; /** 24px equivalent at a 16px root; do not fix the user's root font size. */
+  --even-dimension-28: 1.75rem; /** 28px equivalent at a 16px root. */
   --even-dimension-32: 2rem; /** 32px equivalent at a 16px root; do not fix the user's root font size. */
   --even-dimension-40: 2.5rem; /** 40px equivalent at a 16px root; do not fix the user's root font size. */
   --even-dimension-48: 3rem; /** 48px equivalent at a 16px root; do not fix the user's root font size. */
@@ -382,6 +386,9 @@
   --even-shadow-ink: var(
     --even-palette-gray-alpha-4
   ); /** Black cast-shadow ink at the active theme's gray-alpha 4 opacity. */
+  --even-shadow-subtle: var(--even-dimension-0) var(--even-dimension-4)
+    var(--even-dimension-16) var(--even-dimension-0)
+    var(--even-shadow-subtle-ink); /** Soft cast-shadow geometry with lighter ink. */
   --even-illustration-light: var(
     --even-monochrome-white
   ); /** Fixed white for artwork whose light and dark regions encode meaning across themes. */
@@ -713,6 +720,9 @@
   --even-size-field-preferred: var(
     --even-dimension-256
   ); /** Preferred width for a flexible form field; allow it to grow or shrink independently of navigation width. */
+  --even-size-tooltip-maximum: var(
+    --even-dimension-256
+  ); /** Maximum reading width for short floating hints and supplementary values. */
   --even-size-border-strong: var(
     --even-stroke-strong
   ); /** Emphasized separator or indicator stroke; independent of keyboard focus. */
@@ -762,6 +772,9 @@
   --even-font-size-context-heading: var(
     --even-dimension-20
   ); /** Prominent context that anchors an empty view, such as the agent path above a new chat. */
+  --even-font-size-marketing-section-heading: var(
+    --even-dimension-28
+  ); /** Minimum size of section headings on the marketing site. */
   --even-font-size-marketing-heading-compact: var(
     --even-dimension-40
   ); /** Lower end of the responsive scale for marketing headlines. */
@@ -785,6 +798,9 @@
   --even-action-border: var(
     --even-fill-border-neutral
   ); /** Persistent boundary for filled primary actions, including hover. */
+  --even-shadow-floating-subtle: var(
+    --even-shadow-subtle
+  ); /** Lower-emphasis cast shadow for inline callouts that float over an illustration. */
   --even-shadow-floating: var(
     --even-shadow-soft
   ); /** Shared cast shadow for floating menus, selects, popovers, tooltips and dialog panels. Apply by visual purpose, independently of z-index. */
@@ -1085,6 +1101,9 @@
   --even-shadow-ink: rgb(
     0% 0% 0% / 0.197368
   ); /** Black cast-shadow ink at the active theme's gray-alpha 4 opacity. */
+  --even-shadow-subtle-ink: oklch(
+    0% 0 0 / 0.08
+  ); /** Low-opacity black cast-shadow ink in both themes. */
   --even-dimension-0: 0rem; /** 0px equivalent at a 16px root; do not fix the user's root font size. */
   --even-dimension-2: 0.125rem; /** 2px equivalent at a 16px root; do not fix the user's root font size. */
   --even-dimension-4: 0.25rem; /** 4px equivalent at a 16px root; do not fix the user's root font size. */
@@ -1095,6 +1114,7 @@
   --even-dimension-18: 1.125rem; /** 18px equivalent at a 16px root. */
   --even-dimension-20: 1.25rem; /** 20px equivalent at a 16px root; do not fix the user's root font size. */
   --even-dimension-24: 1.5rem; /** 24px equivalent at a 16px root; do not fix the user's root font size. */
+  --even-dimension-28: 1.75rem; /** 28px equivalent at a 16px root. */
   --even-dimension-32: 2rem; /** 32px equivalent at a 16px root; do not fix the user's root font size. */
   --even-dimension-40: 2.5rem; /** 40px equivalent at a 16px root; do not fix the user's root font size. */
   --even-dimension-48: 3rem; /** 48px equivalent at a 16px root; do not fix the user's root font size. */
@@ -1171,6 +1191,9 @@
   --even-font-line-height-body: 1.6; /** Unitless leading for readable running text. */
   --even-shadow-soft: var(--even-dimension-0) var(--even-dimension-4)
     var(--even-dimension-16) var(--even-dimension-0) var(--even-shadow-ink); /** Soft cast shadow: 0/4/16/0px equivalents at a 16px root. */
+  --even-shadow-subtle: var(--even-dimension-0) var(--even-dimension-4)
+    var(--even-dimension-16) var(--even-dimension-0)
+    var(--even-shadow-subtle-ink); /** Soft cast-shadow geometry with lighter ink. */
   --even-illustration-light: var(
     --even-monochrome-white
   ); /** Fixed white for artwork whose light and dark regions encode meaning across themes. */
@@ -1499,6 +1522,9 @@
   --even-size-field-preferred: var(
     --even-dimension-256
   ); /** Preferred width for a flexible form field; allow it to grow or shrink independently of navigation width. */
+  --even-size-tooltip-maximum: var(
+    --even-dimension-256
+  ); /** Maximum reading width for short floating hints and supplementary values. */
   --even-size-border-strong: var(
     --even-stroke-strong
   ); /** Emphasized separator or indicator stroke; independent of keyboard focus. */
@@ -1548,6 +1574,9 @@
   --even-font-size-context-heading: var(
     --even-dimension-20
   ); /** Prominent context that anchors an empty view, such as the agent path above a new chat. */
+  --even-font-size-marketing-section-heading: var(
+    --even-dimension-28
+  ); /** Minimum size of section headings on the marketing site. */
   --even-font-size-marketing-heading-compact: var(
     --even-dimension-40
   ); /** Lower end of the responsive scale for marketing headlines. */
@@ -1575,6 +1604,9 @@
   --even-shadow-floating: var(
     --even-shadow-soft
   ); /** Shared cast shadow for floating menus, selects, popovers, tooltips and dialog panels. Apply by visual purpose, independently of z-index. */
+  --even-shadow-floating-subtle: var(
+    --even-shadow-subtle
+  ); /** Lower-emphasis cast shadow for inline callouts that float over an illustration. */
 }
 
 @media (color-gamut: p3) {
