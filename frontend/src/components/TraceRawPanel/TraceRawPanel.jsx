@@ -4,6 +4,8 @@ import { Notice } from "../Notice/Notice";
 import { LoadingState } from "../LoadingState/LoadingState";
 import { Button } from "../Button/Button";
 import { CopyButton } from "../CopyButton/CopyButton";
+import { IconButton } from "../IconButton/IconButton";
+import { CloseIcon } from "../icons";
 import { serializeValue } from "../AttributeList/AttributeList";
 import { classes } from "../presentation";
 import { Duration } from "../Duration/Duration";
@@ -29,7 +31,7 @@ function formatSpan(span) {
   };
 }
 
-function SpanPayload({ span, usage, contentRef }) {
+function SpanPayload({ span, usage, contentRef, onClose }) {
   const formatted = useMemo(() => formatSpan(span), [span]);
   return (
     <PayloadViewer
@@ -60,6 +62,17 @@ function SpanPayload({ span, usage, contentRef }) {
             value={serializeValue(span)}
             label="Copy raw span JSON"
           />
+          {onClose && (
+            <IconButton
+              label="Close span inspector"
+              tooltip="Close span inspector"
+              variant="ghost"
+              size="compact"
+              onClick={onClose}
+            >
+              <CloseIcon focusable="false" />
+            </IconButton>
+          )}
         </>
       }
     />
@@ -75,6 +88,7 @@ export function TraceRawPanel({
   onRetry,
   className,
   contentRef,
+  onClose,
   ...props
 }) {
   const usage =
@@ -104,6 +118,7 @@ export function TraceRawPanel({
           span={span}
           usage={usage}
           contentRef={contentRef}
+          onClose={onClose}
         />
       ) : (
         <p className="even-trace-empty">

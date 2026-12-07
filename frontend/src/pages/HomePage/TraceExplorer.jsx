@@ -28,7 +28,7 @@ import { CloseIcon, ExpandTraceIcon } from "../../components/icons";
 import { useTraceData, useTraceDetail } from "./useTraceData";
 import {
   paneMeasurements,
-  previewPaneWidth,
+  previewPaneSize,
 } from "../../components/ResizeHandle/paneSizing";
 
 const startedAt = (trace) =>
@@ -77,7 +77,7 @@ export function TraceExplorer({
   const drawerId = useId();
   const previewDrawer = useCallback(
     (value, { element, reason }) => {
-      previewPaneWidth(
+      previewPaneSize(
         element.closest(".even-home-explorer"),
         "--trace-drawer-width",
         reason === "cancel" ? drawerWidth : value,

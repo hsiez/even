@@ -235,7 +235,7 @@ test("keeps the table beside the trace drawer before promoting its location into
   expect(screen.getByRole("table")).toBeVisible();
 });
 
-test("evicts the oldest trace panel and restores its scope, selection, expansion and scroll on revisit", async () => {
+test("evicts the oldest trace panel and restores its view state on revisit", async () => {
   const user = userEvent.setup();
   const traces = Array.from({ length: 4 }, (_, index) => ({
     ...tracePageTrace,
@@ -289,6 +289,8 @@ test("evicts the oldest trace panel and restores its scope, selection, expansion
   const firstRaw = raw();
   fireEvent.scroll(outline(), { target: { scrollTop: 60, scrollLeft: 8 } });
   fireEvent.scroll(firstRaw, { target: { scrollTop: 70, scrollLeft: 15 } });
+  await user.click(screen.getByRole("radio", { name: "Timeline" }));
+  fireEvent.scroll(outline(), { target: { scrollTop: 90, scrollLeft: 0 } });
 
   await open(second);
   const secondViewer = panel(second).querySelector(
@@ -315,6 +317,10 @@ test("evicts the oldest trace panel and restores its scope, selection, expansion
   expect(
     screen.getByRole("navigation", { name: "Agent execution ancestry" }),
   ).toHaveTextContent("Support/Research");
+  expect(screen.getByRole("radio", { name: "Timeline" })).toBeChecked();
+  expect(screen.getByRole("region", { name: "Span timing" })).toBeVisible();
+  expect(outline().scrollTop).toBe(90);
+  await user.click(screen.getByRole("radio", { name: "Tree" }));
   expect(outline().scrollTop).toBe(60);
   expect(outline().scrollLeft).toBe(8);
   expect(restoredRaw.scrollTop).toBe(70);

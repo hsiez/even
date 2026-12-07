@@ -11,8 +11,7 @@ function Frame({ children }) {
   return (
     <>
       <p className="even-trace-viewer-story-note">
-        Synthetic trace fixture · navigation and raw JSON only · no agent is
-        executed.
+        Synthetic trace fixture · execution inspection · no agent is executed.
       </p>
       <div className="even-trace-viewer-story">{children}</div>
     </>
@@ -58,6 +57,18 @@ export const LongExecution = {
   render: () => (
     <Frame>
       <TraceViewer trace={longViewerTrace} defaultSelectedSpanId="model-1" />
+    </Frame>
+  ),
+};
+export const Timeline = {
+  render: () => (
+    <Frame>
+      <TraceViewer trace={longViewerTrace} resizable withTimeline>
+        <TraceViewer.Breadcrumbs />
+        <TraceViewer.Path />
+        <TraceViewer.ResizeHandle />
+        <TraceViewer.Raw />
+      </TraceViewer>
     </Frame>
   ),
 };
