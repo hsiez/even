@@ -261,6 +261,94 @@ test("keeps the table beside the trace drawer before promoting its location into
   expect(screen.getByRole("table")).toBeVisible();
 });
 
+test("evicts the oldest trace panel and restores its scope, selection, expansion and scroll on revisit", async () => {
+  const user = userEvent.setup();
+  const traces = Array.from({ length: 4 }, (_, index) => ({
+    ...tracePageTrace,
+    traceId: String(index + 1).repeat(32),
+    label: `Trace fixture ${index + 1}`,
+  }));
+  const source = {
+    search: vi.fn(async () => ({
+      results: traces.map(({ spans, ...trace }) => ({ trace, matches: [] })),
+      total: traces.length,
+      nextCursor: null,
+    })),
+    trace: vi.fn(async ({ traceId }) =>
+      traces.find((trace) => trace.traceId === traceId),
+    ),
+  };
+  render(<HomePage {...props} dataSource={source} tracePresentation="tab" />);
+
+  const tab = (trace) => screen.getByRole("tab", { name: trace.label });
+  const panel = (trace) =>
+    document.getElementById(tab(trace).getAttribute("aria-controls"));
+  const open = async (trace) => {
+    await user.click(screen.getByRole("tab", { name: "Traces", exact: true }));
+    await user.click(await screen.findByRole("button", { name: trace.label }));
+    const drawer = screen.getByRole("complementary", {
+      name: "Trace inspector",
+    });
+    await within(drawer).findByRole("tree", { name: "Execution path" });
+    await user.click(
+      within(drawer).getByRole("button", { name: "Open in tab" }),
+    );
+  };
+
+  const [first, second, third, fourth] = traces;
+  await open(first);
+  const firstPanel = panel(first);
+  const step = () => screen.getByRole("treeitem", { name: "Step 1" });
+  step().focus();
+  await user.keyboard("{ArrowLeft}");
+  expect(step()).toHaveAttribute("aria-expanded", "false");
+  await user.click(
+    screen.getByRole("treeitem", { name: /^Subagent Research/ }),
+  );
+  const outline = () => firstPanel.querySelector('[data-trace-surface="path"]');
+  const model = within(outline()).getByRole("treeitem", {
+    name: /fixture-model/,
+  });
+  await user.click(model);
+  const raw = () =>
+    screen.getByRole("region", { name: "raw span JSON content" });
+  const firstRaw = raw();
+  fireEvent.scroll(outline(), { target: { scrollTop: 60, scrollLeft: 8 } });
+  fireEvent.scroll(firstRaw, { target: { scrollTop: 70, scrollLeft: 15 } });
+
+  await open(second);
+  const secondViewer = panel(second).querySelector(
+    '[aria-label="Trace details"]',
+  );
+  await open(third);
+  await open(fourth);
+  expect(source.trace).toHaveBeenCalledTimes(4);
+  expect(panel(first)).toBe(firstPanel);
+  expect(firstPanel).toBeEmptyDOMElement();
+  expect(secondViewer).toBeInTheDocument();
+
+  await user.click(tab(first));
+  const restoredRaw = await screen.findByRole("region", {
+    name: "raw span JSON content",
+  });
+  expect(source.trace).toHaveBeenCalledTimes(5);
+  expect(source.trace).toHaveBeenLastCalledWith(
+    expect.objectContaining({ traceId: first.traceId }),
+  );
+  expect(tab(first)).toHaveFocus();
+  expect(firstRaw).not.toBeInTheDocument();
+  expect(JSON.parse(restoredRaw.textContent).spanId).toBe("research-model");
+  expect(
+    screen.getByRole("navigation", { name: "Agent execution ancestry" }),
+  ).toHaveTextContent("Support/Research");
+  expect(outline().scrollTop).toBe(60);
+  expect(outline().scrollLeft).toBe(8);
+  expect(restoredRaw.scrollTop).toBe(70);
+  expect(restoredRaw.scrollLeft).toBe(15);
+  await user.click(screen.getByRole("button", { name: "Back to Support" }));
+  expect(step()).toHaveAttribute("aria-expanded", "false");
+});
+
 test("closing the drawer returns focus to its table row and selecting another row changes inspection", async () => {
   const user = userEvent.setup();
   render(
