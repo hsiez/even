@@ -10,7 +10,6 @@
 @layer even-components {
   :where(
     .even-workbench,
-    .even-sidebar,
     .even-inspector,
     .even-popup,
     .even-button,
@@ -1327,14 +1326,6 @@
     background: var(--even-surface-page);
     color: var(--even-text-primary);
   }
-  :where(.even-workbench > nav, .even-sidebar) {
-    flex: 0 0 var(--even-size-navigation-preferred);
-    box-sizing: border-box;
-    padding: var(--even-space-inset-default);
-    border-right: var(--even-size-border-control) solid
-      var(--even-border-default);
-    background: var(--even-surface-secondary);
-  }
   :where(.even-workbench > main) {
     flex: 1;
     min-width: 0;
@@ -1401,15 +1392,6 @@
     color: var(--even-text-secondary);
     pointer-events: none;
   }
-  :where(.even-theme-toggle) {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--even-space-gap-tight);
-    padding: var(--even-space-inset-tight);
-    border: var(--even-size-border-control) solid var(--even-border-default);
-    border-radius: var(--even-size-radius-panel);
-    background: var(--even-surface-secondary);
-  }
   :where(.even-theme-helmet) {
     width: var(--even-size-icon-emphasized);
     height: var(--even-size-icon-emphasized);
@@ -1432,34 +1414,6 @@
   :where(.even-theme-helmet-grille) {
     fill: none;
     stroke: var(--even-helmet-detail);
-  }
-  :where(.even-theme-option) {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: var(--even-size-control-compact);
-    height: var(--even-size-control-compact);
-    border-radius: var(--even-size-radius-control);
-    color: var(--even-text-secondary);
-    cursor: pointer;
-  }
-  :where(.even-theme-option:hover:not([data-disabled])) {
-    background: var(--even-surface-hover);
-    color: var(--even-text-primary);
-  }
-  :where(.even-theme-option[data-checked]) {
-    background: var(--even-surface-active);
-    color: var(--even-text-primary);
-    box-shadow: inset 0 0 0 var(--even-size-border-control)
-      var(--even-border-control);
-  }
-  :where(.even-theme-option:focus-visible) {
-    outline: var(--even-size-focus-outline) solid var(--even-focus-ring);
-    outline-offset: calc(-1 * var(--even-size-focus-outline));
-  }
-  :where(.even-theme-option[data-disabled]) {
-    opacity: 0.55;
-    cursor: not-allowed;
   }
   :where(.even-trace-search-input > .even-button) {
     position: absolute;
@@ -3020,11 +2974,6 @@
   @media (max-width: 48rem) {
     :where(.even-workbench) {
       display: block;
-    }
-    :where(.even-workbench > nav) {
-      border-right: 0;
-      border-bottom: var(--even-size-border-control) solid
-        var(--even-border-default);
     }
     :where(.even-workbench > main) {
       padding: var(--even-space-inset-default);

@@ -132,7 +132,6 @@ try {
   detailPage.on("request", (request) => detailRequests.push(request.url()));
   const directTrace = new URL(server.url);
   directTrace.search = new URLSearchParams({
-    layout: "project",
     view: "trace",
     agent: "root",
     trace: "1".padStart(32, "0"),
@@ -209,7 +208,7 @@ try {
   assert.equal(await page.locator(".even-trace-operation-action").count(), 1);
   await operation.click();
   const inspector = page.getByRole("complementary", {
-    name: "Execution inspector",
+    name: "Trace inspector",
   });
   await inspector
     .getByRole("treeitem", { name: "Recorded lookup 1" })
@@ -332,7 +331,7 @@ try {
       .getByRole("tab", { name: "Traces", exact: true })
       .evaluate((node) => node === document.activeElement),
   );
-  await page.getByRole("button", { name: "Close inspector" }).click();
+  await page.getByRole("button", { name: "Close trace inspector" }).click();
   await search.fill("tool:");
   await page.getByRole("option", { name: /tool:lookup/ }).waitFor();
   await search.fill("agent:");
@@ -358,7 +357,9 @@ try {
       document.querySelector(".even-trace-operation-action")?.textContent ?? "",
     ),
   );
-  await page.getByRole("radio", { name: "Light theme", exact: true }).click();
+  await page.getByRole("button", { name: "Project menu" }).click();
+  await page.getByRole("menuitemradio", { name: "Light", exact: true }).click();
+  await page.keyboard.press("Escape");
   await page.screenshot({ path: "/tmp/even-live-workbench-light.png" });
   const write = await page.evaluate(async () => {
     const response = await fetch("/api/v1/sessions", {
@@ -388,12 +389,14 @@ try {
     await page.locator("html").getAttribute("data-even-theme"),
     "light",
   );
+  await page.getByRole("button", { name: "Project menu" }).click();
   assert.equal(
     await page
-      .getByRole("radio", { name: "Light theme" })
+      .getByRole("menuitemradio", { name: "Light", exact: true })
       .getAttribute("aria-checked"),
     "true",
   );
+  await page.keyboard.press("Escape");
 
   const port = Number(new URL(server.url).port);
   await server.close();

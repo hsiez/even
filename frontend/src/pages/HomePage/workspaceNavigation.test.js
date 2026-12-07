@@ -31,17 +31,21 @@ function restore(browser, scope = "test-launch") {
     browser,
     scope,
     agents,
-    allowAllAgents: true,
-    fallback: createWorkspace("", "", true),
+    fallback: createWorkspace("", true),
   });
 }
 
 test("deep links open trace searches, trace details, or a named Eve session", () => {
   const open = (query) =>
     restore(browserAt(`http://localhost:1234/?layout=project&${query}`))
-      .spaces[0].tabs[0];
+      .tabs[0];
   expect(open("view=traces&q=has%3Aerror")).toMatchObject({
     kind: "traces",
+    initialQuery: "has:error",
+  });
+  expect(open("view=traces&agent=research&q=has%3Aerror")).toMatchObject({
+    kind: "traces",
+    traceAgentId: "research",
     initialQuery: "has:error",
   });
   expect(open("view=trace&agent=research&trace=run&span=leaf")).toMatchObject({
@@ -78,15 +82,43 @@ test("restores ordered tabs with an active URL and discards snapshots from anoth
   expect(url.searchParams.get("span")).toBe("leaf");
   const saved = browser.sessionStorage.getItem(workspaceStorageKey);
   expect(saved).not.toContain("raw-private-value");
-  const [space] = restore(browser).spaces;
-  expect(space.activeTabId).toBe("opened");
-  expect(space.tabs.map((tab) => tab.id)).toEqual(["launcher", "opened"]);
-  expect(space.tabs.every((tab) => tab.deferred)).toBe(true);
-  expect(restore(browser, "different-launch").spaces[0].tabs).toHaveLength(1);
+  const workspace = restore(browser);
+  expect(workspace.activeTabId).toBe("opened");
+  expect(workspace.tabs.map((tab) => tab.id)).toEqual(["launcher", "opened"]);
+  expect(workspace.tabs.every((tab) => tab.deferred)).toBe(true);
+  expect(restore(browser, "different-launch").tabs).toHaveLength(1);
   browser.location.href = "http://localhost:1234/";
-  expect(restore(browser, "different-launch").spaces[0].tabs[0].kind).toBe(
-    "home",
+  expect(restore(browser, "different-launch").tabs[0].kind).toBe("home");
+});
+
+test("restores the previous project layout snapshot into the tab strip", () => {
+  const browser = browserAt();
+  browser.sessionStorage.setItem(
+    workspaceStorageKey,
+    JSON.stringify({
+      scope: "test-launch",
+      spaces: [
+        {
+          agentId: "",
+          activeTabId: "saved",
+          nextTrace: 2,
+          nextPlayground: 1,
+          tabs: [
+            {
+              id: "saved",
+              kind: "traces",
+              label: "Traces",
+              initialQuery: "agent:support",
+            },
+          ],
+        },
+      ],
+    }),
   );
+  expect(restore(browser)).toMatchObject({
+    activeTabId: "saved",
+    tabs: [{ id: "saved", initialQuery: "agent:support" }],
+  });
 });
 
 test("caps saved tabs and UTF-8 bytes while retaining the active view", () => {
@@ -111,13 +143,13 @@ test("caps saved tabs and UTF-8 bytes while retaining the active view", () => {
   expect(new TextEncoder().encode(snapshot).byteLength).toBeLessThanOrEqual(
     restoreByteLimit,
   );
-  const [space] = restore(browser).spaces;
-  expect(space.tabs.length).toBeLessThan(restoreTabLimit);
-  expect(space.activeTabId).toBe("tab-39");
-  expect(space.tabs.at(-1).initialQuery).toBe("界".repeat(1024));
+  workspace = restore(browser);
+  expect(workspace.tabs.length).toBeLessThan(restoreTabLimit);
+  expect(workspace.activeTabId).toBe("tab-39");
+  expect(workspace.tabs.at(-1).initialQuery).toBe("界".repeat(1024));
   browser.sessionStorage.setItem(workspaceStorageKey, "{broken");
   browser.location.href = "http://localhost:1234/";
-  expect(restore(browser).spaces[0].tabs[0].kind).toBe("home");
+  expect(restore(browser).tabs[0].kind).toBe("home");
 });
 
 test("an explicitly cleared session-trace query round-trips on refresh", () => {
@@ -127,7 +159,7 @@ test("an explicitly cleared session-trace query round-trips on refresh", () => {
   const workspace = restore(browser);
   syncWorkspaceNavigation({ browser, scope: "test-launch", workspace, agents });
   expect(new URL(browser.location.href).searchParams.get("q")).toBe("");
-  expect(restore(browser).spaces[0].tabs[0]).toMatchObject({
+  expect(restore(browser).tabs[0]).toMatchObject({
     kind: "traces",
     initialQuery: "",
     sessionId: "wrun_test",

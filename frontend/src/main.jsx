@@ -9,10 +9,6 @@ import "./app.css";
 
 let token = takeLaunchToken();
 restoreThemePreference(window);
-const navigation =
-  new URLSearchParams(window.location.search).get("layout") === "project"
-    ? "project-bar"
-    : "sidebar";
 async function initialize() {
   if (token) {
     await createApiClient().connect(token);
@@ -21,10 +17,6 @@ async function initialize() {
 }
 createRoot(document.getElementById("root")).render(
   <Tooltip.Provider>
-    <ConnectedApp
-      initialize={initialize}
-      navigation={navigation}
-      browser={window}
-    />
+    <ConnectedApp initialize={initialize} browser={window} />
   </Tooltip.Provider>,
 );

@@ -26,7 +26,6 @@ export default {
   ],
 };
 const data = {
-  workspaceName: "Staging workspace",
   agents: previewAgents,
   traces: previewTraces,
 };
@@ -91,23 +90,16 @@ export const OutputMatch = {
   ),
 };
 
-export const AgentSpaces = {
-  render: (args) => (
-    <HomePage
-      {...data}
-      {...args}
-      initialAgentId="support"
-      allowAllAgents={false}
-    />
-  ),
+export const TabbedExplorers = {
+  render: (args) => <HomePage {...data} {...args} />,
 };
 
-export const CompactProjectBar = {
+export const ProjectWorkbench = {
   parameters: {
     docs: {
       description: {
         story:
-          "Project-wide layout with a theme menu in the tab strip. All fixture agents share the home Traces tab; try agent:support or agent:research in search. The theme selector, workbench tabs and trace drawer remain interactive. The connected app keeps its existing sidebar.",
+          "Project-wide layout with a theme menu in the tab strip. All fixture agents share the home Traces tab; try agent:support or agent:research in search. The theme selector, workbench tabs and trace drawer remain interactive.",
       },
     },
   },
@@ -115,26 +107,8 @@ export const CompactProjectBar = {
     <HomePage
       {...data}
       {...args}
-      workspaceName="customer-support"
-      navigation="project-bar"
       traces={[tracePageTrace, ...previewTraces.slice(1)]}
       tracePresentation="tab"
-    />
-  ),
-};
-
-export const ManyAgents = {
-  render: (args) => (
-    <HomePage
-      {...data}
-      {...args}
-      agents={Array.from({ length: 30 }, (_, index) => ({
-        id: `fixture-agent-${index + 1}`,
-        name: `Fixture agent ${index + 1}`,
-      }))}
-      traces={[]}
-      initialAgentId="fixture-agent-1"
-      allowAllAgents={false}
     />
   ),
 };
@@ -144,7 +118,7 @@ export const FullTraceWalkthrough = {
     docs: {
       description: {
         story:
-          "Trace-tab layout mockup using simulated traces. Open Investigate deployment failure in a right-side drawer alongside the table, then choose Open in tab for a closable workbench view. Drill into Research, then select Traces to return to the preserved table. Reopening the same execution reuses its tab. The connected app still uses its existing inspector.",
+          "A recorded trace workflow using simulated data. Open Investigate deployment failure in a right-side drawer alongside the table, then choose Open in tab for a closable workbench view. Drill into Research, then select Traces to return to the preserved table. Reopening the same execution reuses its tab.",
       },
     },
   },
@@ -154,8 +128,7 @@ export const FullTraceWalkthrough = {
       {...args}
       traces={[tracePageTrace, ...previewTraces.slice(1)]}
       tracePresentation="tab"
-      initialAgentId="support"
-      allowAllAgents={false}
+      initialTraceAgentId="support"
     />
   ),
 };
@@ -200,7 +173,6 @@ export const NewTabFlow = {
     <HomePage
       {...data}
       {...args}
-      navigation="project-bar"
       tracePresentation="tab"
       sessions={[
         {

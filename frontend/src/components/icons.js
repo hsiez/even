@@ -1,4 +1,4 @@
-export { LightThemeIcon, DarkThemeIcon } from "./ThemeToggle/ThemeHelmets";
+export { LightThemeIcon, DarkThemeIcon } from "./ThemeHelmets";
 export {
   ListTree as TraceIcon,
   MessageSquare as ChatIcon,

@@ -19,7 +19,6 @@ function StagingApp() {
   }
   return (
     <HomePage
-      workspaceName="Staging workspace"
       agents={previewAgents}
       traces={traces}
       theme={theme}

@@ -25,17 +25,10 @@ const dataSource = () => ({
   }),
 });
 
-test("choosing a workspace root preserves the launcher identity and opens that agent instead of its surrounding space", async () => {
+test("choosing a workspace root preserves the launcher identity and opens the selected agent", async () => {
   const user = userEvent.setup(),
     source = dataSource();
-  render(
-    <HomePage
-      agents={agents}
-      initialAgentId="support"
-      allowAllAgents={false}
-      dataSource={source}
-    />,
-  );
+  render(<HomePage agents={agents} dataSource={source} />);
   expect(source.sessions).not.toHaveBeenCalled();
   await user.click(
     screen.getByRole("button", { name: "New tab", exact: true }),
@@ -55,17 +48,15 @@ test("choosing a workspace root preserves the launcher identity and opens that a
   expect(chat.id).toBe(id);
   expect(chat).toHaveFocus();
   expect(
-    screen.getByRole("button", { name: "Support", exact: true }),
-  ).toHaveAttribute("aria-pressed", "true");
+    screen.getByRole("tab", { name: "Traces", exact: true }),
+  ).toBeVisible();
 });
 
 test("session-list failure can be retried before resuming the selected session in the same tab", async () => {
   const user = userEvent.setup(),
     source = dataSource();
   source.sessions.mockRejectedValueOnce(new Error("Sessions unavailable"));
-  render(
-    <HomePage agents={agents} navigation="project-bar" dataSource={source} />,
-  );
+  render(<HomePage agents={agents} dataSource={source} />);
   await user.click(
     screen.getByRole("button", { name: "New tab", exact: true }),
   );

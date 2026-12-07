@@ -128,18 +128,16 @@ export async function checkHomePage(page, base, theme, axe) {
     "Closing returns focus to the selected execution",
   );
 
-  await search.clear();
-  await page.getByRole("button", { name: "Research", exact: true }).click();
-  assert.match(await resultCount.innerText(), /4 traces · Research/);
-  await search.fill("has:error");
+  await search.fill("agent:research");
+  await search.press("Escape");
+  assert.match(await resultCount.innerText(), /4 traces/);
+  await search.fill("agent:research has:error");
   await search.press("Enter");
   await page
     .getByText("No traces match these filters.", { exact: true })
     .waitFor();
   await page.getByRole("button", { name: "Reset view" }).click();
-  assert.match(await resultCount.innerText(), /4 traces · Research/);
-  await page.getByRole("button", { name: "All agents", exact: true }).click();
-  assert.match(await resultCount.innerText(), /13 traces · All agents/);
+  assert.match(await resultCount.innerText(), /13 traces/);
 
   assert.equal(
     await page.getByRole("button", { name: "Duration", exact: true }).count(),
@@ -190,8 +188,7 @@ export async function checkHomePage(page, base, theme, axe) {
     "Staging error example recovers through retry",
   );
   await checkSearchPrototype(page, base, theme, axe);
-  await checkAgentSpaces(page, base, theme, axe);
-  await checkManyAgents(page, base, theme, axe);
+  await checkTabbedExplorers(page, base, theme, axe);
   await checkHomeControls(page, base, theme);
 }
 
@@ -199,36 +196,22 @@ export async function checkHomeControls(page, base, theme) {
   for (const width of [1280, 390]) {
     await page.setViewportSize({ width, height: 800 });
     await page.goto(
-      `${base}/iframe.html?id=pages-homepage--agent-spaces&viewMode=story&globals=theme:${theme}`,
+      `${base}/iframe.html?id=pages-homepage--tabbed-explorers&viewMode=story&globals=theme:${theme}`,
     );
-    const selector = page.getByRole("radiogroup", { name: "Color theme" });
-    await selector.waitFor();
-    const bounds = await selector.evaluate((node) => {
-      const sidebar = node.closest("nav");
-      const box = node.getBoundingClientRect();
-      const owner = sidebar.getBoundingClientRect();
-      const style = getComputedStyle(sidebar);
-      return {
-        left: box.left - owner.left,
-        bottom: owner.bottom - box.bottom - parseFloat(style.borderBottomWidth),
-        insetLeft: parseFloat(style.paddingLeft),
-        insetBottom: parseFloat(style.paddingBottom),
-      };
-    });
-    assert.ok(
-      Math.abs(bounds.left - bounds.insetLeft) < 1,
-      "Theme selector aligns with the sidebar's left inset",
-    );
-    assert.ok(
-      Math.abs(bounds.bottom - bounds.insetBottom) < 1,
-      "Theme selector stays at the sidebar's lower edge",
-    );
+    const bar = page.locator(".even-workbench-tab-bar");
+    const projectMenu = bar.getByRole("button", { name: "Project menu" });
+    await projectMenu.waitFor();
     assert.equal(
-      await page.getByRole("button", { name: /Use .* theme/ }).count(),
+      await page
+        .getByRole("navigation", { name: "Workspace navigation" })
+        .count(),
       0,
     );
-    assert.equal(await selector.locator("svg.lucide-sun-medium").count(), 1);
-    assert.equal(await selector.locator("svg.lucide-moon").count(), 1);
+    const bounds = await bar.boundingBox();
+    assert.ok(
+      bounds.x < 1 && Math.abs(width - bounds.width) < 1,
+      "The tab bar fills the workbench width",
+    );
     const input = page.getByRole("combobox", { name: "Search traces" });
     const icon = page.locator(".even-trace-search-icon");
     const geometry = await icon.evaluate((node) => {
@@ -260,9 +243,11 @@ export async function checkHomeControls(page, base, theme) {
     );
     await input.fill("tool:read_logs");
     await page.keyboard.press("Escape");
+    await projectMenu.click();
+    const menu = page.getByRole("menu", { name: "Project menu" });
     for (const next of ["light", "dark", theme]) {
-      const radio = page.getByRole("radio", {
-        name: next === "light" ? "Light theme" : "Dark theme",
+      const radio = menu.getByRole("menuitemradio", {
+        name: next === "light" ? "Light" : "Dark",
         exact: true,
       });
       await radio.click();
@@ -277,6 +262,11 @@ export async function checkHomeControls(page, base, theme) {
         "Theme changes retain the current query",
       );
     }
+    await page.keyboard.press("Escape");
+    await menu.waitFor({ state: "hidden" });
+    assert.ok(
+      await projectMenu.evaluate((node) => node === document.activeElement),
+    );
     await input.click();
     const popup = page.locator(".even-trace-search-popup");
     await popup.waitFor();
@@ -297,16 +287,16 @@ export async function checkHomeControls(page, base, theme) {
     await page.keyboard.press("Escape");
   }
   console.log(
-    `Verified ${theme} sidebar theme controls, responsive placement, retained query, portal theme inheritance and search icon focus/spacing.`,
+    `Verified ${theme} tab-bar theme controls, responsive placement, retained query, portal theme inheritance and search icon focus/spacing.`,
   );
 }
 
-async function checkAgentSpaces(page, base, theme, axe) {
+async function checkTabbedExplorers(page, base, theme, axe) {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(
-    `${base}/iframe.html?id=pages-homepage--agent-spaces&viewMode=story&globals=theme:${theme}`,
+    `${base}/iframe.html?id=pages-homepage--tabbed-explorers&viewMode=story&globals=theme:${theme}`,
   );
-  const tabs = page.getByRole("tablist", { name: "Support workbench tabs" });
+  const tabs = page.getByRole("tablist", { name: "Workbench tabs" });
   const add = async (name) => {
     await page.getByRole("button", { name: "New tab" }).click();
     if (name.startsWith("New Chat ")) {
@@ -370,12 +360,6 @@ async function checkAgentSpaces(page, base, theme, axe) {
   await add("New Chat Support");
   assert.ok(await page.getByLabel("Message", { exact: true }).isDisabled());
   await page.getByRole("tab", { name: "Traces 2", exact: true }).click();
-  await page.getByRole("button", { name: "Research", exact: true }).click();
-  assert.equal(
-    await page.getByRole("tab", { name: "Traces 2", exact: true }).count(),
-    0,
-  );
-  await page.getByRole("button", { name: "Support", exact: true }).click();
   assert.equal(await search.inputValue(), "has:error");
   await page.screenshot({
     path: `/tmp/even-workbench-tabs-overview-${theme}.png`,
@@ -580,98 +564,5 @@ async function checkSearchPrototype(page, base, theme, axe) {
         `${theme}, ${width}px: Tab dismisses suggestions and reveals the next control`,
       );
     }
-  }
-}
-
-async function checkManyAgents(page, base, theme, axe) {
-  for (const [width, height] of [
-    [1000, 600],
-    [1000, 360],
-    [390, 700],
-  ]) {
-    await page.setViewportSize({ width, height });
-    await page.goto(
-      `${base}/iframe.html?id=pages-homepage--many-agents&viewMode=story&globals=theme:${theme}`,
-    );
-    const list = page.getByRole("list", { name: "Agents", exact: true });
-    const last = page.getByRole("button", {
-      name: "Fixture agent 30",
-      exact: true,
-    });
-    await last.waitFor({ state: "attached" });
-    const box = await list.boundingBox();
-    assert.ok(
-      box.height > 0 && box.width > 0,
-      "Agent list keeps a visible scroll viewport",
-    );
-    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-    await page.mouse.wheel(width < 768 ? 20000 : 0, width < 768 ? 0 : 2000);
-    await page.waitForFunction(
-      (last) => {
-        const list = last.closest("ul").getBoundingClientRect();
-        const box = last.getBoundingClientRect();
-        return (
-          box.top >= list.top &&
-          box.bottom <= list.bottom &&
-          box.left >= list.left &&
-          box.right <= list.right
-        );
-      },
-      await last.elementHandle(),
-    );
-    await last.click();
-    assert.equal(
-      await last.getAttribute("aria-pressed"),
-      "true",
-      "The last agent is reachable by pointer scrolling",
-    );
-    assert.equal(
-      await page.locator(".even-home").evaluate((node) => node.scrollTop),
-      0,
-      "Agent scrolling leaves the workspace frame fixed",
-    );
-    assert.ok(
-      await page.evaluate(
-        () => document.documentElement.scrollWidth <= innerWidth,
-      ),
-      "Many agents do not widen the page",
-    );
-    if (width >= 768) {
-      await page
-        .getByRole("button", { name: "Fixture agent 1", exact: true })
-        .focus();
-      for (let i = 0; i < 29; i++) await page.keyboard.press("Tab");
-      assert.ok(
-        await last.evaluate((node) => {
-          const box = node.getBoundingClientRect();
-          return (
-            node === document.activeElement &&
-            node.contains(
-              document.elementFromPoint(
-                box.left + box.width / 2,
-                box.top + box.height / 2,
-              ),
-            )
-          );
-        }),
-        "Keyboard focus reveals the last agent inside the agent scroller",
-      );
-    }
-    await page.screenshot({
-      path: `/tmp/even-many-agents-${theme}-${width}-${height}.png`,
-    });
-    await page.addScriptTag({ content: axe });
-    assert.deepEqual(
-      await page.evaluate(
-        async () =>
-          (
-            await window.axe.run(document.body, {
-              rules: { region: { enabled: false } },
-            })
-          ).violations,
-      ),
-      [],
-      "The bounded agent list remains accessible",
-    );
   }
 }

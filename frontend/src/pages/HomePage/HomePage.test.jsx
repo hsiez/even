@@ -16,7 +16,6 @@ import { tracePageTrace } from "../../test/traceViewerFixtures";
 const props = {
   agents: previewAgents,
   traces: previewTraces,
-  workspaceName: "Staging workspace",
 };
 
 async function newTab(user, name) {
@@ -44,7 +43,7 @@ async function newTab(user, name) {
   await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
 }
 
-test("compact project navigation shows all agents and keeps search local to each tab", async () => {
+test("the workbench shows all agents and keeps search local to each tab", async () => {
   const user = userEvent.setup();
   const onThemeChange = vi.fn();
   function Example() {
@@ -52,7 +51,6 @@ test("compact project navigation shows all agents and keeps search local to each
     return (
       <HomePage
         {...props}
-        navigation="project-bar"
         theme={theme}
         onThemeChange={(value, details) => {
           setTheme(value);
@@ -65,7 +63,6 @@ test("compact project navigation shows all agents and keeps search local to each
   expect(
     screen.queryByRole("navigation", { name: "Workspace navigation" }),
   ).toBeNull();
-  expect(screen.queryByText(props.workspaceName)).not.toBeInTheDocument();
   expect(screen.getByRole("status")).toHaveTextContent("12 traces");
   const projectMenu = screen.getByRole("button", { name: "Project menu" });
   expect(screen.queryByRole("radio")).toBeNull();
@@ -114,8 +111,7 @@ test("keeps the table beside the trace drawer before promoting its location into
     <HomePage
       {...props}
       traces={[tracePageTrace, ...previewTraces.slice(1)]}
-      initialAgentId="support"
-      allowAllAgents={false}
+      initialTraceAgentId="support"
       tracePresentation="tab"
     />,
   );
@@ -355,8 +351,7 @@ test("closing the drawer returns focus to its table row and selecting another ro
     <HomePage
       {...props}
       traces={[tracePageTrace, ...previewTraces.slice(1)]}
-      initialAgentId="support"
-      allowAllAgents={false}
+      initialTraceAgentId="support"
       tracePresentation="tab"
     />,
   );
@@ -394,14 +389,13 @@ test("closing the drawer returns focus to its table row and selecting another ro
   ).toHaveFocus();
 });
 
-test("trace tabs stay in their agent space and do not consume explorer numbering", async () => {
+test("trace tabs share the project strip and do not consume explorer numbering", async () => {
   const user = userEvent.setup();
   render(
     <HomePage
       {...props}
       traces={[tracePageTrace, ...previewTraces.slice(1)]}
-      initialAgentId="support"
-      allowAllAgents={false}
+      initialTraceAgentId="support"
       tracePresentation="tab"
     />,
   );
@@ -411,10 +405,9 @@ test("trace tabs stay in their agent space and do not consume explorer numbering
   await user.click(
     screen.getByRole("button", { name: "Open in tab", exact: true }),
   );
-  await user.click(screen.getByRole("button", { name: /^Research\b/ }));
-  expect(screen.queryByRole("tab", { name: tracePageTrace.label })).toBeNull();
+  await user.click(screen.getByRole("tab", { name: "Traces", exact: true }));
   expect(screen.getByRole("table")).toBeVisible();
-  await user.click(screen.getByRole("button", { name: /^Support\b/ }));
+  await user.click(screen.getByRole("tab", { name: tracePageTrace.label }));
   expect(
     screen.getByRole("tab", { name: tracePageTrace.label }),
   ).toHaveAttribute("aria-selected", "true");
@@ -427,9 +420,7 @@ test("trace tabs stay in their agent space and do not consume explorer numbering
 
 test("each tab contains its own title below the tab strip", async () => {
   const user = userEvent.setup();
-  render(
-    <HomePage {...props} initialAgentId="support" allowAllAgents={false} />,
-  );
+  render(<HomePage {...props} initialTraceAgentId="support" />);
   expect(
     within(
       screen.getByRole("tabpanel", { name: "Traces", exact: true }),
@@ -452,12 +443,10 @@ test("each tab contains its own title below the tab strip", async () => {
   ).toBeNull();
 });
 
-test("agent spaces retain independent explorers and restore inspector state without stealing tab focus", async () => {
+test("tabs retain independent explorers and restore inspector state without stealing tab focus", async () => {
   const user = userEvent.setup();
-  render(
-    <HomePage {...props} initialAgentId="support" allowAllAgents={false} />,
-  );
-  const list = screen.getByRole("tablist", { name: "Support workbench tabs" });
+  render(<HomePage {...props} initialTraceAgentId="support" />);
+  const list = screen.getByRole("tablist", { name: "Workbench tabs" });
   expect(
     within(list).getByRole("tab", { name: "Traces", exact: true }),
   ).toHaveAttribute("aria-selected", "true");
@@ -500,18 +489,13 @@ test("agent spaces retain independent explorers and restore inspector state with
   expect(
     screen.getByRole("treeitem", { name: "Read deployment logs" }),
   ).toHaveAttribute("aria-selected", "true");
-  await user.click(
-    screen.getByRole("button", { name: "Research", exact: true }),
-  );
-  expect(screen.queryByRole("tab", { name: "Traces 2" })).toBeNull();
-  expect(screen.queryByRole("complementary")).toBeNull();
-  await newTab(user, "New Chat Support");
+  await newTab(user, "New Chat Research");
   expect(
     screen.getByRole("region", { name: "Playground preview" }),
   ).toBeVisible();
   expect(screen.getByRole("textbox", { name: "Message" })).toBeDisabled();
   await user.click(
-    screen.getByRole("button", { name: "Support", exact: true }),
+    within(list).getByRole("tab", { name: "Traces", exact: true }),
   );
   expect(screen.getByRole("tab", { name: "Traces 2" })).toBeVisible();
   expect(
@@ -521,9 +505,7 @@ test("agent spaces retain independent explorers and restore inspector state with
 
 test("tab closure picks the right then left neighbor, preserves inactive selection and never closes the pinned tab", async () => {
   const user = userEvent.setup();
-  render(
-    <HomePage {...props} initialAgentId="support" allowAllAgents={false} />,
-  );
+  render(<HomePage {...props} initialTraceAgentId="support" />);
   await newTab(user, "Open traces dashboard");
   await newTab(user, "New Chat Support");
   await user.click(screen.getByRole("tab", { name: "Traces 2" }));
@@ -571,12 +553,7 @@ test("closing a pending explorer aborts its request; playground previews make no
     createSession: vi.fn(),
   };
   render(
-    <HomePage
-      {...props}
-      dataSource={source}
-      initialAgentId="support"
-      allowAllAgents={false}
-    />,
+    <HomePage {...props} dataSource={source} initialTraceAgentId="support" />,
   );
   await screen.findByRole("button", { name: previewTraces[0].label });
   await newTab(user, "Open traces dashboard");
@@ -607,10 +584,6 @@ test("starts on all agents’ traces and searches across operations, agents and 
       "Staging workspace",
     ),
   ).toBeNull();
-  expect(screen.getByRole("button", { name: "All agents" })).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
   expect(screen.getByRole("status")).toHaveTextContent("12 traces");
   const search = screen.getByRole("combobox", { name: "Search traces" });
   await user.type(search, "rollback");
@@ -633,10 +606,7 @@ test("starts on all agents’ traces and searches across operations, agents and 
 
 test("combines agent scope with search filters and can recover from no results", async () => {
   const user = userEvent.setup();
-  render(<HomePage {...props} />);
-  await user.click(
-    screen.getByRole("button", { name: "Support", exact: true }),
-  );
+  render(<HomePage {...props} initialTraceAgentId="support" />);
   expect(screen.getByRole("status")).toHaveTextContent("4 traces · Support");
   const search = screen.getByRole("combobox", { name: "Search traces" });
   expect(screen.queryByRole("combobox", { name: "Outcome" })).toBeNull();
@@ -695,19 +665,21 @@ test("opens captured spans without leaving the results and restores focus on clo
   expect(trigger).toHaveFocus();
 });
 
-test("changing scope clears the selected execution rather than inspecting a hidden row", async () => {
+test("filtering to another agent clears the inspected execution", async () => {
   const user = userEvent.setup();
   render(<HomePage {...props} />);
   await user.click(
     screen.getByRole("button", { name: "Investigate deployment failure" }),
   );
-  await user.click(
-    screen.getByRole("button", { name: "Research", exact: true }),
+  await user.type(
+    screen.getByRole("combobox", { name: "Search traces" }),
+    "agent:research",
   );
+  await user.keyboard("{Escape}");
   expect(screen.queryByRole("complementary")).toBeNull();
   expect(
     screen.getByRole("button", {
-      name: "Find references for the retry policy",
+      name: /^Find references for the retry policy/,
     }),
   ).toBeVisible();
 });
@@ -852,12 +824,7 @@ test("live refresh preserves the mounted table, column widths, focus and inspect
     trace: vi.fn().mockResolvedValue({ spans }),
   };
   render(
-    <HomePage
-      {...props}
-      dataSource={source}
-      initialAgentId="support"
-      allowAllAgents={false}
-    />,
+    <HomePage {...props} dataSource={source} initialTraceAgentId="support" />,
   );
   await user.click(await screen.findByRole("button", { name: trace.label }));
   const inspector = screen.getByRole("complementary", {
@@ -932,12 +899,7 @@ test("live autocomplete uses summary tools and inventory agents while the query 
     }),
   };
   render(
-    <HomePage
-      {...props}
-      dataSource={source}
-      initialAgentId="support"
-      allowAllAgents={false}
-    />,
+    <HomePage {...props} dataSource={source} initialTraceAgentId="support" />,
   );
   await screen.findByRole("button", { name: previewTraces[0].label });
   const search = screen.getByRole("combobox", { name: "Search traces" });

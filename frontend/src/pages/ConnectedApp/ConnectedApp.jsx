@@ -14,7 +14,6 @@ import "./ConnectedApp.css";
 export function ConnectedApp({
   initialize,
   clientFactory = createApiClient,
-  navigation = "sidebar",
   browser,
 }) {
   const [connection, setConnection] = useState({});
@@ -122,11 +121,8 @@ export function ConnectedApp({
       browser={inventory ? browser : undefined}
       persistenceScope={
         inventory?.workspaceId
-          ? `${inventory.workspaceId}:${navigation}`
+          ? `${inventory.workspaceId}:project-bar`
           : undefined
-      }
-      workspaceName={
-        navigation === "project-bar" ? "Local project" : "Local workspace"
       }
       agents={inventory?.agents.map((agent) => ({
         ...agent,
@@ -135,14 +131,7 @@ export function ConnectedApp({
             ? "Root agent"
             : (agent.name ?? agent.id),
       }))}
-      initialAgentId={
-        navigation === "project-bar"
-          ? ""
-          : (inventory?.agents[0]?.id ?? startupTrace?.route.agent)
-      }
-      allowAllAgents={navigation === "project-bar"}
-      navigation={navigation}
-      tracePresentation={navigation === "project-bar" ? "tab" : "inspector"}
+      tracePresentation="tab"
       dataSource={inventory ? client : undefined}
       theme={theme}
       onThemeChange={chooseTheme}

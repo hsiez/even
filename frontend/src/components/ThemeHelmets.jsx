@@ -1,5 +1,5 @@
 import React from "react";
-import { classes } from "../presentation";
+import { classes } from "./presentation";
 
 const shell =
   "M12 2.4c-4.3 0-7.3 2.9-7.8 7.2l-.4 3.3-1.5 3.3c-.4.9-.3 1.8.4 2.5l2.5 2.5c1 1 2.2 1.2 3.6.6l1.8-.7a3.8 3.8 0 0 1 2.8 0l1.8.7c1.4.6 2.6.4 3.6-.6l2.5-2.5c.7-.7.8-1.6.4-2.5l-1.5-3.3-.4-3.3c-.5-4.3-3.5-7.2-7.8-7.2z";

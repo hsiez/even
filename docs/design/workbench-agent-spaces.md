@@ -1,6 +1,6 @@
 # Agent spaces and workbench tabs proposal
 
-Status: Tab layout implemented. Stack alignment is merged. This frontend pass adds agent spaces, independent trace tabs and open/close/focus behavior, reusing the existing trace-read APIs. Playground tabs are labeled layout previews with a disabled composer. Session creation, messaging and event subscriptions remain proposed below.
+Historical design for the earlier agent-space layout. See the [workbench tab contracts](../../frontend/README.md#workbench-tabs) for the current project-wide navigation.
 
 Even opens an agent space from the sidebar. The main area contains tabs that users can open and close: trace explorers and chat playgrounds. Each agent starts with a pinned Traces tab, keeping inspection at the center of the experience while allowing several investigations and conversations to remain open.
 

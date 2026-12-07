@@ -15,7 +15,7 @@
 .even-home .even-workbench-tab-bar:has(> .even-home-project-menu) {
   padding-inline-end: 0;
 }
-.even-home .even-workbench-tabs:not([hidden]) {
+.even-home .even-workbench-tabs {
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -83,94 +83,6 @@
     border-top: var(--even-size-border-control) solid var(--even-border-default);
     min-height: 0;
   }
-}
-.even-home-sidebar {
-  min-height: 0;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: var(--even-space-gap-section);
-}
-.even-home-sidebar > :not(.even-home-agents) {
-  flex-shrink: 0;
-}
-.even-home-brand {
-  display: flex;
-  align-items: center;
-  gap: var(--even-space-gap-related);
-  font-size: 1.5rem;
-  font-weight: 600;
-  letter-spacing: -0.04em;
-}
-.even-home-mark {
-  display: grid;
-  place-items: center;
-  width: var(--even-size-control-compact);
-  height: var(--even-size-control-compact);
-  border: var(--even-size-border-control) solid var(--even-border-control);
-  border-radius: var(--even-size-radius-panel);
-  font-family: var(--even-font-data);
-  font-size: 1.25rem;
-}
-.even-home-workspace {
-  display: grid;
-  gap: var(--even-space-gap-tight);
-  overflow-wrap: anywhere;
-}
-.even-home-workspace > span,
-.even-home-agent-heading,
-.even-home-sidebar-note {
-  color: var(--even-text-secondary);
-}
-.even-home-agent-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.even-home-agent-heading h2 {
-  margin: 0;
-  font-size: 0.75rem;
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-.even-home-agents {
-  min-height: 0;
-  overflow-y: auto;
-  display: grid;
-  gap: var(--even-space-gap-tight);
-  list-style: none;
-  margin: calc(
-      -1 * (var(--even-space-gap-group) + var(--even-space-inset-tight))
-    )
-    calc(-1 * var(--even-space-inset-tight))
-    calc(-1 * var(--even-space-inset-tight));
-  padding: var(--even-space-inset-tight);
-}
-.even-home-agents .even-button {
-  justify-content: space-between;
-  width: 100%;
-  padding-inline: var(--even-space-inset-compact);
-  text-align: start;
-}
-.even-home-agents .even-button[aria-pressed="true"] {
-  background: var(--even-selection-background);
-  color: var(--even-selection-foreground);
-}
-.even-home-count {
-  font-family: var(--even-font-data);
-  font-size: 0.75rem;
-  font-weight: 400;
-}
-.even-home-sidebar-footer {
-  margin-block-start: auto;
-  display: grid;
-  justify-items: start;
-  gap: var(--even-space-gap-related);
-}
-.even-home-sidebar-note {
-  margin: 0;
-  font-size: 0.75rem;
 }
 .even-home-control-area {
   background: var(--even-surface-secondary);
@@ -369,50 +281,6 @@
 @media (max-width: 48rem) {
   .even-home-trace-page-metadata {
     column-gap: var(--even-space-gap-group);
-  }
-  .even-home {
-    flex-direction: column;
-  }
-  .even-home-sidebar {
-    overflow: visible;
-    flex: 0 0 auto;
-    flex-direction: row;
-    align-items: center;
-    gap: var(--even-space-gap-group);
-    flex-wrap: wrap;
-  }
-  .even-home-sidebar-footer {
-    margin-block-start: 0;
-    flex: 0 0 100%;
-  }
-  .even-home-agents {
-    flex: 1 1 0;
-  }
-  .even-home-brand {
-    flex-shrink: 0;
-    font-size: 1.25rem;
-  }
-  .even-home-workspace,
-  .even-home-agent-heading,
-  .even-home-sidebar-note {
-    display: none;
-  }
-  .even-home-agents {
-    display: flex;
-    min-width: 0;
-    overflow-x: auto;
-    overflow-y: hidden;
-    padding: var(--even-space-inset-tight);
-    margin: 0;
-  }
-  .even-home-agents li {
-    flex-shrink: 0;
-  }
-  .even-home-agents .even-button {
-    gap: var(--even-space-gap-related);
-  }
-  .even-home > main {
-    padding: 0;
   }
   .even-home-header,
   .even-home-controls,

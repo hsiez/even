@@ -2011,13 +2011,6 @@
           "description": "Maximum height that keeps the install action near the embedded workbench.",
           "type": "dimension"
         },
-        "decision.size.navigation.preferred": {
-          "value": "16rem",
-          "name": "even-size-navigation-preferred",
-          "reference": "options.dimension.256",
-          "description": "Preferred width, not a fixed or minimum viewport width.",
-          "type": "dimension"
-        },
         "decision.size.navigation-item.minimum": {
           "value": "8rem",
           "name": "even-size-navigation-item-minimum",
@@ -4300,13 +4293,6 @@
           "name": "even-size-marketing-demo-max-height",
           "reference": "options.dimension.640",
           "description": "Maximum height that keeps the install action near the embedded workbench.",
-          "type": "dimension"
-        },
-        "decision.size.navigation.preferred": {
-          "value": "16rem",
-          "name": "even-size-navigation-preferred",
-          "reference": "options.dimension.256",
-          "description": "Preferred width, not a fixed or minimum viewport width.",
           "type": "dimension"
         },
         "decision.size.navigation-item.minimum": {
@@ -6595,13 +6581,6 @@
           "description": "Maximum height that keeps the install action near the embedded workbench.",
           "type": "dimension"
         },
-        "decision.size.navigation.preferred": {
-          "value": "16rem",
-          "name": "even-size-navigation-preferred",
-          "reference": "options.dimension.256",
-          "description": "Preferred width, not a fixed or minimum viewport width.",
-          "type": "dimension"
-        },
         "decision.size.navigation-item.minimum": {
           "value": "8rem",
           "name": "even-size-navigation-item-minimum",
@@ -8884,13 +8863,6 @@
           "name": "even-size-marketing-demo-max-height",
           "reference": "options.dimension.640",
           "description": "Maximum height that keeps the install action near the embedded workbench.",
-          "type": "dimension"
-        },
-        "decision.size.navigation.preferred": {
-          "value": "16rem",
-          "name": "even-size-navigation-preferred",
-          "reference": "options.dimension.256",
-          "description": "Preferred width, not a fixed or minimum viewport width.",
           "type": "dimension"
         },
         "decision.size.navigation-item.minimum": {
