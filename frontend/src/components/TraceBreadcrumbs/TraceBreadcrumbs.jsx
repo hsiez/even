@@ -1,13 +1,11 @@
 import React from "react";
 import { Button } from "../Button/Button";
 import { classes } from "../presentation";
-import { ParentExecutionIcon } from "../icons";
 
 export function TraceBreadcrumbs({
   items = [],
   onNavigate,
   onSelectCurrent,
-  showBack = false,
   className,
   label = "Agent execution ancestry",
   ...props
@@ -55,18 +53,6 @@ export function TraceBreadcrumbs({
           </li>
         ))}
       </ol>
-      {showBack && items.length > 1 && (
-        <Button
-          className="even-trace-back"
-          variant="ghost"
-          size="compact"
-          disabled={!onNavigate}
-          onClick={() => onNavigate?.(items.at(-2).id)}
-        >
-          <ParentExecutionIcon aria-hidden="true" focusable="false" />
-          Back to {items.at(-2).label}
-        </Button>
-      )}
     </nav>
   );
 }

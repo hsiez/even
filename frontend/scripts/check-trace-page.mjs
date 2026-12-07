@@ -301,7 +301,13 @@ export async function checkTracePage(page, base, theme, axe) {
     name: "Agent execution ancestry",
   });
   assert.match(await ancestry.innerText(), /Support[\s\S]*Research/);
-  await page.getByRole("button", { name: "Back to Support" }).waitFor();
+  await ancestry
+    .getByRole("button", { name: "Support", exact: true })
+    .waitFor();
+  assert.equal(
+    await ancestry.getByRole("button", { name: "Back to Support" }).count(),
+    0,
+  );
   await page.getByRole("tab", { name: "Traces", exact: true }).click();
   await search.waitFor();
   assert.equal(

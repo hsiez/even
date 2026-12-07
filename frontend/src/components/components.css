@@ -3020,30 +3020,28 @@
   }
   :where(.even-trace-breadcrumbs) {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
-    gap: var(--even-space-gap-related);
     min-width: 0;
     font-family: var(--even-font-ui);
     color: var(--even-text-primary);
   }
   :where(.even-trace-breadcrumbs ol) {
     flex: 1;
+    min-width: 0;
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
+    overflow-x: auto;
+    white-space: nowrap;
     list-style: none;
     margin: 0;
     padding: var(--even-space-inset-compact);
     gap: var(--even-space-gap-tight);
   }
   :where(.even-trace-breadcrumbs li) {
+    flex: none;
     display: flex;
     align-items: center;
     gap: var(--even-space-gap-tight);
-    min-width: 0;
-    overflow-wrap: anywhere;
   }
   :where(.even-trace-breadcrumbs [aria-current]) {
     padding: var(--even-space-inset-tight) var(--even-space-inset-compact);
@@ -3053,17 +3051,10 @@
   :where(.even-trace-breadcrumbs .even-button:not([aria-current])) {
     color: var(--even-text-secondary);
   }
-  :where(.even-trace-back) {
-    margin: var(--even-space-inset-tight) var(--even-space-inset-compact);
-    min-width: 0;
-    max-width: 100%;
-  }
-  :where(.even-trace-back svg, .even-trace-open-icon) {
+  :where(.even-trace-open-icon) {
     flex: none;
     width: var(--even-size-icon-default);
     height: var(--even-size-icon-default);
-  }
-  :where(.even-trace-open-icon) {
     color: var(--even-text-secondary);
   }
   :where(.even-trace-path-tree [aria-selected="true"] .even-trace-open-icon) {
@@ -3077,7 +3068,6 @@
     pointer-events: none;
   }
   :where(.even-trace-breadcrumbs .even-button) {
-    white-space: normal;
     text-align: start;
   }
   :where(.even-trace-breadcrumb-separator) {
@@ -3405,10 +3395,10 @@
     width: 100%;
     min-height: 0;
     overflow: auto;
-    white-space: pre;
-    overflow-wrap: normal;
     padding: 0 var(--even-space-inset-default) var(--even-space-inset-default);
     background: var(--even-surface-secondary);
+    font-size: var(--even-font-size-ui);
+    line-height: var(--even-font-line-height-body);
   }
   :where(
     .even-trace-raw-panel > .even-notice,
@@ -3416,8 +3406,27 @@
   ) {
     margin: var(--even-space-inset-default);
   }
+  :where(
+    .even-json-tree,
+    .even-json-branch,
+    .even-json-branch-panel:not([hidden])
+  ) {
+    display: block;
+    white-space: normal;
+  }
+  :where(.even-json-line) {
+    --json-continuation-inset: var(--even-space-inset-compact);
+    display: block;
+    padding-inline-start: calc(
+      min(var(--even-space-inset-default) * var(--json-depth), 50%) +
+        var(--json-continuation-inset)
+    );
+    text-indent: calc(-1 * var(--json-continuation-inset));
+    white-space: pre-wrap;
+  }
   :where(.even-json-branch-trigger) {
     position: relative;
+    max-inline-size: 100%;
     padding: 0;
     border: 0;
     border-radius: var(--even-size-radius-control);
@@ -3425,6 +3434,9 @@
     color: inherit;
     font: inherit;
     white-space: inherit;
+    overflow-wrap: inherit;
+    text-align: start;
+    text-indent: 0;
     cursor: pointer;
   }
   :where(.even-json-branch-trigger:hover) {

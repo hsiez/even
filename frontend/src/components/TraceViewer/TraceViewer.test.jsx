@@ -12,11 +12,11 @@ const raw = (scope = screen) =>
     scope.getByRole("region", { name: "raw span JSON content" }).textContent,
   );
 
-test("breadcrumbs can provide parent navigation without a separate back button", async () => {
+test("breadcrumbs provide parent navigation without a separate back button", async () => {
   const user = userEvent.setup();
   render(
     <TraceViewer trace={viewerTrace} initialActivationId="research">
-      <TraceViewer.Breadcrumbs showBack={false} />
+      <TraceViewer.Breadcrumbs />
       <TraceViewer.Path />
       <TraceViewer.Raw />
     </TraceViewer>,
@@ -47,7 +47,9 @@ test("reports user navigation location so a host can open the same scope and spa
     activationId: "research",
     spanId: "research-step",
   });
-  await user.click(screen.getByRole("button", { name: "Back to Support" }));
+  await user.click(
+    screen.getByRole("button", { name: "Support", exact: true }),
+  );
   expect(location).toHaveBeenLastCalledWith({
     activationId: "support",
     spanId: "research",
@@ -74,7 +76,9 @@ test("restores both scroll axes per scope and span without resetting ordinary se
   );
   expect(path().scrollTop).toBe(0);
   fireEvent.scroll(path(), { target: { scrollTop: 60, scrollLeft: 8 } });
-  await user.click(screen.getByRole("button", { name: "Back to Support" }));
+  await user.click(
+    screen.getByRole("button", { name: "Support", exact: true }),
+  );
   expect(path().scrollTop).toBe(140);
   expect(path().scrollLeft).toBe(12);
   expect(
@@ -92,9 +96,15 @@ test("restores both scroll axes per scope and span without resetting ordinary se
 test("selection shows the full original span, entering children changes scope and breadcrumbs restore state", async () => {
   const user = userEvent.setup();
   render(<TraceViewer trace={viewerTrace} defaultSelectedSpanId="logs" />);
-  expect(raw()).toEqual(
-    viewerTrace.spans.find((span) => span.spanId === "logs"),
-  );
+  const logs = viewerTrace.spans.find((span) => span.spanId === "logs");
+  expect(raw()).toEqual({
+    ...logs,
+    attributes: {
+      ...logs.attributes,
+      "gen_ai.tool.call.arguments": { service: "api", limit: 20 },
+      "gen_ai.tool.call.result": { error: "ECONNREFUSED", retryable: true },
+    },
+  });
 
   expect(screen.queryByRole("treeitem", { name: /^Tool search\b/ })).toBeNull();
   await user.click(
@@ -171,7 +181,7 @@ test("the activation lives in the breadcrumb and remains inspectable as original
     viewerTrace.spans.find((span) => span.spanId === "support"),
   );
 });
-test("back restores the entered subagent as the selected parent row and announces the scope", async () => {
+test("returning to the parent restores the entered subagent as the selected parent row and announces the scope", async () => {
   const user = userEvent.setup();
   render(<TraceViewer trace={viewerTrace} />);
   await user.click(
@@ -181,13 +191,17 @@ test("back restores the entered subagent as the selected parent row and announce
     "role",
     "status",
   );
-  await user.click(screen.getByRole("button", { name: "Back to Support" }));
+  await user.click(
+    screen.getByRole("button", { name: "Support", exact: true }),
+  );
   const row = screen.getByRole("treeitem", { name: /^Subagent Research\b/ });
   expect(row).toHaveFocus();
   expect(row).toHaveAttribute("aria-selected", "true");
   expect(raw().spanId).toBe("research");
   await user.keyboard("{Enter}");
-  expect(screen.getByRole("button", { name: "Back to Support" })).toBeVisible();
+  expect(
+    screen.getByText("Research", { selector: '[aria-current="location"]' }),
+  ).toBeVisible();
   expect(raw().spanId).toBe("research-step");
 });
 test("keeps the explorer to type/name while the data header follows selection with aggregated step usage", async () => {

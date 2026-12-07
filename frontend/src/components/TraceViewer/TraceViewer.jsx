@@ -222,12 +222,11 @@ function Root(props) {
   const Viewer = props.viewState ? Controller : LocalController;
   return <Viewer key={props.trace?.traceId ?? "empty"} {...props} />;
 }
-function Breadcrumbs({ showBack = true, ...props }) {
+function Breadcrumbs(props) {
   const { items, navigate, scopedSpans, scopeId, updateView } = useViewer();
   return (
     <TraceBreadcrumbs
       {...props}
-      showBack={showBack}
       items={items}
       onNavigate={navigate}
       onSelectCurrent={

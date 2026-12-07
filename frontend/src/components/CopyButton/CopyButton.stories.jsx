@@ -14,9 +14,23 @@ export const IconOnly = {
     <CopyButton iconOnly value={trace.traceId} label="Copy trace ID" />
   ),
 };
-
 export const WithIcon = {
   render: () => (
-    <CopyButton withIcon value={trace.traceId} label="Copy trace ID" />
+    <CopyButton
+      value={trace.traceId}
+      label="Trace ID"
+      aria-label="Copy trace ID"
+      variant="secondary"
+      withIcon
+    />
+  ),
+};
+export const TooltipFeedback = {
+  render: () => (
+    <CopyButton
+      value={trace.traceId}
+      label="Copy trace ID"
+      feedback="tooltip"
+    />
   ),
 };

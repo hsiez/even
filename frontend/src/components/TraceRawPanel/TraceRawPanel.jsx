@@ -10,27 +10,23 @@ import { Duration } from "../Duration/Duration";
 import { spanTiming } from "../SpanWaterfall/SpanWaterfall";
 import { traceTokenUsage } from "../../traces/traceModel";
 
-const structuredAttributeFields = [
-  "gen_ai.input.messages",
-  "gen_ai.output.messages",
-  "gen_ai.system_instructions",
-  "gen_ai.tool.definitions",
-];
-
 function formatSpan(span) {
-  const decoded = {};
-  for (const field of structuredAttributeFields) {
-    const value = span.attributes?.[field];
+  const decoded = [];
+  for (const [field, value] of Object.entries(span.attributes ?? {})) {
     if (typeof value !== "string") continue;
+    const first = value.trimStart()[0];
+    if (first !== "{" && first !== "[") continue;
     try {
-      const parsed = JSON.parse(value);
-      if (parsed && typeof parsed === "object") decoded[field] = parsed;
+      decoded.push([field, JSON.parse(value)]);
     } catch {
       continue;
     }
   }
-  if (!Object.keys(decoded).length) return span;
-  return { ...span, attributes: { ...span.attributes, ...decoded } };
+  if (!decoded.length) return span;
+  return {
+    ...span,
+    attributes: { ...span.attributes, ...Object.fromEntries(decoded) },
+  };
 }
 
 function SpanPayload({ span, usage, contentRef }) {

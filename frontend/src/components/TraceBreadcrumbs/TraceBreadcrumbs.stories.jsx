@@ -18,7 +18,6 @@ export const Nested = {
     return (
       <TraceBreadcrumbs
         items={items}
-        showBack
         onNavigate={(id) =>
           setItems(
             trail.slice(0, trail.findIndex((item) => item.id === id) + 1),

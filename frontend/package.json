@@ -15,6 +15,7 @@
     "./components/MessageComposer": "./src/components/MessageComposer/MessageComposer.jsx",
     "./components/Menu": "./src/components/Menu/Menu.jsx",
     "./components/Tabs": "./src/components/Tabs/Tabs.jsx",
+    "./components/TraceHeader": "./src/components/TraceHeader/TraceHeader.jsx",
     "./components/TraceStatus": "./src/components/TraceStatus/TraceStatus.jsx",
     "./components/TraceTable": "./src/components/TraceTable/TraceTable.jsx",
     "./components/TraceViewer": "./src/components/TraceViewer/TraceViewer.jsx",

@@ -3,19 +3,40 @@ import { Collapsible } from "@base-ui/react/collapsible";
 import { ActivityDisclosureIcon } from "../icons";
 import { JsonText } from "./JsonText";
 
-function JsonBranch({ value, name, path, depth = 0 }) {
+function JsonLine({ depth, newline = depth > 0, children }) {
+  return (
+    <>
+      {newline && `\n${"  ".repeat(depth)}`}
+      <span className="even-json-line" style={{ "--json-depth": depth }}>
+        {children}
+      </span>
+    </>
+  );
+}
+
+function JsonBranch({ value, name, path, depth = 0, comma = false }) {
   const prefix = typeof name === "string" ? `${JSON.stringify(name)}: ` : "";
+  const suffix = comma ? "," : "";
   if (value === null || typeof value !== "object") {
-    return <JsonText text={prefix + JSON.stringify(value)} />;
+    return (
+      <JsonLine depth={depth}>
+        <JsonText text={prefix + JSON.stringify(value) + suffix} />
+      </JsonLine>
+    );
   }
 
   const array = Array.isArray(value);
   const delimiters = array ? ["[", "]"] : ["{", "}"];
   const entries = Object.entries(value);
-  if (!entries.length) return <JsonText text={prefix + delimiters.join("")} />;
+  if (!entries.length)
+    return (
+      <JsonLine depth={depth}>
+        <JsonText text={prefix + delimiters.join("") + suffix} />
+      </JsonLine>
+    );
 
   const opening = <JsonText text={prefix + delimiters[0]} />;
-  const indent = "  ".repeat(depth);
+  const closing = delimiters[1] + suffix;
   const children = (
     <>
       {entries.map(([key, child], index) => {
@@ -25,42 +46,51 @@ function JsonBranch({ value, name, path, depth = 0 }) {
             ? `${path}.${key}`
             : key;
         return (
-          <React.Fragment key={key}>
-            {`\n${indent}  `}
-            <JsonBranch
-              value={child}
-              name={array ? undefined : key}
-              path={childPath}
-              depth={depth + 1}
-            />
-            {index + 1 < entries.length && <JsonText text="," />}
-          </React.Fragment>
+          <JsonBranch
+            key={key}
+            value={child}
+            name={array ? undefined : key}
+            path={childPath}
+            depth={depth + 1}
+            comma={index + 1 < entries.length}
+          />
         );
       })}
-      {`\n${indent}`}
-      <JsonText text={delimiters[1]} />
+      <JsonLine depth={depth} newline>
+        <JsonText text={closing} />
+      </JsonLine>
     </>
   );
 
   if (depth === 0)
     return (
       <>
-        {opening}
+        <JsonLine depth={depth}>{opening}</JsonLine>
         {children}
       </>
     );
 
   return (
-    <Collapsible.Root render={<span />} defaultOpen>
-      <Collapsible.Trigger
-        className="even-json-branch-trigger"
-        aria-label={`Toggle ${path}`}
-        data-delimiter={delimiters[1]}
+    <Collapsible.Root
+      className="even-json-branch"
+      render={<span />}
+      defaultOpen
+    >
+      <JsonLine depth={depth}>
+        <Collapsible.Trigger
+          className="even-json-branch-trigger"
+          aria-label={`Toggle ${path}`}
+          data-delimiter={closing}
+        >
+          <ActivityDisclosureIcon aria-hidden="true" focusable="false" />
+          {opening}
+        </Collapsible.Trigger>
+      </JsonLine>
+      <Collapsible.Panel
+        className="even-json-branch-panel"
+        render={<span />}
+        keepMounted
       >
-        <ActivityDisclosureIcon aria-hidden="true" focusable="false" />
-        {opening}
-      </Collapsible.Trigger>
-      <Collapsible.Panel render={<span />} keepMounted>
         {children}
       </Collapsible.Panel>
     </Collapsible.Root>
@@ -68,5 +98,9 @@ function JsonBranch({ value, name, path, depth = 0 }) {
 }
 
 export function JsonTree({ value }) {
-  return <JsonBranch value={value} path="" />;
+  return (
+    <span className="even-json-tree">
+      <JsonBranch value={value} path="" />
+    </span>
+  );
 }
