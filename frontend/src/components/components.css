@@ -3690,6 +3690,10 @@
     background: var(--even-surface-secondary);
   }
   :where(.even-trace-raw-panel .even-payload-toolbar) {
+    padding-block: calc(
+      (var(--even-size-control-comfortable) - var(--even-size-control-small)) /
+        2
+    );
     padding-inline: var(--even-space-inset-default);
   }
   :where(.even-trace-raw-panel .even-payload pre) {
