@@ -10,7 +10,6 @@ export const Default = {
   render: function Example() {
     return (
       <WorkbenchLayout
-        navigation={<nav aria-label="Agents">Support</nav>}
         inspector={<aside aria-label="Inspector">Select a trace</aside>}
       >
         Trace explorer

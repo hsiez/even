@@ -699,9 +699,6 @@
   --even-size-marketing-demo-max-height: var(
     --even-dimension-640
   ); /** Maximum height that keeps the install action near the embedded workbench. */
-  --even-size-navigation-preferred: var(
-    --even-dimension-256
-  ); /** Preferred width, not a fixed or minimum viewport width. */
   --even-size-navigation-item-minimum: var(
     --even-dimension-128
   ); /** Minimum width for items sharing a horizontal navigation strip. Preserve readable labels and action targets; scroll the strip once items reach this bound. */
@@ -1501,9 +1498,6 @@
   --even-size-marketing-demo-max-height: var(
     --even-dimension-640
   ); /** Maximum height that keeps the install action near the embedded workbench. */
-  --even-size-navigation-preferred: var(
-    --even-dimension-256
-  ); /** Preferred width, not a fixed or minimum viewport width. */
   --even-size-navigation-item-minimum: var(
     --even-dimension-128
   ); /** Minimum width for items sharing a horizontal navigation strip. Preserve readable labels and action targets; scroll the strip once items reach this bound. */

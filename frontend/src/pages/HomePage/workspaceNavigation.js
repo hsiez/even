@@ -62,19 +62,19 @@ export function readLinkedTrace(browser) {
     return route;
 }
 
-function tabRoute(tab, agentId) {
+function tabRoute(tab) {
   switch (tab?.kind) {
     case "traces":
       return {
         view: "traces",
-        agent: tab.sessionId ? undefined : agentId || undefined,
+        agent: tab.sessionId ? undefined : identifier(tab.traceAgentId),
         session: identifier(tab.sessionId),
         q: queryValue(tab.initialQuery),
       };
     case "playground":
       return {
         view: "chat",
-        agent: (tab.chatAgentId ?? agentId) || undefined,
+        agent: identifier(tab.chatAgentId),
         session: identifier(tab.sessionId),
       };
     case "trace":
@@ -90,74 +90,37 @@ function tabRoute(tab, agentId) {
   }
 }
 
-function restoreRoute(state, route, defaultAgent, allowAllAgents) {
+function restoreRoute(state, route, defaultAgent) {
   if (!route) return state;
-  const matches = (tab, agentId) => {
-    const saved = tabRoute(tab, agentId);
+  const matches = (tab) => {
+    const saved = tabRoute(tab);
     return saved && routeKeys.every((key) => saved[key] === route[key]);
   };
-  const activeSpace = state.spaces.find(
-    (space) => space.agentId === state.agentId,
-  );
-  const active = activeSpace?.tabs.find(
-    (tab) => tab.id === activeSpace.activeTabId,
-  );
-  if (matches(active, state.agentId)) return state;
-  for (const space of state.spaces) {
-    const tab = space.tabs.find((item) => matches(item, space.agentId));
-    if (tab)
-      return {
-        ...workspaceReducer(state, {
-          type: "activate",
-          agentId: space.agentId,
-          id: tab.id,
-        }),
-        agentId: space.agentId,
-      };
-  }
+  const active = state.tabs.find((tab) => tab.id === state.activeTabId);
+  if (matches(active)) return state;
+  const match = state.tabs.find(matches);
+  if (match) return workspaceReducer(state, { type: "activate", id: match.id });
 
-  const agentId =
-    route.view === "traces" && !allowAllAgents
-      ? (route.agent ?? defaultAgent)
-      : state.agentId;
-  const next = workspaceReducer(state, { type: "visit", agentId });
-  const space = next.spaces.find((item) => item.agentId === agentId);
+  const home =
+    state.tabs.length === 1 && active?.kind === "home" ? active : undefined;
+  const id = home?.id ?? `tab-${globalThis.crypto.randomUUID()}`;
   if (route.view === "trace") {
-    const existing = space.tabs.find(
+    const existing = state.tabs.find(
       (tab) =>
         tab.kind === "trace" &&
         tab.trace.agentId === route.agent &&
         tab.trace.traceId === route.trace,
     );
-    if (existing)
-      return {
-        ...next,
-        spaces: next.spaces.map((item) =>
-          item === space
-            ? {
-                ...space,
-                activeTabId: existing.id,
-                tabs: space.tabs.map((tab) =>
-                  tab === existing
-                    ? {
-                        ...tab,
-                        selectedSpanId: route.span,
-                        initialActivationId: route.scope,
-                      }
-                    : tab,
-                ),
-              }
-            : item,
-        ),
-      };
-  }
-  const home =
-    space.tabs.length === 1 && space.tabs[0].kind === "home"
-      ? space.tabs[0]
-      : undefined;
-  const id = home?.id ?? `tab-${globalThis.crypto.randomUUID()}`;
-  if (route.view === "trace") {
-    const opened = workspaceReducer(next, {
+    if (existing) {
+      const updated = workspaceReducer(state, {
+        type: "update-tab",
+        id: existing.id,
+        kind: "trace",
+        patch: { selectedSpanId: route.span, initialActivationId: route.scope },
+      });
+      return workspaceReducer(updated, { type: "activate", id: existing.id });
+    }
+    return workspaceReducer(home ? { ...state, tabs: [] } : state, {
       type: "open-trace",
       id,
       trace: {
@@ -168,25 +131,16 @@ function restoreRoute(state, route, defaultAgent, allowAllAgents) {
       selectedSpanId: route.span,
       initialActivationId: route.scope,
     });
-    return home
-      ? {
-          ...opened,
-          spaces: opened.spaces.map((item) =>
-            item.agentId === agentId
-              ? { ...item, tabs: item.tabs.slice(1) }
-              : item,
-          ),
-        }
-      : opened;
   }
   const withHome = home
-    ? next
-    : workspaceReducer(next, { type: "open", kind: "home", id });
+    ? state
+    : workspaceReducer(state, { type: "open", kind: "home", id });
   return workspaceReducer(withHome, {
     type: "choose-view",
     id,
     kind: route.view === "chat" ? "playground" : "traces",
     chatAgentId: route.agent ?? defaultAgent,
+    traceAgentId: route.view === "traces" ? route.agent : undefined,
     sessionId: route.session,
     initialQuery: route.q,
   });
@@ -203,6 +157,9 @@ function tabMetadata(tab, agentIds) {
     return {
       ...base,
       initialQuery: queryValue(tab.initialQuery),
+      traceAgentId: agentIds.has(tab.traceAgentId)
+        ? tab.traceAgentId
+        : undefined,
       sessionId: identifier(tab.sessionId),
     };
   if (
@@ -227,53 +184,36 @@ function tabMetadata(tab, agentIds) {
     };
 }
 
-function readSnapshot(browser, scope, agentIds, allowAllAgents) {
+function readSnapshot(browser, scope, agentIds) {
   try {
     const raw = browser.sessionStorage.getItem(workspaceStorageKey);
     if (!raw || raw.length > restoreByteLimit || bytes(raw) > restoreByteLimit)
       return;
     const saved = JSON.parse(raw);
-    if (saved.scope !== scope || !Array.isArray(saved.spaces)) return;
-    let remaining = restoreTabLimit;
-    const seen = new Set();
-    const spaces = [];
-    for (const space of saved.spaces) {
-      if (
-        !space ||
-        seen.has(space.agentId) ||
-        !(
-          agentIds.has(space.agentId) ||
-          (allowAllAgents && space.agentId === "")
-        ) ||
-        !Array.isArray(space.tabs)
-      )
-        continue;
-      const ids = new Set();
-      const tabs = [];
-      for (const item of space.tabs) {
-        const tab = tabMetadata(item, agentIds);
-        if (!tab || ids.has(tab.id)) continue;
-        ids.add(tab.id);
-        tabs.push({ ...tab, deferred: true });
-        if (--remaining === 0) break;
-      }
-      if (tabs.length) {
-        seen.add(space.agentId);
-        spaces.push({
-          agentId: space.agentId,
-          tabs,
-          activeTabId: ids.has(space.activeTabId)
-            ? space.activeTabId
-            : tabs[0].id,
-          nextTrace: restoreCounter(space.nextTrace),
-          nextPlayground: restoreCounter(space.nextPlayground),
-        });
-      }
-      if (!remaining) break;
+    if (saved.scope !== scope) return;
+    const workspace = Array.isArray(saved.spaces)
+      ? saved.spaces.find((space) => space?.agentId === "")
+      : saved;
+    if (!Array.isArray(workspace?.tabs)) return;
+    const ids = new Set();
+    const tabs = [];
+    for (const item of workspace.tabs) {
+      const tab = tabMetadata(item, agentIds);
+      if (!tab || ids.has(tab.id)) continue;
+      ids.add(tab.id);
+      tabs.push({ ...tab, deferred: true });
+      if (tabs.length === restoreTabLimit) break;
     }
-    const active =
-      spaces.find((space) => space.agentId === saved.agentId) ?? spaces[0];
-    if (active) return { agentId: active.agentId, spaces, initialHome: true };
+    if (!tabs.length) return;
+    return {
+      tabs,
+      activeTabId: ids.has(workspace.activeTabId)
+        ? workspace.activeTabId
+        : tabs[0].id,
+      nextTrace: restoreCounter(workspace.nextTrace),
+      nextPlayground: restoreCounter(workspace.nextPlayground),
+      retainedTraceTabs: [],
+    };
   } catch {
     return undefined;
   }
@@ -291,34 +231,22 @@ export function initialWorkspaceNavigation({
   browser,
   scope,
   agents,
-  allowAllAgents,
   fallback,
   linkedTrace,
 }) {
   const agentIds = new Set(agents.map((agent) => agent.id));
-  const saved = scope
-    ? readSnapshot(browser, scope, agentIds, allowAllAgents)
-    : undefined;
-  let route =
+  const saved = scope ? readSnapshot(browser, scope, agentIds) : undefined;
+  const route =
     linkedTrace && (!browser || agentIds.has(linkedTrace.agent))
       ? linkedTrace
       : browser && readWorkspaceRoute(browser.location.href, agentIds);
-  if (allowAllAgents && route?.view === "traces" && route.agent)
-    route = {
-      view: "traces",
-      q: `agent:${JSON.stringify(route.agent)} ${route.q}`.trim(),
-    };
-  return restoreRoute(saved ?? fallback, route, agents[0]?.id, allowAllAgents);
+  return restoreRoute(saved ?? fallback, route, agents[0]?.id);
 }
 
 export function syncWorkspaceNavigation({ browser, scope, workspace, agents }) {
-  const activeSpace = workspace.spaces.find(
-    (space) => space.agentId === workspace.agentId,
-  );
-  const activeTab = activeSpace.tabs.find(
-    (tab) => tab.id === activeSpace.activeTabId,
-  );
-  const route = tabRoute(activeTab, activeSpace.agentId);
+  const { activeTabId, nextTrace, nextPlayground, tabs } = workspace;
+  const activeIndex = tabs.findIndex((tab) => tab.id === activeTabId);
+  const route = tabRoute(tabs[activeIndex]);
   const url = new URL(browser.location.href);
   for (const key of routeKeys) url.searchParams.delete(key);
   for (const [key, value] of Object.entries(route ?? {})) {
@@ -330,45 +258,26 @@ export function syncWorkspaceNavigation({ browser, scope, workspace, agents }) {
 
   if (!scope) return;
   const agentIds = new Set(agents.map((agent) => agent.id));
-  const spaces = [];
-  let count = 0;
-  for (const space of [
-    activeSpace,
-    ...workspace.spaces.filter((item) => item !== activeSpace),
-  ]) {
-    const active = space.tabs.find((tab) => tab.id === space.activeTabId);
-    const start = Math.max(
-      0,
-      Math.min(
-        space.tabs.indexOf(active),
-        space.tabs.length - (restoreTabLimit - count),
-      ),
-    );
-    const tabs = space.tabs
-      .slice(start, start + restoreTabLimit - count)
-      .map((tab) => tabMetadata(tab, agentIds))
-      .filter(Boolean);
-    if (tabs.length)
-      spaces.push({
-        agentId: space.agentId,
-        activeTabId: space.activeTabId,
-        nextTrace: space.nextTrace,
-        nextPlayground: space.nextPlayground,
-        tabs,
-      });
-    count += tabs.length;
-    if (count >= restoreTabLimit) break;
-  }
-  const snapshot = { scope, agentId: activeSpace.agentId, spaces };
+  const start = Math.max(
+    0,
+    Math.min(activeIndex, tabs.length - restoreTabLimit),
+  );
+  const savedTabs = tabs
+    .slice(start, start + restoreTabLimit)
+    .map((tab) => tabMetadata(tab, agentIds))
+    .filter(Boolean);
+  const snapshot = {
+    scope,
+    activeTabId,
+    nextTrace,
+    nextPlayground,
+    tabs: savedTabs,
+  };
   let encoded = JSON.stringify(snapshot);
   while (bytes(encoded) > restoreByteLimit) {
-    const last = spaces.at(-1);
-    const index = last.tabs.findLastIndex(
-      (tab) => last !== spaces[0] || tab.id !== activeTab.id,
-    );
+    const index = savedTabs.findLastIndex((tab) => tab.id !== activeTabId);
     if (index < 0) return;
-    last.tabs.splice(index, 1);
-    if (!last.tabs.length) spaces.pop();
+    savedTabs.splice(index, 1);
     encoded = JSON.stringify(snapshot);
   }
   try {

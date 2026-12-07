@@ -1,6 +1,5 @@
 import React, { useState } from "react";
 import { WorkbenchLayout } from "../components/WorkbenchLayout/WorkbenchLayout";
-import { Sidebar } from "../components/Sidebar/Sidebar";
 import { AgentSelector } from "../components/AgentSelector/AgentSelector";
 import { TraceToolbar } from "../components/TraceToolbar/TraceToolbar";
 import { ResultsState } from "../components/ResultsState/ResultsState";
@@ -48,20 +47,6 @@ export function WorkbenchFixture() {
     });
   return (
     <WorkbenchLayout
-      navigation={
-        <Sidebar>
-          <AgentSelector
-            agents={agents}
-            value={agent}
-            onValueChange={(id) => {
-              setAgent(id);
-              setSelected(undefined);
-              setSpanId(undefined);
-              setSessionId("");
-            }}
-          />
-        </Sidebar>
-      }
       inspector={
         <InspectorPanel
           open={!!selected}
@@ -95,6 +80,16 @@ export function WorkbenchFixture() {
     >
       <h1>Even component workbench</h1>
       <p>Fixture data only. No Eve server or model is contacted.</p>
+      <AgentSelector
+        agents={agents}
+        value={agent}
+        onValueChange={(id) => {
+          setAgent(id);
+          setSelected(undefined);
+          setSpanId(undefined);
+          setSessionId("");
+        }}
+      />
       <Tabs defaultValue="traces">
         <Tabs.List label="Workbench views">
           <Tabs.Trigger value="traces">Traces</Tabs.Trigger>

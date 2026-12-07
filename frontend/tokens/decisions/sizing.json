@@ -103,13 +103,6 @@
           "$description": "Maximum height that keeps the install action near the embedded workbench."
         }
       },
-      "navigation": {
-        "preferred": {
-          "$type": "dimension",
-          "$value": "{options.dimension.256}",
-          "$description": "Preferred width, not a fixed or minimum viewport width."
-        }
-      },
       "navigation-item": {
         "minimum": {
           "$type": "dimension",

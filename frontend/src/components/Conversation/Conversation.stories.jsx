@@ -98,9 +98,7 @@ export const LateExecutionLinks = {
   render: function Example() {
     const [ready, setReady] = useState(false);
     return (
-      <div
-        style={{ width: "min(100%, var(--even-size-navigation-preferred))" }}
-      >
+      <div style={{ width: "min(100%, var(--even-size-panel-minimum))" }}>
         <Button onClick={() => setReady((previous) => !previous)}>
           {ready ? "Reset execution links" : "Resolve execution links"}
         </Button>

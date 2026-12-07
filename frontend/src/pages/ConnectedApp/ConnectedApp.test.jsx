@@ -5,7 +5,7 @@ import userEvent from "@testing-library/user-event";
 import { ConnectedApp } from "./ConnectedApp";
 import { tracePageTrace } from "../../test/traceViewerFixtures";
 
-test("project layout searches all agents and opens details through the trace's own agent", async () => {
+test("the connected workbench searches all agents and opens details through the trace's own agent", async () => {
   const user = userEvent.setup();
   const trace = {
     traceId: "research-trace",
@@ -25,9 +25,7 @@ test("project layout searches all agents and opens details through the trace's o
     trace: vi.fn(async () => ({ traceId: trace.traceId, spans: [] })),
     reloads: vi.fn(),
   };
-  render(
-    <ConnectedApp navigation="project-bar" clientFactory={() => client} />,
-  );
+  render(<ConnectedApp clientFactory={() => client} />);
   const dashboard = () =>
     screen.getByRole("button", { name: "Open traces dashboard" });
   await waitFor(() => expect(dashboard()).toBeEnabled());
@@ -51,7 +49,7 @@ test("project layout searches all agents and opens details through the trace's o
   expect(screen.getByRole("button", { name: "Open in tab" })).toBeVisible();
 });
 
-test("sidebar theme selection replaces the header action and updates the document without resetting tabs", async () => {
+test("the tab bar theme menu updates the document without resetting tabs", async () => {
   const user = userEvent.setup();
   const previous = document.documentElement.dataset.evenTheme;
   const client = {
@@ -65,13 +63,19 @@ test("sidebar theme selection replaces the header action and updates the documen
   };
   try {
     render(<ConnectedApp clientFactory={() => client} />);
-    await screen.findByRole("button", { name: "support", exact: true });
+    await waitFor(() =>
+      expect(
+        screen.getByRole("button", { name: "New tab", exact: true }),
+      ).toBeEnabled(),
+    );
     await user.click(
       screen.getByRole("button", { name: "New tab", exact: true }),
     );
     await user.click(await screen.findByRole("button", { name: /^New Chat/ }));
+    await screen.findByRole("textbox", { name: "Message" });
+    await user.click(screen.getByRole("button", { name: "Project menu" }));
     await user.click(
-      screen.getByRole("radio", { name: "Light theme", exact: true }),
+      await screen.findByRole("menuitemradio", { name: "Light", exact: true }),
     );
     await waitFor(() =>
       expect(document.documentElement.dataset.evenTheme).toBe("light"),
@@ -81,7 +85,7 @@ test("sidebar theme selection replaces the header action and updates the documen
     ).toHaveAttribute("aria-selected", "true");
     expect(screen.queryByRole("button", { name: /Use .* theme/ })).toBeNull();
     await user.click(
-      screen.getByRole("radio", { name: "Dark theme", exact: true }),
+      screen.getByRole("menuitemradio", { name: "Dark", exact: true }),
     );
     await waitFor(() =>
       expect(document.documentElement.dataset.evenTheme).toBe("dark"),
@@ -105,16 +109,13 @@ test("loads inventory automatically without a token-entry screen", async () => {
   };
   const factory = vi.fn(() => client);
   render(<ConnectedApp clientFactory={factory} />);
-  expect(
-    await screen.findByRole("button", { name: "real-agent" }),
-  ).toBeVisible();
   await waitFor(() => expect(client.search).toHaveBeenCalled());
   expect(factory).toHaveBeenCalledWith();
   expect(screen.queryByLabelText("Launch token")).toBeNull();
   expect(
     screen.queryByRole("button", { name: "Generate sample trace" }),
   ).toBeNull();
-  expect(client.search.mock.calls[0][0].agentId).toBe("real-agent");
+  expect(client.search.mock.calls[0][0].agentId).toBe("");
   expect(
     screen.getByRole("tab", { name: "+ New Tab", selected: true }),
   ).toBeVisible();
@@ -250,9 +251,9 @@ test("inspects a linked trace and preserves the chosen span while inventory is p
       expect.objectContaining({ agentId: "root", traceId }),
     );
     await act(async () => inventory.resolve({ agents: [{ id: "root" }] }));
-    expect(
-      await screen.findByRole("button", { name: "Root agent" }),
-    ).toBeVisible();
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "New tab" })).toBeEnabled(),
+    );
     expect(
       within(screen.getByRole("tree")).getByRole("treeitem", {
         selected: true,

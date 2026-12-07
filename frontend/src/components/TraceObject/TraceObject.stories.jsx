@@ -23,7 +23,7 @@ export const Tool = {
 };
 export const LongName = {
   render: () => (
-    <div style={{ maxWidth: "var(--even-size-navigation-preferred)" }}>
+    <div style={{ maxWidth: "var(--even-size-panel-minimum)" }}>
       <TraceObject
         span={{
           ...span("custom"),

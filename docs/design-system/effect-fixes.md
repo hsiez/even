@@ -25,7 +25,7 @@ function chooseTheme(nextTheme) {
 
 **Improvement:** the document update no longer waits for a separate effect. This does not eliminate a React render: state still changes once. The initial HTML already sets dark mode, and ConnectedApp reads the existing document theme. Storybook's externally supplied theme keeps its synchronization effect.
 
-Sources: [ConnectedApp](../../frontend/src/pages/ConnectedApp/ConnectedApp.jsx), [staging host](../../frontend/src/staging.jsx). Existing tests verify light/dark selection without resetting tabs; browser checks cover sidebar placement and portal theme inheritance.
+Sources: [ConnectedApp](../../frontend/src/pages/ConnectedApp/ConnectedApp.jsx), [staging host](../../frontend/src/staging.jsx). Existing tests verify light/dark selection without resetting tabs; browser checks cover the tab-bar theme menu and portal theme inheritance.
 
 ## 2. Column widths have one local owner
 

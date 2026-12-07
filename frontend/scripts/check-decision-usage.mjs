@@ -154,11 +154,11 @@ export async function checkDecisionUsage(page, base, theme) {
   );
   const field = page.locator(".even-trace-toolbar > .even-field");
   const basis = await style(field, "flexBasis");
-  await override("--even-size-navigation-preferred", "32rem");
+  await override("--even-size-navigation-item-maximum", "32rem");
   assert.equal(
     await style(field, "flexBasis"),
     basis,
-    "Navigation width must not change field sizing",
+    "Tab width must not change field sizing",
   );
   await override("--even-size-field-preferred", "20rem");
   assert.equal(
