@@ -59,6 +59,8 @@ function SpanPayload({ span, usage, contentRef, onClose }) {
           <span className="even-trace-raw-format">JSON</span>
           <CopyButton
             iconOnly
+            variant="secondary"
+            size="small"
             value={serializeValue(span)}
             label="Copy raw span JSON"
           />
@@ -66,8 +68,8 @@ function SpanPayload({ span, usage, contentRef, onClose }) {
             <IconButton
               label="Close span inspector"
               tooltip="Close span inspector"
-              variant="ghost"
-              size="compact"
+              variant="secondary"
+              size="small"
               onClick={onClose}
             >
               <CloseIcon focusable="false" />

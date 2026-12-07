@@ -1,4 +1,5 @@
 import React, { useLayoutEffect, useRef, useState } from "react";
+import { measureTextRanges, segmentGraphemes } from "../textMeasurement";
 
 export function CellOverflow({ children }) {
   const rootRef = useRef(null);
@@ -13,13 +14,10 @@ export function CellOverflow({ children }) {
     let active = true;
     function measure() {
       if (!active) return;
-      const range = document.createRange();
-      if (
-        typeof Intl.Segmenter !== "function" ||
-        typeof range.getBoundingClientRect !== "function" ||
-        getComputedStyle(root).direction !== "ltr"
-      )
+      if (!segmentGraphemes || getComputedStyle(root).direction !== "ltr")
         return;
+      const textBounds = measureTextRanges(text);
+      if (!textBounds) return;
       const bounds = text.getBoundingClientRect();
       const width = root.getBoundingClientRect().width;
       const overflowing = bounds.width > width;
@@ -29,25 +27,10 @@ export function CellOverflow({ children }) {
           0,
           width - marker.getBoundingClientRect().width,
         );
-        const walker = document.createTreeWalker(text, NodeFilter.SHOW_TEXT);
-        const nodes = [];
-        let node,
-          offset = 0;
-        while ((node = walker.nextNode())) {
-          nodes.push({ node, start: offset, end: offset + node.length });
-          offset += node.length;
-        }
-        const segments = new Intl.Segmenter(undefined, {
-          granularity: "grapheme",
-        }).segment(text.textContent);
         cutoff = 0;
-        for (const { index, segment } of segments) {
-          const start = nodes.find((item) => item.end > index);
-          const endIndex = index + segment.length;
-          const end = nodes.find((item) => item.end >= endIndex);
-          range.setStart(start.node, index - start.start);
-          range.setEnd(end.node, endIndex - end.start);
-          const rect = range.getBoundingClientRect();
+        for (const { index, segment } of segmentGraphemes(text.textContent)) {
+          const rect = textBounds(index, index + segment.length);
+          if (!rect) break;
           const right = rect.right - bounds.left;
           if (right > available) break;
           cutoff = Math.max(cutoff, right);

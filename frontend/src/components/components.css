@@ -85,6 +85,10 @@
   :where(.even-button[aria-busy="true"]) {
     cursor: progress;
   }
+  :where(.even-copy-icon) {
+    width: var(--even-size-icon-default);
+    height: var(--even-size-icon-default);
+  }
   :where(.even-icon-button) {
     min-width: var(--even-size-control-default);
     padding-inline: var(--even-space-inset-compact);
@@ -3662,10 +3666,6 @@
   :where(.even-copy-error) {
     color: var(--even-status-error-text);
     font-size: 0.75rem;
-  }
-  :where(.even-copy-icon) {
-    width: var(--even-size-icon-default);
-    height: var(--even-size-icon-default);
   }
   :where(.even-payload-toolbar) {
     display: flex;

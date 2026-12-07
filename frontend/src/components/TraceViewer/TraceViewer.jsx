@@ -16,7 +16,7 @@ import { Notice } from "../Notice/Notice";
 import { LoadingState } from "../LoadingState/LoadingState";
 import { Button } from "../Button/Button";
 import { SpanWaterfall } from "../SpanWaterfall/SpanWaterfall";
-import { Tooltip } from "../Tooltip/Tooltip";
+import { IconButton } from "../IconButton/IconButton";
 import { TimelineIcon, TraceIcon } from "../icons";
 import { classes } from "../presentation";
 import {
@@ -339,26 +339,16 @@ function ViewSwitch() {
       onValueChange={setMode}
     >
       {viewModes.map(({ value, label, Icon }) => (
-        <Tooltip key={value}>
-          <Tooltip.Trigger
-            render={
-              <Radio.Root
-                nativeButton
-                render={<button type="button" />}
-                value={value}
-                aria-label={label}
-                className="even-button even-icon-button"
-                data-variant="secondary"
-                data-size="small"
-              />
-            }
-          >
-            <span aria-hidden="true">
+        <Radio.Root
+          key={value}
+          nativeButton
+          value={value}
+          render={
+            <IconButton label={label} size="small" tooltip={label}>
               <Icon focusable="false" />
-            </span>
-          </Tooltip.Trigger>
-          <Tooltip.Content>{label}</Tooltip.Content>
-        </Tooltip>
+            </IconButton>
+          }
+        />
       ))}
     </RadioGroup>
   );

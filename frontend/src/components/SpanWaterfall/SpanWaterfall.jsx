@@ -14,6 +14,7 @@ import { Button } from "../Button/Button";
 import { ResizeHandle } from "../ResizeHandle/ResizeHandle";
 import { previewPaneSize } from "../ResizeHandle/paneSizing";
 import { classes } from "../presentation";
+import { measureTextRanges, segmentGraphemes } from "../textMeasurement";
 const Context = createContext(null);
 function useWaterfall() {
   const value = useContext(Context);
@@ -468,27 +469,17 @@ function measureTimelineSplit(handle) {
   };
 }
 
-const graphemes =
-  typeof Intl.Segmenter === "function"
-    ? new Intl.Segmenter(undefined, { granularity: "grapheme" })
-    : undefined;
-
 function TimelineLabel({ label, stepDepth }) {
   const [layout, setLayout] = useState();
   const attach = useCallback(
     (node) => {
       if (!node) return;
       const source = node.lastElementChild;
-      const text = source.firstChild;
-      const range = node.ownerDocument.createRange();
-      if (typeof range.getBoundingClientRect !== "function") return;
+      const textBounds = measureTextRanges(source);
+      if (!textBounds) return;
       let offsets;
 
-      function widthOf(start, end) {
-        range.setStart(text, start);
-        range.setEnd(text, end);
-        return range.getBoundingClientRect().width;
-      }
+      const widthOf = (start, end) => textBounds(start, end)?.width ?? 0;
 
       function measure() {
         const width = node.getBoundingClientRect().width;
@@ -499,8 +490,9 @@ function TimelineLabel({ label, stepDepth }) {
         }
 
         if (!offsets) {
+          const graphemes = segmentGraphemes?.(label);
           const segments = graphemes
-            ? Array.from(graphemes.segment(label), ({ segment }) => segment)
+            ? Array.from(graphemes, ({ segment }) => segment)
             : Array.from(label);
           offsets = [0];
           for (const segment of segments)
