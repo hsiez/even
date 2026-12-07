@@ -1,6 +1,6 @@
 import { DatabaseSync } from 'node:sqlite';
 import { createHash, randomUUID } from 'node:crypto';
-import { lstat } from 'node:fs/promises';
+import { chmod, lstat, mkdir, open } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fold, projectTrace } from './projection.js';
 import { matchExcerpt, parseTraceQuery } from './query.js';
@@ -20,6 +20,45 @@ const orderColumns = {
 };
 export const badRequest = (message) =>
   Object.assign(new Error(message), { status: 400 });
+const filesystemAccessErrors = new Set(['EACCES', 'EPERM', 'EROFS']);
+const sqlitePrimaryCodeMask = 0xff;
+const sqlitePerm = 3;
+const sqliteReadOnly = 8;
+const sqliteCantOpen = 14;
+const sqliteAccessErrors = new Set([sqlitePerm, sqliteReadOnly, sqliteCantOpen]);
+
+async function projectCachePath(project) {
+  const directory = join(project, '.even');
+  await mkdir(directory, { recursive: true, mode: 0o700 });
+  if ((await lstat(directory)).isSymbolicLink())
+    throw new Error('Search cache directory must not be a symbolic link.');
+  const path = join(directory, 'search-v1.sqlite');
+  try {
+    const file = await open(path, 'wx', 0o600);
+    await file.close();
+  } catch (error) {
+    if (error.code !== 'EEXIST') throw error;
+  }
+  const info = await lstat(path);
+  if (!info.isFile() || info.isSymbolicLink() || info.nlink !== 1)
+    throw new Error('Search cache must be a regular, unlinked file.');
+  if ((info.mode & 0o777) !== 0o600) await chmod(path, 0o600);
+  return path;
+}
+
+export async function openTraceSearchIndex(project, sources, helpers) {
+  try {
+    return new TraceSearchIndex(await projectCachePath(project), sources, helpers);
+  } catch (error) {
+    if (
+      !filesystemAccessErrors.has(error.code) &&
+      !(error.code === 'ERR_SQLITE_ERROR' &&
+        sqliteAccessErrors.has(error.errcode & sqlitePrimaryCodeMask))
+    )
+      throw error;
+    return new TraceSearchIndex('', sources, helpers);
+  }
+}
 
 export function validateSearch(options = {}) {
   const { q = '', agentId, sort = 'latest', direction = 'descending', limit = 50, cursor } = options;

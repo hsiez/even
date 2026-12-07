@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   mkdtemp,
   mkdir,
+  chmod,
   writeFile,
   readFile,
   readdir,
@@ -13,7 +14,7 @@ import {
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
-import { TraceSearchIndex, validateSearch } from '../src/search/index.js';
+import { openTraceSearchIndex, TraceSearchIndex, validateSearch } from '../src/search/index.js';
 import { parseTraceQuery } from '../src/search/query.js';
 import { startServer } from '../src/server.js';
 
@@ -215,6 +216,29 @@ async function fixture(t) {
     },
   };
 }
+
+test(
+  'search returns trace matches when the project cache directory is read-only',
+  { skip: process.platform === 'win32' || process.getuid?.() === 0 },
+  async (t) => {
+    const { root, sources, helpers } = await fixture(t);
+    const directory = join(root, '.even');
+    await mkdir(directory, { mode: 0o700 });
+    await writeFile(join(directory, 'search-v1.sqlite'), '', { mode: 0o600 });
+    await chmod(directory, 0o500);
+    let index;
+    try {
+      index = await openTraceSearchIndex(root, sources, helpers);
+      const result = await index.search({ q: 'output:ECONNRESET' });
+      assert.equal(result.total, 2);
+      assert.equal(result.coverage.complete, true);
+      assert.deepEqual(await readdir(directory), ['search-v1.sqlite']);
+    } finally {
+      index?.close();
+      await chmod(directory, 0o700);
+    }
+  }
+);
 
 test('search scopes errors to one tool operation and returns original field evidence', async (t) => {
   const f = await fixture(t),
