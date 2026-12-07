@@ -114,13 +114,13 @@ export function Playground({
                 <CopyButton
                   value={sessionId}
                   label="Copy session ID"
-                  title="Copy session ID"
+                  tooltip="Copy session ID"
                   iconOnly
                 />
               )}
               {sessionId && onOpenSessionTraces && (
                 <Button
-                  variant="ghost"
+                  variant="secondary"
                   size="compact"
                   onClick={() => onOpenSessionTraces(sessionId)}
                 >
@@ -216,7 +216,7 @@ function MessageActions({ message }) {
         <CopyButton
           value={reply}
           label="Copy reply"
-          title="Copy reply"
+          tooltip="Copy reply"
           size="small"
           iconOnly
         />

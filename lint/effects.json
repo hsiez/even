@@ -48,5 +48,11 @@
     "count": 1,
     "system": "Selected trace request",
     "cleanup": "Abort request controller and invalidate stale result delivery."
+  },
+  "website/app/components/LocalMachineDiagram.tsx#LocalMachineDiagram.useEffect": {
+    "count": 1,
+    "system": "Browser playback clock for the user-started architecture scenario",
+    "cleanup": "Clear the current beat timeout on scenario change or unmount. Ignore callbacks from superseded playback.",
+    "timedStateReason": "The active beat advances at a readable pace while the diagram and its accessible description stay synchronized."
   }
 }

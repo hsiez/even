@@ -23,7 +23,7 @@
     "lint:design": "stylelint 'frontend/src/**/*.css' 'frontend/.storybook/*.css' 'website/app/**/*.css' --max-warnings 0",
     "lint:effects": "node scripts/audit-code.mjs --check",
     "lint:audit": "node scripts/audit-code.mjs",
-    "test:lint": "node --test test/lint.test.js",
+    "test:lint": "node --test test/lint.test.js test/lint-website.test.mjs",
     "dev:ui": "npm --prefix frontend run dev",
     "build:ui": "npm --prefix frontend run build",
     "prepack": "npm run build:ui >&2",

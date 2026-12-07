@@ -61,8 +61,8 @@ test("motion aliases compile DTCG durations and curves and propagate option edit
 });
 test("layout dimensions stay on the rem scale while pill geometry uses a separate full-radius option", async () => {
   expect(dimensionOptions.map((token) => Number(token.key))).toEqual([
-    0, 2, 4, 8, 12, 14, 16, 18, 20, 24, 32, 40, 48, 64, 96, 128, 192, 256, 384,
-    512, 640, 768, 1088, 1152, 1440,
+    0, 2, 4, 8, 12, 14, 16, 18, 20, 24, 28, 32, 40, 48, 64, 96, 128, 192, 256,
+    384, 512, 640, 768, 1088, 1152, 1440,
   ]);
   for (const token of dimensionOptions)
     expect(parseFloat(token.value) * 16).toBe(Number(token.key));

@@ -1,0 +1,62 @@
+.diagram-editor {
+  display: grid;
+  gap: var(--even-space-gap-group);
+}
+
+.diagram-editor p {
+  margin: 0;
+  color: var(--even-text-secondary);
+}
+
+.diagram-editor-controls,
+.diagram-editor-nudges,
+.diagram-editor-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--even-space-gap-related);
+}
+
+.diagram-editor-select {
+  inline-size: var(--even-size-field-preferred);
+  max-inline-size: 100%;
+}
+
+.diagram-editor output {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--even-size-control-compact);
+  color: var(--even-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.diagram-editor-actions {
+  margin-inline-start: auto;
+}
+
+.diagram-editor .reader-diagram {
+  touch-action: none;
+  user-select: none;
+}
+
+.diagram-editor [data-diagram-part] {
+  cursor: grab;
+}
+
+.diagram-editor .reader-diagram:active [data-diagram-part] {
+  cursor: grabbing;
+}
+
+.diagram-editor :is(.reader-diagram-grid, .reader-diagram-links) {
+  pointer-events: none;
+}
+
+.diagram-editor .reader-diagram-even-tiles[data-selected] {
+  fill: var(--even-status-info-surface);
+}
+
+.diagram-editor
+  [data-selected]
+  :is(.reader-diagram-enclosure, .reader-diagram-browser-outline) {
+  stroke: var(--even-border-interaction);
+}

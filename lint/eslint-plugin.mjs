@@ -12,6 +12,19 @@ const reviewedEffects = JSON.parse(
   readFileSync(new URL("./effects.json", import.meta.url), "utf8"),
 );
 
+function unwrapTypeExpression(node) {
+  while (
+    [
+      "TSAsExpression",
+      "TSTypeAssertion",
+      "TSSatisfiesExpression",
+      "TSNonNullExpression",
+    ].includes(node?.type)
+  )
+    node = node.expression;
+  return node;
+}
+
 export default {
   rules: {
     ...effectRules(reviewedEffects),
@@ -58,7 +71,8 @@ export default {
           }))
             context.report({ node, message: `${property}: ${message}` });
         }
-        function object(node, seen = new Set()) {
+        function object(expression, seen = new Set()) {
+          const node = unwrapTypeExpression(expression);
           if (!node || seen.has(node)) return;
           seen.add(node);
           if (node.type === "Identifier") {
@@ -96,21 +110,22 @@ export default {
             }
             if (part.type !== "Property" || part.computed) continue;
             const property = part.key.name ?? part.key.value;
-            if (part.value.type === "Literal") {
+            const value = unwrapTypeExpression(part.value);
+            if (value.type === "Literal") {
               if (
-                typeof part.value.value === "number" &&
-                part.value.value !== 0 &&
+                typeof value.value === "number" &&
+                value.value !== 0 &&
                 /^(duration|padding|margin|gap|(?:min-|max-)?(?:width|height)|border.*(?:width|radius)|top|left|right|bottom|inset)/.test(
                   cssProperty(property),
                 )
               )
                 context.report({
-                  node: part.value,
+                  node: value,
                   message: `${property}: Use a spacing or sizing decision instead of an inline pixel value.`,
                 });
-              else check(part.value, property, part.value.value);
-            } else if (part.value.type === "TemplateLiteral") {
-              for (const quasi of part.value.quasis)
+              else check(value, property, value.value);
+            } else if (value.type === "TemplateLiteral") {
+              for (const quasi of value.quasis)
                 check(quasi, property, quasi.value.cooked);
             }
           }

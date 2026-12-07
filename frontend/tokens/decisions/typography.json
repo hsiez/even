@@ -22,6 +22,11 @@
           "$value": "{options.dimension.20}",
           "$description": "Prominent context that anchors an empty view, such as the agent path above a new chat."
         },
+        "marketing-section-heading": {
+          "$type": "dimension",
+          "$value": "{options.dimension.28}",
+          "$description": "Minimum size of section headings on the marketing site."
+        },
         "marketing-heading-compact": {
           "$type": "dimension",
           "$value": "{options.dimension.40}",

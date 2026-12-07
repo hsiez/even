@@ -1,5 +1,6 @@
 import { CopyInstallCommand } from "./components/CopyInstallCommand";
 import { ReaderSite } from "./components/ReaderSite";
+import { WorkbenchArchitecture } from "./components/WorkbenchArchitecture";
 
 const repoUrl = "https://github.com/hsiez/even";
 
@@ -35,6 +36,8 @@ export default function Home() {
           </div>
         </div>
       }
-    />
+    >
+      <WorkbenchArchitecture />
+    </ReaderSite>
   );
 }

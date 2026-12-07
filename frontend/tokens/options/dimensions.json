@@ -65,6 +65,13 @@
         },
         "$description": "24px equivalent at a 16px root; do not fix the user's root font size."
       },
+      "28": {
+        "$value": {
+          "value": 1.75,
+          "unit": "rem"
+        },
+        "$description": "28px equivalent at a 16px root."
+      },
       "32": {
         "$value": {
           "value": 2,

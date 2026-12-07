@@ -5,6 +5,11 @@
         "$type": "shadow",
         "$value": "{options.shadow.soft}",
         "$description": "Shared cast shadow for floating menus, selects, popovers, tooltips and dialog panels. Apply by visual purpose, independently of z-index."
+      },
+      "floating-subtle": {
+        "$type": "shadow",
+        "$value": "{options.shadow.subtle}",
+        "$description": "Lower-emphasis cast shadow for inline callouts that float over an illustration."
       }
     }
   }

@@ -1,6 +1,7 @@
 import "../components.css";
 import React, { useId, useRef } from "react";
 import { Timestamp } from "../Timestamp/Timestamp";
+import { Tooltip } from "../Tooltip/Tooltip";
 import { Duration } from "../Duration/Duration";
 import { TraceStatus } from "../TraceStatus/TraceStatus";
 import { Button } from "../Button/Button";
@@ -200,16 +201,24 @@ export function TraceTable({
                 </td>
                 <td data-column-id="session">
                   <CellOverflow>
-                    <span
-                      title={trace.primarySessionId}
-                      aria-label={
-                        trace.primarySessionId
-                          ? `Session ${trace.primarySessionId}`
-                          : "Owning session not recorded"
-                      }
-                    >
-                      {traceSessionValue(trace)}
-                    </span>
+                    {trace.primarySessionId ? (
+                      <Tooltip>
+                        <Tooltip.Trigger
+                          render={
+                            <span
+                              aria-label={`Session ${trace.primarySessionId}`}
+                            />
+                          }
+                        >
+                          {traceSessionValue(trace)}
+                        </Tooltip.Trigger>
+                        <Tooltip.Content>
+                          {trace.primarySessionId}
+                        </Tooltip.Content>
+                      </Tooltip>
+                    ) : (
+                      <span aria-label="Owning session not recorded">—</span>
+                    )}
                   </CellOverflow>
                 </td>
                 {["inputTokens", "outputTokens", "costUsd", "stepCount"].map(
@@ -218,9 +227,14 @@ export function TraceTable({
                     return (
                       <td key={field} data-column-id={field}>
                         <CellOverflow>
-                          <span aria-label={metric.label} title={metric.label}>
-                            {metric.text}
-                          </span>
+                          <Tooltip>
+                            <Tooltip.Trigger
+                              render={<span aria-label={metric.label} />}
+                            >
+                              {metric.text}
+                            </Tooltip.Trigger>
+                            <Tooltip.Content>{metric.label}</Tooltip.Content>
+                          </Tooltip>
                         </CellOverflow>
                       </td>
                     );

@@ -146,6 +146,13 @@
           "$description": "Preferred width for a flexible form field; allow it to grow or shrink independently of navigation width."
         }
       },
+      "tooltip": {
+        "maximum": {
+          "$type": "dimension",
+          "$value": "{options.dimension.256}",
+          "$description": "Maximum reading width for short floating hints and supplementary values."
+        }
+      },
       "border": {
         "strong": {
           "$type": "dimension",

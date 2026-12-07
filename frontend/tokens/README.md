@@ -189,6 +189,8 @@ These are additions; opaque neutral colors are unchanged. The sRGB and P3 column
 
 The shared `.even-popup` presentation consumes `--even-shadow-floating`; caller classes, inline styles and decision overrides remain available. Stacking and dismissal behavior still belong to Base UI and the portal structure. A higher z-index does not automatically add a shadow, and ordinary panels, rows and page regions do not acquire one.
 
+`decision.shadow.floating-subtle` uses the same geometry with 8% black ink for callouts that float over illustrations.
+
 The gray-alpha scale continues to express background blending, including white-alpha lightening in dark mode. Cast shadows use black in both themes, while `overlay.backdrop` retains its separate black 64% dimming role. The tooltip uses the translucent `border.floating` edge (gray-alpha 2) over an opaque fill for both the bubble and its tail. Its bubble casts the shared shadow. Menus, selects, popovers, and dialogs use the opaque `border.default` edge. The decorative shadow has no contrast target.
 
 Review **Primitives / Popover / Initially Open**, **Primitives / Dialog / Initially Open**, and **Primitives / Dialog / Nested Overlays** in both themes.

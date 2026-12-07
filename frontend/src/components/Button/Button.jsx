@@ -1,16 +1,18 @@
 import React from "react";
 import { Button as BaseButton } from "@base-ui/react/button";
 import { classes } from "../presentation";
+import { Tooltip } from "../Tooltip/Tooltip";
 
 export function Button({
   pending = false,
   disabled = false,
   variant = "secondary",
   size = "default",
+  tooltip,
   className,
   ...props
 }) {
-  return (
+  const button = (
     <BaseButton
       type="button"
       {...props}
@@ -20,5 +22,13 @@ export function Button({
       disabled={disabled || pending}
       aria-busy={pending || undefined}
     />
+  );
+  return tooltip ? (
+    <Tooltip disabled={disabled || pending}>
+      <Tooltip.Trigger render={button} />
+      <Tooltip.Content>{tooltip}</Tooltip.Content>
+    </Tooltip>
+  ) : (
+    button
   );
 }

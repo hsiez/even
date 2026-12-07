@@ -3,7 +3,13 @@
 import { Suspense, useState, type ReactNode } from "react";
 import { DemoExperience } from "./DemoExperience";
 
-export function ReaderSite({ intro }: { intro: ReactNode }) {
+export function ReaderSite({
+  intro,
+  children,
+}: {
+  intro: ReactNode;
+  children: ReactNode;
+}) {
   const [theme, setTheme] = useState("light");
 
   function chooseTheme(nextTheme: string) {
@@ -19,6 +25,7 @@ export function ReaderSite({ intro }: { intro: ReactNode }) {
           <DemoExperience theme={theme} onThemeChange={chooseTheme} />
         </Suspense>
       </section>
+      {children}
     </div>
   );
 }
