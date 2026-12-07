@@ -3292,6 +3292,10 @@
     width: 100%;
     text-align: start;
     padding-block: 0;
+    color: var(--even-text-secondary);
+  }
+  :where(.even-span-timeline-row:is(:hover, :focus-visible)) {
+    color: var(--even-text-primary);
   }
   :where(.even-span-timeline-entry) {
     display: grid;
@@ -3301,7 +3305,7 @@
     min-width: 0;
   }
   :where(.even-span-timeline-label) {
-    font-weight: 500;
+    font-weight: 400;
     padding-inline-start: min(
       calc(var(--timeline-step-depth) * var(--even-space-inset-default)),
       25%
@@ -3367,11 +3371,6 @@
   :where(.even-span-timeline-row[aria-pressed="true"]) {
     background: var(--even-selection-background);
     color: var(--even-selection-foreground);
-  }
-  :where(
-    .even-span-timeline-row[aria-pressed="true"] .even-span-timeline-label
-  ) {
-    font-weight: var(--even-font-weight-emphasis);
   }
   :where(
     .even-span-timeline-row[aria-pressed="true"] .even-span-timeline-duration
