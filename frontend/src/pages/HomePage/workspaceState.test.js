@@ -1,5 +1,9 @@
 import { test, expect } from "vitest";
-import { createWorkspace, workspaceReducer } from "./workspaceState";
+import {
+  createWorkspace,
+  workspaceReducer,
+  workspaceTabKey,
+} from "./workspaceState";
 import { parseTraceQuery } from "../../search/traceSearch";
 
 test("opening session traces activates a separate tab with an exact session filter", () => {
@@ -84,4 +88,40 @@ test("home tabs stay scoped to their agent space and pinned traces cannot be con
     pinned: true,
     kind: "traces",
   });
+});
+
+test("trace retention follows workspace visits and releases evicted records even when spaces share tab IDs", () => {
+  const record = { spans: [{ spanId: "fixture-span" }] };
+  const openTrace = (state, id) =>
+    workspaceReducer(state, {
+      type: "open-trace",
+      id,
+      trace: { ...record, traceId: id, agentId: state.agentId },
+      record,
+    });
+
+  let state = openTrace(createWorkspace("support"), "shared");
+  state = workspaceReducer(state, { type: "visit", agentId: "research" });
+  state = openTrace(state, "shared");
+  state = openTrace(state, "chat-turn");
+  state = workspaceReducer(state, { type: "visit", agentId: "support" });
+  state = openTrace(state, "lookup");
+
+  expect(state.retainedTraceTabs).toEqual([
+    workspaceTabKey("support", "lookup"),
+    workspaceTabKey("support", "shared"),
+    workspaceTabKey("research", "chat-turn"),
+  ]);
+  expect(state.spaces[0].tabs.find((tab) => tab.id === "shared").record).toBe(
+    record,
+  );
+  const evicted = state.spaces[1].tabs.find((tab) => tab.id === "shared");
+  expect(evicted.record).toBeUndefined();
+  expect(evicted.trace).not.toHaveProperty("spans");
+
+  state = workspaceReducer(state, { type: "close", id: "lookup" });
+  expect(state.retainedTraceTabs).toEqual([
+    workspaceTabKey("support", "shared"),
+    workspaceTabKey("research", "chat-turn"),
+  ]);
 });

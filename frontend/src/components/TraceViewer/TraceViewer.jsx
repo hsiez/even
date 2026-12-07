@@ -42,14 +42,38 @@ function useViewer() {
   if (!context) throw new Error("TraceViewer parts require <TraceViewer>.");
   return context;
 }
+export function useTraceViewState(initialActivationId, defaultOutlineWidth) {
+  const [requestedScope, setScope] = useState(initialActivationId);
+  const [views, setViews] = useState({});
+  const [storedWidth, setStoredWidth] = useState(defaultOutlineWidth);
+  const scrollPositions = useRef(new Map());
+  return {
+    requestedScope,
+    setScope,
+    views,
+    setViews,
+    storedWidth,
+    setStoredWidth,
+    scrollPositions,
+  };
+}
+
+function LocalController({
+  initialActivationId,
+  defaultOutlineWidth,
+  ...props
+}) {
+  const viewState = useTraceViewState(initialActivationId, defaultOutlineWidth);
+  return <Controller {...props} viewState={viewState} />;
+}
+
 function Controller({
   trace,
-  initialActivationId,
+  viewState,
   defaultSelectedSpanId,
   onLocationChange,
   resizable = false,
   outlineWidth,
-  defaultOutlineWidth,
   onOutlineWidthChange,
   loading = false,
   error,
@@ -63,13 +87,19 @@ function Controller({
   const spans = trace?.spans ?? emptySpans;
   const model = useMemo(() => traceScopes(spans), [spans]);
   const usage = useMemo(() => traceTokenUsage(spans), [spans]);
-  const [requestedScope, setScope] = useState(initialActivationId);
+  const {
+    requestedScope,
+    setScope,
+    views,
+    setViews,
+    storedWidth,
+    setStoredWidth,
+    scrollPositions,
+  } = viewState;
   const scopeId = model.scopes.has(requestedScope)
     ? requestedScope
     : (model.owner(defaultSelectedSpanId) ?? model.initial ?? "trace");
   const scopedSpans = model.scopeSpans(scopeId);
-  const [views, setViews] = useState({});
-  const [storedWidth, setStoredWidth] = useState(defaultOutlineWidth);
   const pathId = useId();
   const requestedWidth = outlineWidth ?? storedWidth;
   const previewWidth = useCallback(
@@ -86,7 +116,6 @@ function Controller({
     if (outlineWidth === undefined) setStoredWidth(value);
     onOutlineWidthChange?.(value);
   }
-  const scrollPositions = useRef(new Map());
   const focusRequested = useRef(false);
   function viewFor(id) {
     const entries = model.scopeSpans(id);
@@ -190,7 +219,8 @@ function Controller({
   );
 }
 function Root(props) {
-  return <Controller key={props.trace?.traceId ?? "empty"} {...props} />;
+  const Viewer = props.viewState ? Controller : LocalController;
+  return <Viewer key={props.trace?.traceId ?? "empty"} {...props} />;
 }
 function Breadcrumbs({ showBack = true, ...props }) {
   const { items, navigate, scopedSpans, scopeId, updateView } = useViewer();

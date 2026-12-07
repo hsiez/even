@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { createApiClient } from "../../api/client";
 import { Button } from "../../components/Button/Button";
 import { Notice } from "../../components/Notice/Notice";
@@ -36,6 +36,7 @@ export function ConnectedApp({
     linkedTrace?.agent,
     linkedTrace?.trace,
   );
+  const releaseLinkedTrace = useCallback(() => setLinkedTrace(undefined), []);
   const startupTrace =
     linkedTrace &&
     (!inventory ||
@@ -43,7 +44,7 @@ export function ConnectedApp({
       ? {
           route: linkedTrace,
           detail: authenticated || inventory ? trace : { loading: true },
-          onClose: () => setLinkedTrace(undefined),
+          onRelease: releaseLinkedTrace,
           onLocationChange: inventory
             ? undefined
             : ({ spanId, activationId }) =>
