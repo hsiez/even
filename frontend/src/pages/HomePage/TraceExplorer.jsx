@@ -474,7 +474,7 @@ export function TraceExplorer({
                       onRetry={detail.refresh}
                     >
                       <header className="even-home-trace-drawer-header">
-                        <TraceViewer.Breadcrumbs showBack={false} />
+                        <TraceViewer.Breadcrumbs />
                         <Toolbar.Root
                           className="even-home-trace-drawer-actions"
                           aria-label="Trace panel actions"

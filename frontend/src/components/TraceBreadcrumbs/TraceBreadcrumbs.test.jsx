@@ -23,6 +23,7 @@ test("names the ancestry, marks the current activation and supports keyboard nav
     "location",
   );
   expect(screen.queryByRole("button", { name: "Research" })).toBeNull();
+  expect(screen.getAllByRole("button")).toHaveLength(1);
   await user.tab();
   await user.keyboard("{Enter}");
   expect(navigate).toHaveBeenCalledWith("root");
@@ -55,28 +56,4 @@ test("the current activation can be inspected without navigating away", async ()
   await user.keyboard("{Enter}");
   expect(inspect).toHaveBeenCalledWith("root");
   expect(navigate).not.toHaveBeenCalled();
-});
-test("the explicit back action opens the immediate parent and is absent at the root", async () => {
-  const navigate = vi.fn(),
-    user = userEvent.setup();
-  const { rerender } = render(
-    <TraceBreadcrumbs
-      showBack
-      items={[
-        { id: "root", label: "Support" },
-        { id: "child", label: "Research" },
-      ]}
-      onNavigate={navigate}
-    />,
-  );
-  await user.click(screen.getByRole("button", { name: "Back to Support" }));
-  expect(navigate).toHaveBeenCalledWith("root");
-  rerender(
-    <TraceBreadcrumbs
-      showBack
-      items={[{ id: "root", label: "Support" }]}
-      onNavigate={navigate}
-    />,
-  );
-  expect(screen.queryByRole("button", { name: /Back to/ })).toBeNull();
 });

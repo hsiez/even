@@ -81,3 +81,48 @@ test("icon-only copy keeps its action name, announces success and exposes a retr
   );
   expect(control).toBeEnabled();
 });
+
+test("the Copy hint becomes a one-second confirmation after copying", async () => {
+  userEvent.setup();
+  vi.useFakeTimers();
+  const hint = () => screen.queryByText("Copy", { exact: true });
+  const confirmation = () => screen.queryByText("Copied", { exact: true });
+  try {
+    const write = vi
+      .spyOn(navigator.clipboard, "writeText")
+      .mockResolvedValue();
+    render(<CopyButton value="full ID" label="Copy ID" feedback="tooltip" />);
+    const control = screen.getByRole("button", { name: "Copy ID" });
+    act(() => control.focus());
+    expect(hint()).toHaveAttribute("data-side", "top");
+    expect(confirmation()).toBeNull();
+
+    await act(async () => {
+      fireEvent.click(control);
+    });
+    expect(hint()).toBeNull();
+    expect(confirmation()).toHaveAttribute("data-side", "top");
+    expect(screen.getByRole("status")).toHaveClass("even-visually-hidden");
+    await act(() => vi.advanceTimersByTimeAsync(500));
+    await act(async () => {
+      fireEvent.click(control);
+    });
+    expect(write).toHaveBeenCalledTimes(2);
+    expect(write).toHaveBeenLastCalledWith("full ID");
+    await act(() => vi.advanceTimersByTimeAsync(999));
+    const popup = confirmation();
+    expect(popup).toBeVisible();
+    await act(() => vi.advanceTimersByTimeAsync(1));
+    expect(popup).not.toBeInTheDocument();
+    expect(hint()).toBeNull();
+    expect(control).toHaveFocus();
+    await act(async () => {
+      control.blur();
+      control.focus();
+    });
+    expect(hint()).toBeVisible();
+    write.mockRestore();
+  } finally {
+    vi.useRealTimers();
+  }
+});

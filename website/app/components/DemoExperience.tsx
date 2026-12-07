@@ -6,9 +6,8 @@ import { AgentSelector } from "even-ui/components/AgentSelector";
 import { IconButton } from "even-ui/components/IconButton";
 import { Menu } from "even-ui/components/Menu";
 import { Playground } from "even-ui/components/Playground";
-import { TraceStatus } from "even-ui/components/TraceStatus";
+import { TraceHeader } from "even-ui/components/TraceHeader";
 import { TraceViewer } from "even-ui/components/TraceViewer";
-import { Timestamp } from "even-ui/components/Timestamp";
 import { WorkbenchLayout } from "even-ui/components/WorkbenchLayout";
 import { WorkbenchTabs } from "even-ui/components/WorkbenchTabs";
 import {
@@ -34,6 +33,7 @@ type IconButtonComponent = ComponentType<SharedProps>;
 type TraceViewerComponent = ComponentType<SharedProps> & {
   Breadcrumbs: ComponentType<SharedProps>;
   Path: ComponentType<SharedProps>;
+  ResizeHandle: ComponentType<SharedProps>;
   Raw: ComponentType<SharedProps>;
 };
 type MenuComponent = ComponentType<SharedProps> & {
@@ -48,8 +48,7 @@ type MenuComponent = ComponentType<SharedProps> & {
 
 const UiPlayground = Playground as unknown as ComponentType<SharedProps>;
 const UiTraceViewer = TraceViewer as unknown as TraceViewerComponent;
-const UiTraceStatus = TraceStatus as unknown as ComponentType<SharedProps>;
-const UiTimestamp = Timestamp as unknown as ComponentType<SharedProps>;
+const UiTraceHeader = TraceHeader as unknown as ComponentType<SharedProps>;
 const UiAgentSelector = AgentSelector as unknown as ComponentType<SharedProps>;
 const UiWorkbenchLayout =
   WorkbenchLayout as unknown as ComponentType<SharedProps>;
@@ -374,30 +373,23 @@ export function DemoExperience({
 
         <UiWorkbenchTabs.Panel value="trace">
           <section className="even-home-trace-page" aria-label="Trace details">
-            <header className="even-home-trace-page-header">
-              <div className="even-home-trace-page-title">
-                <h1>{demoTrace.label ?? "Recorded execution"}</h1>
-                <UiTraceStatus
-                  errorCount={demoTrace.errorSpanCount}
-                  complete={demoTrace.complete}
-                />
-              </div>
-              <div className="even-home-trace-page-metadata">
-                <UiTimestamp value={demoTrace.startedAt} />
-                <span className="even-home-trace-page-id">
-                  Trace {demoTrace.traceId}
-                </span>
-              </div>
-            </header>
+            <UiTraceHeader trace={demoTrace} />
             <UiTraceViewer
               key={demoTrace.traceId}
               className="even-home-trace-page-viewer"
               trace={demoTrace}
+              resizable
               initialActivationId={traceView.location.activationId}
               defaultSelectedSpanId={traceView.location.spanId}
             >
-              <UiTraceViewer.Breadcrumbs />
-              <UiTraceViewer.Path categoryAppearance="label" />
+              <section
+                className="even-home-trace-page-outline"
+                aria-label="Trace outline"
+              >
+                <UiTraceViewer.Breadcrumbs />
+                <UiTraceViewer.Path categoryAppearance="label" />
+              </section>
+              <UiTraceViewer.ResizeHandle />
               <UiTraceViewer.Raw />
             </UiTraceViewer>
           </section>

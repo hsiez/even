@@ -32,6 +32,7 @@ export { TextField } from "./TextField/TextField";
 export { Timestamp } from "./Timestamp/Timestamp";
 export { Tooltip } from "./Tooltip/Tooltip";
 export { TraceSearch } from "./TraceSearch/TraceSearch";
+export { TraceHeader } from "./TraceHeader/TraceHeader";
 export { TraceStatus } from "./TraceStatus/TraceStatus";
 export { TraceSummary } from "./TraceSummary/TraceSummary";
 export { TraceTable } from "./TraceTable/TraceTable";

@@ -26,7 +26,6 @@ export {
   ClipboardX as ClipboardErrorIcon,
   ArrowRight as OpenExecutionIcon,
   Maximize2 as ExpandTraceIcon,
-  ArrowLeft as ParentExecutionIcon,
   ChevronRight as ActivityDisclosureIcon,
   ArrowUp as SendMessageIcon,
   Square as InterruptTurnIcon,

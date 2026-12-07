@@ -173,37 +173,13 @@ test("keeps the table beside the trace drawer before promoting its location into
     outline.queryByRole("region", { name: "raw span JSON content" }),
   ).toBeNull();
   const stats = screen.getByLabelText("Trace stats");
-  expect(
-    [...stats.querySelectorAll("dt")].map((term) => term.textContent),
-  ).toEqual([
-    "Time",
-    "Duration",
-    "Steps",
-    "Input tokens",
-    "Output tokens",
-    "Cost",
-    "Status",
-  ]);
-  expect([...stats.querySelectorAll("dt")]).toEqual([
-    ...stats.querySelectorAll("dt.even-visually-hidden"),
-  ]);
-  expect(within(stats).getByText("4.80 s")).toBeVisible();
-  expect(within(stats).getByLabelText(/^Recorded steps:/)).toHaveTextContent(
-    /[0-9] steps?$/,
-  );
-  expect(within(stats).getByLabelText(/^Input tokens:/)).toHaveTextContent(
-    /^[\d,]+ tok in$/,
-  );
-  expect(within(stats).getByLabelText(/^Output tokens:/)).toHaveTextContent(
-    /^[\d,]+ tok out$/,
-  );
-  expect(within(stats).getByLabelText(/^Cost:/)).toHaveTextContent(/^\$/);
-  expect(within(stats).getByText("Errors recorded")).toBeVisible();
   const copy = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
-  const sessionCopy = screen.getByRole("button", { name: "Copy session ID" });
-  const traceCopy = screen.getByRole("button", { name: "Copy trace ID" });
-  expect(within(stats).queryByText("Session")).toBeNull();
-  expect(within(stats).queryByText("Trace ID")).toBeNull();
+  const sessionCopy = within(stats).getByRole("button", {
+    name: "Copy session ID fixt…port",
+  });
+  const traceCopy = within(stats).getByRole("button", {
+    name: "Copy trace ID 1111…1111",
+  });
   await user.click(sessionCopy);
   expect(copy).toHaveBeenLastCalledWith(tracePageTrace.primarySessionId);
   await user.click(traceCopy);
@@ -218,7 +194,9 @@ test("keeps the table beside the trace drawer before promoting its location into
       screen.getByRole("region", { name: "raw span JSON content" }).textContent,
     ).spanId,
   ).toBe("research-step");
-  expect(screen.getByRole("button", { name: "Back to Support" })).toBeVisible();
+  expect(
+    screen.getByRole("navigation", { name: "Agent execution ancestry" }),
+  ).toHaveTextContent("Support/Research");
   const code = screen.getByRole("region", { name: "raw span JSON content" });
   fireEvent.scroll(code, { target: { scrollTop: 70, scrollLeft: 15 } });
   await user.click(screen.getByRole("tab", { name: "Traces", exact: true }));
@@ -341,7 +319,12 @@ test("evicts the oldest trace panel and restores its scope, selection, expansion
   expect(outline().scrollLeft).toBe(8);
   expect(restoredRaw.scrollTop).toBe(70);
   expect(restoredRaw.scrollLeft).toBe(15);
-  await user.click(screen.getByRole("button", { name: "Back to Support" }));
+  const ancestry = screen.getByRole("navigation", {
+    name: "Agent execution ancestry",
+  });
+  await user.click(
+    within(ancestry).getByRole("button", { name: "Support", exact: true }),
+  );
   expect(step()).toHaveAttribute("aria-expanded", "false");
 });
 

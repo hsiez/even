@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import Color from "colorjs.io";
+import { viewerTrace } from "../src/test/traceViewerFixtures.js";
 
 async function checkRail(page) {
   await page.waitForFunction(() => {
@@ -530,7 +531,14 @@ async function checkScopeNavigation(page, base, theme) {
   });
   await viewer.waitFor();
   const frame = await viewer.boundingBox();
-  const header = await page.getByRole("navigation").boundingBox();
+  const breadcrumbs = viewer.getByRole("navigation", {
+    name: "Agent execution ancestry",
+  });
+  const parentCrumb = breadcrumbs.getByRole("button", {
+    name: "Support",
+    exact: true,
+  });
+  const header = await breadcrumbs.boundingBox();
   assert.equal(
     await page
       .getByRole("treeitem", { name: /^Subagent Research\b/ })
@@ -604,7 +612,7 @@ async function checkScopeNavigation(page, base, theme) {
     frame,
     "Viewer frame remains fixed",
   );
-  const nestedHeader = await page.getByRole("navigation").boundingBox();
+  const nestedHeader = await breadcrumbs.boundingBox();
   assert.equal(nestedHeader.y, header.y);
   assert.equal(nestedHeader.height, header.height);
   assert.equal(
@@ -627,7 +635,7 @@ async function checkScopeNavigation(page, base, theme) {
   await page.waitForFunction(
     () => !document.querySelector("[data-scope-transition]"),
   );
-  await page.getByRole("button", { name: "Back to Support" }).click();
+  await parentCrumb.click();
   motion = await inspect();
   assert.equal(motion.direction, "back");
   assert.ok(
@@ -641,16 +649,13 @@ async function checkScopeNavigation(page, base, theme) {
 
   await child.press("Enter");
   assert.equal(await viewer.getAttribute("data-scope-transition"), null);
-  assert.equal(
-    await page.getByRole("button", { name: "Back to Support" }).count(),
-    1,
-  );
+  assert.equal(await parentCrumb.getAttribute("aria-current"), null);
   assert.equal(
     await viewer.locator(".even-trace-scope-snapshot > *").count(),
     0,
   );
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.getByRole("button", { name: "Back to Support" }).click();
+  await parentCrumb.click();
   motion = await inspect();
   assert.ok(motion.frames.every((animation) => animation.duration === 100));
   assert.ok(
@@ -670,16 +675,11 @@ async function checkScopeNavigation(page, base, theme) {
       .querySelector('[data-trace-surface="path"] [data-span-id="research"]')
       .click();
   });
-  await page
-    .getByRole("button", { name: "Back to Support" })
-    .dispatchEvent("click");
+  await parentCrumb.dispatchEvent("click");
   await page
     .getByRole("treeitem", { name: /^Subagent Research\b/ })
     .dispatchEvent("click");
-  assert.equal(
-    await page.getByRole("button", { name: "Back to Support" }).count(),
-    1,
-  );
+  assert.equal(await parentCrumb.getAttribute("aria-current"), null);
   await page.waitForFunction(
     () => !document.querySelector("[data-scope-transition]"),
   );
@@ -690,7 +690,7 @@ async function checkScopeNavigation(page, base, theme) {
   await viewer.evaluate((root) =>
     root.style.setProperty("--even-motion-duration-move-large", "0.6s"),
   );
-  await page.getByRole("button", { name: "Back to Support" }).click();
+  await parentCrumb.click();
   motion = await inspect();
   assert.ok(
     motion.frames.every((animation) => animation.duration === 600),
@@ -718,9 +718,7 @@ async function checkScopeNavigation(page, base, theme) {
   await page
     .getByRole("treeitem", { name: /^Subagent Research\b/ })
     .dispatchEvent("click");
-  await page
-    .getByRole("button", { name: "Back to Support" })
-    .dispatchEvent("click");
+  await parentCrumb.dispatchEvent("click");
   assert.equal(
     await pathPane.evaluate((node) => node.scrollLeft),
     horizontal,
@@ -912,7 +910,59 @@ async function checkCategoryLabelDecisions(page, base, theme) {
   );
 }
 
+async function checkBreadcrumbOverflow(page, base, theme) {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto(
+    `${base}/iframe.html?id=trace-viewer-tracebreadcrumbs--long-names&viewMode=story&globals=theme:${theme}`,
+  );
+  const trail = page
+    .getByRole("navigation", { name: "Agent execution ancestry" })
+    .getByRole("list");
+  const layout = await trail.evaluate((list) => {
+    const centers = [...list.children].map((item) => {
+      const bounds = item.getBoundingClientRect();
+      return bounds.top + bounds.height / 2;
+    });
+    const hasOverflow = list.scrollWidth > list.clientWidth;
+    list.scrollLeft = list.scrollWidth;
+    return {
+      oneLine: Math.max(...centers) - Math.min(...centers) < 1,
+      hasOverflow,
+      scrolls: list.scrollLeft > 0,
+      pageFits: document.documentElement.scrollWidth <= innerWidth,
+    };
+  });
+  assert.deepEqual(layout, {
+    oneLine: true,
+    hasOverflow: true,
+    scrolls: true,
+    pageFits: true,
+  });
+}
+
 export async function checkTraceViewer(page, base, theme, axe) {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto(
+    `${base}/iframe.html?id=trace-viewer-tracerawpanel--long-payload&viewMode=story&globals=theme:${theme}`,
+  );
+  const wrapped = await page
+    .locator(".even-json-string")
+    .filter({ hasText: /^"Captured value with spaces\./ })
+    .evaluate((value) => {
+      const key = value
+        .closest(".even-json-line")
+        .querySelector(".even-json-key");
+      const propertyStart = key.getBoundingClientRect().left;
+      const lines = [...value.getClientRects()].filter(
+        (rect) => rect.width > 0,
+      );
+      return (
+        lines.length > 1 &&
+        lines.slice(1).every((rect) => rect.left > propertyStart)
+      );
+    });
+  assert.ok(wrapped, "Wrapped values indent past the property start");
+  await checkBreadcrumbOverflow(page, base, theme);
   await checkCategoryLabelDecisions(page, base, theme);
   await checkScopeNavigation(page, base, theme);
   await checkContinuousRail(page, base, theme);
@@ -980,7 +1030,14 @@ export async function checkTraceViewer(page, base, theme, axe) {
   await page.waitForFunction(
     () => !document.querySelector("[data-scope-transition]"),
   );
-  const original = await raw();
+  const original = viewerTrace.spans.find((span) => span.spanId === "logs");
+  assert.deepEqual(
+    JSON.parse(await raw()).attributes["gen_ai.tool.call.result"],
+    {
+      error: "ECONNREFUSED",
+      retryable: true,
+    },
+  );
   await page.evaluate(() => {
     window.copiedSpan = undefined;
     Object.defineProperty(navigator, "clipboard", {
@@ -995,7 +1052,10 @@ export async function checkTraceViewer(page, base, theme, axe) {
   await page
     .getByRole("button", { name: "Copy raw span JSON", exact: true })
     .click();
-  assert.equal(await page.evaluate(() => window.copiedSpan), original);
+  assert.deepEqual(
+    JSON.parse(await page.evaluate(() => window.copiedSpan)),
+    original,
+  );
   await page.evaluate(() => {
     navigator.clipboard.writeText = async () => {
       throw new Error("Fixture clipboard denial");
@@ -1017,7 +1077,9 @@ export async function checkTraceViewer(page, base, theme, axe) {
     .filter({ hasText: "Copied." })
     .waitFor({ state: "attached" });
   const contrasts = await page
-    .locator(".even-payload pre > span")
+    .locator(
+      ".even-json-line :is(.even-json-key, .even-json-string, .even-json-number, .even-json-literal, .even-json-punctuation):visible",
+    )
     .evaluateAll((nodes) =>
       nodes.map((node) => ({
         text: getComputedStyle(node).color,
@@ -1072,9 +1134,9 @@ export async function checkTraceViewer(page, base, theme, axe) {
     await code.evaluate(
       (node) =>
         node.scrollHeight > node.clientHeight &&
-        node.scrollWidth > node.clientWidth,
+        node.scrollWidth <= node.clientWidth + 1,
     ),
-    "Long JSON overflows in both axes",
+    "Long JSON wraps within the pane and scrolls vertically",
   );
   const toolsBefore = await page.locator(".even-payload-toolbar").boundingBox();
   await code.evaluate((node) => {
@@ -1083,7 +1145,7 @@ export async function checkTraceViewer(page, base, theme, axe) {
   });
   assert.deepEqual(
     await code.evaluate((node) => [node.scrollTop, node.scrollLeft]),
-    [30, 30],
+    [30, 0],
   );
   assert.deepEqual(
     await page.locator(".even-payload-toolbar").boundingBox(),

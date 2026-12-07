@@ -23,7 +23,7 @@ test("registers delayed JSON and replaces the content node when the selected spa
   unmount();
   expect(contentRef.current).toBeNull();
 });
-test("preserves the complete supplied record and copies JSON without interpreting payload strings", async () => {
+test("shows structured attributes as escaped text and copies the original complete span", async () => {
   const user = userEvent.setup();
   vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
   const span = {
@@ -40,10 +40,11 @@ test("preserves the complete supplied record and copies JSON without interpretin
   expect(
     screen.getByRole("button", { name: "Copy raw span JSON" }).textContent,
   ).toBe("");
-  expect(pre.textContent).toBe(serializeValue(span));
-  expect(JSON.parse(pre.textContent).attributes.result).toBe(
-    span.attributes.result,
-  );
+  expect(JSON.parse(pre.textContent)).toEqual({
+    ...span,
+    startTimeNs: span.startTimeNs.toString(),
+    attributes: { result: { code: "<script>text</script>" } },
+  });
   expect(document.querySelector("script")).toBeNull();
   await user.click(screen.getByRole("button", { name: "Copy raw span JSON" }));
   expect(navigator.clipboard.writeText).toHaveBeenCalledWith(
@@ -54,40 +55,33 @@ test("folds nested objects and arrays by pointer and keyboard while copying the 
   const user = userEvent.setup();
   vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
   const messages = [
-    { role: "user", parts: [{ type: "text", content: "hi".repeat(2048) }] },
+    { role: "user", parts: [{ type: "text", content: '{"seen":true}' }] },
   ];
-  const instructions = [{ type: "text", content: "Answer briefly." }];
-  const tools = [{ name: "lookup", parameters: { type: "object" } }];
   const span = {
     spanId: "messages",
+    unknown: '["keep outside attributes as text"]',
     attributes: {
       "gen_ai.input.messages": JSON.stringify(messages),
       "gen_ai.output.messages": "{incomplete",
-      "gen_ai.system_instructions": JSON.stringify(instructions),
-      "gen_ai.tool.definitions": JSON.stringify(tools),
-      "fixture.literal": '{"message":"leave as text"}',
+      "fixture.payload": ' \n {"message":"decode any attribute"}',
+      "ai.response.tool_calls": '[{"name":"lookup"}]',
+      "fixture.number": "42",
+      "fixture.boolean": "true",
+      "fixture.null": "null",
+      "fixture.quoted": '"{\\"keep\\":true}"',
     },
   };
   render(<TraceRawPanel span={span} />);
   const pre = screen.getByRole("region", { name: "raw span JSON content" });
-  expect(JSON.parse(pre.textContent).attributes).toEqual({
-    ...span.attributes,
-    "gen_ai.input.messages": messages,
-    "gen_ai.system_instructions": instructions,
-    "gen_ai.tool.definitions": tools,
+  expect(JSON.parse(pre.textContent)).toEqual({
+    ...span,
+    attributes: {
+      ...span.attributes,
+      "gen_ai.input.messages": messages,
+      "fixture.payload": { message: "decode any attribute" },
+      "ai.response.tool_calls": [{ name: "lookup" }],
+    },
   });
-  const systemInstructions = screen.getByRole("button", {
-    name: "Toggle attributes.gen_ai.system_instructions",
-    exact: true,
-  });
-  const toolParameters = screen.getByRole("button", {
-    name: "Toggle attributes.gen_ai.tool.definitions[0].parameters",
-    exact: true,
-  });
-  await user.click(systemInstructions);
-  expect(systemInstructions).toHaveAttribute("aria-expanded", "false");
-  await user.click(toolParameters);
-  expect(toolParameters).toHaveAttribute("aria-expanded", "false");
   const array = screen.getByRole("button", {
     name: "Toggle attributes.gen_ai.input.messages",
     exact: true,

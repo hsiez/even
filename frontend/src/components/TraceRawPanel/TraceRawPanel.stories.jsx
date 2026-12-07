@@ -27,7 +27,9 @@ export const EncodedMessages = {
               { role: "user", parts: [{ type: "text", content: "hi" }] },
             ]),
             "gen_ai.output.messages": "{incomplete",
-            "fixture.literal": "{not an encoded message field}",
+            "fixture.request": '{"query":"trace status","limit":5}',
+            "ai.response.tool_calls": '[{"name":"read_logs"}]',
+            "fixture.literal": "42",
           },
         }}
       />
@@ -40,7 +42,10 @@ export const LongPayload = {
       <TraceRawPanel
         span={{
           ...viewerTrace.spans[0],
-          attributes: { "fixture.long": "Captured value ".repeat(200) },
+          attributes: {
+            "fixture.long": "Captured value with spaces. ".repeat(80),
+            "fixture.identifier": "unbroken-identifier_".repeat(18),
+          },
         }}
       />
     </div>
