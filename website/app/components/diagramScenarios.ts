@@ -18,13 +18,11 @@ export type DiagramBeat = {
   pulse?: Pulse;
   recordTrace?: boolean;
   readTrace?: boolean;
+  showTraceResult?: boolean;
   announcement?: string;
 };
 
-const indexTrace: Pulse = {
-  route: [{ link: "files", reverse: true }, { link: "index" }],
-  toast: { anchor: "index", text: "Trace indexed on refresh" },
-};
+export const traceQuery = "schedule";
 
 export const messageBeats: DiagramBeat[] = [
   {
@@ -64,44 +62,45 @@ export const messageBeats: DiagramBeat[] = [
     recordTrace: true,
     announcement: "Eve recorded a new trace on disk.",
   },
-  {
-    pulse: indexTrace,
-    announcement:
-      "Even added the new trace to SQLite when the trace list refreshed.",
-  },
 ];
 
 export const traceBeats: DiagramBeat[] = [
   {
+    highlight: "browser",
+    toast: { anchor: "browser", text: "Search traces" },
+    announcement: `Search traces for ${traceQuery}.`,
+  },
+  {
     pulse: {
       route: [{ link: "browser" }],
-      toast: { anchor: "server", text: "Refreshing trace index…" },
+      toast: { anchor: "server", text: "Searching traces…" },
     },
-    announcement: "Even checks the trace files for changes.",
+    announcement: "The browser sends the query to Polka.",
   },
   {
     pulse: {
-      route: indexTrace.route,
-      toast: { anchor: "index", text: "Trace index refreshed" },
-    },
-    announcement: "Even refreshed the SQLite index.",
-  },
-  {
-    pulse: {
-      route: [{ link: "browser" }, { link: "files" }],
-      toast: { anchor: "files", text: "Opening trace files…" },
+      route: [{ link: "files" }],
+      toast: { anchor: "files", text: "Checking for new traces…" },
     },
     readTrace: true,
-    announcement: "Even reads the full trace from its original files.",
+    announcement: "Even picks up the trace just saved to disk.",
+  },
+  {
+    pulse: {
+      route: [{ link: "files", reverse: true }, { link: "index" }],
+      toast: { anchor: "index", text: "Indexing new trace…" },
+    },
+    announcement: "Even indexes the new run and searches SQLite for matches.",
   },
   {
     pulse: {
       route: [
-        { link: "files", reverse: true },
+        { link: "index", reverse: true },
         { link: "browser", reverse: true },
       ],
-      toast: { anchor: "browser", text: "Trace ready to inspect" },
+      toast: { anchor: "browser", text: "1 trace found" },
     },
-    announcement: "The trace is open in Even.",
+    showTraceResult: true,
+    announcement: "The trace from the chat run appears in the search results.",
   },
 ];

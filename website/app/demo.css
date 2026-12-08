@@ -374,13 +374,31 @@
   fill: var(--even-status-success-border);
 }
 
-.reader-diagram-browser-chat {
+.reader-diagram-browser-chat,
+.reader-diagram-browser-search {
   fill: none;
   stroke: var(--even-border-muted);
 }
 
-.reader-diagram-chat-surface {
+.reader-diagram-browser-field {
   fill: var(--even-surface-control);
+}
+
+.reader-diagram-search-query {
+  fill: var(--even-text-primary);
+  stroke: none;
+  font-family: var(--even-font-data);
+  font-size: var(--even-font-size-caption);
+}
+
+.reader-diagram-trace-result {
+  stroke: var(--even-status-info-border);
+  animation: reader-diagram-reveal var(--reader-entrance-duration)
+    var(--even-motion-easing-enter) both;
+}
+
+.reader-diagram-trace-result circle {
+  fill: var(--even-status-info-border);
 }
 
 .reader-diagram-chat-message {

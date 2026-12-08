@@ -5,7 +5,7 @@ import {
   type ReactNode,
   type SVGProps,
 } from "react";
-import type { DiagramBeat, DiagramNode } from "./diagramScenarios";
+import { traceQuery, type DiagramBeat, type DiagramNode } from "./diagramScenarios";
 import {
   cellSize,
   defaultScene,
@@ -493,7 +493,7 @@ function BrowserChat({
         rx={unit / 2}
       />
       <rect
-        className="reader-diagram-chat-surface"
+        className="reader-diagram-browser-field"
         x={unit}
         y={composerY}
         width={composerWidth}
@@ -517,11 +517,71 @@ function BrowserChat({
   );
 }
 
+type BrowserSearchState = "query" | "result";
+
+function BrowserTraceSearch({
+  width,
+  toolbarHeight,
+  showResult,
+}: {
+  width: number;
+  toolbarHeight: number;
+  showResult: boolean;
+}) {
+  const fieldY = toolbarHeight + unit;
+  const fieldHeight = 2 * unit;
+  const center = width / 2;
+  const rootY = fieldY + 3 * unit;
+  const forkY = rootY + 1.5 * unit;
+  const leafY = forkY + unit;
+  const branches = [center - 2.5 * unit, center, center + 2.5 * unit];
+  const [left, , right] = branches;
+
+  return (
+    <g aria-hidden="true" className="reader-diagram-browser-search">
+      <rect
+        className="reader-diagram-browser-field"
+        x={unit}
+        y={fieldY}
+        width={width - 2 * unit}
+        height={fieldHeight}
+        rx={unit / 2}
+      />
+      <text
+        className="reader-diagram-search-query"
+        x={2 * unit}
+        y={fieldY + fieldHeight / 2}
+        dominantBaseline="central"
+      >
+        {traceQuery}
+      </text>
+      {showResult && (
+        <g className="reader-diagram-trace-result">
+          <path
+            d={`M ${center} ${rootY} V ${leafY}
+              M ${left} ${leafY} V ${forkY} H ${right} V ${leafY}`}
+          />
+          <circle cx={center} cy={rootY} r={unit / 2} />
+          {branches.map((x) => (
+            <circle key={x} cx={x} cy={leafY} r={unit / 2} />
+          ))}
+        </g>
+      )}
+    </g>
+  );
+}
+
 function BrowserWindow({
   box,
   active,
   chat,
-}: { box: Box; active?: boolean; chat?: BrowserChatState }) {
+  search,
+}: {
+  box: Box;
+  active?: boolean;
+  chat?: BrowserChatState;
+  search?: BrowserSearchState;
+}) {
   const { x, y, width, depth, height } = box;
   const radius = 4;
   const toolbarHeight = 16;
@@ -588,6 +648,13 @@ function BrowserWindow({
         r="3"
       />
       <circle className="reader-diagram-browser-expand" cx="27" cy="8" r="3" />
+      {search && (
+        <BrowserTraceSearch
+          width={width}
+          toolbarHeight={toolbarHeight}
+          showResult={search === "result"}
+        />
+      )}
       {chat && (
         <BrowserChat
           width={width}
@@ -614,6 +681,7 @@ export const MachineDiagramSvg = memo(function MachineDiagramSvg({
   beat,
   beatKey,
   browserChat,
+  browserSearch,
   pulsePath,
   highlight,
   selection,
@@ -623,6 +691,7 @@ export const MachineDiagramSvg = memo(function MachineDiagramSvg({
   beat?: DiagramBeat;
   beatKey?: string;
   browserChat?: BrowserChatState;
+  browserSearch?: BrowserSearchState;
   pulsePath?: string;
   highlight?: DiagramNode;
   selection?: keyof DiagramPlacement;
@@ -649,6 +718,7 @@ export const MachineDiagramSvg = memo(function MachineDiagramSvg({
         box={boxes.browser}
         active={active("browser")}
         chat={browserChat}
+        search={browserSearch}
       />
     ),
     runtime: <ProcessorChip box={boxes.runtime} active={active("runtime")} />,

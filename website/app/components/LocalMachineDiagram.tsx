@@ -106,6 +106,11 @@ function MachineIllustration({
   const highlight =
     beat?.highlight ??
     (pulse && shownToastBeatKey === beatKey ? pulse.toast.anchor : undefined);
+  const showTraceResult = beat?.showTraceResult && shownToastBeatKey === beatKey;
+  const browserSearch =
+    playback && playback.beat >= messageBeats.length
+      ? (showTraceResult ? "result" : "query")
+      : undefined;
   const pulsePath = pulse?.route
     .map(({ link, reverse }, index) => {
       const connector = defaultRoutes.connectors.get(link);
@@ -127,6 +132,7 @@ function MachineIllustration({
           beat={beat}
           beatKey={beatKey}
           browserChat={browserChat}
+          browserSearch={browserSearch}
           pulsePath={pulsePath}
           highlight={highlight}
         />
