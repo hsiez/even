@@ -500,7 +500,6 @@ function BrowserChat({
         height={bubbleHeight}
         rx={unit / 2}
       />
-      <path d={`M ${2 * unit} ${incomingY + bubbleHeight / 2} h ${3 * unit}`} />
       <rect
         className="reader-diagram-chat-surface"
         x={unit}
@@ -513,17 +512,14 @@ function BrowserChat({
         <path d={`M ${2 * unit} ${composerY + bubbleHeight / 2} h ${5 * unit}`} />
       )}
       {sent && (
-        <g className="reader-diagram-chat-sent">
-          <rect
-            className="reader-diagram-chat-message"
-            x={outgoingX}
-            y={outgoingY}
-            width={outgoingWidth}
-            height={bubbleHeight}
-            rx={unit / 2}
-          />
-          <path d={`M ${outgoingX + unit} ${outgoingY + bubbleHeight / 2} h ${5 * unit}`} />
-        </g>
+        <rect
+          className="reader-diagram-chat-message reader-diagram-chat-sent"
+          x={outgoingX}
+          y={outgoingY}
+          width={outgoingWidth}
+          height={bubbleHeight}
+          rx={unit / 2}
+        />
       )}
     </g>
   );

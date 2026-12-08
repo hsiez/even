@@ -516,7 +516,6 @@
   --even-outgoing-message-surface: var(
     --even-palette-purple-7
   ); /** Solid fill for the user's message in the marketing diagram. */
-  --even-outgoing-message-text: var(--even-palette-purple-7-foreground);
   --even-overlay-backdrop: var(
     --even-overlay-scrim
   ); /** Dim the workspace behind a modal. No content is placed directly on this translucent surface. */
@@ -1325,7 +1324,6 @@
   --even-outgoing-message-surface: var(
     --even-palette-purple-7
   ); /** Solid fill for the user's message in the marketing diagram. */
-  --even-outgoing-message-text: var(--even-palette-purple-7-foreground);
   --even-overlay-backdrop: var(
     --even-overlay-scrim
   ); /** Dim the workspace behind a modal. No content is placed directly on this translucent surface. */

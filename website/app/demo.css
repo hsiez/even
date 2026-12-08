@@ -389,12 +389,8 @@
   stroke: none;
 }
 
-.reader-diagram-chat-sent .reader-diagram-chat-message {
+.reader-diagram-chat-sent {
   fill: var(--even-outgoing-message-surface);
-}
-
-.reader-diagram-chat-sent path {
-  stroke: var(--even-outgoing-message-text);
 }
 
 .reader-ecosystem code {
