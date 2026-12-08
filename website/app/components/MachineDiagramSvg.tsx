@@ -574,11 +574,6 @@ function BrowserWindow({
           H ${backRight - radius} ${corner} 1 ${backRight} ${radius - depth}
           V ${height - depth - radius} ${corner} 1 ${farBottomRight} L ${nearBottomRight}`}
       />
-      <path
-        className="reader-diagram-browser-seams"
-        d={`M ${width - radius} 0 L ${backRight - radius} ${-depth}
-          M ${width} ${radius} L ${backRight} ${radius - depth}`}
-      />
       <rect
         className="reader-diagram-front"
         width={width}

@@ -255,7 +255,6 @@
 .reader-diagram-side,
 .reader-diagram-top,
 .reader-diagram-browser-outline,
-.reader-diagram-browser-seams,
 .reader-diagram-enclosure,
 .reader-diagram-folder,
 .reader-diagram-inset,
@@ -360,13 +359,8 @@
   fill: var(--diagram-front);
 }
 
-.reader-diagram-browser-outline,
-.reader-diagram-browser-seams {
+.reader-diagram-browser-outline {
   fill: none;
-}
-
-.reader-diagram-browser-seams {
-  stroke-linecap: butt;
 }
 
 .reader-diagram-browser-close {
@@ -503,7 +497,6 @@
   .reader-diagram-front,
   .reader-diagram-side,
   .reader-diagram-browser-outline,
-  .reader-diagram-browser-seams,
   .reader-diagram-enclosure,
   .reader-diagram-folder,
   .reader-diagram-cylinder-ring,
