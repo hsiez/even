@@ -1549,6 +1549,13 @@
           "description": "Stronger tint for compact status labels, following Geist’s small-element background guidance.",
           "type": "color"
         },
+        "decision.color.outgoing-message.surface": {
+          "value": "rgb(79.2156862745% 60.7843137255% 100%)",
+          "name": "even-outgoing-message-surface",
+          "reference": "options.color.purple.7",
+          "description": "Solid fill for the user's message in the marketing diagram.",
+          "type": "color"
+        },
         "decision.color.overlay.backdrop": {
           "value": "rgb(0% 0% 0% / 0.64)",
           "name": "even-overlay-backdrop",
@@ -2219,6 +2226,13 @@
           "name": "even-font-size-marketing-heading-compact",
           "reference": "options.dimension.40",
           "description": "Lower end of the responsive scale for marketing headlines.",
+          "type": "dimension"
+        },
+        "decision.font.size.marketing-heading-fluid-base": {
+          "value": "1.5rem",
+          "name": "even-font-size-marketing-heading-fluid-base",
+          "reference": "options.dimension.24",
+          "description": "Base size for the viewport-scaled portion of a marketing headline.",
           "type": "dimension"
         },
         "decision.font.size.marketing-heading": {
@@ -3833,6 +3847,13 @@
           "description": "Stronger tint for compact status labels, following Geist’s small-element background guidance.",
           "type": "color"
         },
+        "decision.color.outgoing-message.surface": {
+          "value": "oklch(77% 0.1547595 305)",
+          "name": "even-outgoing-message-surface",
+          "reference": "options.color.purple.7",
+          "description": "Solid fill for the user's message in the marketing diagram.",
+          "type": "color"
+        },
         "decision.color.overlay.backdrop": {
           "value": "rgb(0% 0% 0% / 0.64)",
           "name": "even-overlay-backdrop",
@@ -4503,6 +4524,13 @@
           "name": "even-font-size-marketing-heading-compact",
           "reference": "options.dimension.40",
           "description": "Lower end of the responsive scale for marketing headlines.",
+          "type": "dimension"
+        },
+        "decision.font.size.marketing-heading-fluid-base": {
+          "value": "1.5rem",
+          "name": "even-font-size-marketing-heading-fluid-base",
+          "reference": "options.dimension.24",
+          "description": "Base size for the viewport-scaled portion of a marketing headline.",
           "type": "dimension"
         },
         "decision.font.size.marketing-heading": {
@@ -6119,6 +6147,13 @@
           "description": "Stronger tint for compact status labels, following Geist’s small-element background guidance.",
           "type": "color"
         },
+        "decision.color.outgoing-message.surface": {
+          "value": "rgb(79.2156862745% 60.7843137255% 100%)",
+          "name": "even-outgoing-message-surface",
+          "reference": "options.color.purple.7",
+          "description": "Solid fill for the user's message in the marketing diagram.",
+          "type": "color"
+        },
         "decision.color.overlay.backdrop": {
           "value": "rgb(0% 0% 0% / 0.64)",
           "name": "even-overlay-backdrop",
@@ -6789,6 +6824,13 @@
           "name": "even-font-size-marketing-heading-compact",
           "reference": "options.dimension.40",
           "description": "Lower end of the responsive scale for marketing headlines.",
+          "type": "dimension"
+        },
+        "decision.font.size.marketing-heading-fluid-base": {
+          "value": "1.5rem",
+          "name": "even-font-size-marketing-heading-fluid-base",
+          "reference": "options.dimension.24",
+          "description": "Base size for the viewport-scaled portion of a marketing headline.",
           "type": "dimension"
         },
         "decision.font.size.marketing-heading": {
@@ -8403,6 +8445,13 @@
           "description": "Stronger tint for compact status labels, following Geist’s small-element background guidance.",
           "type": "color"
         },
+        "decision.color.outgoing-message.surface": {
+          "value": "oklch(77% 0.1547595 305)",
+          "name": "even-outgoing-message-surface",
+          "reference": "options.color.purple.7",
+          "description": "Solid fill for the user's message in the marketing diagram.",
+          "type": "color"
+        },
         "decision.color.overlay.backdrop": {
           "value": "rgb(0% 0% 0% / 0.64)",
           "name": "even-overlay-backdrop",
@@ -9073,6 +9122,13 @@
           "name": "even-font-size-marketing-heading-compact",
           "reference": "options.dimension.40",
           "description": "Lower end of the responsive scale for marketing headlines.",
+          "type": "dimension"
+        },
+        "decision.font.size.marketing-heading-fluid-base": {
+          "value": "1.5rem",
+          "name": "even-font-size-marketing-heading-fluid-base",
+          "reference": "options.dimension.24",
+          "description": "Base size for the viewport-scaled portion of a marketing headline.",
           "type": "dimension"
         },
         "decision.font.size.marketing-heading": {

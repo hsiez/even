@@ -513,6 +513,9 @@
   --even-status-info-compact-surface: var(
     --even-palette-blue-3
   ); /** Stronger tint for compact status labels, following Geist’s small-element background guidance. */
+  --even-outgoing-message-surface: var(
+    --even-palette-purple-7
+  ); /** Solid fill for the user's message in the marketing diagram. */
   --even-overlay-backdrop: var(
     --even-overlay-scrim
   ); /** Dim the workspace behind a modal. No content is placed directly on this translucent surface. */
@@ -775,6 +778,9 @@
   --even-font-size-marketing-heading-compact: var(
     --even-dimension-40
   ); /** Lower end of the responsive scale for marketing headlines. */
+  --even-font-size-marketing-heading-fluid-base: var(
+    --even-dimension-24
+  ); /** Base size for the viewport-scaled portion of a marketing headline. */
   --even-font-size-marketing-heading: var(
     --even-dimension-64
   ); /** Upper end of the responsive scale for marketing headlines. */
@@ -1315,6 +1321,9 @@
   --even-status-info-compact-surface: var(
     --even-palette-blue-3
   ); /** Stronger tint for compact status labels, following Geist’s small-element background guidance. */
+  --even-outgoing-message-surface: var(
+    --even-palette-purple-7
+  ); /** Solid fill for the user's message in the marketing diagram. */
   --even-overlay-backdrop: var(
     --even-overlay-scrim
   ); /** Dim the workspace behind a modal. No content is placed directly on this translucent surface. */
@@ -1574,6 +1583,9 @@
   --even-font-size-marketing-heading-compact: var(
     --even-dimension-40
   ); /** Lower end of the responsive scale for marketing headlines. */
+  --even-font-size-marketing-heading-fluid-base: var(
+    --even-dimension-24
+  ); /** Base size for the viewport-scaled portion of a marketing headline. */
   --even-font-size-marketing-heading: var(
     --even-dimension-64
   ); /** Upper end of the responsive scale for marketing headlines. */

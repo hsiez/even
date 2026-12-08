@@ -267,6 +267,13 @@
           }
         }
       },
+      "outgoing-message": {
+        "surface": {
+          "$type": "color",
+          "$value": "{options.color.purple.7}",
+          "$description": "Solid fill for the user's message in the marketing diagram."
+        }
+      },
       "overlay": {
         "backdrop": {
           "$type": "color",

@@ -1,4 +1,5 @@
 import {
+  memo,
   useId,
   type CSSProperties,
   type ReactNode,
@@ -82,6 +83,7 @@ function Cuboid({
 }
 
 function DatabaseCylinder({ box, active }: { box: Box; active?: boolean }) {
+  const bodyShade = useId();
   const { x, y, width, depth, height } = box;
   const radius = width / 2;
   const [centerX, bottomY] = project(x + radius, y + depth / 2);
@@ -90,27 +92,34 @@ function DatabaseCylinder({ box, active }: { box: Box; active?: boolean }) {
   const radiusY = radius * Math.SQRT1_2;
   const leftX = centerX - radiusX;
   const rightX = centerX + radiusX;
+  const rimScale = 0.8;
+  const lowerOutline = `V ${bottomY} A ${radiusX} ${radiusY} 0 0 1 ${leftX} ${bottomY} Z`;
   return (
     <g
       className="reader-diagram-box reader-diagram-even-box"
       data-active={active || undefined}
     >
+      <linearGradient id={bodyShade} className="reader-diagram-cylinder-shade">
+        <stop offset="45%" stopOpacity={0} />
+        <stop offset="100%" />
+      </linearGradient>
       <path
         className="reader-diagram-enclosure"
         d={`M ${leftX} ${topY}
-          A ${radiusX} ${radiusY} 0 0 1 ${rightX} ${topY} V ${bottomY}
-          A ${radiusX} ${radiusY} 0 0 1 ${leftX} ${bottomY} Z`}
+          A ${radiusX} ${radiusY} 0 0 1 ${rightX} ${topY} ${lowerOutline}`}
       />
-      {[0.8, 0.6, 0.4].map((scale) => (
-        <ellipse
-          key={scale}
-          className="reader-diagram-cylinder-ring"
-          cx={centerX}
-          cy={topY}
-          rx={radiusX * scale}
-          ry={radiusY * scale}
-        />
-      ))}
+      <path
+        fill={`url(#${bodyShade})`}
+        d={`M ${leftX} ${topY}
+          A ${radiusX} ${radiusY} 0 0 0 ${rightX} ${topY} ${lowerOutline}`}
+      />
+      <ellipse
+        className="reader-diagram-cylinder-ring reader-diagram-cylinder-rim"
+        cx={centerX}
+        cy={topY}
+        rx={radiusX * rimScale}
+        ry={radiusY * rimScale}
+      />
     </g>
   );
 }
@@ -356,54 +365,66 @@ function Filesystem({
 }
 
 function ServerRack({ box, active }: { box: Box; active?: boolean }) {
+  const enclosureClip = useId();
   const { x, y, width, depth, height } = box;
-  const inset = 1.5 * unit;
-  const trayHeight = 1.5 * unit;
-  const trayEnd = width - inset;
+  const enclosure = enclosurePath(box, unit / 2);
+  const lightRadius = unit / 2;
+  const slotRadius = unit / 4;
+  const slotWidth = 5.5 * unit;
+  const inset = (width - 2 * lightRadius - unit - slotWidth) / 2;
+  const slotStart = inset + 2 * lightRadius + unit;
 
   return (
     <g
       className="reader-diagram-box reader-diagram-even-box reader-diagram-server"
       data-active={active || undefined}
     >
-      <path
-        className="reader-diagram-enclosure"
-        d={enclosurePath(box, unit / 2)}
-      />
-      <g
-        transform={frontPlane(
-          x,
-          y + depth - unit / 2,
-          (height + trayHeight) / 2,
+      <clipPath id={enclosureClip}>
+        <path d={enclosure} />
+      </clipPath>
+      <path className="reader-diagram-enclosure" d={enclosure} />
+      <polygon
+        className="reader-diagram-server-shade"
+        clipPath={`url(#${enclosureClip})`}
+        points={points(
+          project(x + width, y + depth, height),
+          project(x + width, y, height),
+          project(x + width, y),
+          project(x + width, y + depth),
         )}
-      >
-        <rect
-          className="reader-diagram-inset"
-          x={inset}
-          width={trayEnd - inset}
-          height={trayHeight}
-          rx={unit / 2}
-        />
+      />
+      <g transform={frontPlane(x, y + depth - unit / 2, height / 2)}>
         <circle
           className="reader-diagram-server-light"
-          cx={inset + unit}
-          cy={trayHeight / 2}
-          r={unit / 4}
+          cx={inset + lightRadius}
+          r={lightRadius}
         />
-        <path
+        <rect
           className="reader-diagram-server-slot"
-          d={`M ${trayEnd - 3 * unit} ${trayHeight / 2} h ${2 * unit}`}
+          x={slotStart}
+          y={-slotRadius}
+          width={slotWidth}
+          height={2 * slotRadius}
+          rx={slotRadius}
         />
       </g>
     </g>
   );
 }
 
+const chipSpiral: Point[] = [
+  [0, 0], [1, 0], [2, 0], [3, 0],
+  [3, 1], [3, 2], [3, 3], [2, 3],
+  [1, 3], [0, 3], [0, 2], [0, 1],
+  [1, 1], [2, 1], [2, 2], [1, 2],
+];
+
 function ProcessorChip({ box, active }: { box: Box; active?: boolean }) {
   const { x, y, width, height } = box;
   const coreSize = 2 * cellSize;
   const inset = (width - coreSize) / 2;
   const gridStep = cellSize / 2;
+  const cellInset = unit / 8;
   const grid = [1, 2, 3]
     .map((index) => {
       const offset = index * gridStep;
@@ -424,13 +445,83 @@ function ProcessorChip({ box, active }: { box: Box; active?: boolean }) {
           height={coreSize}
           rx={unit / 2}
         />
+        {active && chipSpiral.map(([column, row], index) => (
+          <rect
+            key={`${column}-${row}`}
+            className="reader-diagram-chip-cell"
+            x={column * gridStep + cellInset}
+            y={row * gridStep + cellInset}
+            width={gridStep - 2 * cellInset}
+            height={gridStep - 2 * cellInset}
+            rx={unit / 4}
+            style={{ "--reader-chip-step": index } as CSSProperties}
+          />
+        ))}
         <path className="reader-diagram-chip-grid" d={grid} />
       </g>
     </g>
   );
 }
 
-function BrowserWindow({ box, active }: { box: Box; active?: boolean }) {
+type BrowserChatState = "composing" | "sent";
+
+function BrowserChat({
+  width,
+  height,
+  toolbarHeight,
+  sent,
+}: Pick<Box, "width" | "height"> & {
+  toolbarHeight: number;
+  sent: boolean;
+}) {
+  const bubbleHeight = 1.5 * unit;
+  const incomingY = toolbarHeight + unit;
+  const composerY = height - unit - bubbleHeight;
+  const composerWidth = width - 2 * unit;
+  const outgoingWidth = 7 * unit;
+  const outgoingX = width - unit - outgoingWidth;
+  const outgoingY = composerY - unit - bubbleHeight;
+
+  return (
+    <g aria-hidden="true" className="reader-diagram-browser-chat">
+      <rect
+        className="reader-diagram-chat-message"
+        x={unit}
+        y={incomingY}
+        width={5 * unit}
+        height={bubbleHeight}
+        rx={unit / 2}
+      />
+      <rect
+        className="reader-diagram-chat-surface"
+        x={unit}
+        y={composerY}
+        width={composerWidth}
+        height={bubbleHeight}
+        rx={unit / 2}
+      />
+      {!sent && (
+        <path d={`M ${2 * unit} ${composerY + bubbleHeight / 2} h ${5 * unit}`} />
+      )}
+      {sent && (
+        <rect
+          className="reader-diagram-chat-message reader-diagram-chat-sent"
+          x={outgoingX}
+          y={outgoingY}
+          width={outgoingWidth}
+          height={bubbleHeight}
+          rx={unit / 2}
+        />
+      )}
+    </g>
+  );
+}
+
+function BrowserWindow({
+  box,
+  active,
+  chat,
+}: { box: Box; active?: boolean; chat?: BrowserChatState }) {
   const { x, y, width, depth, height } = box;
   const radius = 4;
   const toolbarHeight = 16;
@@ -472,11 +563,6 @@ function BrowserWindow({ box, active }: { box: Box; active?: boolean }) {
           H ${backRight - radius} ${corner} 1 ${backRight} ${radius - depth}
           V ${height - depth - radius} ${corner} 1 ${farBottomRight} L ${nearBottomRight}`}
       />
-      <path
-        className="reader-diagram-browser-seams"
-        d={`M ${width - radius} 0 L ${backRight - radius} ${-depth}
-          M ${width} ${radius} L ${backRight} ${radius - depth}`}
-      />
       <rect
         className="reader-diagram-front"
         width={width}
@@ -502,6 +588,14 @@ function BrowserWindow({ box, active }: { box: Box; active?: boolean }) {
         r="3"
       />
       <circle className="reader-diagram-browser-expand" cx="27" cy="8" r="3" />
+      {chat && (
+        <BrowserChat
+          width={width}
+          height={height}
+          toolbarHeight={toolbarHeight}
+          sent={chat === "sent"}
+        />
+      )}
     </g>
   );
 }
@@ -515,10 +609,11 @@ type DiagramPointerEvents = Pick<
   | "onPointerCancel"
 >;
 
-export function MachineDiagramSvg({
+export const MachineDiagramSvg = memo(function MachineDiagramSvg({
   scene = defaultScene,
   beat,
   beatKey,
+  browserChat,
   pulsePath,
   highlight,
   selection,
@@ -527,6 +622,7 @@ export function MachineDiagramSvg({
   scene?: DiagramScene;
   beat?: DiagramBeat;
   beatKey?: string;
+  browserChat?: BrowserChatState;
   pulsePath?: string;
   highlight?: DiagramNode;
   selection?: keyof DiagramPlacement;
@@ -548,7 +644,13 @@ export function MachineDiagramSvg({
       />
     ),
     server: <ServerRack box={boxes.server} active={active("server")} />,
-    browser: <BrowserWindow box={boxes.browser} active={active("browser")} />,
+    browser: (
+      <BrowserWindow
+        box={boxes.browser}
+        active={active("browser")}
+        chat={browserChat}
+      />
+    ),
     runtime: <ProcessorChip box={boxes.runtime} active={active("runtime")} />,
   };
 
@@ -603,4 +705,4 @@ export function MachineDiagramSvg({
       ))}
     </svg>
   );
-}
+});

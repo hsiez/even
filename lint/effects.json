@@ -58,7 +58,7 @@
   "website/app/components/LocalMachineDiagram.tsx#LocalMachineDiagram.useEffect": {
     "count": 1,
     "system": "Browser playback clock for the user-started architecture scenario",
-    "cleanup": "Clear the current beat timeout on scenario change or unmount. Ignore callbacks from superseded playback.",
-    "timedStateReason": "The active beat advances at a readable pace while the diagram and its accessible description stay synchronized."
+    "cleanup": "Clear the current timeout when the beat, repeat decision, or scenario changes, or when the diagram unmounts. Ignore callbacks from superseded playback.",
+    "timedStateReason": "The playback clock advances the opening beats and gives each toast a reading window after its entrance animation completes."
   }
 }

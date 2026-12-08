@@ -32,6 +32,11 @@
           "$value": "{options.dimension.40}",
           "$description": "Lower end of the responsive scale for marketing headlines."
         },
+        "marketing-heading-fluid-base": {
+          "$type": "dimension",
+          "$value": "{options.dimension.24}",
+          "$description": "Base size for the viewport-scaled portion of a marketing headline."
+        },
         "marketing-heading": {
           "$type": "dimension",
           "$value": "{options.dimension.64}",

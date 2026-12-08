@@ -8,8 +8,8 @@ export function Button({
   disabled = false,
   variant = "secondary",
   size = "default",
-  tooltip,
-  className,
+  tooltip = undefined,
+  className = "",
   ...props
 }) {
   const button = (
