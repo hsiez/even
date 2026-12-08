@@ -368,8 +368,10 @@ function ServerRack({ box, active }: { box: Box; active?: boolean }) {
   const enclosureClip = useId();
   const { x, y, width, depth, height } = box;
   const enclosure = enclosurePath(box, unit / 2);
-  const inset = (width - 7 * unit) / 2;
-  const lightRadius = unit / 4;
+  const lightRadius = unit / 2;
+  const slotRadius = unit / 4;
+  const slotWidth = 5.5 * unit;
+  const inset = (width - 2 * lightRadius - unit - slotWidth) / 2;
   const slotStart = inset + 2 * lightRadius + unit;
 
   return (
@@ -400,10 +402,10 @@ function ServerRack({ box, active }: { box: Box; active?: boolean }) {
         <rect
           className="reader-diagram-server-slot"
           x={slotStart}
-          y={-lightRadius}
-          width={width - inset - slotStart}
-          height={2 * lightRadius}
-          rx={lightRadius}
+          y={-slotRadius}
+          width={slotWidth}
+          height={2 * slotRadius}
+          rx={slotRadius}
         />
       </g>
     </g>
