@@ -37,7 +37,7 @@ export const messageBeats: DiagramBeat[] = [
   {
     pulse: {
       route: [{ link: "browser" }],
-      toast: { anchor: "server", text: "Forwarding prompt to Eve…" },
+      toast: { anchor: "server", text: "Forwarding prompt to Eve" },
     },
   },
   {
@@ -63,20 +63,20 @@ export const traceBeats: DiagramBeat[] = [
   {
     pulse: {
       route: [{ link: "browser" }],
-      toast: { anchor: "server", text: "Searching traces…" },
+      toast: { anchor: "server", text: "Searching traces" },
     },
   },
   {
     pulse: {
       route: [{ link: "files" }],
-      toast: { anchor: "files", text: "Checking for new traces…" },
+      toast: { anchor: "files", text: "Checking for new traces" },
     },
     readTrace: true,
   },
   {
     pulse: {
       route: [{ link: "files", reverse: true }, { link: "index" }],
-      toast: { anchor: "index", text: "Indexing new trace…" },
+      toast: { anchor: "index", text: "Indexing new trace" },
     },
   },
   {
