@@ -269,7 +269,8 @@
   fill: var(--diagram-front);
 }
 
-.reader-diagram-side {
+.reader-diagram-side,
+.reader-diagram-server-shade {
   fill: var(--diagram-side);
 }
 
@@ -341,7 +342,8 @@
   fill: var(--even-surface-active);
 }
 
-.reader-diagram-browser {
+.reader-diagram-browser,
+.reader-diagram-server-shade {
   --diagram-side: var(--even-surface-control);
 }
 

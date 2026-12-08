@@ -355,7 +355,9 @@ function Filesystem({
 }
 
 function ServerRack({ box, active }: { box: Box; active?: boolean }) {
+  const enclosureClip = useId();
   const { x, y, width, depth, height } = box;
+  const enclosure = enclosurePath(box, unit / 2);
   const inset = 1.5 * unit;
   const trayHeight = 1.5 * unit;
   const trayEnd = width - inset;
@@ -365,9 +367,19 @@ function ServerRack({ box, active }: { box: Box; active?: boolean }) {
       className="reader-diagram-box reader-diagram-even-box reader-diagram-server"
       data-active={active || undefined}
     >
-      <path
-        className="reader-diagram-enclosure"
-        d={enclosurePath(box, unit / 2)}
+      <clipPath id={enclosureClip}>
+        <path d={enclosure} />
+      </clipPath>
+      <path className="reader-diagram-enclosure" d={enclosure} />
+      <polygon
+        className="reader-diagram-server-shade"
+        clipPath={`url(#${enclosureClip})`}
+        points={points(
+          project(x + width, y + depth, height),
+          project(x + width, y, height),
+          project(x + width, y),
+          project(x + width, y + depth),
+        )}
       />
       <g
         transform={frontPlane(
