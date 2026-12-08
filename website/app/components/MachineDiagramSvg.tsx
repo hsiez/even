@@ -5,6 +5,7 @@ import {
   type ReactNode,
   type SVGProps,
 } from "react";
+import { SearchIcon } from "../../../frontend/src/components/icons";
 import type { DiagramBeat, DiagramNode } from "./diagramScenarios";
 import {
   cellSize,
@@ -493,7 +494,7 @@ function BrowserChat({
         rx={unit / 2}
       />
       <rect
-        className="reader-diagram-chat-surface"
+        className="reader-diagram-browser-field"
         x={unit}
         y={composerY}
         width={composerWidth}
@@ -517,11 +518,64 @@ function BrowserChat({
   );
 }
 
+type BrowserSearchState = "query" | "result";
+
+function BrowserTraceSearch({
+  width,
+  height,
+  toolbarHeight,
+  showResult,
+}: Pick<Box, "width" | "height"> & {
+  toolbarHeight: number;
+  showResult: boolean;
+}) {
+  const iconSize = 5 * unit;
+  const centerX = width / 2;
+  const centerY = (toolbarHeight + height) / 2;
+  const rootY = centerY - 1.5 * unit;
+  const leafY = centerY + 1.5 * unit;
+  const branches = [centerX - 2.5 * unit, centerX, centerX + 2.5 * unit];
+  const [left, , right] = branches;
+
+  return (
+    <g
+      aria-hidden="true"
+      className="reader-diagram-browser-search"
+      data-result={showResult || undefined}
+    >
+      <SearchIcon
+        className="reader-diagram-search-icon"
+        x={centerX - iconSize / 2}
+        y={centerY - iconSize / 2}
+        size={iconSize}
+      />
+      {showResult && (
+        <g className="reader-diagram-trace-result">
+          <path
+            d={`M ${centerX} ${rootY} V ${leafY}
+              M ${left} ${leafY} V ${centerY} H ${right} V ${leafY}`}
+          />
+          <circle cx={centerX} cy={rootY} r={unit / 2} />
+          {branches.map((x) => (
+            <circle key={x} cx={x} cy={leafY} r={unit / 2} />
+          ))}
+        </g>
+      )}
+    </g>
+  );
+}
+
 function BrowserWindow({
   box,
   active,
   chat,
-}: { box: Box; active?: boolean; chat?: BrowserChatState }) {
+  search,
+}: {
+  box: Box;
+  active?: boolean;
+  chat?: BrowserChatState;
+  search?: BrowserSearchState;
+}) {
   const { x, y, width, depth, height } = box;
   const radius = 4;
   const toolbarHeight = 16;
@@ -588,6 +642,14 @@ function BrowserWindow({
         r="3"
       />
       <circle className="reader-diagram-browser-expand" cx="27" cy="8" r="3" />
+      {search && (
+        <BrowserTraceSearch
+          width={width}
+          height={height}
+          toolbarHeight={toolbarHeight}
+          showResult={search === "result"}
+        />
+      )}
       {chat && (
         <BrowserChat
           width={width}
@@ -614,6 +676,7 @@ export const MachineDiagramSvg = memo(function MachineDiagramSvg({
   beat,
   beatKey,
   browserChat,
+  browserSearch,
   pulsePath,
   highlight,
   selection,
@@ -623,6 +686,7 @@ export const MachineDiagramSvg = memo(function MachineDiagramSvg({
   beat?: DiagramBeat;
   beatKey?: string;
   browserChat?: BrowserChatState;
+  browserSearch?: BrowserSearchState;
   pulsePath?: string;
   highlight?: DiagramNode;
   selection?: keyof DiagramPlacement;
@@ -649,6 +713,7 @@ export const MachineDiagramSvg = memo(function MachineDiagramSvg({
         box={boxes.browser}
         active={active("browser")}
         chat={browserChat}
+        search={browserSearch}
       />
     ),
     runtime: <ProcessorChip box={boxes.runtime} active={active("runtime")} />,
@@ -666,7 +731,8 @@ export const MachineDiagramSvg = memo(function MachineDiagramSvg({
       <desc id={descriptionId}>
         Even UI connects to Polka over localhost. Eve writes trace files, and
         Even uses a local SQLite index to search them. The Even UI, Polka
-        server, and SQLite index share a tiled area of the platform.
+        server, and SQLite index share a tiled area of the platform. The
+        animation follows a chat request to Eve and a search for the saved trace.
       </desc>
       <Cuboid box={platform} base>
         <path

@@ -1556,6 +1556,13 @@
           "description": "Solid fill for the user's message in the marketing diagram.",
           "type": "color"
         },
+        "decision.color.trace-result.ink": {
+          "value": "rgb(79.2156862745% 60.7843137255% 100%)",
+          "name": "even-trace-result-ink",
+          "reference": "options.color.purple.7",
+          "description": "Nodes and connectors for a trace search result in the marketing diagram.",
+          "type": "color"
+        },
         "decision.color.overlay.backdrop": {
           "value": "rgb(0% 0% 0% / 0.64)",
           "name": "even-overlay-backdrop",
@@ -3852,6 +3859,13 @@
           "name": "even-outgoing-message-surface",
           "reference": "options.color.purple.7",
           "description": "Solid fill for the user's message in the marketing diagram.",
+          "type": "color"
+        },
+        "decision.color.trace-result.ink": {
+          "value": "oklch(77% 0.1547595 305)",
+          "name": "even-trace-result-ink",
+          "reference": "options.color.purple.7",
+          "description": "Nodes and connectors for a trace search result in the marketing diagram.",
           "type": "color"
         },
         "decision.color.overlay.backdrop": {
@@ -6154,6 +6168,13 @@
           "description": "Solid fill for the user's message in the marketing diagram.",
           "type": "color"
         },
+        "decision.color.trace-result.ink": {
+          "value": "rgb(79.2156862745% 60.7843137255% 100%)",
+          "name": "even-trace-result-ink",
+          "reference": "options.color.purple.7",
+          "description": "Nodes and connectors for a trace search result in the marketing diagram.",
+          "type": "color"
+        },
         "decision.color.overlay.backdrop": {
           "value": "rgb(0% 0% 0% / 0.64)",
           "name": "even-overlay-backdrop",
@@ -8450,6 +8471,13 @@
           "name": "even-outgoing-message-surface",
           "reference": "options.color.purple.7",
           "description": "Solid fill for the user's message in the marketing diagram.",
+          "type": "color"
+        },
+        "decision.color.trace-result.ink": {
+          "value": "oklch(77% 0.1547595 305)",
+          "name": "even-trace-result-ink",
+          "reference": "options.color.purple.7",
+          "description": "Nodes and connectors for a trace search result in the marketing diagram.",
           "type": "color"
         },
         "decision.color.overlay.backdrop": {

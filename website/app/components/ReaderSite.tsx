@@ -10,7 +10,7 @@ export function ReaderSite({
   intro: ReactNode;
   children: ReactNode;
 }) {
-  const [theme, setTheme] = useState("light");
+  const [theme, setTheme] = useState("dark");
 
   function chooseTheme(nextTheme: string) {
     document.documentElement.dataset.evenTheme = nextTheme;

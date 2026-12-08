@@ -56,9 +56,9 @@
     "cleanup": "Abort request controller and invalidate stale result delivery."
   },
   "website/app/components/LocalMachineDiagram.tsx#LocalMachineDiagram.useEffect": {
-    "count": 1,
-    "system": "Browser playback clock for the user-started architecture scenario",
-    "cleanup": "Clear the current timeout when the beat, repeat decision, or scenario changes, or when the diagram unmounts. Ignore callbacks from superseded playback.",
+    "count": 2,
+    "system": "Browser intersection observer, visibility and motion preference listeners, and playback clock for the architecture diagram",
+    "cleanup": "Disconnect the observer and remove both listeners on unmount. Clear playback timeouts between beats and when autoplay stops. Ignore callbacks from superseded playback.",
     "timedStateReason": "The playback clock advances the opening beats and gives each toast a reading window after its entrance animation completes."
   }
 }

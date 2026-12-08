@@ -379,8 +379,33 @@
   stroke: var(--even-border-muted);
 }
 
-.reader-diagram-chat-surface {
+.reader-diagram-browser-field {
   fill: var(--even-surface-control);
+}
+
+.reader-diagram-search-icon {
+  color: var(--even-text-secondary);
+  transition: opacity var(--reader-entrance-duration) var(--even-motion-easing-exit);
+}
+
+.reader-diagram-search-icon :is(path, circle) {
+  stroke-width: var(--even-size-border-strong);
+}
+
+.reader-diagram-browser-search[data-result] .reader-diagram-search-icon {
+  opacity: 0;
+}
+
+.reader-diagram-trace-result {
+  color: var(--even-trace-result-ink);
+  fill: none;
+  stroke: currentColor;
+  animation: reader-diagram-reveal var(--reader-entrance-duration)
+    var(--even-motion-easing-enter) both;
+}
+
+.reader-diagram-trace-result circle {
+  fill: currentColor;
 }
 
 .reader-diagram-chat-message {
@@ -448,32 +473,6 @@
   .reader-site {
     --reader-page-gutter: var(--even-space-inset-default);
   }
-}
-
-.reader-machine-scenarios {
-  display: grid;
-  gap: var(--even-space-gap-section);
-}
-
-.reader-machine-controls {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--even-space-gap-related);
-}
-
-.reader-machine-controls .even-tab-list {
-  flex: 1 0 auto;
-  gap: var(--even-space-gap-related);
-}
-
-.reader-machine-tab {
-  flex: none;
-  white-space: nowrap;
-}
-
-.reader-machine-panel {
-  padding-block: 0;
 }
 
 .reader-diagram-stage {
@@ -613,8 +612,11 @@
   }
 }
 
-.reader-diagram-server[data-active] .reader-diagram-server-light {
+.reader-diagram-server[data-active] :is(.reader-diagram-server-light, .reader-diagram-server-slot) {
   fill: var(--even-status-info-border);
+}
+
+.reader-diagram-server[data-active] .reader-diagram-server-light {
   animation: reader-diagram-blink var(--even-motion-duration-move-large)
     var(--even-motion-easing-feedback) 2;
 }
