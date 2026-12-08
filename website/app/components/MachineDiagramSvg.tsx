@@ -5,7 +5,7 @@ import {
   type ReactNode,
   type SVGProps,
 } from "react";
-import { SearchIcon } from "even-ui/icons";
+import { SearchIcon } from "../../../frontend/src/components/icons";
 import type { DiagramBeat, DiagramNode } from "./diagramScenarios";
 import {
   cellSize,
