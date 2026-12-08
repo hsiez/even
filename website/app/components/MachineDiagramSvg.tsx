@@ -731,7 +731,8 @@ export const MachineDiagramSvg = memo(function MachineDiagramSvg({
       <desc id={descriptionId}>
         Even UI connects to Polka over localhost. Eve writes trace files, and
         Even uses a local SQLite index to search them. The Even UI, Polka
-        server, and SQLite index share a tiled area of the platform.
+        server, and SQLite index share a tiled area of the platform. The
+        animation follows a chat request to Eve and a search for the saved trace.
       </desc>
       <Cuboid box={platform} base>
         <path

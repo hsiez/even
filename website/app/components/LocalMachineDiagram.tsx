@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useState, type CSSProperties } from "react";
-import { Button } from "even-ui/components/Button";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import {
   messageBeats,
   traceBeats,
@@ -50,6 +49,7 @@ type Playback = {
 
 const beats = [...messageBeats, ...traceBeats];
 const toastReadTime = 1400;
+const visibleFraction = 0.25;
 
 function aboveBox({ x, y, width, depth, height }: Box): Point {
   const [centerX] = project(x + width / 2, y + depth / 2);
@@ -150,6 +150,7 @@ function MachineIllustration({
 }
 
 export function LocalMachineDiagram() {
+  const diagram = useRef<HTMLDivElement>(null);
   const [playback, setPlayback] = useState<Playback>();
   const [settledToast, setSettledToast] = useState<Playback>();
   const beat = playback && beats[playback.beat];
@@ -158,13 +159,47 @@ export function LocalMachineDiagram() {
   const duration = toastSettled ? toastReadTime : beat?.duration;
 
   useEffect(() => {
+    const element = diagram.current;
+    if (!element) return;
+
+    const motionPreference = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    );
+    let inView = false;
+
+    function syncPlayback() {
+      const shouldPlay =
+        inView &&
+        !motionPreference.matches &&
+        document.visibilityState === "visible";
+      setPlayback((current) =>
+        shouldPlay ? (current ?? { beat: 0, replay: 0 }) : undefined,
+      );
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        inView = entry.intersectionRatio >= visibleFraction;
+        syncPlayback();
+      },
+      { threshold: visibleFraction },
+    );
+    observer.observe(element);
+    motionPreference.addEventListener("change", syncPlayback);
+    document.addEventListener("visibilitychange", syncPlayback);
+
+    return () => {
+      observer.disconnect();
+      motionPreference.removeEventListener("change", syncPlayback);
+      document.removeEventListener("visibilitychange", syncPlayback);
+    };
+  }, []);
+
+  useEffect(() => {
     if (!playback || !duration) return;
     const timeout = window.setTimeout(() => {
-      const reducedMotion =
-        atEnd && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       setPlayback((current) => {
         if (current !== playback) return current;
-        if (reducedMotion) return undefined;
         return atEnd
           ? { beat: 0, replay: current.replay + 1 }
           : { ...current, beat: current.beat + 1 };
@@ -174,28 +209,13 @@ export function LocalMachineDiagram() {
   }, [atEnd, duration, playback]);
 
   return (
-    <div className="reader-machine-demo">
-      <Button
-        className="reader-machine-playback"
-        size="compact"
-        variant="secondary"
-        onClick={() =>
-          setPlayback((current) =>
-            current ? undefined : { beat: 0, replay: 0 },
-          )
-        }
-      >
-        {playback ? "Stop animation" : "Play animation"}
-      </Button>
+    <div ref={diagram}>
       <MachineIllustration
         key={playback ? "playing" : "stopped"}
         playback={playback}
         beat={beat}
         onToastSettled={() => setSettledToast(playback)}
       />
-      <div className="even-visually-hidden" role="status" aria-atomic="true">
-        {playback?.replay === 0 ? beat?.announcement : undefined}
-      </div>
     </div>
   );
 }

@@ -475,15 +475,6 @@
   }
 }
 
-.reader-machine-demo {
-  display: grid;
-  gap: var(--even-space-gap-section);
-}
-
-.reader-machine-playback {
-  justify-self: start;
-}
-
 .reader-diagram-stage {
   --reader-entrance-duration: var(--even-motion-duration-enter);
   --reader-pulse-segment-duration: var(--even-motion-duration-move-large);
