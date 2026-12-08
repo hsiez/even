@@ -259,8 +259,7 @@
 .reader-diagram-folder,
 .reader-diagram-inset,
 .reader-diagram-cylinder-ring,
-.reader-diagram-chip-grid,
-.reader-diagram-server-slot {
+.reader-diagram-chip-grid {
   stroke: var(--even-border-muted);
 }
 
@@ -288,8 +287,7 @@
 
 .reader-diagram-folder,
 .reader-diagram-cylinder-ring,
-.reader-diagram-chip-grid,
-.reader-diagram-server-slot {
+.reader-diagram-chip-grid {
   fill: none;
 }
 
@@ -309,7 +307,8 @@
   fill-opacity: 0.35;
 }
 
-.reader-diagram-server-light {
+.reader-diagram-server-light,
+.reader-diagram-server-slot {
   fill: var(--even-icon-muted);
 }
 

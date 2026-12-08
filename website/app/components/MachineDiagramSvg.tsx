@@ -368,9 +368,9 @@ function ServerRack({ box, active }: { box: Box; active?: boolean }) {
   const enclosureClip = useId();
   const { x, y, width, depth, height } = box;
   const enclosure = enclosurePath(box, unit / 2);
-  const inset = 1.5 * unit;
-  const trayHeight = 1.5 * unit;
-  const trayEnd = width - inset;
+  const inset = (width - 7 * unit) / 2;
+  const lightRadius = unit / 4;
+  const slotStart = inset + 2 * lightRadius + unit;
 
   return (
     <g
@@ -391,29 +391,19 @@ function ServerRack({ box, active }: { box: Box; active?: boolean }) {
           project(x + width, y + depth),
         )}
       />
-      <g
-        transform={frontPlane(
-          x,
-          y + depth - unit / 2,
-          (height + trayHeight) / 2,
-        )}
-      >
-        <rect
-          className="reader-diagram-inset"
-          x={inset}
-          width={trayEnd - inset}
-          height={trayHeight}
-          rx={unit / 2}
-        />
+      <g transform={frontPlane(x, y + depth - unit / 2, height / 2)}>
         <circle
           className="reader-diagram-server-light"
-          cx={inset + unit}
-          cy={trayHeight / 2}
-          r={unit / 4}
+          cx={inset + lightRadius}
+          r={lightRadius}
         />
-        <path
+        <rect
           className="reader-diagram-server-slot"
-          d={`M ${trayEnd - 3 * unit} ${trayHeight / 2} h ${2 * unit}`}
+          x={slotStart}
+          y={-lightRadius}
+          width={width - inset - slotStart}
+          height={2 * lightRadius}
+          rx={lightRadius}
         />
       </g>
     </g>
