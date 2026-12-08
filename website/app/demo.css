@@ -298,11 +298,6 @@
   stroke-opacity: 0.55;
 }
 
-.reader-diagram-cylinder-wrap {
-  stroke-dasharray: 2 1;
-  stroke-dashoffset: 2.5;
-}
-
 .reader-diagram-chip-grid,
 .reader-diagram-chip-core {
   stroke-opacity: 0.35;

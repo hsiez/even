@@ -92,9 +92,6 @@ function DatabaseCylinder({ box, active }: { box: Box; active?: boolean }) {
   const leftX = centerX - radiusX;
   const rightX = centerX + radiusX;
   const rimScale = 0.8;
-  const frontTop = topY + radiusY * rimScale;
-  const frontBottom = bottomY + radiusY;
-  const wrapY = (frontTop + frontBottom) / 2 - radiusY;
   return (
     <g
       className="reader-diagram-box reader-diagram-even-box"
@@ -112,11 +109,6 @@ function DatabaseCylinder({ box, active }: { box: Box; active?: boolean }) {
         cy={topY}
         rx={radiusX * rimScale}
         ry={radiusY * rimScale}
-      />
-      <path
-        className="reader-diagram-cylinder-ring reader-diagram-cylinder-wrap"
-        d={`M ${leftX} ${wrapY} A ${radiusX} ${radiusY} 0 0 0 ${rightX} ${wrapY}`}
-        pathLength={21}
       />
     </g>
   );
