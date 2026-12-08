@@ -455,15 +455,7 @@
   gap: var(--even-space-gap-section);
 }
 
-.reader-machine-controls {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--even-space-gap-related);
-}
-
-.reader-machine-controls .even-tab-list {
-  flex: 1 0 auto;
+.reader-machine-tabs {
   gap: var(--even-space-gap-related);
 }
 

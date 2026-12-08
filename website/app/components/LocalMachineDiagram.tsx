@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState, type CSSProperties } from "react";
-import { Button } from "even-ui/components/Button";
 import { Tabs } from "even-ui/components/Tabs";
 import {
   diagramScenarios,
@@ -148,27 +147,27 @@ function MachineIllustration({
 export function LocalMachineDiagram() {
   const [playback, setPlayback] = useState<Playback>();
   const [settledToast, setSettledToast] = useState<Playback>();
-  const [loopMessage, setLoopMessage] = useState(true);
   const scenario = playback?.scenario ?? "message";
   const { beats } = diagramScenarios[scenario];
   const beat = playback && beats[playback.beat];
   const atEnd = playback?.beat === beats.length - 1;
-  const repeat = atEnd && scenario === "message" && loopMessage;
   const toastSettled = playback !== undefined && settledToast === playback;
   const duration = toastSettled ? toastReadTime : beat?.duration;
 
   useEffect(() => {
-    if (!playback || !duration || (atEnd && !repeat)) return;
+    if (!playback || !duration || (atEnd && playback.scenario !== "message")) {
+      return;
+    }
     const timeout = window.setTimeout(() => {
       setPlayback((current) => {
         if (current !== playback) return current;
-        return repeat
+        return atEnd
           ? { ...current, beat: 0, replay: current.replay + 1, automatic: true }
           : { ...current, beat: current.beat + 1 };
       });
     }, duration);
     return () => window.clearTimeout(timeout);
-  }, [atEnd, duration, playback, repeat]);
+  }, [atEnd, duration, playback]);
 
   function play(scenario: DiagramScenario) {
     setPlayback((current) => ({
@@ -184,30 +183,22 @@ export function LocalMachineDiagram() {
       value={scenario}
       onValueChange={play}
     >
-      <div className="reader-machine-controls">
-        <Tabs.List label="Diagram actions" activateOnFocus={false}>
-          {Object.entries(diagramScenarios).map(([id, { label }]) => (
-            <Tabs.Trigger
-              className="reader-machine-tab"
-              key={id}
-              value={id}
-              onClick={scenario === id ? () => play(scenario) : undefined}
-            >
-              {label}
-            </Tabs.Trigger>
-          ))}
-        </Tabs.List>
-        {scenario === "message" && (
-          <Button
-            size="compact"
-            variant={loopMessage ? "primary" : "secondary"}
-            aria-pressed={loopMessage}
-            onClick={() => setLoopMessage((enabled) => !enabled)}
+      <Tabs.List
+        className="reader-machine-tabs"
+        label="Diagram actions"
+        activateOnFocus={false}
+      >
+        {Object.entries(diagramScenarios).map(([id, { label }]) => (
+          <Tabs.Trigger
+            className="reader-machine-tab"
+            key={id}
+            value={id}
+            onClick={scenario === id ? () => play(scenario) : undefined}
           >
-            Loop
-          </Button>
-        )}
-      </div>
+            {label}
+          </Tabs.Trigger>
+        ))}
+      </Tabs.List>
       {Object.keys(diagramScenarios).map((id) => (
         <Tabs.Panel className="reader-machine-panel" key={id} value={id}>
           {scenario === id && (
