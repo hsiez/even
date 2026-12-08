@@ -299,8 +299,8 @@
 }
 
 .reader-diagram-cylinder-wrap {
-  stroke-dasharray: 0 1;
-  stroke-dashoffset: 0.5;
+  stroke-dasharray: 2 1;
+  stroke-dashoffset: 2.5;
 }
 
 .reader-diagram-chip-grid,
