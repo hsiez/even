@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect, useState, type CSSProperties } from "react";
-import { Tabs } from "even-ui/components/Tabs";
+import { Button } from "even-ui/components/Button";
 import {
-  diagramScenarios,
+  messageBeats,
+  traceBeats,
   type DiagramBeat,
   type DiagramNode,
-  type DiagramScenario,
   type DiagramToast,
 } from "./diagramScenarios";
 import {
@@ -44,12 +44,11 @@ const calloutAnchors: Record<DiagramNode, Point> = {
 };
 
 type Playback = {
-  scenario: DiagramScenario;
   beat: number;
   replay: number;
-  automatic?: boolean;
 };
 
+const beats = [...messageBeats, ...traceBeats];
 const toastReadTime = 1400;
 
 function aboveBox({ x, y, width, depth, height }: Box): Point {
@@ -97,7 +96,7 @@ function MachineIllustration({
   const [shownToastBeatKey, setShownToastBeatKey] = useState<string>();
   const beatKey = playback && `${playback.replay}-${playback.beat}`;
   const browserChat =
-    playback?.scenario === "message"
+    playback && playback.beat < messageBeats.length
       ? playback.beat === 0
         ? "composing"
         : "sent"
@@ -147,72 +146,50 @@ function MachineIllustration({
 export function LocalMachineDiagram() {
   const [playback, setPlayback] = useState<Playback>();
   const [settledToast, setSettledToast] = useState<Playback>();
-  const scenario = playback?.scenario ?? "message";
-  const { beats } = diagramScenarios[scenario];
   const beat = playback && beats[playback.beat];
   const atEnd = playback?.beat === beats.length - 1;
   const toastSettled = playback !== undefined && settledToast === playback;
   const duration = toastSettled ? toastReadTime : beat?.duration;
 
   useEffect(() => {
-    if (!playback || !duration || (atEnd && playback.scenario !== "message")) {
-      return;
-    }
+    if (!playback || !duration) return;
     const timeout = window.setTimeout(() => {
+      const reducedMotion =
+        atEnd && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       setPlayback((current) => {
         if (current !== playback) return current;
+        if (reducedMotion) return undefined;
         return atEnd
-          ? { ...current, beat: 0, replay: current.replay + 1, automatic: true }
+          ? { beat: 0, replay: current.replay + 1 }
           : { ...current, beat: current.beat + 1 };
       });
     }, duration);
     return () => window.clearTimeout(timeout);
   }, [atEnd, duration, playback]);
 
-  function play(scenario: DiagramScenario) {
-    setPlayback((current) => ({
-      scenario,
-      beat: 0,
-      replay: (current?.replay ?? 0) + 1,
-    }));
-  }
-
   return (
-    <Tabs
-      className="reader-machine-scenarios"
-      value={scenario}
-      onValueChange={play}
-    >
-      <Tabs.List
-        className="reader-machine-tabs"
-        label="Diagram actions"
-        activateOnFocus={false}
+    <div className="reader-machine-demo">
+      <Button
+        className="reader-machine-playback"
+        size="compact"
+        variant="secondary"
+        onClick={() =>
+          setPlayback((current) =>
+            current ? undefined : { beat: 0, replay: 0 },
+          )
+        }
       >
-        {Object.entries(diagramScenarios).map(([id, { label }]) => (
-          <Tabs.Trigger
-            className="reader-machine-tab"
-            key={id}
-            value={id}
-            onClick={scenario === id ? () => play(scenario) : undefined}
-          >
-            {label}
-          </Tabs.Trigger>
-        ))}
-      </Tabs.List>
-      {Object.keys(diagramScenarios).map((id) => (
-        <Tabs.Panel className="reader-machine-panel" key={id} value={id}>
-          {scenario === id && (
-            <MachineIllustration
-              playback={playback}
-              beat={beat}
-              onToastSettled={() => setSettledToast(playback)}
-            />
-          )}
-        </Tabs.Panel>
-      ))}
+        {playback ? "Stop animation" : "Play animation"}
+      </Button>
+      <MachineIllustration
+        key={playback ? "playing" : "stopped"}
+        playback={playback}
+        beat={beat}
+        onToastSettled={() => setSettledToast(playback)}
+      />
       <div className="even-visually-hidden" role="status" aria-atomic="true">
-        {playback?.automatic ? undefined : beat?.announcement}
+        {playback?.replay === 0 ? beat?.announcement : undefined}
       </div>
-    </Tabs>
+    </div>
   );
 }

@@ -450,22 +450,13 @@
   }
 }
 
-.reader-machine-scenarios {
+.reader-machine-demo {
   display: grid;
   gap: var(--even-space-gap-section);
 }
 
-.reader-machine-tabs {
-  gap: var(--even-space-gap-related);
-}
-
-.reader-machine-tab {
-  flex: none;
-  white-space: nowrap;
-}
-
-.reader-machine-panel {
-  padding-block: 0;
+.reader-machine-playback {
+  justify-self: start;
 }
 
 .reader-diagram-stage {
