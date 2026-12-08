@@ -621,8 +621,11 @@
   }
 }
 
-.reader-diagram-server[data-active] .reader-diagram-server-light {
+.reader-diagram-server[data-active] :is(.reader-diagram-server-light, .reader-diagram-server-slot) {
   fill: var(--even-status-info-border);
+}
+
+.reader-diagram-server[data-active] .reader-diagram-server-light {
   animation: reader-diagram-blink var(--even-motion-duration-move-large)
     var(--even-motion-easing-feedback) 2;
 }
