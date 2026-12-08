@@ -1550,23 +1550,16 @@
           "type": "color"
         },
         "decision.color.outgoing-message.surface": {
-          "value": "rgb(97.6470588235% 95.6862745098% 100%)",
+          "value": "rgb(79.2156862745% 60.7843137255% 100%)",
           "name": "even-outgoing-message-surface",
-          "reference": "options.color.purple.1",
-          "description": "Surface for the user's message in the marketing diagram.",
-          "type": "color"
-        },
-        "decision.color.outgoing-message.border": {
-          "value": "rgb(64.3137254902% 35.2941176471% 91.3725490196%)",
-          "name": "even-outgoing-message-border",
-          "reference": "options.color.purple.6",
-          "description": "",
+          "reference": "options.color.purple.7",
+          "description": "Solid fill for the user's message in the marketing diagram.",
           "type": "color"
         },
         "decision.color.outgoing-message.text": {
-          "value": "rgb(42.7450980392% 1.96078431373% 67.8431372549%)",
+          "value": "rgb(0% 0% 0%)",
           "name": "even-outgoing-message-text",
-          "reference": "options.color.purple.9",
+          "reference": "options.onFill.purple.7",
           "description": "",
           "type": "color"
         },
@@ -3862,23 +3855,16 @@
           "type": "color"
         },
         "decision.color.outgoing-message.surface": {
-          "value": "oklch(97.5% 0.0163022 305)",
+          "value": "oklch(77% 0.1547595 305)",
           "name": "even-outgoing-message-surface",
-          "reference": "options.color.purple.1",
-          "description": "Surface for the user's message in the marketing diagram.",
-          "type": "color"
-        },
-        "decision.color.outgoing-message.border": {
-          "value": "oklch(62% 0.21 305)",
-          "name": "even-outgoing-message-border",
-          "reference": "options.color.purple.6",
-          "description": "",
+          "reference": "options.color.purple.7",
+          "description": "Solid fill for the user's message in the marketing diagram.",
           "type": "color"
         },
         "decision.color.outgoing-message.text": {
-          "value": "oklch(43% 0.22 305)",
+          "value": "rgb(0% 0% 0%)",
           "name": "even-outgoing-message-text",
-          "reference": "options.color.purple.9",
+          "reference": "options.onFill.purple.7",
           "description": "",
           "type": "color"
         },
@@ -6176,23 +6162,16 @@
           "type": "color"
         },
         "decision.color.outgoing-message.surface": {
-          "value": "rgb(20.3921568627% 15.2941176471% 25.8823529412%)",
+          "value": "rgb(79.2156862745% 60.7843137255% 100%)",
           "name": "even-outgoing-message-surface",
-          "reference": "options.color.purple.1",
-          "description": "Surface for the user's message in the marketing diagram.",
-          "type": "color"
-        },
-        "decision.color.outgoing-message.border": {
-          "value": "rgb(68.2352941176% 39.6078431373% 95.6862745098%)",
-          "name": "even-outgoing-message-border",
-          "reference": "options.color.purple.6",
-          "description": "",
+          "reference": "options.color.purple.7",
+          "description": "Solid fill for the user's message in the marketing diagram.",
           "type": "color"
         },
         "decision.color.outgoing-message.text": {
-          "value": "rgb(83.5294117647% 69.4117647059% 100%)",
+          "value": "rgb(0% 0% 0%)",
           "name": "even-outgoing-message-text",
-          "reference": "options.color.purple.9",
+          "reference": "options.onFill.purple.7",
           "description": "",
           "type": "color"
         },
@@ -8488,23 +8467,16 @@
           "type": "color"
         },
         "decision.color.outgoing-message.surface": {
-          "value": "oklch(30% 0.05 305)",
+          "value": "oklch(77% 0.1547595 305)",
           "name": "even-outgoing-message-surface",
-          "reference": "options.color.purple.1",
-          "description": "Surface for the user's message in the marketing diagram.",
-          "type": "color"
-        },
-        "decision.color.outgoing-message.border": {
-          "value": "oklch(65.2% 0.21 305)",
-          "name": "even-outgoing-message-border",
-          "reference": "options.color.purple.6",
-          "description": "",
+          "reference": "options.color.purple.7",
+          "description": "Solid fill for the user's message in the marketing diagram.",
           "type": "color"
         },
         "decision.color.outgoing-message.text": {
-          "value": "oklch(82% 0.1239728 305)",
+          "value": "rgb(0% 0% 0%)",
           "name": "even-outgoing-message-text",
-          "reference": "options.color.purple.9",
+          "reference": "options.onFill.purple.7",
           "description": "",
           "type": "color"
         },

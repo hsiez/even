@@ -493,7 +493,7 @@ function BrowserChat({
   return (
     <g aria-hidden="true" className="reader-diagram-browser-chat">
       <rect
-        className="reader-diagram-chat-surface"
+        className="reader-diagram-chat-message"
         x={unit}
         y={incomingY}
         width={5 * unit}
@@ -515,6 +515,7 @@ function BrowserChat({
       {sent && (
         <g className="reader-diagram-chat-sent">
           <rect
+            className="reader-diagram-chat-message"
             x={outgoingX}
             y={outgoingY}
             width={outgoingWidth}

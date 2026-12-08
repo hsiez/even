@@ -384,9 +384,13 @@
   fill: var(--even-surface-control);
 }
 
-.reader-diagram-chat-sent rect {
+.reader-diagram-chat-message {
+  fill: var(--even-surface-active);
+  stroke: none;
+}
+
+.reader-diagram-chat-sent .reader-diagram-chat-message {
   fill: var(--even-outgoing-message-surface);
-  stroke: var(--even-outgoing-message-border);
 }
 
 .reader-diagram-chat-sent path {

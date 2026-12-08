@@ -270,16 +270,12 @@
       "outgoing-message": {
         "surface": {
           "$type": "color",
-          "$value": "{options.color.purple.1}",
-          "$description": "Surface for the user's message in the marketing diagram."
-        },
-        "border": {
-          "$type": "color",
-          "$value": "{options.color.purple.6}"
+          "$value": "{options.color.purple.7}",
+          "$description": "Solid fill for the user's message in the marketing diagram."
         },
         "text": {
           "$type": "color",
-          "$value": "{options.color.purple.9}"
+          "$value": "{options.onFill.purple.7}"
         }
       },
       "overlay": {
