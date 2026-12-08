@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect, useState, type CSSProperties } from "react";
+import { Button } from "even-ui/components/Button";
 import { Tabs } from "even-ui/components/Tabs";
 import {
   diagramScenarios,
   type DiagramBeat,
-  type DiagramCallout,
   type DiagramNode,
   type DiagramScenario,
+  type DiagramToast,
 } from "./diagramScenarios";
 import {
   defaultRoutes,
@@ -26,10 +27,9 @@ const {
   index: searchIndex,
 } = defaultScene.boxes;
 
-const [browserCenterX, browserCenterY] = project(
+const [browserCenterX] = project(
   browser.x + browser.width / 2,
   browser.y + browser.depth,
-  browser.height / 2,
 );
 const [, browserCalloutY] = project(
   browser.x,
@@ -48,7 +48,10 @@ type Playback = {
   scenario: DiagramScenario;
   beat: number;
   replay: number;
+  automatic?: boolean;
 };
+
+const toastReadTime = 1400;
 
 function aboveBox({ x, y, width, depth, height }: Box): Point {
   const [centerX] = project(x + width / 2, y + depth / 2);
@@ -56,33 +59,26 @@ function aboveBox({ x, y, width, depth, height }: Box): Point {
   return [centerX, top];
 }
 
-function Callout({
+function Toast({
   anchor,
-  kind,
   text,
-  fold,
-  arrival,
   onShow,
-}: DiagramCallout & { arrival?: boolean; onShow?: () => void }) {
+  onSettled,
+}: DiagramToast & { onShow?: () => void; onSettled: () => void }) {
   const [x, y] = calloutAnchors[anchor];
   return (
     <div
       className="reader-diagram-callout-anchor"
       data-anchor={anchor}
-      style={
-        {
-          insetInlineStart: `${((x - viewBox.x) / viewBox.width) * 100}%`,
-          insetBlockStart: `${((y - viewBox.y) / viewBox.height) * 100}%`,
-          "--reader-callout-fold-distance": `${((browserCenterY - browserCalloutY) / viewBox.width) * 100}cqw`,
-        } as CSSProperties
-      }
+      style={{
+        insetInlineStart: `${((x - viewBox.x) / viewBox.width) * 100}%`,
+        insetBlockStart: `${((y - viewBox.y) / viewBox.height) * 100}%`,
+      }}
     >
       <span
         className="reader-diagram-callout"
-        data-kind={kind}
-        data-fold={fold || undefined}
-        data-arrival={arrival || undefined}
         onAnimationStart={onShow}
+        onAnimationEnd={onSettled}
       >
         {text}
       </span>
@@ -93,20 +89,25 @@ function Callout({
 function MachineIllustration({
   playback,
   beat,
+  onToastSettled,
 }: {
   playback?: Playback;
   beat?: DiagramBeat;
+  onToastSettled: () => void;
 }) {
-  const [arrivedBeatKey, setArrivedBeatKey] = useState<string>();
+  const [shownToastBeatKey, setShownToastBeatKey] = useState<string>();
   const beatKey = playback && `${playback.replay}-${playback.beat}`;
-  const callout = beat?.callout;
+  const browserChat =
+    playback?.scenario === "message"
+      ? playback.beat === 0
+        ? "composing"
+        : "sent"
+      : undefined;
   const pulse = beat?.pulse;
+  const toast = beat?.toast ?? pulse?.toast;
   const highlight =
-    pulse && arrivedBeatKey === beatKey
-      ? pulse.arrival.anchor
-      : callout && !callout.fold
-        ? callout.anchor
-        : undefined;
+    beat?.highlight ??
+    (pulse && shownToastBeatKey === beatKey ? pulse.toast.anchor : undefined);
   const pulsePath = pulse?.route
     .map(({ link, reverse }, index) => {
       const connector = defaultRoutes.connectors.get(link);
@@ -119,7 +120,6 @@ function MachineIllustration({
     <figure className="reader-machine">
       <div
         className="reader-diagram-stage"
-        data-fold={callout?.fold || undefined}
         style={
           pulse &&
           ({ "--reader-pulse-segments": pulse.route.length } as CSSProperties)
@@ -128,22 +128,16 @@ function MachineIllustration({
         <MachineDiagramSvg
           beat={beat}
           beatKey={beatKey}
+          browserChat={browserChat}
           pulsePath={pulsePath}
           highlight={highlight}
         />
-        {callout && (
-          <Callout
-            key={`${playback?.replay}-${callout.kind}-${callout.text}`}
-            {...callout}
-          />
-        )}
-        {pulse && (
-          <Callout
+        {toast && (
+          <Toast
             key={beatKey}
-            {...pulse.arrival}
-            kind="toast"
-            arrival
-            onShow={() => setArrivedBeatKey(beatKey)}
+            {...toast}
+            onShow={pulse ? () => setShownToastBeatKey(beatKey) : undefined}
+            onSettled={onToastSettled}
           />
         )}
       </div>
@@ -153,22 +147,28 @@ function MachineIllustration({
 
 export function LocalMachineDiagram() {
   const [playback, setPlayback] = useState<Playback>();
+  const [settledToast, setSettledToast] = useState<Playback>();
+  const [loopMessage, setLoopMessage] = useState(true);
   const scenario = playback?.scenario ?? "message";
   const { beats } = diagramScenarios[scenario];
   const beat = playback && beats[playback.beat];
-  const duration = beat?.duration;
+  const atEnd = playback?.beat === beats.length - 1;
+  const repeat = atEnd && scenario === "message" && loopMessage;
+  const toastSettled = playback !== undefined && settledToast === playback;
+  const duration = toastSettled ? toastReadTime : beat?.duration;
 
   useEffect(() => {
-    if (!playback || !duration) return;
-    const nextBeat = playback.beat + 1;
-    if (nextBeat >= beats.length) return;
+    if (!playback || !duration || (atEnd && !repeat)) return;
     const timeout = window.setTimeout(() => {
-      setPlayback((current) =>
-        current === playback ? { ...current, beat: nextBeat } : current,
-      );
+      setPlayback((current) => {
+        if (current !== playback) return current;
+        return repeat
+          ? { ...current, beat: 0, replay: current.replay + 1, automatic: true }
+          : { ...current, beat: current.beat + 1 };
+      });
     }, duration);
     return () => window.clearTimeout(timeout);
-  }, [beats, duration, playback]);
+  }, [atEnd, duration, playback, repeat]);
 
   function play(scenario: DiagramScenario) {
     setPlayback((current) => ({
@@ -184,27 +184,43 @@ export function LocalMachineDiagram() {
       value={scenario}
       onValueChange={play}
     >
-      <Tabs.List label="Diagram actions" activateOnFocus={false}>
-        {Object.entries(diagramScenarios).map(([id, { label }]) => (
-          <Tabs.Trigger
-            className="reader-machine-tab"
-            key={id}
-            value={id}
-            onClick={scenario === id ? () => play(scenario) : undefined}
+      <div className="reader-machine-controls">
+        <Tabs.List label="Diagram actions" activateOnFocus={false}>
+          {Object.entries(diagramScenarios).map(([id, { label }]) => (
+            <Tabs.Trigger
+              className="reader-machine-tab"
+              key={id}
+              value={id}
+              onClick={scenario === id ? () => play(scenario) : undefined}
+            >
+              {label}
+            </Tabs.Trigger>
+          ))}
+        </Tabs.List>
+        {scenario === "message" && (
+          <Button
+            size="compact"
+            variant={loopMessage ? "primary" : "secondary"}
+            aria-pressed={loopMessage}
+            onClick={() => setLoopMessage((enabled) => !enabled)}
           >
-            {label}
-          </Tabs.Trigger>
-        ))}
-      </Tabs.List>
+            Loop
+          </Button>
+        )}
+      </div>
       {Object.keys(diagramScenarios).map((id) => (
         <Tabs.Panel className="reader-machine-panel" key={id} value={id}>
           {scenario === id && (
-            <MachineIllustration playback={playback} beat={beat} />
+            <MachineIllustration
+              playback={playback}
+              beat={beat}
+              onToastSettled={() => setSettledToast(playback)}
+            />
           )}
         </Tabs.Panel>
       ))}
       <div className="even-visually-hidden" role="status" aria-atomic="true">
-        {beat?.announcement}
+        {playback?.automatic ? undefined : beat?.announcement}
       </div>
     </Tabs>
   );

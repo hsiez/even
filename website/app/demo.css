@@ -69,7 +69,7 @@
   margin: 0;
   font-size: clamp(
     var(--even-font-size-marketing-heading-compact),
-    calc(1.5rem + 2.5vw),
+    calc(var(--even-font-size-marketing-heading-fluid-base) + 2.5vw),
     var(--even-font-size-marketing-heading)
   );
   font-weight: var(--even-font-weight-marketing-heading);
@@ -298,6 +298,11 @@
   stroke-opacity: 0.55;
 }
 
+.reader-diagram-cylinder-wrap {
+  stroke-dasharray: 0 1;
+  stroke-dashoffset: 0.5;
+}
+
 .reader-diagram-chip-grid,
 .reader-diagram-chip-core {
   stroke-opacity: 0.35;
@@ -374,6 +379,24 @@
   fill: var(--even-status-success-border);
 }
 
+.reader-diagram-browser-chat {
+  fill: none;
+  stroke: var(--even-border-muted);
+}
+
+.reader-diagram-chat-surface {
+  fill: var(--even-surface-control);
+}
+
+.reader-diagram-chat-sent rect {
+  fill: var(--even-outgoing-message-surface);
+  stroke: var(--even-outgoing-message-border);
+}
+
+.reader-diagram-chat-sent path {
+  stroke: var(--even-outgoing-message-text);
+}
+
 .reader-ecosystem code {
   font-family: var(--even-font-data);
   font-size: var(--even-font-size-caption);
@@ -437,7 +460,15 @@
   gap: var(--even-space-gap-section);
 }
 
-.reader-machine-scenarios .even-tab-list {
+.reader-machine-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--even-space-gap-related);
+}
+
+.reader-machine-controls .even-tab-list {
+  flex: 1 0 auto;
   gap: var(--even-space-gap-related);
 }
 
@@ -451,18 +482,14 @@
 }
 
 .reader-diagram-stage {
-  --reader-pulse-delay: var(--even-motion-duration-instant);
-  --reader-pulse-duration: calc(var(--reader-pulse-segments, 1) * var(--even-motion-duration-move-large));
-  --reader-pulse-arrival: calc(var(--reader-pulse-delay) + var(--reader-pulse-duration));
+  --reader-entrance-duration: var(--even-motion-duration-enter);
+  --reader-pulse-segment-duration: var(--even-motion-duration-move-large);
+  --reader-pulse-arrival: calc(var(--reader-pulse-segments, 0) * var(--reader-pulse-segment-duration));
   position: relative;
   container-type: inline-size;
   inline-size: 100%;
   max-inline-size: var(--even-size-panel-wide);
   justify-self: center;
-}
-
-.reader-diagram-stage[data-fold] {
-  --reader-pulse-delay: var(--even-motion-duration-move-large);
 }
 
 .reader-diagram-box[data-active] {
@@ -594,6 +621,27 @@
 
 .reader-diagram-server[data-active] .reader-diagram-server-light {
   fill: var(--even-status-info-border);
+  animation: reader-diagram-blink var(--even-motion-duration-move-large)
+    var(--even-motion-easing-feedback) 2;
+}
+
+@keyframes reader-diagram-blink {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+.reader-diagram-box[data-active] .reader-diagram-cylinder-rim {
+  fill: var(--even-status-info-border);
+  fill-opacity: 0;
+  animation: reader-diagram-fill-blink var(--even-motion-duration-move-large)
+    var(--even-motion-easing-feedback) 2;
+}
+
+@keyframes reader-diagram-fill-blink {
+  50% {
+    fill-opacity: 0.65;
+  }
 }
 
 .reader-diagram-chip[data-active] .reader-diagram-chip-core {
@@ -601,13 +649,30 @@
   fill-opacity: 0.18;
 }
 
+.reader-diagram-chip-cell {
+  opacity: 0.22;
+  fill: var(--even-status-info-border);
+  animation: reader-diagram-chip-scan var(--even-motion-duration-enter)
+    var(--even-motion-easing-feedback) both;
+  animation-delay: calc(var(--reader-chip-step) * var(--even-motion-duration-feedback) / 2);
+}
+
+@keyframes reader-diagram-chip-scan {
+  from {
+    opacity: 0;
+  }
+
+  45% {
+    opacity: 0.8;
+  }
+}
+
 .reader-diagram .reader-diagram-transfer {
   stroke: var(--even-status-info-border);
   stroke-width: calc(3 * var(--even-size-border-strong));
   stroke-dasharray: 16 120;
-  animation: reader-diagram-transfer var(--reader-pulse-duration)
+  animation: reader-diagram-transfer var(--reader-pulse-arrival)
     var(--even-motion-easing-activity) both;
-  animation-delay: var(--reader-pulse-delay);
 }
 
 @keyframes reader-diagram-transfer {
@@ -635,64 +700,37 @@
 }
 
 .reader-diagram-callout {
-  position: relative;
   display: block;
   inline-size: max-content;
   max-inline-size: min(32cqw, var(--even-size-tooltip-maximum));
   padding: var(--even-space-inset-tight) var(--even-space-inset-compact);
-  border: var(--even-size-border-control) solid var(--even-border-default);
+  border: var(--even-size-border-control) solid var(--even-status-info-border);
   border-radius: var(--even-size-radius-control);
-  background: var(--even-surface-page);
-  color: var(--even-text-primary);
-  box-shadow: var(--even-shadow-floating-subtle);
+  background: var(--even-status-info-surface);
+  color: var(--even-status-info-text);
   font-size: var(--even-font-size-caption);
   line-height: var(--even-font-line-height-body);
-  animation: reader-callout-enter var(--even-motion-duration-enter)
-    var(--even-motion-easing-enter) both;
-}
-
-.reader-diagram-callout[data-arrival] {
+  --reader-enter-scale: 0.96;
   animation-delay: var(--reader-pulse-arrival);
 }
 
-.reader-diagram-callout[data-kind="message"]::after {
-  content: "";
-  position: absolute;
-  inset-inline-start: 50%;
-  inset-block-end: 0;
-  inline-size: var(--even-space-gap-related);
-  block-size: var(--even-space-gap-related);
-  background: inherit;
-  border-inline-end: inherit;
-  border-block-end: inherit;
-  transform: translate(-50%, 50%) rotate(45deg);
+.reader-diagram-chat-sent,
+.reader-diagram-callout {
+  animation-name: reader-diagram-enter;
+  animation-duration: var(--reader-entrance-duration);
+  animation-timing-function: var(--even-motion-easing-enter);
+  animation-fill-mode: both;
 }
 
-.reader-diagram-callout[data-fold] {
-  animation: reader-callout-fold var(--even-motion-duration-move-large)
-    var(--even-motion-easing-move-large) both;
-}
-
-@keyframes reader-callout-enter {
+@keyframes reader-diagram-enter {
   from {
     opacity: 0;
-    transform: translateY(var(--even-space-gap-related)) scale(0.96);
-  }
-
-  to {
-    opacity: 1;
-    transform: none;
+    translate: 0 var(--even-space-gap-related);
+    scale: var(--reader-enter-scale, 1);
   }
 }
 
-@keyframes reader-callout-fold {
-  to {
-    opacity: 0;
-    transform: translateY(calc(var(--reader-callout-fold-distance) + 50%)) scale(0.08);
-  }
-}
-
-@keyframes reader-callout-reveal {
+@keyframes reader-diagram-reveal {
   from {
     opacity: 0;
   }
@@ -700,7 +738,14 @@
 
 @media (prefers-reduced-motion: reduce) {
   .reader-diagram-stage {
-    --reader-pulse-arrival: var(--even-motion-duration-instant);
+    --reader-entrance-duration: var(--even-motion-duration-reduced);
+    --reader-pulse-segment-duration: var(--even-motion-duration-reduced);
+  }
+
+  .reader-diagram-server[data-active] .reader-diagram-server-light,
+  .reader-diagram-chip-cell,
+  .reader-diagram-box[data-active] .reader-diagram-cylinder-rim {
+    animation: none;
   }
 
   .reader-diagram-folder[data-recording] {
@@ -718,19 +763,23 @@
   .reader-diagram .reader-diagram-transfer {
     stroke-dasharray: none;
     stroke-width: var(--even-size-border-strong);
-    animation: none;
+    animation-name: reader-diagram-transfer-reduced;
+    animation-timing-function: var(--even-motion-easing-reduced);
   }
 
+  .reader-diagram-chat-sent,
   .reader-diagram-callout {
-    animation: none;
+    animation-name: reader-diagram-reveal;
+    animation-timing-function: var(--even-motion-easing-reduced);
+  }
+}
+
+@keyframes reader-diagram-transfer-reduced {
+  from, to {
+    opacity: 0;
   }
 
-  .reader-diagram-callout[data-arrival] {
-    animation: reader-callout-reveal var(--even-motion-duration-reduced)
-      var(--even-motion-easing-reduced) both;
-  }
-
-  .reader-diagram-callout[data-fold] {
-    visibility: hidden;
+  50% {
+    opacity: 1;
   }
 }

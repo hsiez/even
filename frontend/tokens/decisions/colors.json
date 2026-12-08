@@ -267,6 +267,21 @@
           }
         }
       },
+      "outgoing-message": {
+        "surface": {
+          "$type": "color",
+          "$value": "{options.color.purple.1}",
+          "$description": "Surface for the user's message in the marketing diagram."
+        },
+        "border": {
+          "$type": "color",
+          "$value": "{options.color.purple.6}"
+        },
+        "text": {
+          "$type": "color",
+          "$value": "{options.color.purple.9}"
+        }
+      },
       "overlay": {
         "backdrop": {
           "$type": "color",

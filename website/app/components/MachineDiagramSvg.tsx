@@ -1,4 +1,5 @@
 import {
+  memo,
   useId,
   type CSSProperties,
   type ReactNode,
@@ -90,6 +91,10 @@ function DatabaseCylinder({ box, active }: { box: Box; active?: boolean }) {
   const radiusY = radius * Math.SQRT1_2;
   const leftX = centerX - radiusX;
   const rightX = centerX + radiusX;
+  const rimScale = 0.8;
+  const frontTop = topY + radiusY * rimScale;
+  const frontBottom = bottomY + radiusY;
+  const wrapY = (frontTop + frontBottom) / 2 - radiusY;
   return (
     <g
       className="reader-diagram-box reader-diagram-even-box"
@@ -101,16 +106,18 @@ function DatabaseCylinder({ box, active }: { box: Box; active?: boolean }) {
           A ${radiusX} ${radiusY} 0 0 1 ${rightX} ${topY} V ${bottomY}
           A ${radiusX} ${radiusY} 0 0 1 ${leftX} ${bottomY} Z`}
       />
-      {[0.8, 0.6, 0.4].map((scale) => (
-        <ellipse
-          key={scale}
-          className="reader-diagram-cylinder-ring"
-          cx={centerX}
-          cy={topY}
-          rx={radiusX * scale}
-          ry={radiusY * scale}
-        />
-      ))}
+      <ellipse
+        className="reader-diagram-cylinder-ring reader-diagram-cylinder-rim"
+        cx={centerX}
+        cy={topY}
+        rx={radiusX * rimScale}
+        ry={radiusY * rimScale}
+      />
+      <path
+        className="reader-diagram-cylinder-ring reader-diagram-cylinder-wrap"
+        d={`M ${leftX} ${wrapY} A ${radiusX} ${radiusY} 0 0 0 ${rightX} ${wrapY}`}
+        pathLength={21}
+      />
     </g>
   );
 }
@@ -399,11 +406,19 @@ function ServerRack({ box, active }: { box: Box; active?: boolean }) {
   );
 }
 
+const chipSpiral: Point[] = [
+  [0, 0], [1, 0], [2, 0], [3, 0],
+  [3, 1], [3, 2], [3, 3], [2, 3],
+  [1, 3], [0, 3], [0, 2], [0, 1],
+  [1, 1], [2, 1], [2, 2], [1, 2],
+];
+
 function ProcessorChip({ box, active }: { box: Box; active?: boolean }) {
   const { x, y, width, height } = box;
   const coreSize = 2 * cellSize;
   const inset = (width - coreSize) / 2;
   const gridStep = cellSize / 2;
+  const cellInset = unit / 8;
   const grid = [1, 2, 3]
     .map((index) => {
       const offset = index * gridStep;
@@ -424,13 +439,86 @@ function ProcessorChip({ box, active }: { box: Box; active?: boolean }) {
           height={coreSize}
           rx={unit / 2}
         />
+        {active && chipSpiral.map(([column, row], index) => (
+          <rect
+            key={`${column}-${row}`}
+            className="reader-diagram-chip-cell"
+            x={column * gridStep + cellInset}
+            y={row * gridStep + cellInset}
+            width={gridStep - 2 * cellInset}
+            height={gridStep - 2 * cellInset}
+            rx={unit / 4}
+            style={{ "--reader-chip-step": index } as CSSProperties}
+          />
+        ))}
         <path className="reader-diagram-chip-grid" d={grid} />
       </g>
     </g>
   );
 }
 
-function BrowserWindow({ box, active }: { box: Box; active?: boolean }) {
+type BrowserChatState = "composing" | "sent";
+
+function BrowserChat({
+  width,
+  height,
+  toolbarHeight,
+  sent,
+}: Pick<Box, "width" | "height"> & {
+  toolbarHeight: number;
+  sent: boolean;
+}) {
+  const bubbleHeight = 1.5 * unit;
+  const incomingY = toolbarHeight + unit;
+  const composerY = height - unit - bubbleHeight;
+  const composerWidth = width - 2 * unit;
+  const outgoingWidth = 7 * unit;
+  const outgoingX = width - unit - outgoingWidth;
+  const outgoingY = composerY - unit - bubbleHeight;
+
+  return (
+    <g aria-hidden="true" className="reader-diagram-browser-chat">
+      <rect
+        className="reader-diagram-chat-surface"
+        x={unit}
+        y={incomingY}
+        width={5 * unit}
+        height={bubbleHeight}
+        rx={unit / 2}
+      />
+      <path d={`M ${2 * unit} ${incomingY + bubbleHeight / 2} h ${3 * unit}`} />
+      <rect
+        className="reader-diagram-chat-surface"
+        x={unit}
+        y={composerY}
+        width={composerWidth}
+        height={bubbleHeight}
+        rx={unit / 2}
+      />
+      {!sent && (
+        <path d={`M ${2 * unit} ${composerY + bubbleHeight / 2} h ${5 * unit}`} />
+      )}
+      {sent && (
+        <g className="reader-diagram-chat-sent">
+          <rect
+            x={outgoingX}
+            y={outgoingY}
+            width={outgoingWidth}
+            height={bubbleHeight}
+            rx={unit / 2}
+          />
+          <path d={`M ${outgoingX + unit} ${outgoingY + bubbleHeight / 2} h ${5 * unit}`} />
+        </g>
+      )}
+    </g>
+  );
+}
+
+function BrowserWindow({
+  box,
+  active,
+  chat,
+}: { box: Box; active?: boolean; chat?: BrowserChatState }) {
   const { x, y, width, depth, height } = box;
   const radius = 4;
   const toolbarHeight = 16;
@@ -502,6 +590,14 @@ function BrowserWindow({ box, active }: { box: Box; active?: boolean }) {
         r="3"
       />
       <circle className="reader-diagram-browser-expand" cx="27" cy="8" r="3" />
+      {chat && (
+        <BrowserChat
+          width={width}
+          height={height}
+          toolbarHeight={toolbarHeight}
+          sent={chat === "sent"}
+        />
+      )}
     </g>
   );
 }
@@ -515,10 +611,11 @@ type DiagramPointerEvents = Pick<
   | "onPointerCancel"
 >;
 
-export function MachineDiagramSvg({
+export const MachineDiagramSvg = memo(function MachineDiagramSvg({
   scene = defaultScene,
   beat,
   beatKey,
+  browserChat,
   pulsePath,
   highlight,
   selection,
@@ -527,6 +624,7 @@ export function MachineDiagramSvg({
   scene?: DiagramScene;
   beat?: DiagramBeat;
   beatKey?: string;
+  browserChat?: BrowserChatState;
   pulsePath?: string;
   highlight?: DiagramNode;
   selection?: keyof DiagramPlacement;
@@ -548,7 +646,13 @@ export function MachineDiagramSvg({
       />
     ),
     server: <ServerRack box={boxes.server} active={active("server")} />,
-    browser: <BrowserWindow box={boxes.browser} active={active("browser")} />,
+    browser: (
+      <BrowserWindow
+        box={boxes.browser}
+        active={active("browser")}
+        chat={browserChat}
+      />
+    ),
     runtime: <ProcessorChip box={boxes.runtime} active={active("runtime")} />,
   };
 
@@ -603,4 +707,4 @@ export function MachineDiagramSvg({
       ))}
     </svg>
   );
-}
+});
