@@ -343,8 +343,13 @@
 }
 
 .reader-diagram-browser,
-.reader-diagram-server-shade {
+.reader-diagram-server-shade,
+.reader-diagram-cylinder-shade {
   --diagram-side: var(--even-surface-control);
+}
+
+.reader-diagram-cylinder-shade stop {
+  stop-color: var(--diagram-side);
 }
 
 .reader-diagram-browser :is(.reader-diagram-front, .reader-diagram-top, .reader-diagram-side) {

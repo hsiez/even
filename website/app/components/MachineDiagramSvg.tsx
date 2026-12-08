@@ -83,6 +83,7 @@ function Cuboid({
 }
 
 function DatabaseCylinder({ box, active }: { box: Box; active?: boolean }) {
+  const bodyShade = useId();
   const { x, y, width, depth, height } = box;
   const radius = width / 2;
   const [centerX, bottomY] = project(x + radius, y + depth / 2);
@@ -92,16 +93,25 @@ function DatabaseCylinder({ box, active }: { box: Box; active?: boolean }) {
   const leftX = centerX - radiusX;
   const rightX = centerX + radiusX;
   const rimScale = 0.8;
+  const lowerOutline = `V ${bottomY} A ${radiusX} ${radiusY} 0 0 1 ${leftX} ${bottomY} Z`;
   return (
     <g
       className="reader-diagram-box reader-diagram-even-box"
       data-active={active || undefined}
     >
+      <linearGradient id={bodyShade} className="reader-diagram-cylinder-shade">
+        <stop offset="45%" stopOpacity={0} />
+        <stop offset="100%" />
+      </linearGradient>
       <path
         className="reader-diagram-enclosure"
         d={`M ${leftX} ${topY}
-          A ${radiusX} ${radiusY} 0 0 1 ${rightX} ${topY} V ${bottomY}
-          A ${radiusX} ${radiusY} 0 0 1 ${leftX} ${bottomY} Z`}
+          A ${radiusX} ${radiusY} 0 0 1 ${rightX} ${topY} ${lowerOutline}`}
+      />
+      <path
+        fill={`url(#${bodyShade})`}
+        d={`M ${leftX} ${topY}
+          A ${radiusX} ${radiusY} 0 0 0 ${rightX} ${topY} ${lowerOutline}`}
       />
       <ellipse
         className="reader-diagram-cylinder-ring reader-diagram-cylinder-rim"
