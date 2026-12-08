@@ -374,8 +374,7 @@
   fill: var(--even-status-success-border);
 }
 
-.reader-diagram-browser-chat,
-.reader-diagram-browser-search {
+.reader-diagram-browser-chat {
   fill: none;
   stroke: var(--even-border-muted);
 }
@@ -384,21 +383,29 @@
   fill: var(--even-surface-control);
 }
 
-.reader-diagram-search-query {
-  fill: var(--even-text-primary);
-  stroke: none;
-  font-family: var(--even-font-data);
-  font-size: var(--even-font-size-caption);
+.reader-diagram-search-icon {
+  color: var(--even-text-secondary);
+  transition: opacity var(--reader-entrance-duration) var(--even-motion-easing-exit);
+}
+
+.reader-diagram-search-icon :is(path, circle) {
+  stroke-width: var(--even-size-border-strong);
+}
+
+.reader-diagram-browser-search[data-result] .reader-diagram-search-icon {
+  opacity: 0;
 }
 
 .reader-diagram-trace-result {
-  stroke: var(--even-status-info-border);
+  color: var(--even-trace-result-ink);
+  fill: none;
+  stroke: currentColor;
   animation: reader-diagram-reveal var(--reader-entrance-duration)
     var(--even-motion-easing-enter) both;
 }
 
 .reader-diagram-trace-result circle {
-  fill: var(--even-status-info-border);
+  fill: currentColor;
 }
 
 .reader-diagram-chat-message {

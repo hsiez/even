@@ -274,6 +274,13 @@
           "$description": "Solid fill for the user's message in the marketing diagram."
         }
       },
+      "trace-result": {
+        "ink": {
+          "$type": "color",
+          "$value": "{options.color.purple.7}",
+          "$description": "Nodes and connectors for a trace search result in the marketing diagram."
+        }
+      },
       "overlay": {
         "backdrop": {
           "$type": "color",

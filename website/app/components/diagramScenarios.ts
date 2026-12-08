@@ -22,8 +22,6 @@ export type DiagramBeat = {
   announcement?: string;
 };
 
-export const traceQuery = "schedule";
-
 export const messageBeats: DiagramBeat[] = [
   {
     duration: 350,
@@ -68,7 +66,7 @@ export const traceBeats: DiagramBeat[] = [
   {
     highlight: "browser",
     toast: { anchor: "browser", text: "Search traces" },
-    announcement: `Search traces for ${traceQuery}.`,
+    announcement: "Search traces.",
   },
   {
     pulse: {

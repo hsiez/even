@@ -5,7 +5,8 @@ import {
   type ReactNode,
   type SVGProps,
 } from "react";
-import { traceQuery, type DiagramBeat, type DiagramNode } from "./diagramScenarios";
+import { SearchIcon } from "even-ui/icons";
+import type { DiagramBeat, DiagramNode } from "./diagramScenarios";
 import {
   cellSize,
   defaultScene,
@@ -521,47 +522,40 @@ type BrowserSearchState = "query" | "result";
 
 function BrowserTraceSearch({
   width,
+  height,
   toolbarHeight,
   showResult,
-}: {
-  width: number;
+}: Pick<Box, "width" | "height"> & {
   toolbarHeight: number;
   showResult: boolean;
 }) {
-  const fieldY = toolbarHeight + unit;
-  const fieldHeight = 2 * unit;
-  const center = width / 2;
-  const rootY = fieldY + 3 * unit;
-  const forkY = rootY + 1.5 * unit;
-  const leafY = forkY + unit;
-  const branches = [center - 2.5 * unit, center, center + 2.5 * unit];
+  const iconSize = 5 * unit;
+  const centerX = width / 2;
+  const centerY = (toolbarHeight + height) / 2;
+  const rootY = centerY - 1.5 * unit;
+  const leafY = centerY + 1.5 * unit;
+  const branches = [centerX - 2.5 * unit, centerX, centerX + 2.5 * unit];
   const [left, , right] = branches;
 
   return (
-    <g aria-hidden="true" className="reader-diagram-browser-search">
-      <rect
-        className="reader-diagram-browser-field"
-        x={unit}
-        y={fieldY}
-        width={width - 2 * unit}
-        height={fieldHeight}
-        rx={unit / 2}
+    <g
+      aria-hidden="true"
+      className="reader-diagram-browser-search"
+      data-result={showResult || undefined}
+    >
+      <SearchIcon
+        className="reader-diagram-search-icon"
+        x={centerX - iconSize / 2}
+        y={centerY - iconSize / 2}
+        size={iconSize}
       />
-      <text
-        className="reader-diagram-search-query"
-        x={2 * unit}
-        y={fieldY + fieldHeight / 2}
-        dominantBaseline="central"
-      >
-        {traceQuery}
-      </text>
       {showResult && (
         <g className="reader-diagram-trace-result">
           <path
-            d={`M ${center} ${rootY} V ${leafY}
-              M ${left} ${leafY} V ${forkY} H ${right} V ${leafY}`}
+            d={`M ${centerX} ${rootY} V ${leafY}
+              M ${left} ${leafY} V ${centerY} H ${right} V ${leafY}`}
           />
-          <circle cx={center} cy={rootY} r={unit / 2} />
+          <circle cx={centerX} cy={rootY} r={unit / 2} />
           {branches.map((x) => (
             <circle key={x} cx={x} cy={leafY} r={unit / 2} />
           ))}
@@ -651,6 +645,7 @@ function BrowserWindow({
       {search && (
         <BrowserTraceSearch
           width={width}
+          height={height}
           toolbarHeight={toolbarHeight}
           showResult={search === "result"}
         />
