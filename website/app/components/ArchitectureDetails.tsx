@@ -229,7 +229,12 @@ export function ArchitectureDetails({
       aria-labelledby="reader-ecosystem-heading"
     >
       <h2 id="reader-ecosystem-heading">{heading}</h2>
-      <div className="architecture-details-grid">
+      <div
+        className="architecture-details-grid"
+        role="group"
+        aria-label="Architecture cards"
+        tabIndex={0}
+      >
         {entries.map(({ title, description, Diagram, orientation }) => (
           <figure key={title}>
             <Diagram orientation={orientation} />

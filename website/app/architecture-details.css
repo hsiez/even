@@ -1,6 +1,8 @@
 .architecture-details {
   --architecture-plane-angle: 21deg;
+  --architecture-card-border: var(--even-size-border-control) solid var(--even-border-default);
 
+  container: architecture-details / inline-size;
   display: grid;
   gap: var(--even-space-gap-section);
 }
@@ -22,12 +24,17 @@
 
 .architecture-details-grid {
   display: grid;
-  grid-template-columns: repeat(
-    auto-fit,
-    minmax(min(100%, var(--even-size-panel-minimum)), 1fr)
-  );
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(min(100%, var(--even-size-panel-minimum)), 1fr);
+  grid-template-rows: auto auto;
   column-gap: var(--even-space-gap-section);
   row-gap: var(--even-space-gap-group);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.architecture-details-grid::-webkit-scrollbar {
+  display: none;
 }
 
 .architecture-details figure {
@@ -38,8 +45,45 @@
   align-content: start;
   min-inline-size: 0;
   overflow: hidden;
-  border: var(--even-size-border-control) solid var(--even-border-default);
+  border: var(--architecture-card-border);
   border-radius: var(--even-size-radius-panel);
+}
+
+@container architecture-details (width < 51rem) {
+  .architecture-details-grid:has(> figure + figure) {
+    --architecture-illustration-scale: 0.85;
+
+    column-gap: 0;
+    margin-inline: calc(-1 * var(--reader-page-gutter, 0px));
+    border-block: var(--architecture-card-border);
+  }
+
+  .architecture-details-grid > figure:not(:only-child) {
+    border: 0;
+    border-radius: 0;
+  }
+
+  .architecture-details-grid > figure:not(:first-child) {
+    border-inline-start: var(--architecture-card-border);
+  }
+
+  .architecture-details-grid > figure:not(:only-child) > .architecture-details-plane {
+    aspect-ratio: 360 / calc(184 * var(--architecture-illustration-scale));
+  }
+
+  .architecture-details-grid > figure:not(:only-child) > .architecture-details-tree {
+    padding-block-start: var(--even-space-inset-default);
+  }
+
+  .architecture-details-grid > figure:not(:only-child)
+    :is(.architecture-details-tree-frame, .architecture-details-library-overlap) {
+    zoom: var(--architecture-illustration-scale);
+  }
+
+  .architecture-details-grid > figure:not(:only-child) > .architecture-details-scene {
+    inline-size: calc(100% * var(--architecture-illustration-scale));
+    justify-self: end;
+  }
 }
 
 .architecture-details figure > :first-child:not(.architecture-details-tree) {
