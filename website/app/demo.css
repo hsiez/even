@@ -32,8 +32,7 @@
   gap: var(--even-space-gap-group);
 }
 
-.reader-demo-section,
-.reader-details {
+.reader-demo-section {
   inline-size: calc(
     min(100%, var(--even-size-marketing-demo-width)) * var(--reader-demo-proportion)
   );
@@ -187,8 +186,14 @@
 
 .reader-details {
   display: grid;
+  inline-size: min(100%, var(--even-size-marketing-demo-width));
   gap: var(--reader-section-spacing);
   padding-block: var(--reader-section-spacing);
+}
+
+.reader-architecture {
+  justify-self: center;
+  inline-size: calc(100% * var(--reader-demo-proportion));
 }
 
 .reader-details h2,

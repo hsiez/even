@@ -24,7 +24,7 @@ export default {
 
 export const Overview = {};
 export const AgentDiscovery = {
-  args: { entries: architectureDetails.slice(0, 1) },
+  args: { entries: architectureDetails.slice(1, 2) },
 };
 export const FileTreeAngles = {
   args: {
@@ -45,6 +45,6 @@ export const FileTreeAngles = {
   },
 };
 export const EveLibraries = {
-  args: { entries: architectureDetails.slice(1, 2) },
+  args: { entries: architectureDetails.slice(0, 1) },
 };
 export const TraceIndex = { args: { entries: architectureDetails.slice(2) } };

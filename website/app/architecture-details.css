@@ -10,12 +10,13 @@
 }
 
 .architecture-details h3 {
-  font-size: var(--even-font-size-context-heading);
-  font-weight: var(--even-font-weight-marketing-heading);
+  font-size: var(--even-font-size-marketing-card-heading);
+  font-weight: 400;
 }
 
 .architecture-details p {
   color: var(--even-text-secondary);
+  font-weight: 300;
   line-height: var(--even-font-line-height-body);
 }
 
@@ -43,18 +44,46 @@
 
 .architecture-details figure > :first-child:not(.architecture-details-tree) {
   align-self: center;
+  margin-block-start: var(--even-space-inset-default);
 }
 
 .architecture-details figcaption {
+  position: relative;
+  z-index: 1;
   display: grid;
   align-content: start;
   gap: var(--even-space-gap-related);
-  padding-inline: var(--even-space-inset-default);
-  padding-block-end: var(--even-space-inset-default);
+  padding-block: var(--even-space-inset-compact) var(--even-space-inset-spacious);
+  padding-inline: var(--even-space-inset-spacious);
+}
+
+.architecture-details figcaption::before {
+  --architecture-caption-fade: calc(
+    var(--even-space-gap-major) + var(--even-space-inset-default)
+  );
+
+  position: absolute;
+  z-index: -1;
+  inset: calc(-1 * var(--architecture-caption-fade)) 0 0;
+  background: color-mix(in oklab, var(--even-surface-page) 60%, transparent);
+  backdrop-filter: blur(var(--even-size-glow-soft));
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    color-mix(in srgb, black 20%, transparent) calc(var(--architecture-caption-fade) / 3),
+    color-mix(in srgb, black 80%, transparent) calc(2 * var(--architecture-caption-fade) / 3),
+    black var(--architecture-caption-fade)
+  );
+  pointer-events: none;
+  content: "";
 }
 
 .architecture-details-scene {
   overflow: hidden;
+}
+
+.architecture-details-index-glow stop {
+  stop-color: var(--even-icon-muted);
 }
 
 .architecture-details-plane {
@@ -74,6 +103,7 @@
 .architecture-details-tree {
   align-self: stretch;
   inline-size: 100%;
+  padding-block-start: calc(2 * var(--even-space-inset-default));
   overflow: clip;
 }
 

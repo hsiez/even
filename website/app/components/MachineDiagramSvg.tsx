@@ -29,7 +29,7 @@ function points(...vertices: Point[]) {
   return vertices.map(([x, y]) => `${x},${y}`).join(" ");
 }
 
-function topPlane(x: number, y: number, elevation: number) {
+export function topPlane(x: number, y: number, elevation: number) {
   const [left, top] = project(x, y, elevation);
   return `matrix(${diagonal} 0.5 ${-diagonal} 0.5 ${left} ${top})`;
 }

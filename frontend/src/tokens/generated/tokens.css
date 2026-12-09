@@ -775,6 +775,9 @@
   --even-font-size-context-heading: var(
     --even-dimension-20
   ); /** Prominent context that anchors an empty view, such as the agent path above a new chat. */
+  --even-font-size-marketing-card-heading: var(
+    --even-dimension-18
+  ); /** Title of a marketing feature card. */
   --even-font-size-marketing-section-heading: var(
     --even-dimension-28
   ); /** Minimum size of section headings on the marketing site. */
@@ -1583,6 +1586,9 @@
   --even-font-size-context-heading: var(
     --even-dimension-20
   ); /** Prominent context that anchors an empty view, such as the agent path above a new chat. */
+  --even-font-size-marketing-card-heading: var(
+    --even-dimension-18
+  ); /** Title of a marketing feature card. */
   --even-font-size-marketing-section-heading: var(
     --even-dimension-28
   ); /** Minimum size of section headings on the marketing site. */

@@ -22,6 +22,11 @@
           "$value": "{options.dimension.20}",
           "$description": "Prominent context that anchors an empty view, such as the agent path above a new chat."
         },
+        "marketing-card-heading": {
+          "$type": "dimension",
+          "$value": "{options.dimension.18}",
+          "$description": "Title of a marketing feature card."
+        },
         "marketing-section-heading": {
           "$type": "dimension",
           "$value": "{options.dimension.28}",

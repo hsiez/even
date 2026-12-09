@@ -7,8 +7,9 @@ import {
   DatabaseCylinder,
   DiagramSurfaceShade,
   project,
+  topPlane,
 } from "./MachineDiagramSvg";
-import { defaultScene } from "./diagramLayout";
+import { defaultScene, unit } from "./diagramLayout";
 
 type FileTreeOrientation = "reference" | "ground";
 
@@ -120,13 +121,21 @@ function ReuseDiagram() {
   );
 }
 
+const indexFloorRadius = 6 * unit;
+const indexFloorSize = 2 * indexFloorRadius;
+const indexFloorCellSize = unit;
+const indexFloorCells = indexFloorSize / indexFloorCellSize;
+const indexFloorGrid = Array.from({ length: indexFloorCells - 1 }, (_, index) => {
+  const line = (index + 1) * indexFloorCellSize;
+  return `M 0 ${line} H ${indexFloorSize} M ${line} 0 V ${indexFloorSize}`;
+}).join(" ");
+
 function IndexDiagram() {
+  const floorGlow = useId();
   const box = defaultScene.boxes.index;
-  const [centerX, rimY] = project(
-    box.x + box.width / 2,
-    box.y + box.depth / 2,
-    box.height,
-  );
+  const floorX = box.x + box.width / 2;
+  const floorY = box.y + box.depth / 2;
+  const [centerX, rimY] = project(floorX, floorY, box.height);
   const width = 120;
   const height = (width * 184) / 360;
   const tiers = [0, 1, 2];
@@ -136,12 +145,46 @@ function IndexDiagram() {
   return (
     <svg
       className="reader-diagram architecture-details-scene"
-      viewBox={`${centerX - width + 8} ${rimY - height * 0.38} ${width} ${height}`}
+      viewBox={`${centerX - width + unit} ${rimY - height * 0.38} ${width} ${height + unit}`}
       aria-hidden="true"
     >
       <g
         transform={`translate(${centerX} ${rimY}) scale(1.32 0.68) translate(${-centerX} ${-rimY})`}
       >
+        <g
+          transform={topPlane(
+            floorX - indexFloorRadius,
+            floorY - indexFloorRadius,
+            0,
+          )}
+        >
+          <defs>
+            <radialGradient
+              id={floorGlow}
+              className="architecture-details-index-glow"
+              gradientUnits="userSpaceOnUse"
+              cx={indexFloorRadius}
+              cy={indexFloorRadius}
+              r={indexFloorRadius}
+            >
+              <stop offset="15%" stopOpacity={0.8} />
+              <stop offset="60%" stopOpacity={0.28} />
+              <stop offset="100%" stopOpacity={0} />
+            </radialGradient>
+          </defs>
+          <circle
+            cx={indexFloorRadius}
+            cy={indexFloorRadius}
+            r={indexFloorRadius}
+            fill={`url(#${floorGlow})`}
+            opacity={0.06}
+          />
+          <path
+            d={indexFloorGrid}
+            fill="none"
+            stroke={`url(#${floorGlow})`}
+          />
+        </g>
         {tiers.map((tier) => (
           <g key={tier} transform={`translate(0 ${-tier * tierHeight})`}>
             <DatabaseCylinder box={tierBox} shadeEnd="60%" />
@@ -154,21 +197,21 @@ function IndexDiagram() {
 
 export const architectureDetails: readonly ArchitectureDetail[] = [
   {
-    title: "Agent discovery",
+    title: "Built on EVE",
     description:
-      "eve-reader finds the agents in your project and lists them in the agent picker.",
-    Diagram: DiscoveryDiagram,
-  },
-  {
-    title: "Built with Eve’s libraries",
-    description:
-      "Eve’s client powers chat. Eve’s trace reader loads the span tree.",
+      "eve-reader leverages EVE’s libraries, such as the trace reader and agent client.",
     Diagram: ReuseDiagram,
   },
   {
-    title: "Search local traces",
+    title: "Agent discovery",
     description:
-      "eve-reader indexes local trace files in SQLite. Open a match to load the full trace from disk.",
+      "eve-reader finds agents in your EVE project and makes them accessible through the UI.",
+    Diagram: DiscoveryDiagram,
+  },
+  {
+    title: "Investigate thru traces",
+    description:
+      "eve-reader indexes local trace files in SQLite, making them searchable and organized.",
     Diagram: IndexDiagram,
   },
 ];
