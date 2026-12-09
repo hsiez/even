@@ -3,7 +3,7 @@ import React, { useCallback, useRef, useState } from "react";
 import { projectAttachmentShelf } from "./attachmentShelfLayout";
 
 function paintShelf(viewport, layout) {
-  const { card, collapseWidth } = projectAttachmentShelf(
+  const { offset, card, collapseWidth } = projectAttachmentShelf(
     layout,
     layout.direction * viewport.scrollLeft,
   );
@@ -23,11 +23,13 @@ function paintShelf(viewport, layout) {
     item.toggleAttribute("data-spine", width < collapseWidth);
     item.toggleAttribute("data-hidden", width < 1);
   });
+  return offset;
 }
 
 export function AttachmentShelf({ count, children }) {
   const layout = useRef(null);
   const scrolling = useRef(false);
+  const scrollMotion = useRef({ offset: 0, direction: 0 });
   const settling = useRef(false);
   const pointer = useRef(null);
   const [tooltipsPaused, setTooltipsPaused] = useState(false);
@@ -39,6 +41,13 @@ export function AttachmentShelf({ count, children }) {
     if (tooltipsPaused && !scrolling.current) {
       setTooltipsPaused(false);
     }
+  }
+
+  function interruptSettle({ currentTarget: viewport }) {
+    if (!settling.current) return;
+    settling.current = false;
+    scrollMotion.current.direction = 0;
+    viewport.scrollTo({ left: viewport.scrollLeft, behavior: "instant" });
   }
 
   const attachViewport = useCallback(
@@ -65,6 +74,7 @@ export function AttachmentShelf({ count, children }) {
         row.toggleAttribute("data-collapsible", collapses);
         if (!collapses) {
           layout.current = null;
+          scrollMotion.current = { offset: 0, direction: 0 };
           track.style.removeProperty("--attachment-track-width");
           row.style.removeProperty("--attachment-viewport-width");
           return;
@@ -81,7 +91,7 @@ export function AttachmentShelf({ count, children }) {
         };
         track.style.setProperty("--attachment-track-width", `${trackWidth}px`);
         row.style.setProperty("--attachment-viewport-width", `${width}px`);
-        paintShelf(viewport, layout.current);
+        scrollMotion.current.offset = paintShelf(viewport, layout.current);
       }
 
       measure();
@@ -98,12 +108,19 @@ export function AttachmentShelf({ count, children }) {
       className="even-composer-attachment-shelf"
       ref={attachViewport}
       onScroll={(event) => {
-        scrolling.current = "onscrollend" in event.currentTarget;
+        const viewport = event.currentTarget;
+        scrolling.current = "onscrollend" in viewport;
         if (!tooltipsPaused) setTooltipsPaused(true);
-        if (layout.current) paintShelf(event.currentTarget, layout.current);
+        const current = layout.current;
+        if (!current) return;
+        const offset = paintShelf(viewport, current);
+        const direction = Math.sign(offset - scrollMotion.current.offset);
+        if (direction) scrollMotion.current = { offset, direction };
       }}
       onScrollEnd={(event) => {
         scrolling.current = false;
+        const direction = scrollMotion.current.direction;
+        scrollMotion.current.direction = 0;
         const wasSettling = settling.current;
         settling.current = false;
         const current = layout.current;
@@ -118,7 +135,7 @@ export function AttachmentShelf({ count, children }) {
           current,
           current.direction * viewport.scrollLeft,
         );
-        const target = snapOffset();
+        const target = snapOffset(direction);
         if (target === undefined) return;
         settling.current = true;
         const reduceMotion = matchMedia(
@@ -129,12 +146,8 @@ export function AttachmentShelf({ count, children }) {
           behavior: reduceMotion ? "auto" : "smooth",
         });
       }}
-      onWheel={() => {
-        settling.current = false;
-      }}
-      onPointerDown={() => {
-        settling.current = false;
-      }}
+      onWheel={interruptSettle}
+      onPointerDown={interruptSettle}
       onPointerMove={trackPointer}
       onFocus={(event) => {
         const current = layout.current;

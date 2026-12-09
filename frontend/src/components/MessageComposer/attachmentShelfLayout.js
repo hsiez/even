@@ -10,6 +10,7 @@ export function projectAttachmentShelf(layout, scrollOffset) {
   const startRail = Math.min(maxRail, offset * scale);
   const endRail = width - Math.min(maxRail, (maxScroll - offset) * scale);
   const collapseWidth = Math.min(cardWidth, 8 * spineWidth);
+  const activationWidth = Math.min(cardWidth, 10 * spineWidth);
 
   function project(position) {
     const point = position - offset;
@@ -44,45 +45,31 @@ export function projectAttachmentShelf(layout, scrollOffset) {
     return { left: left + insetStart, width: size - insetStart - insetEnd };
   }
 
-  function snapOffset() {
-    if (collapseWidth === cardWidth) return;
+  function snapOffset(direction) {
+    if (!direction || activationWidth === cardWidth) return;
     const dock = (distance) =>
       Math.max(distance - maxRail, distance / (1 + scale));
-    const first = Math.floor((offset + startRail) / stride);
-    const last = Math.floor((offset + endRail) / stride);
-    const candidates = [
-      {
-        index: first,
-        hinge: dock(first * stride + cardWidth),
-        direction: 1,
-      },
-      {
-        index: last,
-        hinge: maxScroll - dock(trackWidth - last * stride),
-        direction: -1,
-      },
-    ];
-
-    let closest;
-    for (const { index, hinge, direction } of candidates) {
-      const target = Math.max(
-        0,
-        Math.min(maxScroll, hinge + direction * spineWidth),
-      );
-      const distance = direction * (target - offset);
-      if (
-        index < items.length &&
-        direction * (hinge - offset) > 1 &&
-        distance > 1 &&
-        distance <= collapseWidth &&
-        card(index).width <= collapseWidth &&
-        (!closest || distance < closest.distance)
-      ) {
-        closest = { target, distance };
-      }
+    const forward = direction > 0;
+    const rail = forward ? startRail : endRail;
+    const index = Math.floor((offset + rail) / stride);
+    const hinge = forward
+      ? dock(index * stride + cardWidth)
+      : maxScroll - dock(trackWidth - index * stride);
+    const target = Math.max(
+      0,
+      Math.min(maxScroll, hinge + direction * spineWidth),
+    );
+    const distance = direction * (target - offset);
+    if (
+      index < items.length &&
+      direction * (hinge - offset) > 1 &&
+      distance > 1 &&
+      distance <= activationWidth &&
+      card(index).width <= activationWidth
+    ) {
+      return target;
     }
-    return closest?.target;
   }
 
-  return { card, collapseWidth, snapOffset };
+  return { offset, card, collapseWidth, snapOffset };
 }
