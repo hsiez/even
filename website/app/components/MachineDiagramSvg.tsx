@@ -83,7 +83,24 @@ function Cuboid({
   );
 }
 
-function DatabaseCylinder({ box, active }: { box: Box; active?: boolean }) {
+export function DiagramSurfaceShade({ id, end }: { id: string; end?: string }) {
+  return (
+    <linearGradient id={id} className="reader-diagram-surface-shade" x2={end}>
+      <stop offset="45%" stopOpacity={0} />
+      <stop offset="100%" />
+    </linearGradient>
+  );
+}
+
+export function DatabaseCylinder({
+  box,
+  active,
+  shadeEnd,
+}: {
+  box: Box;
+  active?: boolean;
+  shadeEnd?: string;
+}) {
   const bodyShade = useId();
   const { x, y, width, depth, height } = box;
   const radius = width / 2;
@@ -100,10 +117,7 @@ function DatabaseCylinder({ box, active }: { box: Box; active?: boolean }) {
       className="reader-diagram-box reader-diagram-even-box"
       data-active={active || undefined}
     >
-      <linearGradient id={bodyShade} className="reader-diagram-cylinder-shade">
-        <stop offset="45%" stopOpacity={0} />
-        <stop offset="100%" />
-      </linearGradient>
+      <DiagramSurfaceShade id={bodyShade} end={shadeEnd} />
       <path
         className="reader-diagram-enclosure"
         d={`M ${leftX} ${topY}

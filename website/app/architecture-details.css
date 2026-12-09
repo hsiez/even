@@ -1,0 +1,350 @@
+.architecture-details {
+  --architecture-plane-angle: 21deg;
+
+  display: grid;
+  gap: var(--even-space-gap-section);
+}
+
+.architecture-details :is(h2, h3, p, figure) {
+  margin: 0;
+}
+
+.architecture-details h3 {
+  font-size: var(--even-font-size-context-heading);
+  font-weight: var(--even-font-weight-marketing-heading);
+}
+
+.architecture-details p {
+  color: var(--even-text-secondary);
+  line-height: var(--even-font-line-height-body);
+}
+
+.architecture-details-grid {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(100%, var(--even-size-panel-minimum)), 1fr)
+  );
+  column-gap: var(--even-space-gap-section);
+  row-gap: var(--even-space-gap-group);
+}
+
+.architecture-details figure {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+  align-content: start;
+  min-inline-size: 0;
+  overflow: hidden;
+  border: var(--even-size-border-control) solid var(--even-border-default);
+  border-radius: var(--even-size-radius-panel);
+}
+
+.architecture-details figure > :first-child:not(.architecture-details-tree) {
+  align-self: center;
+}
+
+.architecture-details figcaption {
+  display: grid;
+  align-content: start;
+  gap: var(--even-space-gap-related);
+  padding-inline: var(--even-space-inset-default);
+  padding-block-end: var(--even-space-inset-default);
+}
+
+.architecture-details-scene {
+  overflow: hidden;
+}
+
+.architecture-details-plane {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  aspect-ratio: 360 / 184;
+  padding-block: var(--even-space-inset-default);
+}
+
+.architecture-details-tree ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.architecture-details-tree {
+  align-self: stretch;
+  inline-size: 100%;
+  overflow: clip;
+}
+
+.architecture-details-tree-frame {
+  position: relative;
+  max-inline-size: 100%;
+}
+
+:is(.architecture-details-tree-frame, .architecture-details-library-overlap) {
+  transform: rotate(calc(-1 * var(--architecture-plane-angle)))
+    skewX(var(--architecture-plane-angle))
+    scaleY(cos(var(--architecture-plane-angle)));
+}
+
+.architecture-details-tree-shade {
+  position: absolute;
+  z-index: -1;
+  inset: calc(-1 * var(--even-space-inset-compact));
+  inline-size: calc(100% + 2 * var(--even-space-inset-compact));
+  block-size: calc(100% + 2 * var(--even-space-inset-compact));
+  pointer-events: none;
+}
+
+.architecture-details-tree-frame::before,
+.architecture-details-tree-frame::after {
+  position: absolute;
+  border: 0 solid var(--even-border-muted);
+  pointer-events: none;
+  content: "";
+}
+
+.architecture-details-tree-frame::before {
+  inset-block: calc(-1 * var(--even-space-inset-compact));
+  inset-inline: -100vw;
+  border-block-width: var(--even-size-border-control);
+}
+
+.architecture-details-tree-frame::after {
+  inset-block: -100vw;
+  inset-inline: calc(-1 * var(--even-space-inset-compact));
+  border-inline-width: var(--even-size-border-control);
+}
+
+.architecture-details-tree[data-orientation="reference"] .architecture-details-tree-frame {
+  transform: rotate(-12deg) skewX(12deg);
+}
+
+.architecture-details-tree[data-orientation="ground"] .architecture-details-tree-frame {
+  transform: rotate(-30deg) skewX(30deg) scaleY(cos(30deg));
+}
+
+.architecture-details-tree ul ul {
+  margin-inline-start: var(--even-space-inset-default);
+}
+
+.architecture-details-tree ul ul > li {
+  position: relative;
+  padding-inline-start: var(--even-space-inset-default);
+}
+
+.architecture-details-tree ul ul > li::before,
+.architecture-details-tree ul ul > li:not(:last-child)::after {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  border-inline-start: var(--even-size-border-control) solid
+    var(--even-hierarchy-guide);
+  content: "";
+}
+
+.architecture-details-tree ul ul > li::before {
+  inline-size: var(--even-space-gap-related);
+  block-size: calc(var(--even-size-control-compact) / 2);
+  border-block-end: var(--even-size-border-control) solid
+    var(--even-hierarchy-guide);
+}
+
+.architecture-details-tree ul ul > li:not(:last-child)::after {
+  inset-block-end: 0;
+}
+
+.architecture-details-item {
+  display: flex;
+  align-items: center;
+  gap: var(--even-space-gap-related);
+  min-block-size: var(--even-size-control-compact);
+  padding-inline: var(--even-space-inset-compact);
+  color: var(--even-text-secondary);
+  font-family: var(--even-font-data);
+  font-size: var(--even-font-size-ui);
+  font-weight: 300;
+}
+
+.architecture-details-item[data-highlighted] {
+  inline-size: fit-content;
+  background: linear-gradient(var(--even-surface-active), var(--even-surface-active))
+    center / 100% calc(100% - 2 * var(--even-space-inset-tight)) no-repeat;
+  color: var(--even-text-primary);
+}
+
+.architecture-details-item svg {
+  flex: none;
+  inline-size: var(--even-size-icon-default);
+  block-size: var(--even-size-icon-default);
+}
+
+.architecture-details-libraries {
+  --architecture-library-depth: var(--even-space-inset-default);
+
+  padding-block: var(--even-space-inset-tight)
+    calc(var(--even-space-inset-tight) + var(--architecture-library-depth));
+}
+
+.architecture-details-library-overlap {
+  --architecture-overlap-offset: var(--even-size-control-compact);
+  --architecture-overlap-size: calc(
+    3 * var(--even-size-control-compact) + var(--even-space-inset-compact)
+  );
+  --architecture-overlap-tracks: var(--architecture-overlap-offset)
+    var(--architecture-overlap-size) var(--architecture-overlap-offset);
+  --architecture-library-side-shift: calc(
+    2 * sin(var(--architecture-plane-angle)) * var(--architecture-library-depth)
+  );
+
+  display: grid;
+  grid-template:
+    var(--architecture-overlap-tracks) /
+    var(--architecture-overlap-tracks);
+  font-family: var(--even-font-data);
+  font-size: var(--even-font-size-ui);
+}
+
+.architecture-details-library-overlap > [data-library="eve"] {
+  grid-area: 1 / 1 / 3 / 3;
+}
+
+.architecture-details-library-overlap > [data-library="reader"] {
+  grid-area: 2 / 2 / 4 / 4;
+}
+
+.architecture-details-library-face {
+  isolation: isolate;
+  display: grid;
+  padding: var(--even-space-inset-tight) var(--even-space-inset-compact);
+  color: var(--even-text-muted);
+  white-space: nowrap;
+}
+
+.architecture-details-library-depth,
+.architecture-details-library-face,
+.architecture-details-library-cutout {
+  position: relative;
+}
+
+.architecture-details-library-depth::before,
+.architecture-details-library-face::before,
+.architecture-details-library-cutout::before,
+.architecture-details-library-cutout::after {
+  position: absolute;
+  pointer-events: none;
+  content: "";
+}
+
+.architecture-details-library-depth::before {
+  inset-block: 0 calc(-1 * var(--architecture-library-depth));
+  inset-inline-end: 100%;
+  box-sizing: border-box;
+  inline-size: var(--architecture-library-side-shift);
+  border-inline-start: var(--even-size-border-control) solid var(--even-border-muted);
+  background: var(--even-surface-control);
+  clip-path: polygon(
+    100% 0,
+    100% calc(100% - var(--architecture-library-depth)),
+    0 100%,
+    0 var(--architecture-library-depth)
+  );
+}
+
+.architecture-details-library-front {
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline-start: calc(-1 * var(--architecture-library-side-shift));
+  box-sizing: border-box;
+  inline-size: calc(100% + var(--architecture-library-side-shift));
+  block-size: var(--architecture-library-depth);
+  border-block-end: var(--even-size-border-control) solid var(--even-border-muted);
+  background: var(--diagram-front);
+  pointer-events: none;
+  clip-path: polygon(
+    var(--architecture-library-side-shift) 0,
+    100% 0,
+    calc(100% - var(--architecture-library-side-shift)) 100%,
+    0 100%
+  );
+}
+
+.architecture-details-library-depth[data-library="eve"] > .architecture-details-library-front {
+  inline-size: calc(var(--architecture-overlap-offset) + var(--architecture-library-side-shift));
+}
+
+.architecture-details-library-depth[data-library="reader"]::before {
+  inset-block-start: var(--architecture-overlap-size);
+}
+
+.architecture-details-library-face::before {
+  z-index: -1;
+  inset: 0;
+  border: var(--even-size-border-control) solid var(--even-border-muted);
+  background: var(--diagram-top);
+}
+
+.architecture-details-library-face[data-library="eve"] {
+  place-items: start;
+}
+
+.architecture-details-library-face[data-library="eve"]::before {
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% var(--architecture-overlap-offset),
+    var(--architecture-overlap-offset) var(--architecture-overlap-offset),
+    var(--architecture-overlap-offset) 100%,
+    0 100%
+  );
+}
+
+.architecture-details-library-face[data-library="reader"] {
+  place-items: end;
+}
+
+.architecture-details-library-face[data-library="reader"]::before {
+  --architecture-overlap-edge: calc(100% - var(--architecture-overlap-offset));
+
+  clip-path: polygon(
+    var(--architecture-overlap-edge) 0,
+    100% 0,
+    100% 100%,
+    0 100%,
+    0 var(--architecture-overlap-edge),
+    var(--architecture-overlap-edge) var(--architecture-overlap-edge)
+  );
+}
+
+.architecture-details-library-cutout {
+  z-index: 1;
+  grid-area: 2 / 2 / 3 / 3;
+  border: var(--even-size-border-control) dashed var(--even-border-muted);
+}
+
+.architecture-details-library-cutout::before {
+  inset-block-start: 0;
+  inset-inline: 0;
+  block-size: var(--architecture-library-depth);
+  background: var(--even-surface-control);
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    calc(100% - var(--architecture-library-side-shift)) 100%,
+    0 100%
+  );
+}
+
+.architecture-details-library-cutout::after {
+  inset-block: 0;
+  inset-inline-end: 0;
+  inline-size: var(--architecture-library-side-shift);
+  background: var(--even-surface-secondary);
+  clip-path: polygon(
+    100% 0,
+    100% 100%,
+    0 100%,
+    0 var(--architecture-library-depth)
+  );
+}

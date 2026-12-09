@@ -13,6 +13,8 @@ export {
   Dot as StepIcon,
   Hammer as ToolIcon,
   Files as SkillIcon,
+  Folder as FolderIcon,
+  FolderOpen as FolderOpenIcon,
   Eye as ReadIcon,
   PenLine as WriteIcon,
   BrainCircuit as ModelIcon,

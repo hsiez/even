@@ -1,0 +1,9 @@
+.architecture-details-preview {
+  max-inline-size: var(--even-size-marketing-demo-width);
+  margin-inline: auto;
+  padding: var(--even-space-gap-showcase) var(--even-space-inset-spacious);
+}
+
+.architecture-details-preview figure:only-child {
+  max-inline-size: var(--even-size-panel-wide);
+}

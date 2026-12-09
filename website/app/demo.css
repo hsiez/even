@@ -191,7 +191,8 @@
   padding-block: var(--reader-section-spacing);
 }
 
-.reader-details h2 {
+.reader-details h2,
+.architecture-details > h2 {
   margin: 0 0 var(--even-space-gap-section);
   font-size: clamp(
     var(--even-font-size-marketing-section-heading),
@@ -203,8 +204,7 @@
   text-wrap: balance;
 }
 
-.reader-details p,
-.reader-details dd {
+.reader-details p {
   margin: 0;
   color: var(--even-text-secondary);
   line-height: var(--even-font-line-height-body);
@@ -341,13 +341,12 @@
 }
 
 .reader-diagram-browser,
-.reader-diagram-server-shade,
-.reader-diagram-cylinder-shade {
+.reader-diagram-server-shade {
   --diagram-side: var(--even-surface-control);
 }
 
-.reader-diagram-cylinder-shade stop {
-  stop-color: var(--diagram-side);
+.reader-diagram-surface-shade stop {
+  stop-color: var(--even-surface-control);
 }
 
 .reader-diagram-browser :is(.reader-diagram-front, .reader-diagram-top, .reader-diagram-side) {
@@ -415,58 +414,6 @@
 
 .reader-diagram-chat-sent {
   fill: var(--even-outgoing-message-surface);
-}
-
-.reader-ecosystem code {
-  font-family: var(--even-font-data);
-  font-size: var(--even-font-size-caption);
-}
-
-.reader-ecosystem {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-  gap: var(--even-space-gap-major);
-  padding-block-start: var(--even-space-gap-major);
-  border-block-start: var(--even-size-border-control) solid var(--even-border-default);
-}
-
-.reader-ecosystem h2 {
-  margin-block-end: var(--even-space-gap-related);
-}
-
-.reader-ecosystem dl {
-  margin: 0;
-}
-
-.reader-ecosystem dl > div {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 2.5fr);
-  gap: var(--even-space-gap-group);
-  padding-block: var(--even-space-inset-default);
-  border-block-end: var(--even-size-border-control) solid var(--even-border-default);
-}
-
-.reader-ecosystem dl > div:first-child {
-  padding-block-start: 0;
-}
-
-.reader-ecosystem dt {
-  font-weight: var(--even-font-weight-emphasis);
-  line-height: var(--even-font-line-height-body);
-}
-
-@media (width <= 56rem) {
-  .reader-ecosystem {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--even-space-gap-section);
-  }
-}
-
-@media (width <= 36rem) {
-  .reader-ecosystem dl > div {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--even-space-gap-tight);
-  }
 }
 
 @media (max-width: 48rem) {
