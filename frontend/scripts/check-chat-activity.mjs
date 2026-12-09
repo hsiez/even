@@ -557,6 +557,7 @@ export async function checkChatActivity(page, base, theme, axe) {
           const first = node.firstElementChild.getBoundingClientRect();
           return (
             viewport.scrollWidth > viewport.clientWidth &&
+            getComputedStyle(viewport).scrollbarWidth === "none" &&
             Math.abs(first.left - viewport.getBoundingClientRect().left) < 1 &&
             Array.from(node.children).every(
               (item) => item.getBoundingClientRect().top === first.top,

@@ -2982,6 +2982,10 @@
     overflow-y: hidden;
     overscroll-behavior-x: contain;
     scroll-padding-inline: var(--even-size-preview-spine);
+    scrollbar-width: none;
+  }
+  :where(.even-composer-attachment-shelf)::-webkit-scrollbar {
+    display: none;
   }
   :where(.even-composer-attachments) {
     display: flex;
