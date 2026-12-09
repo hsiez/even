@@ -14,12 +14,14 @@
 .architecture-details h3 {
   font-size: var(--even-font-size-marketing-card-heading);
   font-weight: 400;
+  text-wrap: balance;
 }
 
 .architecture-details p {
   color: var(--even-text-secondary);
   font-weight: 300;
   line-height: var(--even-font-line-height-body);
+  text-wrap: pretty;
 }
 
 .architecture-details-grid {
@@ -49,7 +51,7 @@
   border-radius: var(--even-size-radius-panel);
 }
 
-@container architecture-details (width < 51rem) {
+@container architecture-details (width < 60rem) {
   .architecture-details-grid:has(> figure + figure) {
     --architecture-illustration-scale: 0.85;
 

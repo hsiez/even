@@ -219,16 +219,23 @@ export const architectureDetails: readonly ArchitectureDetail[] = [
 export function ArchitectureDetails({
   entries = architectureDetails,
   heading = "Built on Eve",
+  hideHeading = false,
 }: {
   entries?: readonly ArchitectureDetail[];
   heading?: string;
+  hideHeading?: boolean;
 }) {
   return (
     <section
       className="architecture-details"
       aria-labelledby="reader-ecosystem-heading"
     >
-      <h2 id="reader-ecosystem-heading">{heading}</h2>
+      <h2
+        className={hideHeading ? "even-visually-hidden" : undefined}
+        id="reader-ecosystem-heading"
+      >
+        {heading}
+      </h2>
       <div
         className="architecture-details-grid"
         role="group"
@@ -240,7 +247,9 @@ export function ArchitectureDetails({
             <Diagram orientation={orientation} />
             <figcaption>
               <h3>{title}</h3>
-              {description && <p>{description}</p>}
+              {description && (
+                <p>{description.replace(/\s+(?=\S+\s*$)/u, "\u00a0")}</p>
+              )}
             </figcaption>
           </figure>
         ))}

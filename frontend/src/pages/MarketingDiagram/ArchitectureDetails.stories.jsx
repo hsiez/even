@@ -13,7 +13,7 @@ export default {
   component: ArchitectureDetails,
   decorators: [
     (Story) => (
-      <div className="architecture-details-preview">
+      <div className="reader-site architecture-details-preview">
         <Story />
       </div>
     ),
@@ -23,6 +23,7 @@ export default {
 };
 
 export const Overview = {};
+export const CardRow = { args: { hideHeading: true } };
 export const AgentDiscovery = {
   args: { entries: architectureDetails.slice(1, 2) },
 };
