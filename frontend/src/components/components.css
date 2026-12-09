@@ -2980,12 +2980,15 @@
     min-inline-size: 0;
     overflow-x: auto;
     overflow-y: hidden;
-    overscroll-behavior-x: contain;
+    overscroll-behavior-x: none;
     scroll-padding-inline: var(--even-size-preview-spine);
     scrollbar-width: none;
   }
   :where(.even-composer-attachment-shelf)::-webkit-scrollbar {
     display: none;
+  }
+  :where(.even-composer-attachment-track) {
+    inline-size: var(--attachment-track-width, auto);
   }
   :where(.even-composer-attachments) {
     display: flex;
@@ -2996,12 +2999,14 @@
     margin: 0;
   }
   :where(.even-composer-attachments[data-collapsible]) {
-    position: relative;
-    inline-size: var(--attachment-track-width);
+    position: sticky;
+    inset-inline-start: 0;
+    inline-size: var(--attachment-viewport-width);
     block-size: calc(
       var(--even-size-control-small) + 2 * var(--even-space-inset-tight) + 2 *
         var(--even-size-border-control)
     );
+    contain: layout paint;
     overflow: clip;
   }
   :where(.even-composer-attachments > li) {
@@ -3017,8 +3022,9 @@
   :where(.even-composer-attachments[data-collapsible] > li) {
     position: absolute;
     inset-block: 0;
-    inset-inline-start: var(--attachment-position);
+    inset-inline-start: 0;
     inline-size: var(--attachment-width);
+    transform: translateX(var(--attachment-position));
     overflow: clip;
   }
   :where(.even-composer-attachments[data-collapsible] > li[data-hidden]) {
@@ -3033,10 +3039,15 @@
   }
   :where(
     .even-composer-attachments[data-collapsible]
+      .even-composer-attachment-content
+  ) {
+    opacity: var(--attachment-content-opacity, 1);
+  }
+  :where(
+    .even-composer-attachments[data-collapsible]
       > li[data-spine]
       > .even-composer-attachment-content
   ) {
-    opacity: 0;
     pointer-events: none;
   }
   :where(.even-composer-filename) {

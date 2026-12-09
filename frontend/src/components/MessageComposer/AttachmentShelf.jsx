@@ -1,9 +1,13 @@
 import React, { useCallback, useRef } from "react";
 
 function paintShelf(viewport, layout) {
-  const { items, width, cardWidth, gap, spineWidth, trackWidth } = layout;
+  const { items, width, cardWidth, gap, spineWidth, trackWidth, direction } =
+    layout;
   const maxScroll = trackWidth - width;
-  const offset = Math.min(maxScroll, Math.abs(viewport.scrollLeft));
+  const offset = Math.max(
+    0,
+    Math.min(maxScroll, direction * viewport.scrollLeft),
+  );
   const stride = cardWidth + gap;
   const spineStride = spineWidth + gap / 2;
   const compression = spineStride / stride;
@@ -11,6 +15,8 @@ function paintShelf(viewport, layout) {
   const maxRail = Math.min(3 * spineStride, width / 4);
   const startRail = Math.min(maxRail, offset * scale);
   const endRail = width - Math.min(maxRail, (maxScroll - offset) * scale);
+  const readableWidth = Math.min(cardWidth, 6 * spineWidth);
+  const fadeWidth = Math.min(readableWidth, 3 * spineWidth);
 
   function project(position) {
     const point = position - offset;
@@ -43,15 +49,17 @@ function paintShelf(viewport, layout) {
           )
         : 0;
     const visibleWidth = size - insetStart - insetEnd;
+    const opacity = Math.max(
+      0,
+      Math.min(1, 1 + (visibleWidth - readableWidth) / fadeWidth),
+    );
     item.style.setProperty(
       "--attachment-position",
-      `${offset + left + insetStart}px`,
+      `${direction * (left + insetStart)}px`,
     );
     item.style.setProperty("--attachment-width", `${visibleWidth}px`);
-    item.toggleAttribute(
-      "data-spine",
-      visibleWidth < Math.min(cardWidth, 6 * spineWidth),
-    );
+    item.style.setProperty("--attachment-content-opacity", opacity);
+    item.toggleAttribute("data-spine", visibleWidth < readableWidth);
     item.toggleAttribute("data-hidden", visibleWidth < 1);
   });
 }
@@ -62,7 +70,8 @@ export function AttachmentShelf({ count, children }) {
   const attachViewport = useCallback(
     (viewport) => {
       if (!viewport || !count) return;
-      const row = viewport.firstElementChild;
+      const track = viewport.firstElementChild;
+      const row = track.firstElementChild;
 
       function measure() {
         const items = Array.from(row.children);
@@ -82,7 +91,8 @@ export function AttachmentShelf({ count, children }) {
         row.toggleAttribute("data-collapsible", collapses);
         if (!collapses) {
           layout.current = null;
-          row.style.removeProperty("--attachment-track-width");
+          track.style.removeProperty("--attachment-track-width");
+          row.style.removeProperty("--attachment-viewport-width");
           return;
         }
 
@@ -93,8 +103,10 @@ export function AttachmentShelf({ count, children }) {
           gap,
           spineWidth,
           trackWidth,
+          direction: getComputedStyle(viewport).direction === "rtl" ? -1 : 1,
         };
-        row.style.setProperty("--attachment-track-width", `${trackWidth}px`);
+        track.style.setProperty("--attachment-track-width", `${trackWidth}px`);
+        row.style.setProperty("--attachment-viewport-width", `${width}px`);
         paintShelf(viewport, layout.current);
       }
 
@@ -122,16 +134,16 @@ export function AttachmentShelf({ count, children }) {
         const index = current.items.indexOf(card);
         const center =
           index * (current.cardWidth + current.gap) + current.cardWidth / 2;
-        const direction =
-          getComputedStyle(viewport).direction === "rtl" ? -1 : 1;
         viewport.scrollLeft =
-          direction * Math.max(0, center - current.width / 2);
+          current.direction * Math.max(0, center - current.width / 2);
         paintShelf(viewport, current);
       }}
     >
-      <ul className="even-composer-attachments" aria-label="Attachments">
-        {children}
-      </ul>
+      <div className="even-composer-attachment-track">
+        <ul className="even-composer-attachments" aria-label="Attachments">
+          {children}
+        </ul>
+      </div>
     </div>
   );
 }

@@ -553,7 +553,7 @@ export async function checkChatActivity(page, base, theme, axe) {
       const start = await cards.first().boundingBox();
       assert.ok(
         await row.evaluate((node) => {
-          const viewport = node.parentElement;
+          const viewport = node.closest(".even-composer-attachment-shelf");
           const first = node.firstElementChild.getBoundingClientRect();
           return (
             viewport.scrollWidth > viewport.clientWidth &&
@@ -567,13 +567,25 @@ export async function checkChatActivity(page, base, theme, axe) {
         "Attachment cards stay in one scroll row and begin at the composer inset",
       );
       assert.ok((await cards.last().boundingBox()).width < start.width);
-      await row.evaluate(async (node) => {
-        const viewport = node.parentElement;
-        viewport.scrollLeft = viewport.scrollWidth;
-        await new Promise((resolve) =>
-          requestAnimationFrame(() => requestAnimationFrame(resolve)),
+      for (const progress of [0.35, 0.8, 0.2, 1]) {
+        assert.ok(
+          await row.evaluate(async (node, position) => {
+            const viewport = node.closest(".even-composer-attachment-shelf");
+            viewport.scrollLeft =
+              (viewport.scrollWidth - viewport.clientWidth) * position;
+            await new Promise((resolve) =>
+              requestAnimationFrame(() => requestAnimationFrame(resolve)),
+            );
+            return (
+              Math.abs(
+                node.getBoundingClientRect().left -
+                  viewport.getBoundingClientRect().left,
+              ) < 1
+            );
+          }, progress),
+          "The card layer stays aligned during scrolling and direction changes",
         );
-      });
+      }
       const compressed = await cards.first().boundingBox();
       assert.ok(compressed.width < start.width);
       assert.ok((await cards.last().boundingBox()).width > compressed.width);
