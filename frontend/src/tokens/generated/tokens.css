@@ -426,6 +426,12 @@
   --even-text-muted: var(
     --even-palette-neutral-8
   ); /** Low-emphasis context text on page and secondary surfaces with at least 4.5:1 contrast. */
+  --even-file-icon-background: var(
+    --even-palette-blue-2
+  ); /** Soft tint behind an icon that identifies the kind of file. */
+  --even-file-icon-foreground: var(
+    --even-palette-blue-9
+  ); /** File type icon ink paired with the file icon background. */
   --even-label-background: var(
     --even-palette-gray-alpha-2
   ); /** Translucent resting label overlay for page, secondary, control, and hover surfaces. Evaluate text against the composite. */
@@ -1243,6 +1249,12 @@
   --even-text-muted: var(
     --even-palette-neutral-7
   ); /** Low-emphasis context text on page and secondary surfaces with at least 4.5:1 contrast. */
+  --even-file-icon-background: var(
+    --even-palette-blue-2
+  ); /** Soft tint behind an icon that identifies the kind of file. */
+  --even-file-icon-foreground: var(
+    --even-palette-blue-9
+  ); /** File type icon ink paired with the file icon background. */
   --even-label-background: var(
     --even-palette-gray-alpha-2
   ); /** Translucent resting label overlay for page, secondary, control, and hover surfaces. Evaluate text against the composite. */

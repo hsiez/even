@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useState } from "react";
+import React, { useCallback, useId, useMemo, useState } from "react";
 import {
   attachmentBytes,
   attachmentKind,
@@ -17,14 +17,15 @@ import {
   VideoAttachmentIcon,
 } from "../icons";
 
-const attachmentIcons = new Map([
-  ["image", ImageAttachmentIcon],
-  ["pdf", DocumentAttachmentIcon],
-  ["word", DocumentAttachmentIcon],
-  ["text", DocumentAttachmentIcon],
-  ["code", CodeAttachmentIcon],
-  ["audio", AudioAttachmentIcon],
-  ["video", VideoAttachmentIcon],
+const attachmentPresentation = new Map([
+  ["image", [ImageAttachmentIcon, "Image"]],
+  ["pdf", [DocumentAttachmentIcon, "PDF"]],
+  ["word", [DocumentAttachmentIcon, "Word document"]],
+  ["text", [DocumentAttachmentIcon, "Text document"]],
+  ["code", [CodeAttachmentIcon, "Code"]],
+  ["audio", [AudioAttachmentIcon, "Audio"]],
+  ["video", [VideoAttachmentIcon, "Video"]],
+  ["application/zip", [AttachmentIcon, "ZIP archive"]],
 ]);
 
 export function UserText({ text }) {
@@ -48,12 +49,16 @@ function attachmentTitle({ filename, mediaType }) {
 }
 
 export function AttachmentCard({ part, localBytes, panelId, open, onOpen }) {
+  const typeId = useId();
   const title = attachmentTitle(part);
   const source = localBytes ?? part.data ?? part.url;
   const kind = attachmentKind(part);
-  const mediaGroup = part.mediaType?.toLowerCase().split("/")[0];
-  const Icon = attachmentIcons.get(kind ?? mediaGroup) ?? AttachmentIcon;
-  const icon = <Icon aria-hidden="true" focusable="false" />;
+  const mediaType = part.mediaType?.toLowerCase().split(";")[0];
+  const [Icon, typeLabel] = attachmentPresentation.get(kind ?? mediaType) ??
+    attachmentPresentation.get(mediaType?.split("/")[0]) ?? [
+      AttachmentIcon,
+      "File",
+    ];
   const bytes = useMemo(
     () => kind === "image" && attachmentBytes(source, part.mediaType),
     [kind, source, part.mediaType],
@@ -68,7 +73,8 @@ export function AttachmentCard({ part, localBytes, panelId, open, onOpen }) {
           ? "even-attachment-card even-attachment-image-card"
           : "even-attachment-card"
       }
-      aria-label={showImage ? title : undefined}
+      aria-label={title}
+      aria-describedby={showImage ? undefined : typeId}
       aria-expanded={open}
       aria-controls={open ? panelId : undefined}
       title={showImage ? undefined : title}
@@ -79,9 +85,14 @@ export function AttachmentCard({ part, localBytes, panelId, open, onOpen }) {
       ) : (
         <>
           <span className="even-attachment-card-media" aria-hidden="true">
-            {icon}
+            <Icon focusable="false" />
           </span>
-          <span className="even-attachment-card-title">{title}</span>
+          <span className="even-attachment-card-label">
+            <span className="even-attachment-card-title">{title}</span>
+            <span className="even-attachment-card-type" id={typeId}>
+              {typeLabel}
+            </span>
+          </span>
         </>
       )}
     </Button>

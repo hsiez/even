@@ -1262,6 +1262,20 @@
           "description": "Low-emphasis context text on page and secondary surfaces with at least 4.5:1 contrast.",
           "type": "color"
         },
+        "decision.color.file-icon.background": {
+          "value": "rgb(89.4117647059% 94.1176470588% 100%)",
+          "name": "even-file-icon-background",
+          "reference": "options.color.blue.2",
+          "description": "Soft tint behind an icon that identifies the kind of file.",
+          "type": "color"
+        },
+        "decision.color.file-icon.foreground": {
+          "value": "rgb(0% 30.5882352941% 60.7843137255%)",
+          "name": "even-file-icon-foreground",
+          "reference": "options.color.blue.9",
+          "description": "File type icon ink paired with the file icon background.",
+          "type": "color"
+        },
         "decision.color.label.background": {
           "value": "rgb(0% 0% 0% / 0.055556)",
           "name": "even-label-background",
@@ -3579,6 +3593,20 @@
           "name": "even-text-muted",
           "reference": "options.color.neutral.8",
           "description": "Low-emphasis context text on page and secondary surfaces with at least 4.5:1 contrast.",
+          "type": "color"
+        },
+        "decision.color.file-icon.background": {
+          "value": "oklch(95% 0.0265774 255)",
+          "name": "even-file-icon-background",
+          "reference": "options.color.blue.2",
+          "description": "Soft tint behind an icon that identifies the kind of file.",
+          "type": "color"
+        },
+        "decision.color.file-icon.foreground": {
+          "value": "oklch(43% 0.1811073 255)",
+          "name": "even-file-icon-foreground",
+          "reference": "options.color.blue.9",
+          "description": "File type icon ink paired with the file icon background.",
           "type": "color"
         },
         "decision.color.label.background": {
@@ -5902,6 +5930,20 @@
           "description": "Low-emphasis context text on page and secondary surfaces with at least 4.5:1 contrast.",
           "type": "color"
         },
+        "decision.color.file-icon.background": {
+          "value": "rgb(9.80392156863% 21.568627451% 36.0784313725%)",
+          "name": "even-file-icon-background",
+          "reference": "options.color.blue.2",
+          "description": "Soft tint behind an icon that identifies the kind of file.",
+          "type": "color"
+        },
+        "decision.color.file-icon.foreground": {
+          "value": "rgb(61.1764705882% 78.0392156863% 100%)",
+          "name": "even-file-icon-foreground",
+          "reference": "options.color.blue.9",
+          "description": "File type icon ink paired with the file icon background.",
+          "type": "color"
+        },
         "decision.color.label.background": {
           "value": "rgb(100% 100% 100% / 0.105263)",
           "name": "even-label-background",
@@ -8219,6 +8261,20 @@
           "name": "even-text-muted",
           "reference": "options.color.neutral.7",
           "description": "Low-emphasis context text on page and secondary surfaces with at least 4.5:1 contrast.",
+          "type": "color"
+        },
+        "decision.color.file-icon.background": {
+          "value": "oklch(33.5% 0.075 255)",
+          "name": "even-file-icon-background",
+          "reference": "options.color.blue.2",
+          "description": "Soft tint behind an icon that identifies the kind of file.",
+          "type": "color"
+        },
+        "decision.color.file-icon.foreground": {
+          "value": "oklch(82% 0.0998069 255)",
+          "name": "even-file-icon-foreground",
+          "reference": "options.color.blue.9",
+          "description": "File type icon ink paired with the file icon background.",
           "type": "color"
         },
         "decision.color.label.background": {

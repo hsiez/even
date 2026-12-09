@@ -55,6 +55,18 @@
           "$value": "{options.color.neutral.9}"
         }
       },
+      "file-icon": {
+        "background": {
+          "$type": "color",
+          "$value": "{options.color.blue.2}",
+          "$description": "Soft tint behind an icon that identifies the kind of file."
+        },
+        "foreground": {
+          "$type": "color",
+          "$value": "{options.color.blue.9}",
+          "$description": "File type icon ink paired with the file icon background."
+        }
+      },
       "label": {
         "background": {
           "$type": "color",

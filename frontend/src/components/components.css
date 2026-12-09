@@ -2420,10 +2420,13 @@
   :where(.even-attachment-card[data-variant="secondary"]) {
     justify-content: flex-start;
     min-inline-size: 0;
-    padding: var(--even-space-inset-tight) var(--even-space-inset-compact);
+    padding: var(--even-space-inset-compact);
     border: 0;
-    background: var(--even-surface-page);
+    background: var(--even-surface-control);
     text-align: start;
+  }
+  :where(.even-attachment-card:hover) {
+    background: var(--even-surface-hover);
   }
   :where(.even-attachment-image-card[data-variant="secondary"]) {
     position: relative;
@@ -2440,7 +2443,10 @@
     block-size: 100%;
     object-fit: cover;
   }
-  :where(.even-attachment-card[aria-expanded="true"]) {
+  :where(
+    .even-attachment-card:active,
+    .even-attachment-card[aria-expanded="true"]
+  ) {
     background: var(--even-surface-active);
   }
   :where(.even-attachment-card-media) {
@@ -2451,18 +2457,26 @@
     block-size: var(--even-size-control-default);
     overflow: hidden;
     border-radius: var(--even-size-radius-control);
-    background: var(--even-surface-secondary);
-    color: var(--even-text-secondary);
+    background: var(--even-file-icon-background);
+    color: var(--even-file-icon-foreground);
   }
   :where(.even-attachment-card-media > svg) {
     inline-size: var(--even-size-icon-default);
     block-size: var(--even-size-icon-default);
   }
-  :where(.even-attachment-card-title) {
+  :where(.even-attachment-card-label) {
+    display: grid;
     min-inline-size: 0;
+  }
+  :where(.even-attachment-card-title, .even-attachment-card-type) {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+  :where(.even-attachment-card-type) {
+    color: var(--even-text-secondary);
+    font-size: var(--even-font-size-caption);
+    font-weight: normal;
   }
   :where(.even-attachment-inspector) {
     display: flex;
