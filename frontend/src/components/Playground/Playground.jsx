@@ -1,4 +1,5 @@
 import React, { memo, useRef, useState } from "react";
+import { FilePreview, UserText } from "./MessagePreview";
 import { Activity } from "../Activity/Activity";
 import { Button } from "../Button/Button";
 import { Conversation } from "../Conversation/Conversation";
@@ -262,7 +263,7 @@ function MessageParts({ message, turn, onRespond }) {
             return message.role === "assistant" ? (
               <Markdown key={key}>{part.text}</Markdown>
             ) : (
-              <p key={key}>{part.text}</p>
+              <UserText key={key} text={part.text} />
             );
           case "reasoning":
             return null;
@@ -283,7 +284,13 @@ function MessageParts({ message, turn, onRespond }) {
               />
             );
           case "file":
-            return (
+            return message.role === "user" ? (
+              <FilePreview
+                key={key}
+                part={part}
+                localBytes={message.attachmentPreviews?.[index]}
+              />
+            ) : (
               <p key={key}>Attachment: {part.filename ?? part.mediaType}</p>
             );
           default:

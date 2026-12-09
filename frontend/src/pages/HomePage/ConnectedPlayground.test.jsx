@@ -226,3 +226,50 @@ test.each([
     expect(screen.queryByRole("button", { name: "View trace" })).toBeNull();
   },
 );
+
+test("matches sent attachment bytes to the Eve delivery and falls back after a fresh replay", async () => {
+  const user = userEvent.setup();
+  const native = {
+    ...snapshot(),
+    messages: [],
+    send: vi.fn().mockResolvedValue({ deliveryId: "sent" }),
+  };
+  const initialSession = { sessionId: "existing", streamIndex: 0 };
+  const chat = (
+    <ConnectedPlayground
+      baseUrl="/fixture"
+      initialSession={initialSession}
+      onStart={vi.fn()}
+    />
+  );
+  useEveAgent.mockReturnValue(native);
+  const { rerender, unmount } = render(chat);
+  const file = new File([], "summary.txt", { type: "text/plain" });
+  file.arrayBuffer = vi
+    .fn()
+    .mockResolvedValue(new TextEncoder().encode("Deployment summary").buffer);
+  await user.upload(screen.getByLabelText("Choose attachments"), file);
+  await user.click(screen.getByRole("button", { name: "Send message" }));
+  expect(native.send).toHaveBeenCalledTimes(1);
+  const part = {
+    type: "file",
+    filename: "summary.txt",
+    mediaType: "text/plain",
+  };
+  useEveAgent.mockReturnValue({
+    ...native,
+    messages: [
+      { id: "unrelated:user", role: "user", parts: [part] },
+      { id: "sent:user", role: "user", parts: [part] },
+    ],
+  });
+  rerender(React.cloneElement(chat));
+  const [unrelated, sent] = screen.getAllByRole("article", {
+    name: "user message",
+  });
+  expect(within(unrelated).getByText("Attachment: summary.txt")).toBeVisible();
+  expect(within(sent).getByText("Deployment summary")).toBeVisible();
+  unmount();
+  render(chat);
+  expect(screen.getAllByText("Attachment: summary.txt")).toHaveLength(2);
+});

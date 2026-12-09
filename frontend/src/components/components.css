@@ -2383,6 +2383,43 @@
     gap: var(--even-space-gap-related);
     min-width: 0;
   }
+  :where(.even-message-preview) {
+    display: grid;
+    gap: var(--even-space-gap-related);
+    min-inline-size: 0;
+    margin: 0;
+    padding: var(--even-space-inset-compact);
+    border: var(--even-size-border-control) solid var(--even-border-default);
+    border-radius: var(--even-size-radius-control);
+    background: var(--even-surface-page);
+  }
+  :where(.even-message-preview figcaption) {
+    color: var(--even-text-secondary);
+    font-size: var(--even-font-size-caption);
+    overflow-wrap: anywhere;
+  }
+  :where(.even-message-preview-type) {
+    display: block;
+    color: var(--even-text-secondary);
+    font-size: var(--even-font-size-caption);
+    overflow-wrap: anywhere;
+  }
+  :where(.even-message-preview img, .even-message-preview canvas) {
+    max-inline-size: min(100%, var(--even-size-panel-preferred));
+    max-block-size: var(--even-size-panel-minimum);
+    object-fit: contain;
+  }
+  :where(.even-message-preview-excerpt, .even-message-preview-text) {
+    margin: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  :where(.even-message-preview-excerpt) {
+    padding: var(--even-space-inset-compact);
+    border-radius: var(--even-size-radius-control);
+    background: var(--even-surface-secondary);
+    font-family: var(--even-font-data);
+  }
   :where(.even-chat-simulator) {
     display: grid;
     grid-template-rows: auto minmax(0, 1fr);
