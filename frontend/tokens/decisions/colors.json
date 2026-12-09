@@ -56,15 +56,101 @@
         }
       },
       "file-icon": {
-        "background": {
-          "$type": "color",
-          "$value": "{options.color.blue.2}",
-          "$description": "Soft tint behind an icon that identifies the kind of file."
+        "pdf": {
+          "background": {
+            "$type": "color",
+            "$value": "{options.color.red.2}",
+            "$description": "Soft tile for PDF file icons."
+          },
+          "foreground": {
+            "$type": "color",
+            "$value": "{options.color.red.9}",
+            "$description": "Icon ink on the pdf file tile."
+          }
         },
-        "foreground": {
-          "$type": "color",
-          "$value": "{options.color.blue.9}",
-          "$description": "File type icon ink paired with the file icon background."
+        "document": {
+          "background": {
+            "$type": "color",
+            "$value": "{options.color.blue.2}",
+            "$description": "Soft tile for word processing and text file icons."
+          },
+          "foreground": {
+            "$type": "color",
+            "$value": "{options.color.blue.9}",
+            "$description": "Icon ink on the document file tile."
+          }
+        },
+        "code": {
+          "background": {
+            "$type": "color",
+            "$value": "{options.color.purple.2}",
+            "$description": "Soft tile for source code file icons."
+          },
+          "foreground": {
+            "$type": "color",
+            "$value": "{options.color.purple.9}",
+            "$description": "Icon ink on the code file tile."
+          }
+        },
+        "image": {
+          "background": {
+            "$type": "color",
+            "$value": "{options.color.teal.2}",
+            "$description": "Soft tile for image file icons."
+          },
+          "foreground": {
+            "$type": "color",
+            "$value": "{options.color.teal.9}",
+            "$description": "Icon ink on the image file tile."
+          }
+        },
+        "audio": {
+          "background": {
+            "$type": "color",
+            "$value": "{options.color.pink.2}",
+            "$description": "Soft tile for audio file icons."
+          },
+          "foreground": {
+            "$type": "color",
+            "$value": "{options.color.pink.9}",
+            "$description": "Icon ink on the audio file tile."
+          }
+        },
+        "video": {
+          "background": {
+            "$type": "color",
+            "$value": "{options.color.green.2}",
+            "$description": "Soft tile for video file icons."
+          },
+          "foreground": {
+            "$type": "color",
+            "$value": "{options.color.green.9}",
+            "$description": "Icon ink on the video file tile."
+          }
+        },
+        "archive": {
+          "background": {
+            "$type": "color",
+            "$value": "{options.color.amber.2}",
+            "$description": "Soft tile for archive file icons."
+          },
+          "foreground": {
+            "$type": "color",
+            "$value": "{options.color.amber.9}",
+            "$description": "Icon ink on the archive file tile."
+          }
+        },
+        "generic": {
+          "background": {
+            "$type": "color",
+            "$value": "{options.color.neutral.2}",
+            "$description": "Soft tile for unrecognized file icons."
+          },
+          "foreground": {
+            "$type": "color",
+            "$value": "{options.color.neutral.9}",
+            "$description": "Icon ink on the generic file tile."
+          }
         }
       },
       "label": {

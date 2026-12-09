@@ -2,31 +2,37 @@ import React, { useId, useRef, useState } from "react";
 import { AttachmentCard, AttachmentInspector } from "./MessagePreview";
 import { fixtureAttachments } from "./fixtures";
 
-function CardPreview({ part, filename }) {
-  const [open, setOpen] = useState(false);
+function CardPreview({ attachments }) {
+  const [selected, setSelected] = useState(null);
   const panelId = useId();
   const opener = useRef(null);
-  const attachment = { ...part, filename };
 
   return (
     <div className="even-playground">
       <div className="even-playground-layout">
         <div className="even-playground-chat" style={{ alignItems: "center" }}>
-          <AttachmentCard
-            part={attachment}
-            open={open}
-            panelId={panelId}
-            onOpen={(event) => {
-              opener.current = event.currentTarget;
-              setOpen((value) => !value);
-            }}
-          />
+          <div className="even-message-parts">
+            {attachments.map((attachment, index) => (
+              <AttachmentCard
+                key={attachment.mediaType}
+                part={attachment}
+                open={selected === index}
+                panelId={panelId}
+                onOpen={(event) => {
+                  opener.current = event.currentTarget;
+                  setSelected((previous) =>
+                    previous === index ? null : index,
+                  );
+                }}
+              />
+            ))}
+          </div>
         </div>
-        {open && (
+        {selected !== null && (
           <AttachmentInspector
             id={panelId}
-            part={attachment}
-            onClose={() => setOpen(false)}
+            part={attachments[selected]}
+            onClose={() => setSelected(null)}
             returnFocusRef={opener}
           />
         )}
@@ -38,7 +44,9 @@ function CardPreview({ part, filename }) {
 export default {
   title: "Workbench/Attachment Card",
   component: AttachmentCard,
-  render: (args) => <CardPreview {...args} />,
+  render: ({ part, filename }) => (
+    <CardPreview attachments={[{ ...part, filename }]} />
+  ),
   parameters: { controls: { include: ["filename"] } },
   argTypes: { filename: { control: "text" } },
 };
@@ -76,4 +84,24 @@ export const FileFallback = {
     part: fixtureAttachments.archive,
     filename: fixtureAttachments.archive.filename,
   },
+};
+
+const fileTypes = [
+  fixtureAttachments.pdf,
+  fixtureAttachments.document,
+  fixtureAttachments.code,
+  { ...fixtureAttachments.image, url: undefined },
+  { type: "file", filename: "interview.mp3", mediaType: "audio/mpeg" },
+  { type: "file", filename: "walkthrough.mp4", mediaType: "video/mp4" },
+  fixtureAttachments.archive,
+  {
+    type: "file",
+    filename: "snapshot.bin",
+    mediaType: "application/octet-stream",
+  },
+];
+
+export const FileTypes = {
+  render: () => <CardPreview attachments={fileTypes} />,
+  parameters: { controls: { disable: true } },
 };

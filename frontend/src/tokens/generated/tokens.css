@@ -426,12 +426,54 @@
   --even-text-muted: var(
     --even-palette-neutral-8
   ); /** Low-emphasis context text on page and secondary surfaces with at least 4.5:1 contrast. */
-  --even-file-icon-background: var(
+  --even-file-icon-pdf-background: var(
+    --even-palette-red-2
+  ); /** Soft tile for PDF file icons. */
+  --even-file-icon-pdf-foreground: var(
+    --even-palette-red-9
+  ); /** Icon ink on the pdf file tile. */
+  --even-file-icon-document-background: var(
     --even-palette-blue-2
-  ); /** Soft tint behind an icon that identifies the kind of file. */
-  --even-file-icon-foreground: var(
+  ); /** Soft tile for word processing and text file icons. */
+  --even-file-icon-document-foreground: var(
     --even-palette-blue-9
-  ); /** File type icon ink paired with the file icon background. */
+  ); /** Icon ink on the document file tile. */
+  --even-file-icon-code-background: var(
+    --even-palette-purple-2
+  ); /** Soft tile for source code file icons. */
+  --even-file-icon-code-foreground: var(
+    --even-palette-purple-9
+  ); /** Icon ink on the code file tile. */
+  --even-file-icon-image-background: var(
+    --even-palette-teal-2
+  ); /** Soft tile for image file icons. */
+  --even-file-icon-image-foreground: var(
+    --even-palette-teal-9
+  ); /** Icon ink on the image file tile. */
+  --even-file-icon-audio-background: var(
+    --even-palette-pink-2
+  ); /** Soft tile for audio file icons. */
+  --even-file-icon-audio-foreground: var(
+    --even-palette-pink-9
+  ); /** Icon ink on the audio file tile. */
+  --even-file-icon-video-background: var(
+    --even-palette-green-2
+  ); /** Soft tile for video file icons. */
+  --even-file-icon-video-foreground: var(
+    --even-palette-green-9
+  ); /** Icon ink on the video file tile. */
+  --even-file-icon-archive-background: var(
+    --even-palette-amber-2
+  ); /** Soft tile for archive file icons. */
+  --even-file-icon-archive-foreground: var(
+    --even-palette-amber-9
+  ); /** Icon ink on the archive file tile. */
+  --even-file-icon-generic-background: var(
+    --even-palette-neutral-2
+  ); /** Soft tile for unrecognized file icons. */
+  --even-file-icon-generic-foreground: var(
+    --even-palette-neutral-9
+  ); /** Icon ink on the generic file tile. */
   --even-label-background: var(
     --even-palette-gray-alpha-2
   ); /** Translucent resting label overlay for page, secondary, control, and hover surfaces. Evaluate text against the composite. */
@@ -1249,12 +1291,54 @@
   --even-text-muted: var(
     --even-palette-neutral-7
   ); /** Low-emphasis context text on page and secondary surfaces with at least 4.5:1 contrast. */
-  --even-file-icon-background: var(
+  --even-file-icon-pdf-background: var(
+    --even-palette-red-2
+  ); /** Soft tile for PDF file icons. */
+  --even-file-icon-pdf-foreground: var(
+    --even-palette-red-9
+  ); /** Icon ink on the pdf file tile. */
+  --even-file-icon-document-background: var(
     --even-palette-blue-2
-  ); /** Soft tint behind an icon that identifies the kind of file. */
-  --even-file-icon-foreground: var(
+  ); /** Soft tile for word processing and text file icons. */
+  --even-file-icon-document-foreground: var(
     --even-palette-blue-9
-  ); /** File type icon ink paired with the file icon background. */
+  ); /** Icon ink on the document file tile. */
+  --even-file-icon-code-background: var(
+    --even-palette-purple-2
+  ); /** Soft tile for source code file icons. */
+  --even-file-icon-code-foreground: var(
+    --even-palette-purple-9
+  ); /** Icon ink on the code file tile. */
+  --even-file-icon-image-background: var(
+    --even-palette-teal-2
+  ); /** Soft tile for image file icons. */
+  --even-file-icon-image-foreground: var(
+    --even-palette-teal-9
+  ); /** Icon ink on the image file tile. */
+  --even-file-icon-audio-background: var(
+    --even-palette-pink-2
+  ); /** Soft tile for audio file icons. */
+  --even-file-icon-audio-foreground: var(
+    --even-palette-pink-9
+  ); /** Icon ink on the audio file tile. */
+  --even-file-icon-video-background: var(
+    --even-palette-green-2
+  ); /** Soft tile for video file icons. */
+  --even-file-icon-video-foreground: var(
+    --even-palette-green-9
+  ); /** Icon ink on the video file tile. */
+  --even-file-icon-archive-background: var(
+    --even-palette-amber-2
+  ); /** Soft tile for archive file icons. */
+  --even-file-icon-archive-foreground: var(
+    --even-palette-amber-9
+  ); /** Icon ink on the archive file tile. */
+  --even-file-icon-generic-background: var(
+    --even-palette-neutral-2
+  ); /** Soft tile for unrecognized file icons. */
+  --even-file-icon-generic-foreground: var(
+    --even-palette-neutral-9
+  ); /** Icon ink on the generic file tile. */
   --even-label-background: var(
     --even-palette-gray-alpha-2
   ); /** Translucent resting label overlay for page, secondary, control, and hover surfaces. Evaluate text against the composite. */

@@ -30,6 +30,21 @@ export const stepRoles = {
 };
 
 export const contrastPairs = [
+  ...[
+    "pdf",
+    "document",
+    "code",
+    "image",
+    "audio",
+    "video",
+    "archive",
+    "generic",
+  ].map((category) => ({
+    foreground: `file-icon.${category}.foreground`,
+    background: `file-icon.${category}.background`,
+    minimum: 3,
+    purpose: `${category} attachment icon`,
+  })),
   ...["surface.page", "surface.secondary"].map((background) => ({
     foreground: "icon.muted",
     background,

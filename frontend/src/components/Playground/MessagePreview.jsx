@@ -18,14 +18,14 @@ import {
 } from "../icons";
 
 const attachmentPresentation = new Map([
-  ["image", [ImageAttachmentIcon, "Image"]],
-  ["pdf", [DocumentAttachmentIcon, "PDF"]],
-  ["word", [DocumentAttachmentIcon, "Word document"]],
-  ["text", [DocumentAttachmentIcon, "Text document"]],
-  ["code", [CodeAttachmentIcon, "Code"]],
-  ["audio", [AudioAttachmentIcon, "Audio"]],
-  ["video", [VideoAttachmentIcon, "Video"]],
-  ["application/zip", [AttachmentIcon, "ZIP archive"]],
+  ["image", [ImageAttachmentIcon, "Image", "image"]],
+  ["pdf", [DocumentAttachmentIcon, "PDF", "pdf"]],
+  ["word", [DocumentAttachmentIcon, "Word document", "document"]],
+  ["text", [DocumentAttachmentIcon, "Text document", "document"]],
+  ["code", [CodeAttachmentIcon, "Code", "code"]],
+  ["audio", [AudioAttachmentIcon, "Audio", "audio"]],
+  ["video", [VideoAttachmentIcon, "Video", "video"]],
+  ["application/zip", [AttachmentIcon, "ZIP archive", "archive"]],
 ]);
 
 export function UserText({ text }) {
@@ -54,10 +54,13 @@ export function AttachmentCard({ part, localBytes, panelId, open, onOpen }) {
   const source = localBytes ?? part.data ?? part.url;
   const kind = attachmentKind(part);
   const mediaType = part.mediaType?.toLowerCase().split(";")[0];
-  const [Icon, typeLabel] = attachmentPresentation.get(kind ?? mediaType) ??
+  const [Icon, typeLabel, category] = attachmentPresentation.get(
+    kind ?? mediaType,
+  ) ??
     attachmentPresentation.get(mediaType?.split("/")[0]) ?? [
       AttachmentIcon,
       "File",
+      "generic",
     ];
   const bytes = useMemo(
     () => kind === "image" && attachmentBytes(source, part.mediaType),
@@ -84,7 +87,11 @@ export function AttachmentCard({ part, localBytes, panelId, open, onOpen }) {
         <img ref={attachImage} alt="" onError={() => setFailedImage(bytes)} />
       ) : (
         <>
-          <span className="even-attachment-card-media" aria-hidden="true">
+          <span
+            className="even-attachment-card-media"
+            data-file-category={category}
+            aria-hidden="true"
+          >
             <Icon focusable="false" />
           </span>
           <span className="even-attachment-card-label">

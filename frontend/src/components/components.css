@@ -2457,8 +2457,36 @@
     block-size: var(--even-size-control-default);
     overflow: hidden;
     border-radius: var(--even-size-radius-control);
-    background: var(--even-file-icon-background);
-    color: var(--even-file-icon-foreground);
+    background: var(--even-file-icon-generic-background);
+    color: var(--even-file-icon-generic-foreground);
+  }
+  :where(.even-attachment-card-media[data-file-category="pdf"]) {
+    background: var(--even-file-icon-pdf-background);
+    color: var(--even-file-icon-pdf-foreground);
+  }
+  :where(.even-attachment-card-media[data-file-category="document"]) {
+    background: var(--even-file-icon-document-background);
+    color: var(--even-file-icon-document-foreground);
+  }
+  :where(.even-attachment-card-media[data-file-category="code"]) {
+    background: var(--even-file-icon-code-background);
+    color: var(--even-file-icon-code-foreground);
+  }
+  :where(.even-attachment-card-media[data-file-category="image"]) {
+    background: var(--even-file-icon-image-background);
+    color: var(--even-file-icon-image-foreground);
+  }
+  :where(.even-attachment-card-media[data-file-category="audio"]) {
+    background: var(--even-file-icon-audio-background);
+    color: var(--even-file-icon-audio-foreground);
+  }
+  :where(.even-attachment-card-media[data-file-category="video"]) {
+    background: var(--even-file-icon-video-background);
+    color: var(--even-file-icon-video-foreground);
+  }
+  :where(.even-attachment-card-media[data-file-category="archive"]) {
+    background: var(--even-file-icon-archive-background);
+    color: var(--even-file-icon-archive-foreground);
   }
   :where(.even-attachment-card-media > svg) {
     inline-size: var(--even-size-icon-default);
