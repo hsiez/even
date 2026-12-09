@@ -97,9 +97,11 @@ function Interactive({
   );
 }
 export const SentAttachmentPreviews = {
+  parameters: { layout: "fullscreen" },
   render: () => (
     <Interactive
       initiallyWaiting={false}
+      style={{ height: "100dvh" }}
       initialMessages={[
         {
           id: "preview-user",
@@ -118,7 +120,13 @@ export const SentAttachmentPreviews = {
         {
           id: "attachment-only",
           role: "user",
-          parts: [fixtureAttachments.archive],
+          parts: [
+            fixtureAttachments.imageFallback,
+            fixtureAttachments.audio,
+            fixtureAttachments.video,
+            fixtureAttachments.archive,
+            fixtureAttachments.unknown,
+          ],
         },
       ]}
     />

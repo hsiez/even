@@ -84,4 +84,16 @@ export const fixtureAttachments = {
     filename: "archive.zip",
     mediaType: "application/zip",
   },
+  imageFallback: {
+    type: "file",
+    filename: "diagram.png",
+    mediaType: "image/png",
+  },
+  audio: { type: "file", filename: "interview.mp3", mediaType: "audio/mpeg" },
+  video: { type: "file", filename: "walkthrough.mp4", mediaType: "video/mp4" },
+  unknown: {
+    type: "file",
+    filename: "snapshot.bin",
+    mediaType: "application/octet-stream",
+  },
 };

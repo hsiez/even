@@ -90,15 +90,11 @@ const fileTypes = [
   fixtureAttachments.pdf,
   fixtureAttachments.document,
   fixtureAttachments.code,
-  { ...fixtureAttachments.image, url: undefined },
-  { type: "file", filename: "interview.mp3", mediaType: "audio/mpeg" },
-  { type: "file", filename: "walkthrough.mp4", mediaType: "video/mp4" },
+  fixtureAttachments.imageFallback,
+  fixtureAttachments.audio,
+  fixtureAttachments.video,
   fixtureAttachments.archive,
-  {
-    type: "file",
-    filename: "snapshot.bin",
-    mediaType: "application/octet-stream",
-  },
+  fixtureAttachments.unknown,
 ];
 
 export const FileTypes = {
