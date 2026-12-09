@@ -1,4 +1,4 @@
-import React, { useCallback, useRef } from "react";
+import React, { useCallback, useRef, useState } from "react";
 
 function paintShelf(viewport, layout) {
   const { items, width, cardWidth, gap, spineWidth, trackWidth, direction } =
@@ -66,6 +66,18 @@ function paintShelf(viewport, layout) {
 
 export function AttachmentShelf({ count, children }) {
   const layout = useRef(null);
+  const scrolling = useRef(false);
+  const pointer = useRef(null);
+  const [tooltipsPaused, setTooltipsPaused] = useState(false);
+
+  function trackPointer({ clientX, clientY }) {
+    const previous = pointer.current;
+    if (previous?.x === clientX && previous?.y === clientY) return;
+    pointer.current = { x: clientX, y: clientY };
+    if (tooltipsPaused && !scrolling.current) {
+      setTooltipsPaused(false);
+    }
+  }
 
   const attachViewport = useCallback(
     (viewport) => {
@@ -124,8 +136,14 @@ export function AttachmentShelf({ count, children }) {
       className="even-composer-attachment-shelf"
       ref={attachViewport}
       onScroll={(event) => {
+        scrolling.current = "onscrollend" in event.currentTarget;
+        if (!tooltipsPaused) setTooltipsPaused(true);
         if (layout.current) paintShelf(event.currentTarget, layout.current);
       }}
+      onScrollEnd={() => {
+        scrolling.current = false;
+      }}
+      onPointerMove={trackPointer}
       onFocus={(event) => {
         const current = layout.current;
         const card = event.target.closest("li");
@@ -141,7 +159,7 @@ export function AttachmentShelf({ count, children }) {
     >
       <div className="even-composer-attachment-track">
         <ul className="even-composer-attachments" aria-label="Attachments">
-          {children}
+          {children(tooltipsPaused)}
         </ul>
       </div>
     </div>
