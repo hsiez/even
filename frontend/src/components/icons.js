@@ -38,7 +38,6 @@ export {
   FileCode as CodeAttachmentIcon,
   FileImage as ImageAttachmentIcon,
   FileText as DocumentAttachmentIcon,
-  FileType as PdfAttachmentIcon,
   FileVideo as VideoAttachmentIcon,
   Mic as DictationIcon,
 } from "lucide-react";

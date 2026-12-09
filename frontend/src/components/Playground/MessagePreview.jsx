@@ -14,13 +14,12 @@ import {
   CodeAttachmentIcon,
   DocumentAttachmentIcon,
   ImageAttachmentIcon,
-  PdfAttachmentIcon,
   VideoAttachmentIcon,
 } from "../icons";
 
 const attachmentIcons = new Map([
   ["image", ImageAttachmentIcon],
-  ["pdf", PdfAttachmentIcon],
+  ["pdf", DocumentAttachmentIcon],
   ["word", DocumentAttachmentIcon],
   ["text", DocumentAttachmentIcon],
   ["code", CodeAttachmentIcon],
@@ -59,27 +58,32 @@ export function AttachmentCard({ part, localBytes, panelId, open, onOpen }) {
     () => kind === "image" && attachmentBytes(source, part.mediaType),
     [kind, source, part.mediaType],
   );
+  const [failedImage, setFailedImage] = useState();
+  const attachImage = useImageSource(bytes, part.mediaType);
+  const showImage = bytes && failedImage !== bytes;
   return (
     <Button
-      className="even-attachment-card"
+      className={
+        showImage
+          ? "even-attachment-card even-attachment-image-card"
+          : "even-attachment-card"
+      }
+      aria-label={showImage ? title : undefined}
       aria-expanded={open}
       aria-controls={open ? panelId : undefined}
-      title={title}
+      title={showImage ? undefined : title}
       onClick={onOpen}
     >
-      <span className="even-attachment-card-media" aria-hidden="true">
-        {bytes ? (
-          <ImagePreview
-            bytes={bytes}
-            mediaType={part.mediaType}
-            label=""
-            fallback={icon}
-          />
-        ) : (
-          icon
-        )}
-      </span>
-      <span className="even-attachment-card-title">{title}</span>
+      {showImage ? (
+        <img ref={attachImage} alt="" onError={() => setFailedImage(bytes)} />
+      ) : (
+        <>
+          <span className="even-attachment-card-media" aria-hidden="true">
+            {icon}
+          </span>
+          <span className="even-attachment-card-title">{title}</span>
+        </>
+      )}
     </Button>
   );
 }
@@ -154,9 +158,8 @@ function FilePreview({ part, localBytes }) {
   return <TextPreview bytes={bytes} code={kind === "code"} />;
 }
 
-function ImagePreview({ bytes, mediaType, label, fallback }) {
-  const [failed, setFailed] = useState();
-  const attach = useCallback(
+function useImageSource(bytes, mediaType) {
+  return useCallback(
     (image) => {
       if (!image || typeof URL.createObjectURL !== "function") return;
       const url = URL.createObjectURL(new Blob([bytes], { type: mediaType }));
@@ -165,6 +168,11 @@ function ImagePreview({ bytes, mediaType, label, fallback }) {
     },
     [bytes, mediaType],
   );
+}
+
+function ImagePreview({ bytes, mediaType, label, fallback }) {
+  const [failed, setFailed] = useState();
+  const attach = useImageSource(bytes, mediaType);
   return failed === bytes ? (
     fallback
   ) : (

@@ -2424,6 +2424,21 @@
     background: var(--even-surface-page);
     text-align: start;
   }
+  :where(.even-attachment-image-card[data-variant="secondary"]) {
+    position: relative;
+    inline-size: var(--even-size-preview-image);
+    aspect-ratio: 1;
+    padding: 0;
+    overflow: hidden;
+    border-radius: var(--even-size-radius-panel);
+  }
+  :where(.even-attachment-image-card > img) {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
   :where(.even-attachment-card[aria-expanded="true"]) {
     border-color: var(--even-border-interaction);
   }
@@ -2441,11 +2456,6 @@
   :where(.even-attachment-card-media > svg) {
     inline-size: var(--even-size-icon-default);
     block-size: var(--even-size-icon-default);
-  }
-  :where(.even-attachment-card-media > img) {
-    inline-size: 100%;
-    block-size: 100%;
-    object-fit: cover;
   }
   :where(.even-attachment-card-title) {
     min-inline-size: 0;

@@ -1913,6 +1913,13 @@
           "description": "Minimum width for dense category/title rows; a narrow hierarchy pane scrolls rather than hiding the entire object title.",
           "type": "dimension"
         },
+        "decision.size.preview.image": {
+          "value": "12rem",
+          "name": "even-size-preview-image",
+          "reference": "options.dimension.192",
+          "description": "Preferred side length of a square image preview; allow narrow containers to constrain it.",
+          "type": "dimension"
+        },
         "decision.size.icon.small": {
           "value": "0.75rem",
           "name": "even-size-icon-small",
@@ -4223,6 +4230,13 @@
           "name": "even-size-object-row-minimum",
           "reference": "options.dimension.256",
           "description": "Minimum width for dense category/title rows; a narrow hierarchy pane scrolls rather than hiding the entire object title.",
+          "type": "dimension"
+        },
+        "decision.size.preview.image": {
+          "value": "12rem",
+          "name": "even-size-preview-image",
+          "reference": "options.dimension.192",
+          "description": "Preferred side length of a square image preview; allow narrow containers to constrain it.",
           "type": "dimension"
         },
         "decision.size.icon.small": {
@@ -6539,6 +6553,13 @@
           "description": "Minimum width for dense category/title rows; a narrow hierarchy pane scrolls rather than hiding the entire object title.",
           "type": "dimension"
         },
+        "decision.size.preview.image": {
+          "value": "12rem",
+          "name": "even-size-preview-image",
+          "reference": "options.dimension.192",
+          "description": "Preferred side length of a square image preview; allow narrow containers to constrain it.",
+          "type": "dimension"
+        },
         "decision.size.icon.small": {
           "value": "0.75rem",
           "name": "even-size-icon-small",
@@ -8849,6 +8870,13 @@
           "name": "even-size-object-row-minimum",
           "reference": "options.dimension.256",
           "description": "Minimum width for dense category/title rows; a narrow hierarchy pane scrolls rather than hiding the entire object title.",
+          "type": "dimension"
+        },
+        "decision.size.preview.image": {
+          "value": "12rem",
+          "name": "even-size-preview-image",
+          "reference": "options.dimension.192",
+          "description": "Preferred side length of a square image preview; allow narrow containers to constrain it.",
           "type": "dimension"
         },
         "decision.size.icon.small": {

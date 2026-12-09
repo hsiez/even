@@ -663,6 +663,9 @@
   --even-size-object-row-minimum: var(
     --even-dimension-256
   ); /** Minimum width for dense category/title rows; a narrow hierarchy pane scrolls rather than hiding the entire object title. */
+  --even-size-preview-image: var(
+    --even-dimension-192
+  ); /** Preferred side length of a square image preview; allow narrow containers to constrain it. */
   --even-size-icon-small: var(--even-dimension-12); /** Icon dimensions. */
   --even-size-icon-compact: var(
     --even-dimension-14
@@ -1474,6 +1477,9 @@
   --even-size-object-row-minimum: var(
     --even-dimension-256
   ); /** Minimum width for dense category/title rows; a narrow hierarchy pane scrolls rather than hiding the entire object title. */
+  --even-size-preview-image: var(
+    --even-dimension-192
+  ); /** Preferred side length of a square image preview; allow narrow containers to constrain it. */
   --even-size-icon-small: var(--even-dimension-12); /** Icon dimensions. */
   --even-size-icon-compact: var(
     --even-dimension-14
