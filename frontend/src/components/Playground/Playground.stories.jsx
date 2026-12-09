@@ -134,26 +134,44 @@ export const SentAttachmentPreviews = {
     />
   ),
 };
+const pendingAttachmentFixtures = [
+  fixtureAttachments.pdf,
+  fixtureAttachments.image,
+  fixtureAttachments.unknown,
+  fixtureAttachments.document,
+  fixtureAttachments.code,
+];
+
+function stagePendingAttachments(canvasElement, attachments) {
+  return userEvent.upload(
+    within(canvasElement).getByLabelText("Choose attachments"),
+    attachments.map(
+      ({ filename, mediaType, url }) =>
+        new File([attachmentBytes(url, mediaType) ?? ""], filename, {
+          type: mediaType,
+        }),
+    ),
+  );
+}
+
 export const PendingAttachments = {
   ...SentAttachmentPreviews,
-  play: async ({ canvasElement }) => {
-    const attachments = [
-      fixtureAttachments.pdf,
-      fixtureAttachments.image,
-      fixtureAttachments.unknown,
-      fixtureAttachments.document,
-      fixtureAttachments.code,
-    ];
-    await userEvent.upload(
-      within(canvasElement).getByLabelText("Choose attachments"),
-      attachments.map(
-        ({ filename, mediaType, url }) =>
-          new File([attachmentBytes(url, mediaType) ?? ""], filename, {
-            type: mediaType,
-          }),
-      ),
-    );
-  },
+  play: ({ canvasElement }) =>
+    stagePendingAttachments(canvasElement, pendingAttachmentFixtures),
+};
+
+export const ManyPendingAttachments = {
+  ...SentAttachmentPreviews,
+  play: ({ canvasElement }) =>
+    stagePendingAttachments(
+      canvasElement,
+      Array.from({ length: 32 }, (_, index) => {
+        const attachment =
+          pendingAttachmentFixtures[index % pendingAttachmentFixtures.length];
+        const number = String(index + 1).padStart(2, "0");
+        return { ...attachment, filename: `${number}-${attachment.filename}` };
+      }),
+    ),
 };
 export const Default = { render: () => <Interactive /> };
 function ChatSimulator() {
