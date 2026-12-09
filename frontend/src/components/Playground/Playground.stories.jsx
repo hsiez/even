@@ -1,6 +1,7 @@
 import React, { useReducer, useState } from "react";
-import { fn } from "storybook/test";
+import { fn, userEvent, within } from "storybook/test";
 import { Playground } from "./Playground";
+import { attachmentBytes } from "./attachmentData";
 import { fixtureAttachments, fixtureMessages } from "./fixtures";
 import { markdownExample } from "../Markdown/fixtures";
 import { Button } from "../Button/Button";
@@ -132,6 +133,27 @@ export const SentAttachmentPreviews = {
       ]}
     />
   ),
+};
+export const PendingAttachments = {
+  ...SentAttachmentPreviews,
+  play: async ({ canvasElement }) => {
+    const attachments = [
+      fixtureAttachments.pdf,
+      fixtureAttachments.image,
+      fixtureAttachments.unknown,
+      fixtureAttachments.document,
+      fixtureAttachments.code,
+    ];
+    await userEvent.upload(
+      within(canvasElement).getByLabelText("Choose attachments"),
+      attachments.map(
+        ({ filename, mediaType, url }) =>
+          new File([attachmentBytes(url, mediaType) ?? ""], filename, {
+            type: mediaType,
+          }),
+      ),
+    );
+  },
 };
 export const Default = { render: () => <Interactive /> };
 function ChatSimulator() {

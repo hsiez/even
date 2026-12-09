@@ -551,8 +551,17 @@ export async function checkChatActivity(page, base, theme, axe) {
       assert.ok(
         await page
           .getByRole("list", { name: "Attachments" })
-          .evaluate((node) => node.scrollHeight > node.clientHeight),
-        "Many attachment chips scroll within a bounded draft area",
+          .evaluate((node) => {
+            const firstItemTop = node.firstElementChild.offsetTop;
+            return (
+              node.scrollWidth > node.clientWidth &&
+              node.scrollHeight === node.clientHeight &&
+              Array.from(node.children).every(
+                (item) => item.offsetTop === firstItemTop,
+              )
+            );
+          }),
+        "Attachment chips stay on one horizontally scrollable row",
       );
     }
     assert.ok(

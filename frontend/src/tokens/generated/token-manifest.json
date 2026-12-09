@@ -2036,7 +2036,7 @@
           "value": "16rem",
           "name": "even-size-preview-file",
           "reference": "options.dimension.256",
-          "description": "Uniform preferred width for file cards; shrink to fit narrow chat columns and truncate long filenames.",
+          "description": "Uniform preferred width for sent and pending file cards; shrink to fit narrow chat columns and truncate long filenames.",
           "type": "dimension"
         },
         "decision.size.preview.image": {
@@ -4481,7 +4481,7 @@
           "value": "16rem",
           "name": "even-size-preview-file",
           "reference": "options.dimension.256",
-          "description": "Uniform preferred width for file cards; shrink to fit narrow chat columns and truncate long filenames.",
+          "description": "Uniform preferred width for sent and pending file cards; shrink to fit narrow chat columns and truncate long filenames.",
           "type": "dimension"
         },
         "decision.size.preview.image": {
@@ -6928,7 +6928,7 @@
           "value": "16rem",
           "name": "even-size-preview-file",
           "reference": "options.dimension.256",
-          "description": "Uniform preferred width for file cards; shrink to fit narrow chat columns and truncate long filenames.",
+          "description": "Uniform preferred width for sent and pending file cards; shrink to fit narrow chat columns and truncate long filenames.",
           "type": "dimension"
         },
         "decision.size.preview.image": {
@@ -9373,7 +9373,7 @@
           "value": "16rem",
           "name": "even-size-preview-file",
           "reference": "options.dimension.256",
-          "description": "Uniform preferred width for file cards; shrink to fit narrow chat columns and truncate long filenames.",
+          "description": "Uniform preferred width for sent and pending file cards; shrink to fit narrow chat columns and truncate long filenames.",
           "type": "dimension"
         },
         "decision.size.preview.image": {
