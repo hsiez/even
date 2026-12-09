@@ -548,38 +548,34 @@ export async function checkChatActivity(page, base, theme, axe) {
             buffer: Buffer.from("Fixture attachment"),
           })),
         );
-      assert.ok(
-        await page
-          .getByRole("list", { name: "Attachments" })
-          .evaluate((node) => {
-            const firstItemTop = node.firstElementChild.offsetTop;
-            return (
-              node.scrollWidth > node.clientWidth &&
-              node.scrollHeight === node.clientHeight &&
-              Array.from(node.children).every(
-                (item) => item.offsetTop === firstItemTop,
-              )
-            );
-          }),
-        "Attachment chips stay on one horizontally scrollable row",
-      );
       const row = page.getByRole("list", { name: "Attachments" });
-      const spines = page.locator(".even-composer-attachment-spines");
-      await spines.last().locator("span").first().waitFor();
-      assert.equal(await spines.first().locator("span").count(), 0);
-      await row.evaluate((node) => {
-        node.scrollLeft = (node.scrollWidth - node.clientWidth) / 2;
+      const cards = row.getByRole("listitem");
+      const start = await cards.first().boundingBox();
+      assert.ok(
+        await row.evaluate((node) => {
+          const viewport = node.parentElement;
+          const first = node.firstElementChild.getBoundingClientRect();
+          return (
+            viewport.scrollWidth > viewport.clientWidth &&
+            Math.abs(first.left - viewport.getBoundingClientRect().left) < 1 &&
+            Array.from(node.children).every(
+              (item) => item.getBoundingClientRect().top === first.top,
+            )
+          );
+        }),
+        "Attachment cards stay in one scroll row and begin at the composer inset",
+      );
+      assert.ok((await cards.last().boundingBox()).width < start.width);
+      await row.evaluate(async (node) => {
+        const viewport = node.parentElement;
+        viewport.scrollLeft = viewport.scrollWidth;
+        await new Promise((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(resolve)),
+        );
       });
-      await spines.first().locator("span").first().waitFor();
-      assert.ok(await spines.last().locator("span").count());
-      await row.evaluate((node) => {
-        node.scrollLeft = node.scrollWidth;
-      });
-      await spines
-        .last()
-        .locator("span")
-        .first()
-        .waitFor({ state: "detached" });
+      const compressed = await cards.first().boundingBox();
+      assert.ok(compressed.width < start.width);
+      assert.ok((await cards.last().boundingBox()).width > compressed.width);
     }
     assert.ok(
       await page.evaluate(

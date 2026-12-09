@@ -152,27 +152,29 @@ export function MessageComposer({
             <AttachmentShelf count={files.length}>
               {files.map(({ id: fileId, file }) => (
                 <li key={fileId}>
-                  <Tooltip>
-                    <Tooltip.Trigger
-                      render={<span className="even-composer-filename" />}
+                  <div className="even-composer-attachment-content">
+                    <Tooltip>
+                      <Tooltip.Trigger
+                        render={<span className="even-composer-filename" />}
+                      >
+                        {file.name}
+                      </Tooltip.Trigger>
+                      <Tooltip.Content>{file.name}</Tooltip.Content>
+                    </Tooltip>
+                    <IconButton
+                      label={`Remove ${file.name}`}
+                      variant="ghost"
+                      disabled={disabled || pending || sending}
+                      onClick={() => {
+                        setFiles((current) =>
+                          current.filter((entry) => entry.id !== fileId),
+                        );
+                        attachButton.current?.focus();
+                      }}
                     >
-                      {file.name}
-                    </Tooltip.Trigger>
-                    <Tooltip.Content>{file.name}</Tooltip.Content>
-                  </Tooltip>
-                  <IconButton
-                    label={`Remove ${file.name}`}
-                    variant="ghost"
-                    disabled={disabled || pending || sending}
-                    onClick={() => {
-                      setFiles((current) =>
-                        current.filter((entry) => entry.id !== fileId),
-                      );
-                      attachButton.current?.focus();
-                    }}
-                  >
-                    <CloseIcon />
-                  </IconButton>
+                      <CloseIcon />
+                    </IconButton>
+                  </div>
                 </li>
               ))}
             </AttachmentShelf>
