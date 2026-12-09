@@ -9,7 +9,7 @@ export function projectAttachmentShelf(layout, scrollOffset) {
   const maxRail = Math.min(3 * spineStride, width / 4);
   const startRail = Math.min(maxRail, offset * scale);
   const endRail = width - Math.min(maxRail, (maxScroll - offset) * scale);
-  const collapseWidth = Math.min(cardWidth, 6 * spineWidth);
+  const collapseWidth = Math.min(cardWidth, 8 * spineWidth);
 
   function project(position) {
     const point = position - offset;
@@ -53,21 +53,26 @@ export function projectAttachmentShelf(layout, scrollOffset) {
     const candidates = [
       {
         index: first,
-        target: Math.min(maxScroll, dock(first * stride + cardWidth)),
+        hinge: dock(first * stride + cardWidth),
         direction: 1,
       },
       {
         index: last,
-        target: Math.max(0, maxScroll - dock(trackWidth - last * stride)),
+        hinge: maxScroll - dock(trackWidth - last * stride),
         direction: -1,
       },
     ];
 
     let closest;
-    for (const { index, target, direction } of candidates) {
+    for (const { index, hinge, direction } of candidates) {
+      const target = Math.max(
+        0,
+        Math.min(maxScroll, hinge + direction * spineWidth),
+      );
       const distance = direction * (target - offset);
       if (
         index < items.length &&
+        direction * (hinge - offset) > 1 &&
         distance > 1 &&
         distance <= collapseWidth &&
         card(index).width <= collapseWidth &&
