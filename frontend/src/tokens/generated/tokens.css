@@ -714,6 +714,9 @@
   --even-size-object-row-minimum: var(
     --even-dimension-256
   ); /** Minimum width for dense category/title rows; a narrow hierarchy pane scrolls rather than hiding the entire object title. */
+  --even-size-preview-file: var(
+    --even-dimension-256
+  ); /** Uniform preferred width for file cards; shrink to fit narrow chat columns and truncate long filenames. */
   --even-size-preview-image: var(
     --even-dimension-192
   ); /** Preferred side length of a square image preview; allow narrow containers to constrain it. */
@@ -1579,6 +1582,9 @@
   --even-size-object-row-minimum: var(
     --even-dimension-256
   ); /** Minimum width for dense category/title rows; a narrow hierarchy pane scrolls rather than hiding the entire object title. */
+  --even-size-preview-file: var(
+    --even-dimension-256
+  ); /** Uniform preferred width for file cards; shrink to fit narrow chat columns and truncate long filenames. */
   --even-size-preview-image: var(
     --even-dimension-192
   ); /** Preferred side length of a square image preview; allow narrow containers to constrain it. */

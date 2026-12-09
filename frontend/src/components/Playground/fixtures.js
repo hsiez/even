@@ -99,7 +99,7 @@ export const fixtureAttachments = {
   video: { type: "file", filename: "walkthrough.mp4", mediaType: "video/mp4" },
   unknown: {
     type: "file",
-    filename: "snapshot.bin",
+    filename: "release-validation-snapshot-before-migration.bin",
     mediaType: "application/octet-stream",
   },
 };
