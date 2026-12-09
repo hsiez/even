@@ -27,7 +27,7 @@ export async function renderPdfPreview(bytes, canvas, signal) {
     signal.throwIfAborted();
     const natural = page.getViewport({ scale: 1 });
     const viewport = page.getViewport({
-      scale: Math.min(288 / natural.width, 192 / natural.height),
+      scale: Math.min(768 / natural.width, 1024 / natural.height),
     });
     canvas.width = Math.ceil(viewport.width);
     canvas.height = Math.ceil(viewport.height);

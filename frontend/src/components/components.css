@@ -2240,14 +2240,29 @@
   :where(.even-playground) {
     box-sizing: border-box;
     display: flex;
+    container: playground-shell / inline-size;
+    min-height: 0;
+    overflow: hidden;
+    color: var(--even-text-primary);
+    background: var(--even-surface-secondary);
+  }
+  :where(.even-playground-layout) {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+  }
+  :where(.even-playground-chat) {
+    box-sizing: border-box;
+    display: flex;
+    flex: 1;
     flex-direction: column;
     container: chat-playground / inline-size;
     gap: var(--even-space-gap-group);
+    min-width: 0;
     min-height: 0;
     overflow: hidden;
     padding: var(--even-space-inset-default);
-    color: var(--even-text-primary);
-    background: var(--even-surface-secondary);
   }
   :where(.even-playground-header) {
     flex: 0 0 auto;
@@ -2294,16 +2309,24 @@
     width: var(--even-size-icon-default);
     height: var(--even-size-icon-default);
   }
-  :where(.even-playground > .even-conversation) {
+  :where(.even-playground-chat > .even-conversation) {
     display: flex;
     flex-direction: column;
     flex: 1;
     min-height: 0;
   }
-  :where(.even-playground[data-layout="welcome"] > .even-conversation) {
+  :where(
+    .even-playground[data-layout="welcome"]
+      .even-playground-chat
+      > .even-conversation
+  ) {
     display: none;
   }
-  :where(.even-playground[data-layout="welcome"] > .even-playground-footer) {
+  :where(
+    .even-playground[data-layout="welcome"]
+      .even-playground-chat
+      > .even-playground-footer
+  ) {
     margin-block: auto;
     max-height: 100%;
     overflow-y: auto;
@@ -2368,7 +2391,7 @@
     width: var(--even-size-icon-large);
     height: var(--even-size-icon-large);
   }
-  :where(.even-playground > .even-conversation [role="log"]) {
+  :where(.even-playground-chat > .even-conversation [role="log"]) {
     flex: 1;
     max-height: none;
     margin: 0;
@@ -2386,7 +2409,7 @@
   :where(.even-message-parts[data-has-attachments]) {
     justify-items: end;
   }
-  :where(.even-message-text-bubble, .even-message-preview) {
+  :where(.even-message-text-bubble, .even-attachment-card) {
     box-sizing: border-box;
     max-inline-size: 100%;
   }
@@ -2394,31 +2417,95 @@
     display: grid;
     gap: var(--even-space-gap-related);
   }
-  :where(.even-message-preview) {
-    display: grid;
-    gap: var(--even-space-gap-related);
+  :where(.even-attachment-card[data-variant="secondary"]) {
+    justify-content: flex-start;
     min-inline-size: 0;
-    margin: 0;
-    padding: var(--even-space-inset-compact);
-    border: var(--even-size-border-control) solid var(--even-border-default);
+    padding: var(--even-space-inset-tight) var(--even-space-inset-compact);
+    background: var(--even-surface-page);
+    text-align: start;
+  }
+  :where(.even-attachment-card[aria-expanded="true"]) {
+    border-color: var(--even-border-interaction);
+  }
+  :where(.even-attachment-card-media) {
+    display: grid;
+    flex: 0 0 auto;
+    place-items: center;
+    inline-size: var(--even-size-control-default);
+    block-size: var(--even-size-control-default);
+    overflow: hidden;
     border-radius: var(--even-size-radius-control);
+    background: var(--even-surface-secondary);
+    color: var(--even-text-secondary);
+  }
+  :where(.even-attachment-card-media > svg) {
+    inline-size: var(--even-size-icon-default);
+    block-size: var(--even-size-icon-default);
+  }
+  :where(.even-attachment-card-media > img) {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+  :where(.even-attachment-card-title) {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  :where(.even-attachment-inspector) {
+    display: flex;
+    flex: 0 0
+      clamp(
+        var(--even-size-panel-minimum),
+        40%,
+        var(--even-size-panel-preferred)
+      );
+    flex-direction: column;
+    min-block-size: 0;
+    overflow: hidden;
+    border-left: 0;
+    border-inline-start: var(--even-size-border-control) solid
+      var(--even-border-default);
     background: var(--even-surface-page);
   }
-  :where(.even-message-preview figcaption) {
-    color: var(--even-text-secondary);
-    font-size: var(--even-font-size-caption);
+  :where(.even-attachment-inspector .even-inspector-header) {
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
+  }
+  :where(.even-attachment-inspector h2, .even-attachment-type) {
     overflow-wrap: anywhere;
   }
-  :where(.even-message-preview-type) {
-    display: block;
+  :where(.even-attachment-inspector .even-inspector-body) {
+    display: grid;
+    align-content: start;
+    gap: var(--even-space-gap-group);
+    min-block-size: 0;
+    overflow: auto;
+  }
+  :where(.even-attachment-inspector .even-inspector-body > p) {
+    margin: 0;
+  }
+  :where(.even-attachment-type) {
     color: var(--even-text-secondary);
     font-size: var(--even-font-size-caption);
-    overflow-wrap: anywhere;
   }
-  :where(.even-message-preview img, .even-message-preview canvas) {
-    max-inline-size: min(100%, var(--even-size-panel-preferred));
-    max-block-size: var(--even-size-panel-minimum);
-    object-fit: contain;
+  :where(.even-attachment-inspector img, .even-attachment-inspector canvas) {
+    max-inline-size: 100%;
+    block-size: auto;
+    border-radius: var(--even-size-radius-control);
+  }
+  @container playground-shell (max-width: 36rem) {
+    :where(.even-playground-layout) {
+      flex-direction: column;
+    }
+    :where(.even-attachment-inspector) {
+      flex: 0 1 auto;
+      max-block-size: 50dvh;
+      border-inline-start: 0;
+      border-block-start: var(--even-size-border-control) solid
+        var(--even-border-default);
+    }
   }
   :where(.even-message-preview-excerpt, .even-message-preview-text) {
     margin: 0;
@@ -2725,7 +2812,11 @@
     width: min(100%, var(--even-size-panel-wide));
     margin-inline: auto;
   }
-  :where(.even-playground[data-layout="welcome"] > .even-playground-footer) {
+  :where(
+    .even-playground[data-layout="welcome"]
+      .even-playground-chat
+      > .even-playground-footer
+  ) {
     gap: var(--even-space-gap-section);
   }
   :where(.even-conversation[data-appearance="chat"] [role="log"]) {

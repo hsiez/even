@@ -5,6 +5,29 @@ import {
   previewExcerpt,
 } from "./attachmentData";
 
+import { Button } from "../Button/Button";
+import { InspectorPanel } from "../InspectorPanel/InspectorPanel";
+import {
+  AttachmentIcon,
+  AudioAttachmentIcon,
+  CloseIcon,
+  CodeAttachmentIcon,
+  DocumentAttachmentIcon,
+  ImageAttachmentIcon,
+  PdfAttachmentIcon,
+  VideoAttachmentIcon,
+} from "../icons";
+
+const attachmentIcons = new Map([
+  ["image", ImageAttachmentIcon],
+  ["pdf", PdfAttachmentIcon],
+  ["word", DocumentAttachmentIcon],
+  ["text", DocumentAttachmentIcon],
+  ["code", CodeAttachmentIcon],
+  ["audio", AudioAttachmentIcon],
+  ["video", VideoAttachmentIcon],
+]);
+
 export function UserText({ text }) {
   const blocks = text.split(
     /^\x60{3}[\w.+#-]*[ \t]*\r?\n([\s\S]*?)^\x60{3}[ \t]*(?=\r?$)/gm,
@@ -21,37 +44,117 @@ export function UserText({ text }) {
   );
 }
 
-export function FilePreview({ part, localBytes }) {
-  const { filename, mediaType } = part;
+function attachmentTitle({ filename, mediaType }) {
+  return filename || mediaType || "Attachment";
+}
+
+export function AttachmentCard({ part, localBytes, panelId, open, onOpen }) {
+  const title = attachmentTitle(part);
   const source = localBytes ?? part.data ?? part.url;
-  const label = filename || mediaType || "Attachment";
   const kind = attachmentKind(part);
+  const mediaGroup = part.mediaType?.toLowerCase().split("/")[0];
+  const Icon = attachmentIcons.get(kind ?? mediaGroup) ?? AttachmentIcon;
+  const icon = <Icon aria-hidden="true" focusable="false" />;
   const bytes = useMemo(
-    () => kind && attachmentBytes(source, mediaType),
-    [kind, source, mediaType],
+    () => kind === "image" && attachmentBytes(source, part.mediaType),
+    [kind, source, part.mediaType],
   );
   return (
-    <figure className="even-message-preview">
-      <figcaption>
-        {!bytes && "Attachment: "}
-        {label}
-        {filename && mediaType && (
-          <small className="even-message-preview-type">{mediaType}</small>
+    <Button
+      className="even-attachment-card"
+      aria-expanded={open}
+      aria-controls={open ? panelId : undefined}
+      title={title}
+      onClick={onOpen}
+    >
+      <span className="even-attachment-card-media" aria-hidden="true">
+        {bytes ? (
+          <ImagePreview
+            bytes={bytes}
+            mediaType={part.mediaType}
+            label=""
+            fallback={icon}
+          />
+        ) : (
+          icon
         )}
-      </figcaption>
-      {bytes && kind === "image" && (
-        <ImagePreview bytes={bytes} mediaType={mediaType} label={label} />
-      )}
-      {bytes && kind === "pdf" && <PdfPreview bytes={bytes} label={label} />}
-      {bytes && kind === "word" && <WordPreview bytes={bytes} />}
-      {bytes && (kind === "code" || kind === "text") && (
-        <TextPreview bytes={bytes} code={kind === "code"} />
-      )}
-    </figure>
+      </span>
+      <span className="even-attachment-card-title">{title}</span>
+    </Button>
   );
 }
 
-function ImagePreview({ bytes, mediaType, label }) {
+export function AttachmentInspector({
+  id,
+  part,
+  localBytes,
+  onClose,
+  returnFocusRef,
+}) {
+  const title = attachmentTitle(part);
+  return (
+    <InspectorPanel
+      id={id}
+      label={title}
+      className="even-attachment-inspector"
+      onClose={onClose}
+      returnFocusRef={returnFocusRef}
+      onKeyDown={(event) => {
+        if (!event.defaultPrevented && event.key === "Escape") {
+          event.preventDefault();
+          onClose();
+        }
+      }}
+    >
+      <InspectorPanel.Header>
+        <h2>{title}</h2>
+        <InspectorPanel.Close
+          className="even-icon-button"
+          data-variant="ghost"
+          data-size="small"
+          aria-label="Close attachment"
+        >
+          <span aria-hidden="true">
+            <CloseIcon focusable="false" />
+          </span>
+        </InspectorPanel.Close>
+      </InspectorPanel.Header>
+      <InspectorPanel.Body>
+        {part.filename && part.mediaType && (
+          <p className="even-attachment-type">{part.mediaType}</p>
+        )}
+        <FilePreview part={part} localBytes={localBytes} />
+      </InspectorPanel.Body>
+    </InspectorPanel>
+  );
+}
+
+function FilePreview({ part, localBytes }) {
+  const source = localBytes ?? part.data ?? part.url;
+  const label = attachmentTitle(part);
+  const kind = attachmentKind(part);
+  const bytes = useMemo(
+    () => kind && attachmentBytes(source, part.mediaType),
+    [kind, source, part.mediaType],
+  );
+  if (!kind) return <p>Preview unavailable for this file type.</p>;
+  if (!bytes) return <p>Preview unavailable for this attachment.</p>;
+  if (kind === "image") {
+    return (
+      <ImagePreview
+        bytes={bytes}
+        mediaType={part.mediaType}
+        label={label}
+        fallback={<p>Could not load the image preview.</p>}
+      />
+    );
+  }
+  if (kind === "pdf") return <PdfPreview bytes={bytes} label={label} />;
+  if (kind === "word") return <WordPreview bytes={bytes} />;
+  return <TextPreview bytes={bytes} code={kind === "code"} />;
+}
+
+function ImagePreview({ bytes, mediaType, label, fallback }) {
   const [failed, setFailed] = useState();
   const attach = useCallback(
     (image) => {
@@ -62,7 +165,9 @@ function ImagePreview({ bytes, mediaType, label }) {
     },
     [bytes, mediaType],
   );
-  return failed === bytes ? null : (
+  return failed === bytes ? (
+    fallback
+  ) : (
     <img ref={attach} alt={label} onError={() => setFailed(bytes)} />
   );
 }
@@ -79,21 +184,23 @@ function PdfPreview({ bytes, label }) {
             return renderPdfPreview(bytes, canvas, controller.signal);
         })
         .then(() => {
-          if (!controller.signal.aborted) setRendered(bytes);
+          if (!controller.signal.aborted) setRendered({ bytes, loaded: true });
         })
         .catch(() => {
-          if (!controller.signal.aborted) setRendered(undefined);
+          if (!controller.signal.aborted) setRendered({ bytes, loaded: false });
         });
       return () => controller.abort();
     },
     [bytes],
   );
+  if (rendered?.bytes === bytes && !rendered.loaded)
+    return <p>Could not load the PDF preview.</p>;
   return (
     <canvas
       ref={attach}
       role="img"
       aria-label={label + ", page 1"}
-      hidden={rendered !== bytes}
+      hidden={rendered?.bytes !== bytes}
     />
   );
 }
@@ -109,7 +216,7 @@ function WordPreview({ bytes }) {
           if (active) setResult({ bytes, text: wordExcerpt(bytes) });
         })
         .catch(() => {
-          if (active) setResult(undefined);
+          if (active) setResult({ bytes });
         });
       return () => {
         active = false;
@@ -119,7 +226,12 @@ function WordPreview({ bytes }) {
   );
   return (
     <div ref={attach}>
-      {result?.bytes === bytes && result.text && <Excerpt text={result.text} />}
+      {result?.bytes === bytes &&
+        (result.text ? (
+          <Excerpt text={result.text} />
+        ) : (
+          <p>Could not load the document preview.</p>
+        ))}
     </div>
   );
 }
@@ -134,10 +246,13 @@ function TextPreview({ bytes, code }) {
       ),
     );
   } catch {
-    return null;
+    text = "";
   }
-  if (!text.trim() || text.includes("\0")) return null;
-  return <Excerpt text={text} code={code} />;
+  return text.trim() && !text.includes("\0") ? (
+    <Excerpt text={text} code={code} />
+  ) : (
+    <p>No readable text in this attachment.</p>
+  );
 }
 
 function Excerpt({ text, code }) {

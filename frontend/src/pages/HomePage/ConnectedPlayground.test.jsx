@@ -267,9 +267,37 @@ test("matches sent attachment bytes to the Eve delivery and falls back after a f
   const [unrelated, sent] = screen.getAllByRole("article", {
     name: "user message",
   });
-  expect(within(unrelated).getByText("Attachment: summary.txt")).toBeVisible();
-  expect(within(sent).getByText("Deployment summary")).toBeVisible();
+  const unrelatedCard = within(unrelated).getByRole("button", {
+    name: "summary.txt",
+  });
+  const sentCard = within(sent).getByRole("button", { name: "summary.txt" });
+  expect(screen.queryByText("Deployment summary")).toBeNull();
+  await user.click(unrelatedCard);
+  const unavailable = screen.getByRole("complementary", {
+    name: "summary.txt",
+  });
+  expect(
+    within(unavailable).getByText("Preview unavailable for this attachment."),
+  ).toBeVisible();
+  sentCard.focus();
+  await user.keyboard("{Enter}");
+  const inspector = screen.getByRole("complementary", { name: "summary.txt" });
+  expect(inspector).toHaveFocus();
+  expect(sentCard).toHaveAttribute("aria-expanded", "true");
+  expect(sentCard).toHaveAttribute("aria-controls", inspector.id);
+  expect(within(inspector).getByText("Deployment summary")).toBeVisible();
+  expect(within(sent).queryByText("Deployment summary")).toBeNull();
+  await user.keyboard("{Escape}");
+  expect(
+    screen.queryByRole("complementary", { name: "summary.txt" }),
+  ).toBeNull();
+  expect(sentCard).toHaveFocus();
   unmount();
   render(chat);
-  expect(screen.getAllByText("Attachment: summary.txt")).toHaveLength(2);
+  const replayedCards = screen.getAllByRole("button", { name: "summary.txt" });
+  expect(replayedCards).toHaveLength(2);
+  await user.click(replayedCards[1]);
+  expect(
+    screen.getByText("Preview unavailable for this attachment."),
+  ).toBeVisible();
 });

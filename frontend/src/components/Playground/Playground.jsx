@@ -1,5 +1,9 @@
-import React, { memo, useRef, useState } from "react";
-import { FilePreview, UserText } from "./MessagePreview";
+import React, { memo, useId, useRef, useState } from "react";
+import {
+  AttachmentCard,
+  AttachmentInspector,
+  UserText,
+} from "./MessagePreview";
 import { Activity } from "../Activity/Activity";
 import { Button } from "../Button/Button";
 import { Conversation } from "../Conversation/Conversation";
@@ -67,6 +71,22 @@ export function Playground({
   const [command, setCommand] = useState(null);
   const [commandError, setCommandError] = useState("");
   const pendingCommand = useRef(false);
+  const [attachment, setAttachment] = useState(null);
+  const attachmentPanelId = useId();
+  const attachmentTrigger = useRef(null);
+  const attachmentMessage = attachment
+    ? messages.findLast((message) => message.id === attachment.messageId)
+    : undefined;
+  const attachmentPart = attachmentMessage?.parts?.[attachment.index];
+
+  function inspectAttachment(messageId, index, trigger) {
+    if (attachment?.messageId === messageId && attachment.index === index) {
+      setAttachment(null);
+      return;
+    }
+    attachmentTrigger.current = trigger;
+    setAttachment({ messageId, index });
+  }
   const showActivity =
     status !== "resuming" && activity?.kind === "waiting-on-interaction";
   const loadingHistory =
@@ -98,98 +118,123 @@ export function Playground({
       data-layout={welcome ? "welcome" : "conversation"}
       aria-label={props["aria-label"] ?? "Chat playground"}
     >
-      {hasConversation &&
-        (conversationHeader || sessionId || loadingHistory) && (
-          <header className="even-playground-header">
-            <div className="even-playground-header-row">
-              <div className="even-playground-header-context">
-                {conversationHeader ??
-                  (loadingHistory && (
-                    <span
-                      className="even-playground-path-placeholder"
-                      aria-hidden="true"
+      <div className="even-playground-layout">
+        <div className="even-playground-chat">
+          {hasConversation &&
+            (conversationHeader || sessionId || loadingHistory) && (
+              <header className="even-playground-header">
+                <div className="even-playground-header-row">
+                  <div className="even-playground-header-context">
+                    {conversationHeader ??
+                      (loadingHistory && (
+                        <span
+                          className="even-playground-path-placeholder"
+                          aria-hidden="true"
+                        />
+                      ))}
+                  </div>
+                  {sessionId && (
+                    <CopyButton
+                      value={sessionId}
+                      label="Copy session ID"
+                      tooltip="Copy session ID"
+                      iconOnly
                     />
-                  ))}
-              </div>
-              {sessionId && (
-                <CopyButton
-                  value={sessionId}
-                  label="Copy session ID"
-                  tooltip="Copy session ID"
-                  iconOnly
-                />
-              )}
-              {sessionId && onOpenSessionTraces && (
-                <Button
-                  variant="secondary"
-                  size="compact"
-                  onClick={() => onOpenSessionTraces(sessionId)}
-                >
-                  Traces
-                  <OpenExecutionIcon
-                    className="even-playground-header-trace-icon"
-                    aria-hidden="true"
-                  />
-                </Button>
-              )}
-            </div>
-          </header>
-        )}
-      <Conversation
-        appearance="chat"
-        headingLevel={2}
-        messages={messages}
-        emptyContent={
-          loadingHistory ? <LoadingState appearance="chat" /> : undefined
-        }
-        renderMessageActions={(message) => <MessageActions message={message} />}
-        renderMessage={(message) => (
-          <MessageParts
-            message={message}
-            turn={turnsById.get(message.metadata?.turnId)}
-            onRespond={
-              disabled || status === "resuming" ? undefined : onRespond
+                  )}
+                  {sessionId && onOpenSessionTraces && (
+                    <Button
+                      variant="secondary"
+                      size="compact"
+                      onClick={() => onOpenSessionTraces(sessionId)}
+                    >
+                      Traces
+                      <OpenExecutionIcon
+                        className="even-playground-header-trace-icon"
+                        aria-hidden="true"
+                      />
+                    </Button>
+                  )}
+                </div>
+              </header>
+            )}
+          <Conversation
+            appearance="chat"
+            headingLevel={2}
+            messages={messages}
+            emptyContent={
+              loadingHistory ? <LoadingState appearance="chat" /> : undefined
             }
+            renderMessageActions={(message) => (
+              <MessageActions message={message} />
+            )}
+            renderMessage={(message) => (
+              <MessageParts
+                message={message}
+                attachmentIndex={
+                  attachment?.messageId === message.id
+                    ? attachment.index
+                    : undefined
+                }
+                attachmentPanelId={attachmentPanelId}
+                onInspectAttachment={inspectAttachment}
+                turn={turnsById.get(message.metadata?.turnId)}
+                onRespond={
+                  disabled || status === "resuming" ? undefined : onRespond
+                }
+              />
+            )}
+          />
+          <footer className="even-playground-footer">
+            {welcome && welcomeContext && (
+              <div className="even-playground-welcome-context">
+                {welcomeContext}
+              </div>
+            )}
+            <div
+              className={`even-playground-activity${showActivity ? "" : " even-visually-hidden"}`}
+            >
+              <span role="status" aria-live="polite">
+                {activityLabel(activity, status)}
+              </span>
+            </div>
+            {(error || commandError) && (
+              <Notice urgent>{error?.message ?? error ?? commandError}</Notice>
+            )}
+            {error && onResume && (
+              <Button
+                disabled={disabled || !!command}
+                pending={command === "resume"}
+                onClick={() => run("resume", onResume)}
+              >
+                Reconnect conversation
+              </Button>
+            )}
+            <MessageComposer
+              appearance="chat"
+              actions={composerActions}
+              allowAttachments
+              onSend={onSend}
+              onValidateAttachments={onValidateAttachments}
+              turnActive={canCancel}
+              onCancel={onCancel ? () => run("cancel", onCancel) : undefined}
+              cancelPending={command === "cancel"}
+              disabled={disabled || !!command || status === "resuming"}
+            />
+          </footer>
+        </div>
+        {attachmentPart?.type === "file" && (
+          <AttachmentInspector
+            key={`${attachment.messageId}:${attachment.index}`}
+            id={attachmentPanelId}
+            part={attachmentPart}
+            localBytes={
+              attachmentMessage.attachmentPreviews?.[attachment.index]
+            }
+            returnFocusRef={attachmentTrigger}
+            onClose={() => setAttachment(null)}
           />
         )}
-      />
-      <footer className="even-playground-footer">
-        {welcome && welcomeContext && (
-          <div className="even-playground-welcome-context">
-            {welcomeContext}
-          </div>
-        )}
-        <div
-          className={`even-playground-activity${showActivity ? "" : " even-visually-hidden"}`}
-        >
-          <span role="status" aria-live="polite">
-            {activityLabel(activity, status)}
-          </span>
-        </div>
-        {(error || commandError) && (
-          <Notice urgent>{error?.message ?? error ?? commandError}</Notice>
-        )}
-        {error && onResume && (
-          <Button
-            disabled={disabled || !!command}
-            pending={command === "resume"}
-            onClick={() => run("resume", onResume)}
-          >
-            Reconnect conversation
-          </Button>
-        )}
-        <MessageComposer
-          appearance="chat"
-          actions={composerActions}
-          allowAttachments
-          onSend={onSend}
-          onValidateAttachments={onValidateAttachments}
-          turnActive={canCancel}
-          onCancel={onCancel ? () => run("cancel", onCancel) : undefined}
-          cancelPending={command === "cancel"}
-          disabled={disabled || !!command || status === "resuming"}
-        />
-      </footer>
+      </div>
     </section>
   );
 }
@@ -226,7 +271,14 @@ function MessageActions({ message }) {
   );
 }
 
-function MessageParts({ message, turn, onRespond }) {
+function MessageParts({
+  message,
+  turn,
+  onRespond,
+  attachmentIndex,
+  attachmentPanelId,
+  onInspectAttachment,
+}) {
   const parts = message.parts ?? [];
   const hasAttachments =
     message.role === "user" && parts.some((part) => part.type === "file");
@@ -294,10 +346,15 @@ function MessageParts({ message, turn, onRespond }) {
             );
           case "file":
             return message.role === "user" ? (
-              <FilePreview
+              <AttachmentCard
                 key={key}
                 part={part}
                 localBytes={message.attachmentPreviews?.[index]}
+                open={attachmentIndex === index}
+                panelId={attachmentPanelId}
+                onOpen={(event) =>
+                  onInspectAttachment(message.id, index, event.currentTarget)
+                }
               />
             ) : (
               <p key={key}>Attachment: {part.filename ?? part.mediaType}</p>

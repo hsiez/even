@@ -33,5 +33,12 @@ export {
   ArrowUp as SendMessageIcon,
   Square as InterruptTurnIcon,
   Paperclip as AttachFileIcon,
+  File as AttachmentIcon,
+  FileAudio as AudioAttachmentIcon,
+  FileCode as CodeAttachmentIcon,
+  FileImage as ImageAttachmentIcon,
+  FileText as DocumentAttachmentIcon,
+  FileType as PdfAttachmentIcon,
+  FileVideo as VideoAttachmentIcon,
   Mic as DictationIcon,
 } from "lucide-react";
