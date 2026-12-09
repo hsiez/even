@@ -3011,7 +3011,7 @@
   }
   :where(.even-composer-attachments > li) {
     box-sizing: border-box;
-    flex: 0 0 var(--even-size-preview-file);
+    flex: 0 0 var(--even-size-preview-pending-file);
     max-width: 100%;
     min-width: 0;
     border: var(--even-size-border-control) solid var(--even-border-default);

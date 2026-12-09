@@ -19,7 +19,12 @@
         "file": {
           "$type": "dimension",
           "$value": "{options.dimension.256}",
-          "$description": "Uniform preferred width for sent and pending file cards; shrink to fit narrow chat columns and truncate long filenames."
+          "$description": "Uniform preferred width for sent file cards; shrink to fit narrow chat columns and truncate long filenames."
+        },
+        "pending-file": {
+          "$type": "dimension",
+          "$value": "{options.dimension.192}",
+          "$description": "Maximum width for a pending file card in the composer’s attachment shelf."
         },
         "spine": {
           "$type": "dimension",

@@ -716,7 +716,10 @@
   ); /** Minimum width for dense category/title rows; a narrow hierarchy pane scrolls rather than hiding the entire object title. */
   --even-size-preview-file: var(
     --even-dimension-256
-  ); /** Uniform preferred width for sent and pending file cards; shrink to fit narrow chat columns and truncate long filenames. */
+  ); /** Uniform preferred width for sent file cards; shrink to fit narrow chat columns and truncate long filenames. */
+  --even-size-preview-pending-file: var(
+    --even-dimension-192
+  ); /** Maximum width for a pending file card in the composer’s attachment shelf. */
   --even-size-preview-spine: var(
     --even-dimension-8
   ); /** Preferred width of a compressed attachment marker at the edge of the composer’s file shelf. */
@@ -1587,7 +1590,10 @@
   ); /** Minimum width for dense category/title rows; a narrow hierarchy pane scrolls rather than hiding the entire object title. */
   --even-size-preview-file: var(
     --even-dimension-256
-  ); /** Uniform preferred width for sent and pending file cards; shrink to fit narrow chat columns and truncate long filenames. */
+  ); /** Uniform preferred width for sent file cards; shrink to fit narrow chat columns and truncate long filenames. */
+  --even-size-preview-pending-file: var(
+    --even-dimension-192
+  ); /** Maximum width for a pending file card in the composer’s attachment shelf. */
   --even-size-preview-spine: var(
     --even-dimension-8
   ); /** Preferred width of a compressed attachment marker at the edge of the composer’s file shelf. */
