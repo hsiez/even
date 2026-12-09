@@ -2221,6 +2221,13 @@
           "description": "Prominent context that anchors an empty view, such as the agent path above a new chat.",
           "type": "dimension"
         },
+        "decision.font.size.marketing-card-heading": {
+          "value": "1.125rem",
+          "name": "even-font-size-marketing-card-heading",
+          "reference": "options.dimension.18",
+          "description": "Title of a marketing feature card.",
+          "type": "dimension"
+        },
         "decision.font.size.marketing-section-heading": {
           "value": "1.75rem",
           "name": "even-font-size-marketing-section-heading",
@@ -4524,6 +4531,13 @@
           "name": "even-font-size-context-heading",
           "reference": "options.dimension.20",
           "description": "Prominent context that anchors an empty view, such as the agent path above a new chat.",
+          "type": "dimension"
+        },
+        "decision.font.size.marketing-card-heading": {
+          "value": "1.125rem",
+          "name": "even-font-size-marketing-card-heading",
+          "reference": "options.dimension.18",
+          "description": "Title of a marketing feature card.",
           "type": "dimension"
         },
         "decision.font.size.marketing-section-heading": {
@@ -6833,6 +6847,13 @@
           "description": "Prominent context that anchors an empty view, such as the agent path above a new chat.",
           "type": "dimension"
         },
+        "decision.font.size.marketing-card-heading": {
+          "value": "1.125rem",
+          "name": "even-font-size-marketing-card-heading",
+          "reference": "options.dimension.18",
+          "description": "Title of a marketing feature card.",
+          "type": "dimension"
+        },
         "decision.font.size.marketing-section-heading": {
           "value": "1.75rem",
           "name": "even-font-size-marketing-section-heading",
@@ -9136,6 +9157,13 @@
           "name": "even-font-size-context-heading",
           "reference": "options.dimension.20",
           "description": "Prominent context that anchors an empty view, such as the agent path above a new chat.",
+          "type": "dimension"
+        },
+        "decision.font.size.marketing-card-heading": {
+          "value": "1.125rem",
+          "name": "even-font-size-marketing-card-heading",
+          "reference": "options.dimension.18",
+          "description": "Title of a marketing feature card.",
           "type": "dimension"
         },
         "decision.font.size.marketing-section-heading": {
