@@ -1,72 +1,34 @@
 import React, { useCallback, useRef, useState } from "react";
 
+import { projectAttachmentShelf } from "./attachmentShelfLayout";
+
 function paintShelf(viewport, layout) {
-  const { items, width, cardWidth, gap, spineWidth, trackWidth, direction } =
-    layout;
-  const maxScroll = trackWidth - width;
-  const offset = Math.max(
-    0,
-    Math.min(maxScroll, direction * viewport.scrollLeft),
+  const { card, collapseWidth } = projectAttachmentShelf(
+    layout,
+    layout.direction * viewport.scrollLeft,
   );
-  const stride = cardWidth + gap;
-  const spineStride = spineWidth + gap / 2;
-  const compression = spineStride / stride;
-  const scale = compression / (1 - compression);
-  const maxRail = Math.min(3 * spineStride, width / 4);
-  const startRail = Math.min(maxRail, offset * scale);
-  const endRail = width - Math.min(maxRail, (maxScroll - offset) * scale);
-  const readableWidth = Math.min(cardWidth, 6 * spineWidth);
-  const fadeWidth = Math.min(readableWidth, 3 * spineWidth);
-
-  function project(position) {
-    const point = position - offset;
-    if (point < startRail) {
-      return Math.max(0, startRail + (point - startRail) * compression);
-    }
-    if (point > endRail) {
-      return Math.min(width, endRail + (point - endRail) * compression);
-    }
-    return point;
-  }
-
-  items.forEach((item, index) => {
-    const start = index * stride;
-    const end = start + cardWidth;
-    const left = project(start);
-    const right = project(end);
-    const size = right - left;
-    const insetStart = index
-      ? Math.min(
-          size / 4,
-          Math.max(0, gap / 4 - (left - project(start - gap)) / 2),
-        )
-      : 0;
-    const insetEnd =
-      index < items.length - 1
-        ? Math.min(
-            size / 4,
-            Math.max(0, gap / 4 - (project(end + gap) - right) / 2),
-          )
-        : 0;
-    const visibleWidth = size - insetStart - insetEnd;
+  const fadeWidth = Math.min(collapseWidth, 3 * layout.spineWidth);
+  layout.items.forEach((item, index) => {
+    const { left, width } = card(index);
     const opacity = Math.max(
       0,
-      Math.min(1, 1 + (visibleWidth - readableWidth) / fadeWidth),
+      Math.min(1, 1 + (width - collapseWidth) / fadeWidth),
     );
     item.style.setProperty(
       "--attachment-position",
-      `${direction * (left + insetStart)}px`,
+      `${layout.direction * left}px`,
     );
-    item.style.setProperty("--attachment-width", `${visibleWidth}px`);
+    item.style.setProperty("--attachment-width", `${width}px`);
     item.style.setProperty("--attachment-content-opacity", opacity);
-    item.toggleAttribute("data-spine", visibleWidth < readableWidth);
-    item.toggleAttribute("data-hidden", visibleWidth < 1);
+    item.toggleAttribute("data-spine", width < collapseWidth);
+    item.toggleAttribute("data-hidden", width < 1);
   });
 }
 
 export function AttachmentShelf({ count, children }) {
   const layout = useRef(null);
   const scrolling = useRef(false);
+  const settling = useRef(false);
   const pointer = useRef(null);
   const [tooltipsPaused, setTooltipsPaused] = useState(false);
 
@@ -140,8 +102,38 @@ export function AttachmentShelf({ count, children }) {
         if (!tooltipsPaused) setTooltipsPaused(true);
         if (layout.current) paintShelf(event.currentTarget, layout.current);
       }}
-      onScrollEnd={() => {
+      onScrollEnd={(event) => {
         scrolling.current = false;
+        const wasSettling = settling.current;
+        settling.current = false;
+        const current = layout.current;
+        const viewport = event.currentTarget;
+        if (
+          wasSettling ||
+          !current ||
+          viewport.contains(document.activeElement)
+        )
+          return;
+        const { snapOffset } = projectAttachmentShelf(
+          current,
+          current.direction * viewport.scrollLeft,
+        );
+        const target = snapOffset();
+        if (target === undefined) return;
+        settling.current = true;
+        const reduceMotion = matchMedia(
+          "(prefers-reduced-motion: reduce)",
+        ).matches;
+        viewport.scrollTo({
+          left: current.direction * target,
+          behavior: reduceMotion ? "auto" : "smooth",
+        });
+      }}
+      onWheel={() => {
+        settling.current = false;
+      }}
+      onPointerDown={() => {
+        settling.current = false;
       }}
       onPointerMove={trackPointer}
       onFocus={(event) => {
