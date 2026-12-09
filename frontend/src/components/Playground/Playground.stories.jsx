@@ -121,6 +121,7 @@ export const SentAttachmentPreviews = {
           id: "attachment-only",
           role: "user",
           parts: [
+            fixtureAttachments.dockerfile,
             fixtureAttachments.imageFallback,
             fixtureAttachments.audio,
             fixtureAttachments.video,

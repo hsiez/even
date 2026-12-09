@@ -1,18 +1,64 @@
 const previewByteLimit = 8 * 1024 * 1024;
 const cacheByteLimit = 24 * 1024 * 1024;
-const sourceExtensions =
-  /\.(?:[cm]?[jt]sx?|json|py|rb|rs|go|swift|java|c|cpp|h|cs|sh|sql|css|html|xml|toml|ya?ml)$/i;
+const sourceExtensions = new Set(
+  `js jsx mjs mjsx cjs cjsx ts tsx mts mtsx cts ctsx vue svelte astro
+   py pyi pyw rb rake rs go swift java kt kts scala sc groovy gradle
+   c cc cpp cxx h hh hpp hxx m mm cs fs fsx vb zig nim dart
+   php phtml lua luau pl pm tcl r jl ex exs erl hrl clj cljs cljc edn
+   hs lhs ml mli sml elm lisp lsp el scm ss rkt pas asm s sol v vhd vhdl
+   sh bash zsh fish ksh ps1 psm1 psd1 bat cmd awk sed
+   html htm xhtml css scss sass less styl xml xsl xslt xsd
+   json jsonc json5 toml yaml yml sql graphql gql proto tf tfvars hcl nix cmake mk dockerfile`
+    .trim()
+    .split(/\s+/),
+);
+const sourceFilenames = new Set([
+  ".bashrc",
+  ".editorconfig",
+  ".gitattributes",
+  ".gitignore",
+  ".zshrc",
+  "cmakelists.txt",
+  "gemfile",
+  "gnumakefile",
+  "justfile",
+  "makefile",
+  "rakefile",
+  "vagrantfile",
+]);
+const sourceMediaTypes = new Set(
+  `application/javascript application/ecmascript application/x-javascript
+   application/typescript application/json application/json5 application/xml
+   application/sql application/graphql application/toml application/yaml
+   application/x-yaml application/x-httpd-php application/x-sh
+   text/javascript text/ecmascript text/typescript text/html text/css text/xml
+   text/json text/yaml text/x-yaml text/toml text/sql text/x-sql
+   text/x-shellscript text/x-python text/x-ruby text/x-php text/x-perl
+   text/x-c text/x-c++ text/x-java-source text/x-go text/x-rust text/x-kotlin`
+    .trim()
+    .split(/\s+/),
+);
+const structuredSourceMediaType = /^application\/[\w.+-]+\+(?:json|xml)$/;
+const containerSourceFilename = /^(?:dockerfile|containerfile)(?:\..+)?$/;
 const wordType =
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 
 export function attachmentKind({ mediaType, filename = "" }) {
-  const type = mediaType?.toLowerCase().split(";")[0];
+  const type = mediaType?.toLowerCase().split(";")[0].trim() ?? "";
+  const name = filename?.split(/[\\/]/).at(-1).toLowerCase() ?? "";
+  const [, extension] = /\.([^.]+)$/.exec(name) ?? [];
   if (/^image\/(?:avif|gif|jpeg|png|webp)$/.test(type)) return "image";
-  if (type === "application/pdf" || /\.pdf$/i.test(filename)) return "pdf";
-  if (type === wordType || /\.docx$/i.test(filename)) return "word";
-  if (sourceExtensions.test(filename) || type === "application/json")
+  if (type === "application/pdf" || extension === "pdf") return "pdf";
+  if (type === wordType || extension === "docx") return "word";
+  if (
+    sourceMediaTypes.has(type) ||
+    structuredSourceMediaType.test(type) ||
+    containerSourceFilename.test(name) ||
+    sourceFilenames.has(name) ||
+    sourceExtensions.has(extension)
+  )
     return "code";
-  if (type?.startsWith("text/") || /\.(?:md|txt|csv)$/i.test(filename))
+  if (type.startsWith("text/") || /^(?:md|txt|csv)$/.test(extension))
     return "text";
   return undefined;
 }

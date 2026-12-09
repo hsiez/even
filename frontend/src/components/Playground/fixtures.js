@@ -79,6 +79,12 @@ export const fixtureAttachments = {
     mediaType: "text/javascript",
     url: "data:text/javascript;base64,ZXhwb3J0IGNvbnN0IHJlZnJlc2hFdmVyeSA9IDMwOwo=",
   },
+  dockerfile: {
+    type: "file",
+    filename: "Dockerfile",
+    mediaType: "text/plain",
+    url: "data:text/plain;base64,RlJPTSBub2RlOjIyLWFscGluZQpXT1JLRElSIC9hcHAK",
+  },
   archive: {
     type: "file",
     filename: "archive.zip",

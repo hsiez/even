@@ -2422,11 +2422,8 @@
     min-inline-size: 0;
     padding: var(--even-space-inset-compact);
     border: 0;
-    background: var(--even-surface-control);
+    background: var(--even-file-card-background);
     text-align: start;
-  }
-  :where(.even-attachment-card:hover) {
-    background: var(--even-surface-hover);
   }
   :where(.even-attachment-image-card[data-variant="secondary"]) {
     position: relative;
@@ -2443,11 +2440,8 @@
     block-size: 100%;
     object-fit: cover;
   }
-  :where(
-    .even-attachment-card:active,
-    .even-attachment-card[aria-expanded="true"]
-  ) {
-    background: var(--even-surface-active);
+  :where(.even-attachment-card:is(:hover, :active, [aria-expanded="true"])) {
+    background: var(--even-file-card-interactive-background);
   }
   :where(.even-attachment-card-media) {
     display: grid;
@@ -2505,6 +2499,12 @@
     color: var(--even-text-secondary);
     font-size: var(--even-font-size-caption);
     font-weight: normal;
+  }
+  :where(
+    .even-attachment-card:is(:hover, :active, [aria-expanded="true"])
+      .even-attachment-card-type
+  ) {
+    color: var(--even-text-primary);
   }
   :where(.even-attachment-inspector) {
     display: flex;
