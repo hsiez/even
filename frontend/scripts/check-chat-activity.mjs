@@ -563,27 +563,6 @@ export async function checkChatActivity(page, base, theme, axe) {
           }),
         "Attachment chips stay on one horizontally scrollable row",
       );
-      assert.ok(
-        await page
-          .getByRole("list", { name: "Attachments" })
-          .evaluate((row) => {
-            const composer = row.closest("form");
-            const innerLeft =
-              composer.getBoundingClientRect().left + composer.clientLeft;
-            const viewport = row.getBoundingClientRect();
-            return (
-              getComputedStyle(row).scrollbarWidth === "none" &&
-              Math.abs(viewport.left - innerLeft) < 1 &&
-              Math.abs(viewport.right - innerLeft - composer.clientWidth) < 1 &&
-              Math.abs(
-                row.firstElementChild.getBoundingClientRect().left -
-                  composer.querySelector("textarea").getBoundingClientRect()
-                    .left,
-              ) < 1
-            );
-          }),
-        "The attachment viewport meets both borders and its first chip starts at the composer inset",
-      );
     }
     assert.ok(
       await page.evaluate(

@@ -2981,16 +2981,12 @@
     flex-wrap: nowrap;
     gap: var(--even-space-gap-related);
     list-style: none;
-    padding: 0 var(--even-space-inset-compact);
-    margin: 0 calc(-1 * var(--even-space-inset-compact));
+    padding: 0;
+    margin: 0;
     min-width: 0;
     overflow-x: auto;
     overflow-y: hidden;
     overscroll-behavior-x: contain;
-    scrollbar-width: none;
-  }
-  :where(.even-composer-attachments)::-webkit-scrollbar {
-    display: none;
   }
   :where(.even-composer-attachments > li) {
     box-sizing: border-box;
