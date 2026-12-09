@@ -32,12 +32,6 @@ export const stepRoles = {
 export const contrastPairs = [
   {
     foreground: "text.secondary",
-    background: "file-card.background",
-    minimum: 4.5,
-    purpose: "File type label on a resting attachment card",
-  },
-  {
-    foreground: "text.primary",
     background: "file-card.interactive-background",
     minimum: 4.5,
     purpose: "File label on a hovered or expanded attachment card",

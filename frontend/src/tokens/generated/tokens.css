@@ -474,12 +474,9 @@
   --even-file-icon-generic-foreground: var(
     --even-palette-neutral-9
   ); /** Icon ink on the generic file tile. */
-  --even-file-card-background: var(
-    --even-palette-neutral-4
-  ); /** Solid neutral fill that separates a borderless file card from the chat canvas. */
   --even-file-card-interactive-background: var(
-    --even-palette-neutral-5
-  ); /** Stronger neutral fill for hovered, pressed, or expanded file cards. Pair with primary text. */
+    --even-palette-neutral-4
+  ); /** Stronger neutral fill for hovered, pressed, or expanded file cards. Supports primary and secondary text. */
   --even-label-background: var(
     --even-palette-gray-alpha-2
   ); /** Translucent resting label overlay for page, secondary, control, and hover surfaces. Evaluate text against the composite. */
@@ -1345,12 +1342,9 @@
   --even-file-icon-generic-foreground: var(
     --even-palette-neutral-9
   ); /** Icon ink on the generic file tile. */
-  --even-file-card-background: var(
-    --even-palette-neutral-4
-  ); /** Solid neutral fill that separates a borderless file card from the chat canvas. */
   --even-file-card-interactive-background: var(
-    --even-palette-neutral-5
-  ); /** Stronger neutral fill for hovered, pressed, or expanded file cards. Pair with primary text. */
+    --even-palette-neutral-4
+  ); /** Stronger neutral fill for hovered, pressed, or expanded file cards. Supports primary and secondary text. */
   --even-label-background: var(
     --even-palette-gray-alpha-2
   ); /** Translucent resting label overlay for page, secondary, control, and hover surfaces. Evaluate text against the composite. */

@@ -1374,18 +1374,11 @@
           "description": "Icon ink on the generic file tile.",
           "type": "color"
         },
-        "decision.color.file-card.background": {
-          "value": "rgb(80.7843137255% 80.7843137255% 80.7843137255%)",
-          "name": "even-file-card-background",
-          "reference": "options.color.neutral.4",
-          "description": "Solid neutral fill that separates a borderless file card from the chat canvas.",
-          "type": "color"
-        },
         "decision.color.file-card.interactive-background": {
-          "value": "rgb(69.4117647059% 69.4117647059% 69.4117647059%)",
+          "value": "rgb(80.7843137255% 80.7843137255% 80.7843137255%)",
           "name": "even-file-card-interactive-background",
-          "reference": "options.color.neutral.5",
-          "description": "Stronger neutral fill for hovered, pressed, or expanded file cards. Pair with primary text.",
+          "reference": "options.color.neutral.4",
+          "description": "Stronger neutral fill for hovered, pressed, or expanded file cards. Supports primary and secondary text.",
           "type": "color"
         },
         "decision.color.label.background": {
@@ -3819,18 +3812,11 @@
           "description": "Icon ink on the generic file tile.",
           "type": "color"
         },
-        "decision.color.file-card.background": {
-          "value": "oklch(85% 0 0)",
-          "name": "even-file-card-background",
-          "reference": "options.color.neutral.4",
-          "description": "Solid neutral fill that separates a borderless file card from the chat canvas.",
-          "type": "color"
-        },
         "decision.color.file-card.interactive-background": {
-          "value": "oklch(76% 0 0)",
+          "value": "oklch(85% 0 0)",
           "name": "even-file-card-interactive-background",
-          "reference": "options.color.neutral.5",
-          "description": "Stronger neutral fill for hovered, pressed, or expanded file cards. Pair with primary text.",
+          "reference": "options.color.neutral.4",
+          "description": "Stronger neutral fill for hovered, pressed, or expanded file cards. Supports primary and secondary text.",
           "type": "color"
         },
         "decision.color.label.background": {
@@ -6266,18 +6252,11 @@
           "description": "Icon ink on the generic file tile.",
           "type": "color"
         },
-        "decision.color.file-card.background": {
-          "value": "rgb(28.2352941176% 28.2352941176% 28.2352941176%)",
-          "name": "even-file-card-background",
-          "reference": "options.color.neutral.4",
-          "description": "Solid neutral fill that separates a borderless file card from the chat canvas.",
-          "type": "color"
-        },
         "decision.color.file-card.interactive-background": {
-          "value": "rgb(34.5098039216% 34.5098039216% 34.5098039216%)",
+          "value": "rgb(28.2352941176% 28.2352941176% 28.2352941176%)",
           "name": "even-file-card-interactive-background",
-          "reference": "options.color.neutral.5",
-          "description": "Stronger neutral fill for hovered, pressed, or expanded file cards. Pair with primary text.",
+          "reference": "options.color.neutral.4",
+          "description": "Stronger neutral fill for hovered, pressed, or expanded file cards. Supports primary and secondary text.",
           "type": "color"
         },
         "decision.color.label.background": {
@@ -8711,18 +8690,11 @@
           "description": "Icon ink on the generic file tile.",
           "type": "color"
         },
-        "decision.color.file-card.background": {
-          "value": "oklch(40% 0 0)",
-          "name": "even-file-card-background",
-          "reference": "options.color.neutral.4",
-          "description": "Solid neutral fill that separates a borderless file card from the chat canvas.",
-          "type": "color"
-        },
         "decision.color.file-card.interactive-background": {
-          "value": "oklch(46% 0 0)",
+          "value": "oklch(40% 0 0)",
           "name": "even-file-card-interactive-background",
-          "reference": "options.color.neutral.5",
-          "description": "Stronger neutral fill for hovered, pressed, or expanded file cards. Pair with primary text.",
+          "reference": "options.color.neutral.4",
+          "description": "Stronger neutral fill for hovered, pressed, or expanded file cards. Supports primary and secondary text.",
           "type": "color"
         },
         "decision.color.label.background": {

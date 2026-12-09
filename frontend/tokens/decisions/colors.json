@@ -154,15 +154,10 @@
         }
       },
       "file-card": {
-        "background": {
-          "$type": "color",
-          "$value": "{options.color.neutral.4}",
-          "$description": "Solid neutral fill that separates a borderless file card from the chat canvas."
-        },
         "interactive-background": {
           "$type": "color",
-          "$value": "{options.color.neutral.5}",
-          "$description": "Stronger neutral fill for hovered, pressed, or expanded file cards. Pair with primary text."
+          "$value": "{options.color.neutral.4}",
+          "$description": "Stronger neutral fill for hovered, pressed, or expanded file cards. Supports primary and secondary text."
         }
       },
       "label": {

@@ -2422,7 +2422,7 @@
     min-inline-size: 0;
     padding: var(--even-space-inset-compact);
     border: 0;
-    background: var(--even-file-card-background);
+    background: var(--even-surface-active);
     text-align: start;
   }
   :where(.even-attachment-image-card[data-variant="secondary"]) {
@@ -2499,12 +2499,6 @@
     color: var(--even-text-secondary);
     font-size: var(--even-font-size-caption);
     font-weight: normal;
-  }
-  :where(
-    .even-attachment-card:is(:hover, :active, [aria-expanded="true"])
-      .even-attachment-card-type
-  ) {
-    color: var(--even-text-primary);
   }
   :where(.even-attachment-inspector) {
     display: flex;
