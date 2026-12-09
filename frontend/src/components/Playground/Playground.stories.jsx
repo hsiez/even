@@ -134,6 +134,12 @@ export const SentAttachmentPreviews = {
               mediaType: "text/javascript",
               url: "data:text/javascript;base64,ZXhwb3J0IGNvbnN0IHJlZnJlc2hFdmVyeSA9IDMwOwo=",
             },
+          ],
+        },
+        {
+          id: "attachment-only",
+          role: "user",
+          parts: [
             {
               type: "file",
               filename: "archive.zip",

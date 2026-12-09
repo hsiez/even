@@ -30,29 +30,21 @@ export function FilePreview({ part, localBytes }) {
     () => kind && attachmentBytes(source, mediaType),
     [kind, source, mediaType],
   );
-  if (!bytes)
-    return (
-      <div>
-        <p>Attachment: {label}</p>
-        {filename && mediaType && (
-          <small className="even-message-preview-type">{mediaType}</small>
-        )}
-      </div>
-    );
   return (
     <figure className="even-message-preview">
       <figcaption>
+        {!bytes && "Attachment: "}
         {label}
         {filename && mediaType && (
           <small className="even-message-preview-type">{mediaType}</small>
         )}
       </figcaption>
-      {kind === "image" && (
+      {bytes && kind === "image" && (
         <ImagePreview bytes={bytes} mediaType={mediaType} label={label} />
       )}
-      {kind === "pdf" && <PdfPreview bytes={bytes} label={label} />}
-      {kind === "word" && <WordPreview bytes={bytes} />}
-      {(kind === "code" || kind === "text") && (
+      {bytes && kind === "pdf" && <PdfPreview bytes={bytes} label={label} />}
+      {bytes && kind === "word" && <WordPreview bytes={bytes} />}
+      {bytes && (kind === "code" || kind === "text") && (
         <TextPreview bytes={bytes} code={kind === "code"} />
       )}
     </figure>

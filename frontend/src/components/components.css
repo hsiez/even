@@ -2383,6 +2383,17 @@
     gap: var(--even-space-gap-related);
     min-width: 0;
   }
+  :where(.even-message-parts[data-has-attachments]) {
+    justify-items: end;
+  }
+  :where(.even-message-text-bubble, .even-message-preview) {
+    box-sizing: border-box;
+    max-inline-size: 100%;
+  }
+  :where(.even-message-text-bubble) {
+    display: grid;
+    gap: var(--even-space-gap-related);
+  }
   :where(.even-message-preview) {
     display: grid;
     gap: var(--even-space-gap-related);
@@ -2746,12 +2757,20 @@
   ) {
     width: fit-content;
     max-width: 80%;
+    color: var(--even-text-primary);
+  }
+  :where(
+    .even-conversation[data-appearance="chat"] li[data-role="user"] article,
+    .even-message-text-bubble
+  ) {
     padding: var(--even-space-inset-compact) var(--even-space-inset-default);
     border-radius: var(--even-size-radius-panel);
     background: var(--even-surface-secondary);
-    color: var(--even-text-primary);
   }
-  :where(.even-conversation[data-appearance="chat"] .even-message-parts > p) {
+  :where(
+    .even-conversation[data-appearance="chat"] .even-message-parts > p,
+    .even-message-text-bubble > p
+  ) {
     margin: 0;
   }
   :where(.even-composer[data-appearance="chat"]) {
@@ -2951,8 +2970,20 @@
   :where(.even-markdown th) {
     background: var(--even-surface-secondary);
   }
-  :where(.even-playground .even-conversation li[data-role="user"] > article) {
+  :where(
+    .even-playground .even-conversation li[data-role="user"] > article,
+    .even-message-text-bubble
+  ) {
     background: var(--even-surface-active);
+  }
+  :where(
+    .even-playground
+      .even-conversation
+      li[data-role="user"]
+      > article:has(> .even-message-parts[data-has-attachments])
+  ) {
+    padding: 0;
+    background: transparent;
   }
   :where(
     .even-playground .even-markdown pre,

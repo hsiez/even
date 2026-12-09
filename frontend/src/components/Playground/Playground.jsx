@@ -228,6 +228,8 @@ function MessageActions({ message }) {
 
 function MessageParts({ message, turn, onRespond }) {
   const parts = message.parts ?? [];
+  const hasAttachments =
+    message.role === "user" && parts.some((part) => part.type === "file");
   const background =
     message.role === "assistant"
       ? parts.filter(
@@ -237,7 +239,10 @@ function MessageParts({ message, turn, onRespond }) {
         )
       : [];
   return (
-    <div className="even-message-parts">
+    <div
+      className="even-message-parts"
+      data-has-attachments={hasAttachments || undefined}
+    >
       {background.length > 0 && (
         <WorkSummary
           turn={turn}
@@ -262,6 +267,10 @@ function MessageParts({ message, turn, onRespond }) {
           case "text":
             return message.role === "assistant" ? (
               <Markdown key={key}>{part.text}</Markdown>
+            ) : hasAttachments ? (
+              <div className="even-message-text-bubble" key={key}>
+                <UserText text={part.text} />
+              </div>
             ) : (
               <UserText key={key} text={part.text} />
             );
