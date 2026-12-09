@@ -2976,6 +2976,45 @@
   :where(.even-composer[data-appearance="chat"] > [role="alert"]) {
     grid-column: 1 / -1;
   }
+  :where(.even-composer-attachment-shelf[data-overflow]) {
+    display: grid;
+    grid-template-columns:
+      min(
+        calc(
+          3 * (var(--even-size-preview-spine) + var(--even-space-gap-tight))
+        ),
+        15%
+      )
+      minmax(0, 1fr)
+      min(
+        calc(
+          3 * (var(--even-size-preview-spine) + var(--even-space-gap-tight))
+        ),
+        15%
+      );
+  }
+  :where(.even-composer-attachment-spines) {
+    display: flex;
+    gap: var(--even-space-gap-tight);
+  }
+  :where(.even-composer-attachment-spines:first-child) {
+    justify-content: flex-end;
+    padding-inline-end: var(--even-space-gap-tight);
+  }
+  :where(.even-composer-attachment-spines:last-child) {
+    padding-inline-start: var(--even-space-gap-tight);
+  }
+  :where(.even-composer-attachment-spines > span) {
+    box-sizing: border-box;
+    flex: 0 1 var(--even-size-preview-spine);
+    block-size: calc(
+      var(--even-size-control-small) + 2 * var(--even-space-inset-tight) + 2 *
+        var(--even-size-border-control)
+    );
+    border: var(--even-size-border-control) solid var(--even-border-default);
+    border-radius: var(--even-size-radius-control);
+    background: var(--even-surface-active);
+  }
   :where(.even-composer-attachments) {
     display: flex;
     flex-wrap: nowrap;

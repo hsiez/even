@@ -717,6 +717,9 @@
   --even-size-preview-file: var(
     --even-dimension-256
   ); /** Uniform preferred width for sent and pending file cards; shrink to fit narrow chat columns and truncate long filenames. */
+  --even-size-preview-spine: var(
+    --even-dimension-8
+  ); /** Preferred width of a compressed attachment marker at the edge of the composer’s file shelf. */
   --even-size-preview-image: var(
     --even-dimension-192
   ); /** Preferred side length of a square image preview; allow narrow containers to constrain it. */
@@ -1585,6 +1588,9 @@
   --even-size-preview-file: var(
     --even-dimension-256
   ); /** Uniform preferred width for sent and pending file cards; shrink to fit narrow chat columns and truncate long filenames. */
+  --even-size-preview-spine: var(
+    --even-dimension-8
+  ); /** Preferred width of a compressed attachment marker at the edge of the composer’s file shelf. */
   --even-size-preview-image: var(
     --even-dimension-192
   ); /** Preferred side length of a square image preview; allow narrow containers to constrain it. */

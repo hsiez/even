@@ -21,6 +21,11 @@
           "$value": "{options.dimension.256}",
           "$description": "Uniform preferred width for sent and pending file cards; shrink to fit narrow chat columns and truncate long filenames."
         },
+        "spine": {
+          "$type": "dimension",
+          "$value": "{options.dimension.8}",
+          "$description": "Preferred width of a compressed attachment marker at the edge of the composer’s file shelf."
+        },
         "image": {
           "$type": "dimension",
           "$value": "{options.dimension.192}",

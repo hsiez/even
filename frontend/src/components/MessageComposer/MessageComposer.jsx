@@ -4,6 +4,7 @@ import { useState, useId, useRef, useCallback } from "react";
 import { Button } from "../Button/Button";
 import { IconButton } from "../IconButton/IconButton";
 import { Tooltip } from "../Tooltip/Tooltip";
+import { AttachmentShelf } from "./AttachmentShelf";
 import {
   SendMessageIcon,
   InterruptTurnIcon,
@@ -148,7 +149,7 @@ export function MessageComposer({
             }}
           />
           {files.length > 0 && (
-            <ul className="even-composer-attachments" aria-label="Attachments">
+            <AttachmentShelf count={files.length}>
               {files.map(({ id: fileId, file }) => (
                 <li key={fileId}>
                   <Tooltip>
@@ -174,7 +175,7 @@ export function MessageComposer({
                   </IconButton>
                 </li>
               ))}
-            </ul>
+            </AttachmentShelf>
           )}
         </>
       )}

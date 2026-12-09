@@ -563,6 +563,23 @@ export async function checkChatActivity(page, base, theme, axe) {
           }),
         "Attachment chips stay on one horizontally scrollable row",
       );
+      const row = page.getByRole("list", { name: "Attachments" });
+      const spines = page.locator(".even-composer-attachment-spines");
+      await spines.last().locator("span").first().waitFor();
+      assert.equal(await spines.first().locator("span").count(), 0);
+      await row.evaluate((node) => {
+        node.scrollLeft = (node.scrollWidth - node.clientWidth) / 2;
+      });
+      await spines.first().locator("span").first().waitFor();
+      assert.ok(await spines.last().locator("span").count());
+      await row.evaluate((node) => {
+        node.scrollLeft = node.scrollWidth;
+      });
+      await spines
+        .last()
+        .locator("span")
+        .first()
+        .waitFor({ state: "detached" });
     }
     assert.ok(
       await page.evaluate(

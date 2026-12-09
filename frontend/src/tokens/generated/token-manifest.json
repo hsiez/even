@@ -2039,6 +2039,13 @@
           "description": "Uniform preferred width for sent and pending file cards; shrink to fit narrow chat columns and truncate long filenames.",
           "type": "dimension"
         },
+        "decision.size.preview.spine": {
+          "value": "0.5rem",
+          "name": "even-size-preview-spine",
+          "reference": "options.dimension.8",
+          "description": "Preferred width of a compressed attachment marker at the edge of the composer’s file shelf.",
+          "type": "dimension"
+        },
         "decision.size.preview.image": {
           "value": "12rem",
           "name": "even-size-preview-image",
@@ -4482,6 +4489,13 @@
           "name": "even-size-preview-file",
           "reference": "options.dimension.256",
           "description": "Uniform preferred width for sent and pending file cards; shrink to fit narrow chat columns and truncate long filenames.",
+          "type": "dimension"
+        },
+        "decision.size.preview.spine": {
+          "value": "0.5rem",
+          "name": "even-size-preview-spine",
+          "reference": "options.dimension.8",
+          "description": "Preferred width of a compressed attachment marker at the edge of the composer’s file shelf.",
           "type": "dimension"
         },
         "decision.size.preview.image": {
@@ -6931,6 +6945,13 @@
           "description": "Uniform preferred width for sent and pending file cards; shrink to fit narrow chat columns and truncate long filenames.",
           "type": "dimension"
         },
+        "decision.size.preview.spine": {
+          "value": "0.5rem",
+          "name": "even-size-preview-spine",
+          "reference": "options.dimension.8",
+          "description": "Preferred width of a compressed attachment marker at the edge of the composer’s file shelf.",
+          "type": "dimension"
+        },
         "decision.size.preview.image": {
           "value": "12rem",
           "name": "even-size-preview-image",
@@ -9374,6 +9395,13 @@
           "name": "even-size-preview-file",
           "reference": "options.dimension.256",
           "description": "Uniform preferred width for sent and pending file cards; shrink to fit narrow chat columns and truncate long filenames.",
+          "type": "dimension"
+        },
+        "decision.size.preview.spine": {
+          "value": "0.5rem",
+          "name": "even-size-preview-spine",
+          "reference": "options.dimension.8",
+          "description": "Preferred width of a compressed attachment marker at the edge of the composer’s file shelf.",
           "type": "dimension"
         },
         "decision.size.preview.image": {
