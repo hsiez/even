@@ -23,7 +23,7 @@
 - Context is for cooperating product-specific parts, not a default for every wrapper. Generic components receive data and callbacks; they do not call the backend.
 - Stories must be interactive when demonstrating state, and cover applicable loading, empty, error, controlled, disabled, and malformed-data cases. Identify fixture data honestly.
 - Test observable behavior through roles and accessible names. Exercise keyboard navigation, state changes, errors, and instance isolation where applicable. Do not replace behavior tests with snapshots.
-- Run `npm test` here for the component tests and isolated-story accessibility audits. Run `npm run build-storybook` and `npm run test:browser` for the browser gate (requires `npx playwright install chromium` once).
+- Run `npm test` here for component tests and token freshness. Run `npm run build-storybook` and `npm run test:browser` for rendered-story accessibility and browser interactions (requires `npx playwright install chromium` once). Use the [test creation policy](../docs/design-system/linting.md#test-creation-and-review) when adding or consolidating coverage.
 - Format code with `npx prettier --write src .storybook scripts vite.config.js style-dictionary.config.js tokens`. Keep examples and API contracts current when behavior changes.
 
 - Tooltip follows Base UI’s supplementary visual-hint contract. Give its trigger an accessible name; put essential information in visible descriptions or a Popover. Do not assume the popup supplies a screen-reader name/description.

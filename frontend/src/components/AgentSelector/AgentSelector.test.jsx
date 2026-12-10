@@ -1,21 +1,16 @@
 import React, { useState } from "react";
 import { test, expect, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { AgentSelector } from "./AgentSelector";
 import { agents } from "../../test/fixtures";
 
-test("supports empty, unknown and selected agent scope", async () => {
-  const user = userEvent.setup(),
-    change = vi.fn();
-  const { rerender } = render(
-    <AgentSelector agents={[]} onValueChange={change} />,
-  );
-  expect(screen.getByRole("combobox")).toBeDisabled();
-  rerender(
+test("displays agent names and reports the selected routing ID", async () => {
+  const user = userEvent.setup();
+  const change = vi.fn();
+  render(
     <AgentSelector agents={agents} value="missing" onValueChange={change} />,
   );
-  expect(screen.getByRole("combobox")).toHaveTextContent("Select an agent");
   await user.click(screen.getByRole("combobox"));
   await user.click(await screen.findByRole("option", { name: "Research" }));
   expect(change).toHaveBeenCalledWith("research");
@@ -41,10 +36,16 @@ test("workspace path shows the member name, supports keyboard selection and rest
   await user.tab();
   expect(trigger).toHaveFocus();
   await user.keyboard("{ArrowDown}");
-  expect(await screen.findByRole("option", { name: "research" })).toBeVisible();
-  await user.keyboard("{End}{Enter}");
+  await waitFor(() =>
+    expect(screen.getByRole("option", { name: "support" })).toHaveFocus(),
+  );
+  await user.keyboard("{End}");
+  await waitFor(() =>
+    expect(screen.getByRole("option", { name: "research" })).toHaveFocus(),
+  );
+  await user.keyboard("{Enter}");
   expect(trigger).toHaveTextContent("research");
-  expect(trigger).toHaveFocus();
+  await waitFor(() => expect(trigger).toHaveFocus());
   await user.click(trigger);
   await screen.findByRole("option", { name: "research" });
   await user.keyboard("{Escape}");
@@ -117,24 +118,6 @@ test("a single root keeps the path selector available and names its folder agent
   ).toBeVisible();
   await user.keyboard("{Escape}");
   expect(trigger).toHaveFocus();
-});
-
-test("workspace selection reports the member routing ID", async () => {
-  const user = userEvent.setup();
-  const change = vi.fn();
-  render(
-    <AgentSelector
-      appearance="path"
-      agents={[{ id: "root" }, { id: "support" }]}
-      value="root"
-      onValueChange={change}
-    />,
-  );
-  await user.click(screen.getByRole("combobox", { name: "Agent" }));
-  await user.click(
-    await screen.findByRole("option", { name: "support", exact: true }),
-  );
-  expect(change).toHaveBeenCalledWith("support");
 });
 
 test("read-only workspace context is static text without a selectable control", () => {

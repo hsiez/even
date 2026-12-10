@@ -149,7 +149,7 @@ npm run test:ui
 npm run build-storybook
 ```
 
-Storybook runs on port 6006. Use the **Dark / Light** toolbar to switch themes, including portal content. Open **Workbench / WorkbenchLayout / Composed Explorer** for an interactive fixture-backed explorer and playground. Its data and local sessions are demonstrations, not backend sessions. Component tests include every exported story rendered with accessibility checks, including portal content. For real Chromium rendering, accessibility audits, and integrated interaction checks:
+Storybook runs on port 6006. Use the **Dark / Light** toolbar to switch themes, including portal content. Open **Workbench / WorkbenchLayout / Composed Explorer** for an interactive fixture-backed explorer and playground. Its data and local sessions are demonstrations, not backend sessions. Run the browser gate for rendered-story accessibility and integrated interaction checks:
 
 ```sh
 cd frontend
@@ -158,7 +158,7 @@ npm run build-storybook
 npm run test:browser
 ```
 
-Chromium audits every story in both themes with color contrast enabled, including open overlay stories. DOM tests exclude contrast because jsdom does not provide real layout. They do not replace assistive-technology or usability testing. The backend's tests remain separate; `npm run test:all` at the root runs both suites. Set `EVEN_TEST_NODE_MODULES` at the root to enable real-Eve backend tests.
+Chromium audits every story in both themes with color contrast enabled, including open overlay stories. Assistive-technology and usability testing still require manual review. `npm run test:all` at the root runs both the backend and frontend suites. Set `EVEN_TEST_NODE_MODULES` at the root to enable real-Eve backend tests.
 
 ## Construction
 
@@ -328,7 +328,7 @@ No shadcn source, theme, or CSS framework was added. Shared decorative motion us
 
 ## Token foundations
 
-See [color tokens](./src/tokens/README.md) and **Foundations / Colors** in Storybook for the custom OKLCH light/dark grid, semantic aliases, wide-gamut overrides, and contrast pairings. Shared component styles consume decision tokens; the host opts into a theme with `data-even-theme`. See [JSON options and decisions](./tokens/README.md) for the shared dimension scale, spacing/sizing decisions, and Style Dictionary pipeline. **Foundations / Dimensions** previews them. The accepted V2 palette (bundle 1.1.0) is active across components, with paired fill labels and persistent filled-action boundaries; the temporary revision comparison has been removed. Run `npm run tokens:generate` after JSON changes; `npm test` checks both generated CSS and manifest freshness.
+See the [token guide](./tokens/README.md) for JSON options and decisions, semantic aliases, wide-gamut overrides, contrast pairings, and the Style Dictionary pipeline. **Foundations / Colors** and **Foundations / Dimensions** preview the active palette and dimension scale in Storybook. The host opts into a theme with `data-even-theme`. Run `npm run tokens:generate` after JSON changes. `npm test` checks generated CSS and manifest freshness.
 
 Style Dictionary currently carries a low-severity transitive `deepmerge` advisory in its build tooling. There is no nonbreaking upstream fix available at this writing; the suggested forced downgrade removes current DTCG support. Only repository-owned token JSON is compiled. Revisit the dependency when a compatible fix is published; do not downgrade the pipeline blindly.
 

@@ -126,6 +126,8 @@ Open **Foundations / Colors** and **Foundations / Dimensions** in Storybook. The
 
 The stylesheet remains opt-in under `[data-even-theme="light"]` or `[data-even-theme="dark"]`. Apply the theme at the app's html root when building the app; portalled content must inherit or explicitly receive its theme. The pipeline only emits values. `src/components/components.css` consumes decisions to style controls and layouts. Storybook applies the active theme to HTML, including portalled content.
 
+Import `src/tokens/generated/tokens.css` once per host. It exposes CSS custom properties and rebinds aliases at nested theme boundaries. The generated `src/tokens/generated/token-manifest.json` records resolved values, aliases, descriptions, and CSS names. `src/tokens/colors.js`, `dimensions.js`, and `motion.js` read the generated data. The motion reader also resolves CSS decisions for WAAPI, including consumer overrides.
+
 ## Active color provenance and contracts
 
 The accepted V2 palette was imported from the user-supplied `palette-bundle 2/palette.json` (bundle version 1.1.0) and adopted on 2026-11-16. Its SHA-256 is `b9ddb3e62cc061a6ed43d1d8640cc113e6129991579967456c922ae0ce65a9f6`. The source version, import/adoption dates, digest, and hue anchors are recorded in every color option file’s `com.even.provenance` extension. These are custom values inspired by Geist’s role structure rather than copied from Geist. The token JSON is the editable source of truth; the supplied CSS and preview are not runtime dependencies. The temporary V1/V2 comparison, duplicate snapshots, and preview build path were removed after adoption.
@@ -136,7 +138,9 @@ Steps 1–3 are subtle component backgrounds; 4–5 are decorative borders. Step
 
 `decision.color.fill.border.<family>` selects the family’s existing step 9 to provide a visible edge for strong filled surfaces. `action.border` aliases the neutral boundary and persists through primary-button hover. Components consume these decisions rather than selecting palette options in CSS. This resolves component edges without darkening the accepted fills.
 
-Tests recompute all 544 required palette pairings and 512 filled-boundary cases across both themes, both gamuts, default/hover fills, two canvases, same-family backgrounds 1–3, and neutral backgrounds 1–3. Boundary checks include a clipped-8-bit-sRGB cross-check, with a minimum ratio of 5.56:1. Raw fill/background contrast still falls below 3:1 in 138/320 combinations when the border is absent. Arbitrary cross-family, blended, translucent and image-background combinations are unvalidated.
+Tests recompute all 544 required palette pairings and 244 distinct filled-boundary cases across both themes, both gamuts, two canvases, same-family backgrounds 1–3, and neutral backgrounds 1–3. Default and hover fills share the same boundary decision. Boundary checks include a clipped-8-bit-sRGB cross-check, with a minimum ratio of 5.56:1. Raw fill/background contrast still falls below 3:1 in 138/320 combinations when the border is absent. Arbitrary cross-family, blended, translucent and image-background combinations are unvalidated.
+
+`contrastPairs` records the approved pairs, with targets of 4.5:1 for text and 3:1 for focus and control boundaries. For a pair with an `underlay`, contrast uses the source-over composite against that surface. Give status meaning through text or other cues as well as color.
 
 The original P3 step-6 green and teal colors produce about 2.95:1/2.94:1 against same-family step-3 backgrounds under an 8-bit sRGB clipping calculation; their authored sRGB fallbacks and P3 luminance calculations pass. Filled surfaces use the stronger boundary decisions above. sRGB is WCAG’s defined contrast calculation; the P3 luminance extension and clipping checks are additional evidence rather than a physical-display certification. No color-vision simulation or user study is claimed.
 
