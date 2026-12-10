@@ -54,4 +54,21 @@ export default [
     ...reactQuality,
     plugins: { ...reactQuality.plugins, "react-hooks": hooks },
   },
+  {
+    files: ["frontend/src/**/*.test.{js,jsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: ["axe-core", "axe-core/**"],
+              message:
+                "Run axe against rendered stories with npm --prefix frontend run test:browser. Use component assertions for roles, names, and keyboard behavior.",
+            },
+          ],
+        },
+      ],
+    },
+  },
 ];

@@ -220,6 +220,32 @@ test("actual lint configuration covers JSX, scripts, backend and comments withou
   );
 });
 
+test("frontend unit tests leave axe audits to the rendered browser gate", async () => {
+  const eslint = new ESLint();
+  for (const module of ["axe-core", "axe-core/axe.min.js"]) {
+    const [result] = await eslint.lintText(
+      `import axe from "${module}"; export const audit = () => axe.run(document.body);`,
+      { filePath: "frontend/src/test/stories.test.jsx" },
+    );
+    assert.equal(result.messages.length, 1);
+    assert.equal(result.messages[0].ruleId, "no-restricted-imports");
+    assert.match(result.messages[0].message, /run test:browser/);
+  }
+  for (const [filePath, code] of [
+    [
+      "frontend/src/components/Button/Button.test.jsx",
+      'import { screen } from "@testing-library/react"; export const send = () => screen.getByRole("button", { name: "Send" });',
+    ],
+    [
+      "frontend/scripts/check-stories.mjs",
+      'import axe from "axe-core"; export const audit = () => axe.run(document.body);',
+    ],
+  ]) {
+    const [result] = await eslint.lintText(code, { filePath });
+    assert.deepEqual(result.messages, []);
+  }
+});
+
 test("the actual gate catches a deferred state reset even in an existing reviewed effect", async () => {
   const [result] = await new ESLint().lintText(
     'import {useState,useEffect} from "react"; export function useTraceDetail(value){const [state,setState]=useState(0);useEffect(()=>{const timer=setTimeout(()=>setState(value),1);return()=>clearTimeout(timer)},[value]);return state}',
