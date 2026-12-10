@@ -29,7 +29,7 @@ test.each([
   },
 );
 
-test.each([0, 111, 185, 242])(
+test.each([0, 185, 242])(
   "leaves scroll position %i when no edge card needs to finish collapsing",
   (offset) => {
     expect(

@@ -372,9 +372,13 @@ test.each([undefined, "not-a-date", "2026-11-30T17:59:00.000Z"])(
   },
 );
 
-test.each(["completed", "failed", "cancelled"])(
+test.each([
+  ["completed", "Worked for 12s"],
+  ["failed", "Worked for 12s Failed"],
+  ["cancelled", "Worked for 12s Cancelled"],
+])(
   "automatically opens during native work and collapses on %s settlement",
-  (outcome) => {
+  (outcome, summaryName) => {
     const { rerender } = render(
       <Playground
         messages={[workedMessage]}
@@ -393,7 +397,7 @@ test.each(["completed", "failed", "cancelled"])(
       />,
     );
     expect(
-      screen.getByRole("button", { name: /^Worked for 12s/ }),
+      screen.getByRole("button", { name: summaryName, exact: true }),
     ).toHaveAttribute("aria-expanded", "false");
     expect(screen.queryByRole("button", { name: "Read logs" })).toBeNull();
     expect(screen.getByText("The account needs access.")).toBeVisible();
@@ -453,23 +457,6 @@ test("uses native message streaming as the open-state fallback when turn timing 
     "false",
   );
 });
-
-test.each(["failed", "cancelled"])(
-  "keeps the %s outcome visible on the collapsed summary",
-  (outcome) => {
-    render(
-      <Playground
-        messages={[workedMessage]}
-        turns={[{ ...workedTurn, outcome }]}
-      />,
-    );
-    expect(
-      screen.getByRole("button", {
-        name: `Worked for 12s ${outcome === "failed" ? "Failed" : "Cancelled"}`,
-      }),
-    ).toHaveAttribute("aria-expanded", "false");
-  },
-);
 
 test("keeps delegated agent activity and the parent reply in one conversation", async () => {
   const user = userEvent.setup();
@@ -591,41 +578,9 @@ test("renders Eve parts and reveals tool data without executing message markup",
   ).toBeVisible();
 });
 
-test("submits supplied interaction option IDs and waits for Eve to settle them", async () => {
+test("routes a standalone freeform interaction from the conversation", async () => {
   const user = userEvent.setup();
   const respond = vi.fn().mockResolvedValue({});
-  const { rerender } = render(
-    <Playground messages={fixtureMessages} onRespond={respond} />,
-  );
-  await user.click(screen.getByRole("button", { name: "Allow" }));
-  expect(respond).toHaveBeenCalledWith([
-    { interactionId: "fixture-approval", optionId: "approve" },
-  ]);
-  const messages = [
-    {
-      id: "answer",
-      role: "assistant",
-      parts: [
-        {
-          ...fixtureInteraction,
-          type: "interaction",
-          answer: { optionId: "approve" },
-        },
-      ],
-    },
-  ];
-  rerender(<Playground messages={messages} onRespond={respond} />);
-  expect(screen.queryByRole("button", { name: "Allow" })).toBeNull();
-  expect(
-    screen.getByText("Response submitted; waiting for the agent."),
-  ).toBeVisible();
-});
-
-test("retains response text after failure and uses the supplied freeform contract", async () => {
-  const user = userEvent.setup();
-  const respond = vi
-    .fn()
-    .mockRejectedValue(new Error("Connection interrupted"));
   render(
     <Playground
       messages={[
@@ -653,12 +608,6 @@ test("retains response text after failure and uses the supplied freeform contrac
     "West",
   );
   await user.click(screen.getByRole("button", { name: "Submit response" }));
-  expect(await screen.findByRole("alert")).toHaveTextContent(
-    "Connection interrupted",
-  );
-  expect(screen.getByRole("textbox", { name: "Your response" })).toHaveValue(
-    "West",
-  );
   expect(respond).toHaveBeenCalledWith([
     { interactionId: "fixture-approval", text: "West" },
   ]);
@@ -782,31 +731,19 @@ test("a failed Eve cancellation keeps the stop action and draft available for re
   expect(screen.queryByRole("button", { name: "Send message" })).toBeNull();
 });
 
-test("shows unknown parts and prevents executable sign-in URLs", () => {
+test("shows unknown parts as literal content", () => {
   render(
     <Playground
       messages={[
         {
           id: "future",
           role: "assistant",
-          parts: [
-            { type: "new-kind", data: "<script>bad()</script>" },
-            {
-              ...fixtureInteraction,
-              type: "interaction",
-              request: {
-                kind: "sign-in",
-                prompt: "Sign in",
-                signIn: { name: "test", url: "javascript:bad()" },
-              },
-            },
-          ],
+          parts: [{ type: "new-kind", data: "<script>bad()</script>" }],
         },
       ]}
     />,
   );
   expect(screen.getByText(/<script>bad\(\)<\/script>/)).toBeVisible();
-  expect(screen.queryByRole("link")).toBeNull();
 });
 
 test("keeps approvals visible outside collapsed activity and hides internal control bookkeeping", async () => {

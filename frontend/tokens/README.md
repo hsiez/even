@@ -138,7 +138,7 @@ Steps 1–3 are subtle component backgrounds; 4–5 are decorative borders. Step
 
 `decision.color.fill.border.<family>` selects the family’s existing step 9 to provide a visible edge for strong filled surfaces. `action.border` aliases the neutral boundary and persists through primary-button hover. Components consume these decisions rather than selecting palette options in CSS. This resolves component edges without darkening the accepted fills.
 
-Tests recompute all 544 required palette pairings and 512 filled-boundary cases across both themes, both gamuts, default/hover fills, two canvases, same-family backgrounds 1–3, and neutral backgrounds 1–3. Boundary checks include a clipped-8-bit-sRGB cross-check, with a minimum ratio of 5.56:1. Raw fill/background contrast still falls below 3:1 in 138/320 combinations when the border is absent. Arbitrary cross-family, blended, translucent and image-background combinations are unvalidated.
+Tests recompute all 544 required palette pairings and 244 distinct filled-boundary cases across both themes, both gamuts, two canvases, same-family backgrounds 1–3, and neutral backgrounds 1–3. Default and hover fills share the same boundary decision. Boundary checks include a clipped-8-bit-sRGB cross-check, with a minimum ratio of 5.56:1. Raw fill/background contrast still falls below 3:1 in 138/320 combinations when the border is absent. Arbitrary cross-family, blended, translucent and image-background combinations are unvalidated.
 
 `contrastPairs` records the approved pairs, with targets of 4.5:1 for text and 3:1 for focus and control boundaries. For a pair with an `underlay`, contrast uses the source-over composite against that surface. Give status meaning through text or other cues as well as color.
 

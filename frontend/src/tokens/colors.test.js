@@ -181,7 +181,7 @@ test("gray-alpha is achromatic, translucent, increases in strength, and composit
     }
 });
 
-test("strong-fill boundary decisions pass all 512 adjacency checks including clipped sRGB", () => {
+test("strong-fill boundary decisions pass every distinct adjacency check including clipped sRGB", () => {
   const clipped = (value) =>
     new Color(
       "srgb",
@@ -198,36 +198,34 @@ test("strong-fill boundary decisions pass all 512 adjacency checks including cli
     for (const family of componentScales)
       for (const gamut of ["srgb", "p3"]) {
         const border = resolveColor(theme, `fill.border.${family}`, gamut);
-        const surfaces = [
+        const surfaces = new Set([
           "background.1",
           "background.2",
           ...[1, 2, 3].map((step) => `${family}.${step}`),
           ...[1, 2, 3].map((step) => `neutral.${step}`),
-        ];
-        for (const fillStep of [7, 8])
-          for (const surface of surfaces) {
-            const background = resolveColor(theme, surface, gamut);
-            const ratio = Color.contrastWCAG21(
-              new Color(border),
-              new Color(background),
-            );
-            const clippedRatio = Color.contrastWCAG21(
-              clipped(border),
-              clipped(background),
-            );
-            checks++;
-            if (ratio < 3 || clippedRatio < 3)
-              failures.push({
-                theme,
-                family,
-                gamut,
-                fillStep,
-                surface,
-                ratio,
-                clippedRatio,
-              });
-          }
+        ]);
+        for (const surface of surfaces) {
+          const background = resolveColor(theme, surface, gamut);
+          const ratio = Color.contrastWCAG21(
+            new Color(border),
+            new Color(background),
+          );
+          const clippedRatio = Color.contrastWCAG21(
+            clipped(border),
+            clipped(background),
+          );
+          checks++;
+          if (ratio < 3 || clippedRatio < 3)
+            failures.push({
+              theme,
+              family,
+              gamut,
+              surface,
+              ratio,
+              clippedRatio,
+            });
+        }
       }
-  expect(checks).toBe(512);
+  expect(checks).toBe(244);
   expect(failures).toEqual([]);
 });
