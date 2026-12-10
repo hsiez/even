@@ -4,6 +4,7 @@ import { render, screen, act, fireEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MessageComposer } from "./MessageComposer";
 import { IconButton } from "../IconButton/IconButton";
+import { Tooltip } from "../Tooltip/Tooltip";
 
 function localFile(name, text = "Fixture file", type = "text/plain") {
   const file = new File([text], name, { type });
@@ -232,6 +233,45 @@ test("prepares local files only on Send and submits native Eve message parts wit
   );
   expect(screen.queryByRole("list", { name: "Attachments" })).toBeNull();
   expect(screen.getByRole("textbox")).toHaveValue("");
+});
+
+test("scrolling dismisses the filename tooltip until the shelf settles and the pointer moves again", async () => {
+  const user = userEvent.setup();
+  render(
+    <Tooltip.Provider delay={0}>
+      <MessageComposer appearance="chat" allowAttachments onSend={vi.fn()} />
+    </Tooltip.Provider>,
+  );
+  await user.upload(screen.getByLabelText("Choose attachments"), [
+    localFile("report.txt", "Report"),
+    localFile("notes.txt", "Notes"),
+  ]);
+  const shelf = screen
+    .getByRole("list", { name: "Attachments" })
+    .closest(".even-composer-attachment-shelf");
+  shelf.onscrollend = null;
+  const report = screen.getByText("report.txt");
+  const notes = screen.getByText("notes.txt");
+  const popup = { selector: ".even-tooltip-popup[data-open]" };
+
+  await user.hover(report);
+  expect(await screen.findByText("report.txt", popup)).toBeInTheDocument();
+  fireEvent.scroll(shelf);
+  expect(screen.queryByText("report.txt", popup)).toBeNull();
+
+  await user.unhover(report);
+  await user.hover(notes);
+  expect(screen.queryByText("notes.txt", popup)).toBeNull();
+
+  fireEvent(shelf, new Event("scrollend"));
+  await user.unhover(notes);
+  await user.hover(notes);
+  expect(screen.queryByText("notes.txt", popup)).toBeNull();
+
+  await user.pointer({ target: notes, coords: { clientX: 32, clientY: 8 } });
+  await user.unhover(notes);
+  await user.hover(notes);
+  expect(await screen.findByText("notes.txt", popup)).toBeInTheDocument();
 });
 
 test("supports removal, keyboard focus, reselecting the same file and file-only sends", async () => {

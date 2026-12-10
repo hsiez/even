@@ -15,6 +15,28 @@
           "$description": "Minimum width for dense category/title rows; a narrow hierarchy pane scrolls rather than hiding the entire object title."
         }
       },
+      "preview": {
+        "file": {
+          "$type": "dimension",
+          "$value": "{options.dimension.256}",
+          "$description": "Uniform preferred width for sent file cards; shrink to fit narrow chat columns and truncate long filenames."
+        },
+        "pending-file": {
+          "$type": "dimension",
+          "$value": "{options.dimension.192}",
+          "$description": "Maximum width for a pending file card in the composer’s attachment shelf."
+        },
+        "spine": {
+          "$type": "dimension",
+          "$value": "{options.dimension.8}",
+          "$description": "Preferred width of a compressed attachment marker at the edge of the composer’s file shelf."
+        },
+        "image": {
+          "$type": "dimension",
+          "$value": "{options.dimension.192}",
+          "$description": "Preferred side length of a square image preview; allow narrow containers to constrain it."
+        }
+      },
       "icon": {
         "small": {
           "$type": "dimension",

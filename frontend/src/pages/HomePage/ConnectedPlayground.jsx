@@ -1,6 +1,7 @@
-import React from "react";
+import React, { useState } from "react";
 import { useEveAgent } from "eve/react";
 import { activity, activeTurn, turns } from "eve/events";
+import { cacheSentAttachments } from "../../components/Playground/attachmentData";
 import { Playground } from "../../components/Playground/Playground";
 import { IconButton } from "../../components/IconButton/IconButton";
 import { TraceIcon } from "../../components/icons";
@@ -16,6 +17,7 @@ export default function ConnectedPlayground({
   agentSelector,
   agentPath,
 }) {
+  const [sentAttachments, setSentAttachments] = useState(() => new Map());
   const agent = useEveAgent({
     baseUrl,
     ...(onSessionChange ? { onSessionChange } : {}),
@@ -51,6 +53,9 @@ export default function ConnectedPlayground({
       sessionStarted={!!initialSession}
       turns={observedTurns}
       messages={agent.messages.map((message) => {
+        const attachmentPreviews = sentAttachments.get(message.id);
+        if (message.role === "user" && attachmentPreviews)
+          return { ...message, attachmentPreviews };
         const turnId = message.metadata?.turnId;
         const trace = traceByTurn.get(turnId);
         return trace &&
@@ -83,9 +88,14 @@ export default function ConnectedPlayground({
       status={agent.status}
       error={agent.error}
       canCancel={!!activeTurn(agent.view)}
-      onSend={(message) => {
+      onSend={async (message) => {
         onStart();
-        return agent.send(message);
+        const delivery = await agent.send(message);
+        if (delivery?.deliveryId && Array.isArray(message))
+          setSentAttachments((previous) =>
+            cacheSentAttachments(previous, delivery.deliveryId, message),
+          );
+        return delivery;
       }}
       onValidateAttachments={
         onValidateAttachments

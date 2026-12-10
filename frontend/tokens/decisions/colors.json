@@ -55,6 +55,111 @@
           "$value": "{options.color.neutral.9}"
         }
       },
+      "file-icon": {
+        "pdf": {
+          "background": {
+            "$type": "color",
+            "$value": "{options.color.red.2}",
+            "$description": "Soft tile for PDF file icons."
+          },
+          "foreground": {
+            "$type": "color",
+            "$value": "{options.color.red.9}",
+            "$description": "Icon ink on the pdf file tile."
+          }
+        },
+        "document": {
+          "background": {
+            "$type": "color",
+            "$value": "{options.color.blue.2}",
+            "$description": "Soft tile for word processing and text file icons."
+          },
+          "foreground": {
+            "$type": "color",
+            "$value": "{options.color.blue.9}",
+            "$description": "Icon ink on the document file tile."
+          }
+        },
+        "code": {
+          "background": {
+            "$type": "color",
+            "$value": "{options.color.purple.2}",
+            "$description": "Soft tile for source code file icons."
+          },
+          "foreground": {
+            "$type": "color",
+            "$value": "{options.color.purple.9}",
+            "$description": "Icon ink on the code file tile."
+          }
+        },
+        "image": {
+          "background": {
+            "$type": "color",
+            "$value": "{options.color.teal.2}",
+            "$description": "Soft tile for image file icons."
+          },
+          "foreground": {
+            "$type": "color",
+            "$value": "{options.color.teal.9}",
+            "$description": "Icon ink on the image file tile."
+          }
+        },
+        "audio": {
+          "background": {
+            "$type": "color",
+            "$value": "{options.color.pink.2}",
+            "$description": "Soft tile for audio file icons."
+          },
+          "foreground": {
+            "$type": "color",
+            "$value": "{options.color.pink.9}",
+            "$description": "Icon ink on the audio file tile."
+          }
+        },
+        "video": {
+          "background": {
+            "$type": "color",
+            "$value": "{options.color.green.2}",
+            "$description": "Soft tile for video file icons."
+          },
+          "foreground": {
+            "$type": "color",
+            "$value": "{options.color.green.9}",
+            "$description": "Icon ink on the video file tile."
+          }
+        },
+        "archive": {
+          "background": {
+            "$type": "color",
+            "$value": "{options.color.amber.2}",
+            "$description": "Soft tile for archive file icons."
+          },
+          "foreground": {
+            "$type": "color",
+            "$value": "{options.color.amber.9}",
+            "$description": "Icon ink on the archive file tile."
+          }
+        },
+        "generic": {
+          "background": {
+            "$type": "color",
+            "$value": "{options.color.neutral.2}",
+            "$description": "Soft tile for unrecognized file icons."
+          },
+          "foreground": {
+            "$type": "color",
+            "$value": "{options.color.neutral.9}",
+            "$description": "Icon ink on the generic file tile."
+          }
+        }
+      },
+      "file-card": {
+        "interactive-background": {
+          "$type": "color",
+          "$value": "{options.color.neutral.4}",
+          "$description": "Stronger neutral fill for hovered, pressed, or expanded file cards. Supports primary and secondary text."
+        }
+      },
       "label": {
         "background": {
           "$type": "color",
