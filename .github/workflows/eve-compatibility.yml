@@ -2,6 +2,11 @@ name: Eve compatibility
 on:
   schedule:
     - cron: '30 14 * * 1'
+  pull_request:
+    paths:
+      - '.github/workflows/eve-compatibility.yml'
+      - 'scripts/check-eve-compatibility.js'
+      - 'test/helpers/eve-compatibility-network.js'
   workflow_dispatch:
     inputs:
       candidate:
