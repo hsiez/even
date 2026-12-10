@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { appendFile, copyFile, cp, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { basename, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import supportedVersions from '../src/eve-versions.json' with { type: 'json' };
 
 const repo = fileURLToPath(new URL('../', import.meta.url));
@@ -10,6 +10,13 @@ const fixture = join(repo, 'test/fixtures/project');
 const registryVersion = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
 const stableVersion = /^\d+\.\d+\.\d+$/;
 const integrationTests = ['test/inspection.test.js', 'test/integration.test.js', 'test/replay.test.js', 'test/traces.test.js'];
+const requiredChecks = [
+  'real Eve inspection never evaluates authored modules or creates runtime state',
+  'empty and malformed traces are omitted and detail returns 404 until a valid span exists',
+  'real Eve delivers messages, replays events and records traces through HTTP',
+  'installed Eve client detects incomplete finite replay on EOF and socket loss',
+  'Eve trace store follows linked spools, reads new segments, and filters exact session identity',
+];
 function run(command, args, options = {}) {
   const result = spawnSync(command, args, {
     cwd: repo,
@@ -57,7 +64,7 @@ async function install(version, workspace, baseline) {
       dependencies: { eve: version },
     }));
   }
-  const args = [baseline ? 'ci' : 'install', '--no-audit', '--no-fund'];
+  const args = [baseline ? 'ci' : 'install', '--ignore-scripts', '--no-audit', '--no-fund'];
   const result = run('npm', args, { cwd: dependencyRoot });
   if (result.status !== 0) throw new Error((result.stderr || result.stdout).trim());
   const modules = join(dependencyRoot, 'node_modules');
@@ -79,12 +86,12 @@ async function prepareTests(workspace, version) {
   await writeFile(join(workspace, 'src/eve-versions.json'), JSON.stringify([version]));
 }
 
-export function classifyProbe(version, { status, stdout }, minimumTests) {
-  const tests = Number(stdout.match(/^# tests (\d+)$/m)?.[1] ?? 0);
-  if (status !== 0 || tests < minimumTests || !/^# skipped 0$/m.test(stdout)) {
+export function classifyProbe(version, { status, stdout }) {
+  const passed = new Set(Array.from(stdout.matchAll(/^ok \d+ - (.+)$/gm), match => match[1]));
+  if (status !== 0 || !/^# skipped 0$/m.test(stdout) || !requiredChecks.every(name => passed.has(name))) {
     return { version, status: 'Failed', details: 'One or more real-Eve checks failed or were skipped' };
   }
-  return { version, status: 'Passed', details: tests + ' real-Eve checks' };
+  return { version, status: 'Passed', details: 'Discovery, chat streaming, replay and trace checks passed' };
 }
 
 async function probe(version, baseline) {
@@ -92,17 +99,20 @@ async function probe(version, baseline) {
   try {
     const modules = await install(version, workspace, baseline);
     await prepareTests(workspace, version);
+    const networkFixture = pathToFileURL(join(workspace, 'test/helpers/eve-compatibility-network.js'));
     const result = run(process.execPath, ['--test', '--test-reporter=tap', ...integrationTests], {
       cwd: workspace,
       env: {
         PATH: process.env.PATH,
         CI: process.env.CI,
+        HOME: workspace,
+        NODE_OPTIONS: '--import=' + networkFixture.href,
         EVEN_TEST_NODE_MODULES: modules,
       },
     });
     process.stdout.write(result.stdout);
     process.stderr.write(result.stderr);
-    return classifyProbe(version, result, integrationTests.length);
+    return classifyProbe(version, result);
   } catch (error) {
     console.error(error.message);
     return { version, status: 'Blocked', details: 'Could not install Eve or run the compatibility harness' };

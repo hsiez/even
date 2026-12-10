@@ -19,9 +19,16 @@ test('selects the stable tag and the most recently published prerelease without 
 });
 
 test('requires passing real-Eve checks and fails partial, skipped and failing probes', () => {
-  const valid = { status: 0, stdout: '# tests 7\n# skipped 0\n' };
-  assert.equal(classifyProbe('1.10.0', valid, 4).status, 'Passed');
-  assert.equal(classifyProbe('1.10.0', { ...valid, status: 1 }, 4).status, 'Failed');
-  assert.equal(classifyProbe('1.10.0', { ...valid, stdout: '# tests 7\n# skipped 1\n' }, 4).status, 'Failed');
-  assert.equal(classifyProbe('1.10.0', { ...valid, stdout: '' }, 4).status, 'Failed');
+  const checks = [
+    'ok 1 - real Eve inspection never evaluates authored modules or creates runtime state',
+    'ok 2 - empty and malformed traces are omitted and detail returns 404 until a valid span exists',
+    'ok 3 - real Eve delivers messages, replays events and records traces through HTTP',
+    'ok 4 - installed Eve client detects incomplete finite replay on EOF and socket loss',
+    'ok 5 - Eve trace store follows linked spools, reads new segments, and filters exact session identity',
+  ];
+  const valid = { status: 0, stdout: [...checks, '# skipped 0'].join('\n') };
+  assert.equal(classifyProbe('1.10.0', valid).status, 'Passed');
+  assert.equal(classifyProbe('1.10.0', { ...valid, status: 1 }).status, 'Failed');
+  assert.equal(classifyProbe('1.10.0', { ...valid, stdout: valid.stdout.replace('# skipped 0', '# skipped 1') }).status, 'Failed');
+  assert.equal(classifyProbe('1.10.0', { status: 0, stdout: [...checks.slice(1), '# skipped 0'].join('\n') }).status, 'Failed');
 });
