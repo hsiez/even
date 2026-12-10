@@ -554,17 +554,26 @@ export async function checkChatActivity(page, base, theme, axe) {
       assert.ok(
         await row.evaluate((node) => {
           const viewport = node.closest(".even-composer-attachment-shelf");
+          const composer = viewport.closest("form");
           const first = node.firstElementChild.getBoundingClientRect();
+          const field = composer
+            .querySelector("textarea")
+            .getBoundingClientRect();
           return (
             viewport.scrollWidth > viewport.clientWidth &&
             getComputedStyle(viewport).scrollbarWidth === "none" &&
-            Math.abs(first.left - viewport.getBoundingClientRect().left) < 1 &&
+            Math.abs(first.left - field.left) < 1 &&
+            Math.abs(
+              viewport.getBoundingClientRect().left -
+                composer.getBoundingClientRect().left -
+                composer.clientLeft,
+            ) < 1 &&
             Array.from(node.children).every(
               (item) => item.getBoundingClientRect().top === first.top,
             )
           );
         }),
-        "Attachment cards stay in one scroll row and begin at the composer inset",
+        "The shelf reaches the composer border while the first card starts at the inset",
       );
       assert.ok((await cards.last().boundingBox()).width < start.width);
       for (const progress of [0.35, 0.8, 0.2, 1]) {

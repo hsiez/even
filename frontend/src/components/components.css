@@ -2978,6 +2978,7 @@
   }
   :where(.even-composer-attachment-shelf) {
     min-inline-size: 0;
+    margin-inline: calc(-1 * var(--even-space-inset-compact));
     overflow-x: auto;
     overflow-y: hidden;
     overscroll-behavior-x: none;
@@ -2991,11 +2992,13 @@
     inline-size: var(--attachment-track-width, auto);
   }
   :where(.even-composer-attachments) {
+    box-sizing: border-box;
     display: flex;
     flex-wrap: nowrap;
     gap: var(--even-space-gap-related);
     list-style: none;
     padding: 0;
+    padding-inline: var(--even-space-inset-compact);
     margin: 0;
   }
   :where(.even-composer-attachments[data-collapsible]) {

@@ -52,3 +52,19 @@ test("ignores an eligible card at the opposite edge", () => {
   expect(shelf.snapOffset(-1)).toBeCloseTo(53.52);
   expect(shelf.snapOffset(1)).toBeUndefined();
 });
+
+test("only the compressed edge extends into the composer inset", () => {
+  const padded = { ...layout, inset: 8 };
+  const start = projectAttachmentShelf(padded, 0);
+  expect(start.displayPosition(0)).toBe(8);
+  expect(start.displayPosition(192)).toBe(200);
+  expect(start.displayPosition(layout.width)).toBe(766);
+
+  const end = projectAttachmentShelf(padded, 242);
+  expect(end.displayPosition(0)).toBe(0);
+  expect(end.displayPosition(layout.width)).toBe(758);
+
+  const middle = projectAttachmentShelf(padded, 120);
+  expect(middle.snapOffset(1)).toBeCloseTo(188.48);
+  expect(middle.snapOffset(-1)).toBeCloseTo(53.52);
+});

@@ -27,11 +27,12 @@ test("starts settling during scroll and does not recapture the same spine after 
     );
     const row = screen.getByRole("list", { name: "Attachments" });
     const viewport = row.closest(".even-composer-attachment-shelf");
-    Object.defineProperty(viewport, "clientWidth", { value: 750 });
+    Object.defineProperty(viewport, "clientWidth", { value: 766 });
     viewport.onscrollend = null;
     viewport.scrollTo = vi.fn();
     viewport.style.scrollPaddingInlineStart = "8px";
     row.style.columnGap = "8px";
+    row.style.paddingInlineStart = "8px";
     row.firstElementChild.style.flexBasis = "192px";
     measure();
 

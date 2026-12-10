@@ -1,5 +1,13 @@
 export function projectAttachmentShelf(layout, scrollOffset) {
-  const { items, width, cardWidth, gap, spineWidth, trackWidth } = layout;
+  const {
+    items,
+    width,
+    inset = 0,
+    cardWidth,
+    gap,
+    spineWidth,
+    trackWidth,
+  } = layout;
   const maxScroll = trackWidth - width;
   const offset = Math.max(0, Math.min(maxScroll, scrollOffset));
   const stride = cardWidth + gap;
@@ -21,6 +29,25 @@ export function projectAttachmentShelf(layout, scrollOffset) {
       return Math.min(width, endRail + (point - endRail) * compression);
     }
     return point;
+  }
+
+  function displayPosition(position) {
+    if (position < startRail) {
+      return (
+        inset +
+        position -
+        Math.min(inset, startRail) * (1 - position / startRail)
+      );
+    }
+    if (position > endRail) {
+      const extent = width - endRail;
+      return (
+        inset +
+        position +
+        (Math.min(inset, extent) * (position - endRail)) / extent
+      );
+    }
+    return inset + position;
   }
 
   function card(index) {
@@ -71,5 +98,5 @@ export function projectAttachmentShelf(layout, scrollOffset) {
     }
   }
 
-  return { offset, card, collapseWidth, snapOffset };
+  return { offset, card, collapseWidth, displayPosition, snapOffset };
 }

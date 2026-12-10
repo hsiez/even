@@ -7,19 +7,21 @@ function paintShelf(viewport, layout) {
     layout,
     layout.direction * viewport.scrollLeft,
   );
-  const { card, collapseWidth } = projection;
+  const { card, collapseWidth, displayPosition } = projection;
   const fadeWidth = Math.min(collapseWidth, 3 * layout.spineWidth);
   layout.items.forEach((item, index) => {
     const { left, width } = card(index);
+    const start = displayPosition(left);
+    const end = displayPosition(left + width);
     const opacity = Math.max(
       0,
       Math.min(1, 1 + (width - collapseWidth) / fadeWidth),
     );
     item.style.setProperty(
       "--attachment-position",
-      `${layout.direction * left}px`,
+      `${layout.direction * start}px`,
     );
-    item.style.setProperty("--attachment-width", `${width}px`);
+    item.style.setProperty("--attachment-width", `${end - start}px`);
     item.style.setProperty("--attachment-content-opacity", opacity);
     item.toggleAttribute("data-spine", width < collapseWidth);
     item.toggleAttribute("data-hidden", width < 1);
@@ -59,8 +61,11 @@ export function AttachmentShelf({ count, children }) {
       function measure() {
         const items = Array.from(row.children);
         if (!items.length) return;
-        const width = viewport.clientWidth;
-        const gap = Number.parseFloat(getComputedStyle(row).columnGap);
+        const viewportWidth = viewport.clientWidth;
+        const rowStyle = getComputedStyle(row);
+        const inset = Number.parseFloat(rowStyle.paddingInlineStart) || 0;
+        const width = Math.max(0, viewportWidth - 2 * inset);
+        const gap = Number.parseFloat(rowStyle.columnGap);
         const spineWidth = Number.parseFloat(
           getComputedStyle(viewport).scrollPaddingInlineStart,
         );
@@ -83,14 +88,21 @@ export function AttachmentShelf({ count, children }) {
         layout.current = {
           items,
           width,
+          inset,
           cardWidth,
           gap,
           spineWidth,
           trackWidth,
           direction: getComputedStyle(viewport).direction === "rtl" ? -1 : 1,
         };
-        track.style.setProperty("--attachment-track-width", `${trackWidth}px`);
-        row.style.setProperty("--attachment-viewport-width", `${width}px`);
+        track.style.setProperty(
+          "--attachment-track-width",
+          `${trackWidth + 2 * inset}px`,
+        );
+        row.style.setProperty(
+          "--attachment-viewport-width",
+          `${viewportWidth}px`,
+        );
         scrollMotion.current.offset = paintShelf(
           viewport,
           layout.current,
