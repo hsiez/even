@@ -58,10 +58,10 @@ async function install(version, workspace, baseline) {
     await copyFile(join(fixture, 'package.json'), join(dependencyRoot, 'package.json'));
     await copyFile(join(fixture, 'package-lock.json'), join(dependencyRoot, 'package-lock.json'));
   } else {
+    const manifest = await readJson(join(fixture, 'package.json'));
     await writeFile(join(dependencyRoot, 'package.json'), JSON.stringify({
-      name: 'even-eve-compatibility-candidate',
-      private: true,
-      dependencies: { eve: version },
+      ...manifest,
+      dependencies: { ...manifest.dependencies, eve: version },
     }));
   }
   const args = [baseline ? 'ci' : 'install', '--ignore-scripts', '--no-audit', '--no-fund'];
@@ -79,6 +79,10 @@ async function prepareTests(workspace, version) {
     recursive: true,
     filter: path => !['node_modules', '.eve'].includes(basename(path)),
   });
+  const testProject = join(workspace, 'test/fixtures/project');
+  for (const file of ['package.json', 'package-lock.json']) {
+    await copyFile(join(workspace, 'dependencies', file), join(testProject, file));
+  }
   for (const file of ['package.json', 'openapi.yaml']) {
     await copyFile(join(repo, file), join(workspace, file));
   }
