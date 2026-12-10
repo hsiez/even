@@ -161,7 +161,10 @@ export const PendingAttachments = {
 };
 
 export const ManyPendingAttachments = {
-  ...SentAttachmentPreviews,
+  parameters: { layout: "fullscreen" },
+  render: () => (
+    <Interactive initialMessages={[]} style={{ height: "100dvh" }} />
+  ),
   play: ({ canvasElement }) =>
     stagePendingAttachments(
       canvasElement,
