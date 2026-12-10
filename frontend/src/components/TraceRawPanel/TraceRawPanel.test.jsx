@@ -23,9 +23,7 @@ test("registers delayed JSON and replaces the content node when the selected spa
   unmount();
   expect(contentRef.current).toBeNull();
 });
-test("shows structured attributes as escaped text and copies the original complete span", async () => {
-  const user = userEvent.setup();
-  vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
+test("shows structured attributes as escaped text and exposes an icon-only copy action", () => {
   const span = {
     spanId: "x",
     startTimeNs: 1795200000000000001n,
@@ -46,10 +44,6 @@ test("shows structured attributes as escaped text and copies the original comple
     attributes: { result: { code: "<script>text</script>" } },
   });
   expect(document.querySelector("script")).toBeNull();
-  await user.click(screen.getByRole("button", { name: "Copy raw span JSON" }));
-  expect(navigator.clipboard.writeText).toHaveBeenCalledWith(
-    serializeValue(span),
-  );
 });
 test("folds nested objects and arrays by pointer and keyboard while copying the raw span", async () => {
   const user = userEvent.setup();
@@ -59,6 +53,7 @@ test("folds nested objects and arrays by pointer and keyboard while copying the 
   ];
   const span = {
     spanId: "messages",
+    startTimeNs: 1795200000000000001n,
     unknown: '["keep outside attributes as text"]',
     attributes: {
       "gen_ai.input.messages": JSON.stringify(messages),
@@ -75,6 +70,7 @@ test("folds nested objects and arrays by pointer and keyboard while copying the 
   const pre = screen.getByRole("region", { name: "raw span JSON content" });
   expect(JSON.parse(pre.textContent)).toEqual({
     ...span,
+    startTimeNs: span.startTimeNs.toString(),
     attributes: {
       ...span.attributes,
       "gen_ai.input.messages": messages,

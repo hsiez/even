@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { userEvent, within } from "storybook/test";
 import { MessageComposer } from "./MessageComposer";
 import { Button } from "../Button/Button";
 import { IconButton } from "../IconButton/IconButton";
@@ -47,7 +48,37 @@ export const Pending = {
 };
 
 export const Chat = {
+  name: "Chat Solo",
+  parameters: { layout: "fullscreen" },
+  decorators: [
+    (Story) => (
+      <div
+        style={{
+          boxSizing: "border-box",
+          minBlockSize: "100dvh",
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "center",
+          padding: "var(--even-space-inset-default)",
+        }}
+      >
+        <Story />
+      </div>
+    ),
+  ],
   args: { appearance: "chat", allowAttachments: true, onSend: async () => {} },
+  play: ({ canvasElement }) =>
+    userEvent.upload(
+      within(canvasElement).getByLabelText("Choose attachments"),
+      Array.from({ length: 32 }, (_, index) => {
+        const number = String(index + 1).padStart(2, "0");
+        return new File(
+          ["Fixture attachment"],
+          `${number}-release-review-notes.txt`,
+          { type: "text/plain" },
+        );
+      }),
+    ),
 };
 
 export const ChatRunning = {

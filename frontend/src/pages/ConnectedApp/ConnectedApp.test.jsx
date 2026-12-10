@@ -29,6 +29,10 @@ test("the connected workbench searches all agents and opens details through the 
   const dashboard = () =>
     screen.getByRole("button", { name: "Open traces dashboard" });
   await waitFor(() => expect(dashboard()).toBeEnabled());
+  expect(screen.queryByLabelText("Launch token")).toBeNull();
+  expect(
+    screen.queryByRole("button", { name: "Generate sample trace" }),
+  ).toBeNull();
   await user.click(dashboard());
   await user.click(
     await screen.findByRole("button", {
@@ -95,30 +99,6 @@ test("the tab bar theme menu updates the document without resetting tabs", async
       delete document.documentElement.dataset.evenTheme;
     else document.documentElement.dataset.evenTheme = previous;
   }
-});
-
-test("loads inventory automatically without a token-entry screen", async () => {
-  const client = {
-    inventory: vi.fn(async () => ({ agents: [{ id: "real-agent" }] })),
-    search: vi.fn(async () => ({
-      results: [],
-      total: 0,
-      nextCursor: null,
-      coverage: { complete: true },
-    })),
-  };
-  const factory = vi.fn(() => client);
-  render(<ConnectedApp clientFactory={factory} />);
-  await waitFor(() => expect(client.search).toHaveBeenCalled());
-  expect(factory).toHaveBeenCalledWith();
-  expect(screen.queryByLabelText("Launch token")).toBeNull();
-  expect(
-    screen.queryByRole("button", { name: "Generate sample trace" }),
-  ).toBeNull();
-  expect(client.search.mock.calls[0][0].agentId).toBe("");
-  expect(
-    screen.getByRole("tab", { name: "+ New Tab", selected: true }),
-  ).toBeVisible();
 });
 
 test("shows the launcher before authentication and warms traces and recent sessions after connecting", async () => {

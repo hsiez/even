@@ -4,6 +4,7 @@ import { useState, useId, useRef, useCallback } from "react";
 import { Button } from "../Button/Button";
 import { IconButton } from "../IconButton/IconButton";
 import { Tooltip } from "../Tooltip/Tooltip";
+import { AttachmentShelf } from "./AttachmentShelf";
 import {
   SendMessageIcon,
   InterruptTurnIcon,
@@ -148,33 +149,37 @@ export function MessageComposer({
             }}
           />
           {files.length > 0 && (
-            <ul className="even-composer-attachments" aria-label="Attachments">
-              {files.map(({ id: fileId, file }) => (
-                <li key={fileId}>
-                  <Tooltip>
-                    <Tooltip.Trigger
-                      render={<span className="even-composer-filename" />}
-                    >
-                      {file.name}
-                    </Tooltip.Trigger>
-                    <Tooltip.Content>{file.name}</Tooltip.Content>
-                  </Tooltip>
-                  <IconButton
-                    label={`Remove ${file.name}`}
-                    variant="ghost"
-                    disabled={disabled || pending || sending}
-                    onClick={() => {
-                      setFiles((current) =>
-                        current.filter((entry) => entry.id !== fileId),
-                      );
-                      attachButton.current?.focus();
-                    }}
-                  >
-                    <CloseIcon />
-                  </IconButton>
-                </li>
-              ))}
-            </ul>
+            <AttachmentShelf count={files.length}>
+              {(tooltipsPaused) =>
+                files.map(({ id: fileId, file }) => (
+                  <li key={fileId}>
+                    <div className="even-composer-attachment-content">
+                      <Tooltip disabled={tooltipsPaused}>
+                        <Tooltip.Trigger
+                          render={<span className="even-composer-filename" />}
+                        >
+                          {file.name}
+                        </Tooltip.Trigger>
+                        <Tooltip.Content>{file.name}</Tooltip.Content>
+                      </Tooltip>
+                      <IconButton
+                        label={`Remove ${file.name}`}
+                        variant="ghost"
+                        disabled={disabled || pending || sending}
+                        onClick={() => {
+                          setFiles((current) =>
+                            current.filter((entry) => entry.id !== fileId),
+                          );
+                          attachButton.current?.focus();
+                        }}
+                      >
+                        <CloseIcon />
+                      </IconButton>
+                    </div>
+                  </li>
+                ))
+              }
+            </AttachmentShelf>
           )}
         </>
       )}

@@ -1,7 +1,8 @@
 import React, { useReducer, useState } from "react";
-import { fn } from "storybook/test";
+import { fn, userEvent, within } from "storybook/test";
 import { Playground } from "./Playground";
-import { fixtureMessages } from "./fixtures";
+import { attachmentBytes } from "./attachmentData";
+import { fixtureAttachments, fixtureMessages } from "./fixtures";
 import { markdownExample } from "../Markdown/fixtures";
 import { Button } from "../Button/Button";
 import { Notice } from "../Notice/Notice";
@@ -29,15 +30,19 @@ export default {
   },
 };
 
-function Interactive({ initialMessages = fixtureMessages, ...props }) {
+function Interactive({
+  initialMessages = fixtureMessages,
+  initiallyWaiting = initialMessages.length > 0,
+  ...props
+}) {
   const [messages, setMessages] = useState(() =>
     initialMessages.map((message) =>
-      message.role === "assistant"
+      initiallyWaiting && message.role === "assistant"
         ? { ...message, metadata: { ...message.metadata, status: "streaming" } }
         : message,
     ),
   );
-  const [waiting, setWaiting] = useState(initialMessages.length > 0);
+  const [waiting, setWaiting] = useState(initiallyWaiting);
   return (
     <Playground
       {...props}
@@ -92,6 +97,129 @@ function Interactive({ initialMessages = fixtureMessages, ...props }) {
     />
   );
 }
+export const SentAttachmentPreviews = {
+  parameters: { layout: "fullscreen" },
+  render: () => (
+    <Interactive
+      initiallyWaiting={false}
+      style={{ height: "100dvh" }}
+      initialMessages={[
+        {
+          id: "preview-user",
+          role: "user",
+          parts: [
+            {
+              type: "text",
+              text: "Please check these files before the release.",
+            },
+            fixtureAttachments.image,
+            fixtureAttachments.pdf,
+            fixtureAttachments.document,
+            fixtureAttachments.code,
+          ],
+        },
+        {
+          id: "attachment-only",
+          role: "user",
+          parts: [
+            fixtureAttachments.dockerfile,
+            fixtureAttachments.imageFallback,
+            fixtureAttachments.audio,
+            fixtureAttachments.video,
+            fixtureAttachments.archive,
+            fixtureAttachments.unknown,
+          ],
+        },
+      ]}
+    />
+  ),
+};
+const pendingAttachmentFixtures = [
+  fixtureAttachments.pdf,
+  fixtureAttachments.image,
+  fixtureAttachments.unknown,
+  fixtureAttachments.document,
+  fixtureAttachments.code,
+];
+
+function stagePendingAttachments(canvasElement, attachments) {
+  return userEvent.upload(
+    within(canvasElement).getByLabelText("Choose attachments"),
+    attachments.map(
+      ({ filename, mediaType, url }) =>
+        new File([attachmentBytes(url, mediaType) ?? ""], filename, {
+          type: mediaType,
+        }),
+    ),
+  );
+}
+
+export const PendingAttachments = {
+  ...SentAttachmentPreviews,
+  play: ({ canvasElement }) =>
+    stagePendingAttachments(canvasElement, pendingAttachmentFixtures),
+};
+
+export const ManyPendingAttachments = {
+  parameters: { layout: "fullscreen" },
+  render: () => (
+    <Interactive initialMessages={[]} style={{ height: "100dvh" }} />
+  ),
+  play: ({ canvasElement }) => stageManyPendingAttachments(canvasElement),
+};
+
+function stageManyPendingAttachments(canvasElement) {
+  return stagePendingAttachments(
+    canvasElement,
+    Array.from({ length: 32 }, (_, index) => {
+      const attachment =
+        pendingAttachmentFixtures[index % pendingAttachmentFixtures.length];
+      const number = String(index + 1).padStart(2, "0");
+      return { ...attachment, filename: `${number}-${attachment.filename}` };
+    }),
+  );
+}
+
+const releaseConversation = [
+  "Can you review the release package before we hand it off?",
+  "I’ll start with the release notes, then compare the runbook and validation reports against the current build.",
+  "The notes were updated after the staging deploy. Please use that version as the source for the summary.",
+  "The notes cover the migration and rollback. The runbook still points to the old staging job for the smoke test.",
+  "Good catch. Check the onboarding changes too. I want to make sure the new setup steps are reflected everywhere.",
+  "The setup steps match the notes. The validation report covers the new account flow and the existing account migration.",
+  "Can we verify the rollback path from a clean environment? The last run used an existing database.",
+  "Yes. I’ll compare the clean-environment results with the staging run and call out any differences.",
+  "I have the logs, screenshots, and updated runbook ready to send.",
+  "Send them together and I’ll cross-check each claim in the handoff against its source.",
+].map((text, index) => ({
+  id: `release-review-${index}`,
+  role: index % 2 ? "assistant" : "user",
+  parts: [{ type: "text", text }],
+}));
+
+export const AttachmentsInConversation = {
+  parameters: { layout: "fullscreen" },
+  render: () => (
+    <Interactive
+      conversationHeader="workbench / release review"
+      initialMessages={releaseConversation}
+      initiallyWaiting={false}
+      style={{ height: "100dvh" }}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    await stageManyPendingAttachments(canvasElement);
+    const draft = within(canvasElement).getByRole("textbox", {
+      name: "Message",
+    });
+    await userEvent.click(draft);
+    await userEvent.paste(
+      "Please use the attached files for the final handoff.\nCheck rollback against the clean-environment run.\nFlag anything that still needs a reviewer.",
+    );
+    await userEvent.tab();
+  },
+};
+
 export const Default = { render: () => <Interactive /> };
 function ChatSimulator() {
   const [state, dispatch] = useReducer(

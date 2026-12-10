@@ -385,9 +385,23 @@ export default defineSandbox(() => environment.open());
     .getByRole("article", { name: "assistant message" })
     .count();
   await chat.getByRole("button", { name: "Send message", exact: true }).click();
-  await chat
-    .getByText("Attachment: local-report.txt", { exact: true })
-    .waitFor({ timeout: 60000 });
+  const reportCard = chat.getByRole("button", {
+    name: "local-report.txt",
+    exact: true,
+  });
+  await reportCard.waitFor({ timeout: 60000 });
+  await reportCard.click();
+  const reportInspector = chat.getByRole("complementary", {
+    name: "local-report.txt",
+  });
+  await reportInspector.getByText(/^a{100}/).waitFor();
+  await reportInspector
+    .getByRole("button", { name: "Close attachment" })
+    .click();
+  assert.equal(
+    await reportCard.evaluate((element) => element === document.activeElement),
+    true,
+  );
   await chat
     .getByRole("article", { name: "assistant message" })
     .nth(repliesBeforeFile)

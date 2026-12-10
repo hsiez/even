@@ -1262,6 +1262,125 @@
           "description": "Low-emphasis context text on page and secondary surfaces with at least 4.5:1 contrast.",
           "type": "color"
         },
+        "decision.color.file-icon.pdf.background": {
+          "value": "rgb(100% 91.3725490196% 90.1960784314%)",
+          "name": "even-file-icon-pdf-background",
+          "reference": "options.color.red.2",
+          "description": "Soft tile for PDF file icons.",
+          "type": "color"
+        },
+        "decision.color.file-icon.pdf.foreground": {
+          "value": "rgb(60% 0% 8.62745098039%)",
+          "name": "even-file-icon-pdf-foreground",
+          "reference": "options.color.red.9",
+          "description": "Icon ink on the pdf file tile.",
+          "type": "color"
+        },
+        "decision.color.file-icon.document.background": {
+          "value": "rgb(89.4117647059% 94.1176470588% 100%)",
+          "name": "even-file-icon-document-background",
+          "reference": "options.color.blue.2",
+          "description": "Soft tile for word processing and text file icons.",
+          "type": "color"
+        },
+        "decision.color.file-icon.document.foreground": {
+          "value": "rgb(0% 30.5882352941% 60.7843137255%)",
+          "name": "even-file-icon-document-foreground",
+          "reference": "options.color.blue.9",
+          "description": "Icon ink on the document file tile.",
+          "type": "color"
+        },
+        "decision.color.file-icon.code.background": {
+          "value": "rgb(95.2941176471% 91.7647058824% 100%)",
+          "name": "even-file-icon-code-background",
+          "reference": "options.color.purple.2",
+          "description": "Soft tile for source code file icons.",
+          "type": "color"
+        },
+        "decision.color.file-icon.code.foreground": {
+          "value": "rgb(42.7450980392% 1.96078431373% 67.8431372549%)",
+          "name": "even-file-icon-code-foreground",
+          "reference": "options.color.purple.9",
+          "description": "Icon ink on the code file tile.",
+          "type": "color"
+        },
+        "decision.color.file-icon.image.background": {
+          "value": "rgb(73.7254901961% 99.2156862745% 97.2549019608%)",
+          "name": "even-file-icon-image-background",
+          "reference": "options.color.teal.2",
+          "description": "Soft tile for image file icons.",
+          "type": "color"
+        },
+        "decision.color.file-icon.image.foreground": {
+          "value": "rgb(0% 36.0784313725% 34.9019607843%)",
+          "name": "even-file-icon-image-foreground",
+          "reference": "options.color.teal.9",
+          "description": "Icon ink on the image file tile.",
+          "type": "color"
+        },
+        "decision.color.file-icon.audio.background": {
+          "value": "rgb(100% 90.5882352941% 94.5098039216%)",
+          "name": "even-file-icon-audio-background",
+          "reference": "options.color.pink.2",
+          "description": "Soft tile for audio file icons.",
+          "type": "color"
+        },
+        "decision.color.file-icon.audio.foreground": {
+          "value": "rgb(56.4705882353% 0% 36.4705882353%)",
+          "name": "even-file-icon-audio-foreground",
+          "reference": "options.color.pink.9",
+          "description": "Icon ink on the audio file tile.",
+          "type": "color"
+        },
+        "decision.color.file-icon.video.background": {
+          "value": "rgb(80.3921568627% 98.8235294118% 86.2745098039%)",
+          "name": "even-file-icon-video-background",
+          "reference": "options.color.green.2",
+          "description": "Soft tile for video file icons.",
+          "type": "color"
+        },
+        "decision.color.file-icon.video.foreground": {
+          "value": "rgb(0% 37.6470588235% 20.7843137255%)",
+          "name": "even-file-icon-video-foreground",
+          "reference": "options.color.green.9",
+          "description": "Icon ink on the video file tile.",
+          "type": "color"
+        },
+        "decision.color.file-icon.archive.background": {
+          "value": "rgb(100% 92.5490196078% 80.3921568627%)",
+          "name": "even-file-icon-archive-background",
+          "reference": "options.color.amber.2",
+          "description": "Soft tile for archive file icons.",
+          "type": "color"
+        },
+        "decision.color.file-icon.archive.foreground": {
+          "value": "rgb(41.1764705882% 28.6274509804% 0%)",
+          "name": "even-file-icon-archive-foreground",
+          "reference": "options.color.amber.9",
+          "description": "Icon ink on the archive file tile.",
+          "type": "color"
+        },
+        "decision.color.file-icon.generic.background": {
+          "value": "rgb(93.3333333333% 93.3333333333% 93.3333333333%)",
+          "name": "even-file-icon-generic-background",
+          "reference": "options.color.neutral.2",
+          "description": "Soft tile for unrecognized file icons.",
+          "type": "color"
+        },
+        "decision.color.file-icon.generic.foreground": {
+          "value": "rgb(31.3725490196% 31.3725490196% 31.3725490196%)",
+          "name": "even-file-icon-generic-foreground",
+          "reference": "options.color.neutral.9",
+          "description": "Icon ink on the generic file tile.",
+          "type": "color"
+        },
+        "decision.color.file-card.interactive-background": {
+          "value": "rgb(80.7843137255% 80.7843137255% 80.7843137255%)",
+          "name": "even-file-card-interactive-background",
+          "reference": "options.color.neutral.4",
+          "description": "Stronger neutral fill for hovered, pressed, or expanded file cards. Supports primary and secondary text.",
+          "type": "color"
+        },
         "decision.color.label.background": {
           "value": "rgb(0% 0% 0% / 0.055556)",
           "name": "even-label-background",
@@ -1911,6 +2030,34 @@
           "name": "even-size-object-row-minimum",
           "reference": "options.dimension.256",
           "description": "Minimum width for dense category/title rows; a narrow hierarchy pane scrolls rather than hiding the entire object title.",
+          "type": "dimension"
+        },
+        "decision.size.preview.file": {
+          "value": "16rem",
+          "name": "even-size-preview-file",
+          "reference": "options.dimension.256",
+          "description": "Uniform preferred width for sent file cards; shrink to fit narrow chat columns and truncate long filenames.",
+          "type": "dimension"
+        },
+        "decision.size.preview.pending-file": {
+          "value": "12rem",
+          "name": "even-size-preview-pending-file",
+          "reference": "options.dimension.192",
+          "description": "Maximum width for a pending file card in the composer’s attachment shelf.",
+          "type": "dimension"
+        },
+        "decision.size.preview.spine": {
+          "value": "0.5rem",
+          "name": "even-size-preview-spine",
+          "reference": "options.dimension.8",
+          "description": "Preferred width of a compressed attachment marker at the edge of the composer’s file shelf.",
+          "type": "dimension"
+        },
+        "decision.size.preview.image": {
+          "value": "12rem",
+          "name": "even-size-preview-image",
+          "reference": "options.dimension.192",
+          "description": "Preferred side length of a square image preview; allow narrow containers to constrain it.",
           "type": "dimension"
         },
         "decision.size.icon.small": {
@@ -3574,6 +3721,125 @@
           "description": "Low-emphasis context text on page and secondary surfaces with at least 4.5:1 contrast.",
           "type": "color"
         },
+        "decision.color.file-icon.pdf.background": {
+          "value": "oklch(95% 0.0323803 25)",
+          "name": "even-file-icon-pdf-background",
+          "reference": "options.color.red.2",
+          "description": "Soft tile for PDF file icons.",
+          "type": "color"
+        },
+        "decision.color.file-icon.pdf.foreground": {
+          "value": "oklch(43% 0.196482 25)",
+          "name": "even-file-icon-pdf-foreground",
+          "reference": "options.color.red.9",
+          "description": "Icon ink on the pdf file tile.",
+          "type": "color"
+        },
+        "decision.color.file-icon.document.background": {
+          "value": "oklch(95% 0.0265774 255)",
+          "name": "even-file-icon-document-background",
+          "reference": "options.color.blue.2",
+          "description": "Soft tile for word processing and text file icons.",
+          "type": "color"
+        },
+        "decision.color.file-icon.document.foreground": {
+          "value": "oklch(43% 0.1811073 255)",
+          "name": "even-file-icon-document-foreground",
+          "reference": "options.color.blue.9",
+          "description": "Icon ink on the document file tile.",
+          "type": "color"
+        },
+        "decision.color.file-icon.code.background": {
+          "value": "oklch(95% 0.0328926 305)",
+          "name": "even-file-icon-code-background",
+          "reference": "options.color.purple.2",
+          "description": "Soft tile for source code file icons.",
+          "type": "color"
+        },
+        "decision.color.file-icon.code.foreground": {
+          "value": "oklch(43% 0.22 305)",
+          "name": "even-file-icon-code-foreground",
+          "reference": "options.color.purple.9",
+          "description": "Icon ink on the code file tile.",
+          "type": "color"
+        },
+        "decision.color.file-icon.image.background": {
+          "value": "oklch(95% 0.065 190)",
+          "name": "even-file-icon-image-background",
+          "reference": "options.color.teal.2",
+          "description": "Soft tile for image file icons.",
+          "type": "color"
+        },
+        "decision.color.file-icon.image.foreground": {
+          "value": "oklch(43% 0.1000555 190)",
+          "name": "even-file-icon-image-foreground",
+          "reference": "options.color.teal.9",
+          "description": "Icon ink on the image file tile.",
+          "type": "color"
+        },
+        "decision.color.file-icon.audio.background": {
+          "value": "oklch(95% 0.0391287 350)",
+          "name": "even-file-icon-audio-background",
+          "reference": "options.color.pink.2",
+          "description": "Soft tile for audio file icons.",
+          "type": "color"
+        },
+        "decision.color.file-icon.audio.foreground": {
+          "value": "oklch(43% 0.200971 350)",
+          "name": "even-file-icon-audio-foreground",
+          "reference": "options.color.pink.9",
+          "description": "Icon ink on the audio file tile.",
+          "type": "color"
+        },
+        "decision.color.file-icon.video.background": {
+          "value": "oklch(95% 0.065 155)",
+          "name": "even-file-icon-video-background",
+          "reference": "options.color.green.2",
+          "description": "Soft tile for video file icons.",
+          "type": "color"
+        },
+        "decision.color.file-icon.video.foreground": {
+          "value": "oklch(43% 0.147243 155)",
+          "name": "even-file-icon-video-foreground",
+          "reference": "options.color.green.9",
+          "description": "Icon ink on the video file tile.",
+          "type": "color"
+        },
+        "decision.color.file-icon.archive.background": {
+          "value": "oklch(95% 0.0570494 80)",
+          "name": "even-file-icon-archive-background",
+          "reference": "options.color.amber.2",
+          "description": "Soft tile for archive file icons.",
+          "type": "color"
+        },
+        "decision.color.file-icon.archive.foreground": {
+          "value": "oklch(43% 0.102516 80)",
+          "name": "even-file-icon-archive-foreground",
+          "reference": "options.color.amber.9",
+          "description": "Icon ink on the archive file tile.",
+          "type": "color"
+        },
+        "decision.color.file-icon.generic.background": {
+          "value": "oklch(95% 0 0)",
+          "name": "even-file-icon-generic-background",
+          "reference": "options.color.neutral.2",
+          "description": "Soft tile for unrecognized file icons.",
+          "type": "color"
+        },
+        "decision.color.file-icon.generic.foreground": {
+          "value": "oklch(43% 0 0)",
+          "name": "even-file-icon-generic-foreground",
+          "reference": "options.color.neutral.9",
+          "description": "Icon ink on the generic file tile.",
+          "type": "color"
+        },
+        "decision.color.file-card.interactive-background": {
+          "value": "oklch(85% 0 0)",
+          "name": "even-file-card-interactive-background",
+          "reference": "options.color.neutral.4",
+          "description": "Stronger neutral fill for hovered, pressed, or expanded file cards. Supports primary and secondary text.",
+          "type": "color"
+        },
         "decision.color.label.background": {
           "value": "oklch(0% 0 0 / 0.053048)",
           "name": "even-label-background",
@@ -4223,6 +4489,34 @@
           "name": "even-size-object-row-minimum",
           "reference": "options.dimension.256",
           "description": "Minimum width for dense category/title rows; a narrow hierarchy pane scrolls rather than hiding the entire object title.",
+          "type": "dimension"
+        },
+        "decision.size.preview.file": {
+          "value": "16rem",
+          "name": "even-size-preview-file",
+          "reference": "options.dimension.256",
+          "description": "Uniform preferred width for sent file cards; shrink to fit narrow chat columns and truncate long filenames.",
+          "type": "dimension"
+        },
+        "decision.size.preview.pending-file": {
+          "value": "12rem",
+          "name": "even-size-preview-pending-file",
+          "reference": "options.dimension.192",
+          "description": "Maximum width for a pending file card in the composer’s attachment shelf.",
+          "type": "dimension"
+        },
+        "decision.size.preview.spine": {
+          "value": "0.5rem",
+          "name": "even-size-preview-spine",
+          "reference": "options.dimension.8",
+          "description": "Preferred width of a compressed attachment marker at the edge of the composer’s file shelf.",
+          "type": "dimension"
+        },
+        "decision.size.preview.image": {
+          "value": "12rem",
+          "name": "even-size-preview-image",
+          "reference": "options.dimension.192",
+          "description": "Preferred side length of a square image preview; allow narrow containers to constrain it.",
           "type": "dimension"
         },
         "decision.size.icon.small": {
@@ -5888,6 +6182,125 @@
           "description": "Low-emphasis context text on page and secondary surfaces with at least 4.5:1 contrast.",
           "type": "color"
         },
+        "decision.color.file-icon.pdf.background": {
+          "value": "rgb(34.1176470588% 14.5098039216% 13.3333333333%)",
+          "name": "even-file-icon-pdf-background",
+          "reference": "options.color.red.2",
+          "description": "Soft tile for PDF file icons.",
+          "type": "color"
+        },
+        "decision.color.file-icon.pdf.foreground": {
+          "value": "rgb(100% 67.0588235294% 63.9215686275%)",
+          "name": "even-file-icon-pdf-foreground",
+          "reference": "options.color.red.9",
+          "description": "Icon ink on the pdf file tile.",
+          "type": "color"
+        },
+        "decision.color.file-icon.document.background": {
+          "value": "rgb(9.80392156863% 21.568627451% 36.0784313725%)",
+          "name": "even-file-icon-document-background",
+          "reference": "options.color.blue.2",
+          "description": "Soft tile for word processing and text file icons.",
+          "type": "color"
+        },
+        "decision.color.file-icon.document.foreground": {
+          "value": "rgb(61.1764705882% 78.0392156863% 100%)",
+          "name": "even-file-icon-document-foreground",
+          "reference": "options.color.blue.9",
+          "description": "Icon ink on the document file tile.",
+          "type": "color"
+        },
+        "decision.color.file-icon.code.background": {
+          "value": "rgb(25.0980392157% 16.862745098% 33.3333333333%)",
+          "name": "even-file-icon-code-background",
+          "reference": "options.color.purple.2",
+          "description": "Soft tile for source code file icons.",
+          "type": "color"
+        },
+        "decision.color.file-icon.code.foreground": {
+          "value": "rgb(83.5294117647% 69.4117647059% 100%)",
+          "name": "even-file-icon-code-foreground",
+          "reference": "options.color.purple.9",
+          "description": "Icon ink on the code file tile.",
+          "type": "color"
+        },
+        "decision.color.file-icon.image.background": {
+          "value": "rgb(0% 25.0980392157% 23.9215686275%)",
+          "name": "even-file-icon-image-background",
+          "reference": "options.color.teal.2",
+          "description": "Soft tile for image file icons.",
+          "type": "color"
+        },
+        "decision.color.file-icon.image.foreground": {
+          "value": "rgb(0% 88.2352941176% 84.7058823529%)",
+          "name": "even-file-icon-image-foreground",
+          "reference": "options.color.teal.9",
+          "description": "Icon ink on the image file tile.",
+          "type": "color"
+        },
+        "decision.color.file-icon.audio.background": {
+          "value": "rgb(32.1568627451% 14.5098039216% 23.5294117647%)",
+          "name": "even-file-icon-audio-background",
+          "reference": "options.color.pink.2",
+          "description": "Soft tile for audio file icons.",
+          "type": "color"
+        },
+        "decision.color.file-icon.audio.foreground": {
+          "value": "rgb(100% 63.9215686275% 81.1764705882%)",
+          "name": "even-file-icon-audio-foreground",
+          "reference": "options.color.pink.9",
+          "description": "Icon ink on the audio file tile.",
+          "type": "color"
+        },
+        "decision.color.file-icon.video.background": {
+          "value": "rgb(4.3137254902% 25.8823529412% 14.5098039216%)",
+          "name": "even-file-icon-video-background",
+          "reference": "options.color.green.2",
+          "description": "Soft tile for video file icons.",
+          "type": "color"
+        },
+        "decision.color.file-icon.video.foreground": {
+          "value": "rgb(7.8431372549% 90.9803921569% 53.3333333333%)",
+          "name": "even-file-icon-video-foreground",
+          "reference": "options.color.green.9",
+          "description": "Icon ink on the video file tile.",
+          "type": "color"
+        },
+        "decision.color.file-icon.archive.background": {
+          "value": "rgb(28.6274509804% 19.6078431373% 0%)",
+          "name": "even-file-icon-archive-background",
+          "reference": "options.color.amber.2",
+          "description": "Soft tile for archive file icons.",
+          "type": "color"
+        },
+        "decision.color.file-icon.archive.foreground": {
+          "value": "rgb(99.2156862745% 70.9803921569% 0%)",
+          "name": "even-file-icon-archive-foreground",
+          "reference": "options.color.amber.9",
+          "description": "Icon ink on the archive file tile.",
+          "type": "color"
+        },
+        "decision.color.file-icon.generic.background": {
+          "value": "rgb(20% 20% 20%)",
+          "name": "even-file-icon-generic-background",
+          "reference": "options.color.neutral.2",
+          "description": "Soft tile for unrecognized file icons.",
+          "type": "color"
+        },
+        "decision.color.file-icon.generic.foreground": {
+          "value": "rgb(72.9411764706% 72.9411764706% 72.9411764706%)",
+          "name": "even-file-icon-generic-foreground",
+          "reference": "options.color.neutral.9",
+          "description": "Icon ink on the generic file tile.",
+          "type": "color"
+        },
+        "decision.color.file-card.interactive-background": {
+          "value": "rgb(28.2352941176% 28.2352941176% 28.2352941176%)",
+          "name": "even-file-card-interactive-background",
+          "reference": "options.color.neutral.4",
+          "description": "Stronger neutral fill for hovered, pressed, or expanded file cards. Supports primary and secondary text.",
+          "type": "color"
+        },
         "decision.color.label.background": {
           "value": "rgb(100% 100% 100% / 0.105263)",
           "name": "even-label-background",
@@ -6537,6 +6950,34 @@
           "name": "even-size-object-row-minimum",
           "reference": "options.dimension.256",
           "description": "Minimum width for dense category/title rows; a narrow hierarchy pane scrolls rather than hiding the entire object title.",
+          "type": "dimension"
+        },
+        "decision.size.preview.file": {
+          "value": "16rem",
+          "name": "even-size-preview-file",
+          "reference": "options.dimension.256",
+          "description": "Uniform preferred width for sent file cards; shrink to fit narrow chat columns and truncate long filenames.",
+          "type": "dimension"
+        },
+        "decision.size.preview.pending-file": {
+          "value": "12rem",
+          "name": "even-size-preview-pending-file",
+          "reference": "options.dimension.192",
+          "description": "Maximum width for a pending file card in the composer’s attachment shelf.",
+          "type": "dimension"
+        },
+        "decision.size.preview.spine": {
+          "value": "0.5rem",
+          "name": "even-size-preview-spine",
+          "reference": "options.dimension.8",
+          "description": "Preferred width of a compressed attachment marker at the edge of the composer’s file shelf.",
+          "type": "dimension"
+        },
+        "decision.size.preview.image": {
+          "value": "12rem",
+          "name": "even-size-preview-image",
+          "reference": "options.dimension.192",
+          "description": "Preferred side length of a square image preview; allow narrow containers to constrain it.",
           "type": "dimension"
         },
         "decision.size.icon.small": {
@@ -8200,6 +8641,125 @@
           "description": "Low-emphasis context text on page and secondary surfaces with at least 4.5:1 contrast.",
           "type": "color"
         },
+        "decision.color.file-icon.pdf.background": {
+          "value": "oklch(33.5% 0.075 25)",
+          "name": "even-file-icon-pdf-background",
+          "reference": "options.color.red.2",
+          "description": "Soft tile for PDF file icons.",
+          "type": "color"
+        },
+        "decision.color.file-icon.pdf.foreground": {
+          "value": "oklch(82% 0.1300588 25)",
+          "name": "even-file-icon-pdf-foreground",
+          "reference": "options.color.red.9",
+          "description": "Icon ink on the pdf file tile.",
+          "type": "color"
+        },
+        "decision.color.file-icon.document.background": {
+          "value": "oklch(33.5% 0.075 255)",
+          "name": "even-file-icon-document-background",
+          "reference": "options.color.blue.2",
+          "description": "Soft tile for word processing and text file icons.",
+          "type": "color"
+        },
+        "decision.color.file-icon.document.foreground": {
+          "value": "oklch(82% 0.0998069 255)",
+          "name": "even-file-icon-document-foreground",
+          "reference": "options.color.blue.9",
+          "description": "Icon ink on the document file tile.",
+          "type": "color"
+        },
+        "decision.color.file-icon.code.background": {
+          "value": "oklch(33.5% 0.075 305)",
+          "name": "even-file-icon-code-background",
+          "reference": "options.color.purple.2",
+          "description": "Soft tile for source code file icons.",
+          "type": "color"
+        },
+        "decision.color.file-icon.code.foreground": {
+          "value": "oklch(82% 0.1239728 305)",
+          "name": "even-file-icon-code-foreground",
+          "reference": "options.color.purple.9",
+          "description": "Icon ink on the code file tile.",
+          "type": "color"
+        },
+        "decision.color.file-icon.image.background": {
+          "value": "oklch(33.5% 0.075 190)",
+          "name": "even-file-icon-image-background",
+          "reference": "options.color.teal.2",
+          "description": "Soft tile for image file icons.",
+          "type": "color"
+        },
+        "decision.color.file-icon.image.foreground": {
+          "value": "oklch(82% 0.1908034 190)",
+          "name": "even-file-icon-image-foreground",
+          "reference": "options.color.teal.9",
+          "description": "Icon ink on the image file tile.",
+          "type": "color"
+        },
+        "decision.color.file-icon.audio.background": {
+          "value": "oklch(33.5% 0.075 350)",
+          "name": "even-file-icon-audio-background",
+          "reference": "options.color.pink.2",
+          "description": "Soft tile for audio file icons.",
+          "type": "color"
+        },
+        "decision.color.file-icon.audio.foreground": {
+          "value": "oklch(82% 0.1583515 350)",
+          "name": "even-file-icon-audio-foreground",
+          "reference": "options.color.pink.9",
+          "description": "Icon ink on the audio file tile.",
+          "type": "color"
+        },
+        "decision.color.file-icon.video.background": {
+          "value": "oklch(33.5% 0.075 155)",
+          "name": "even-file-icon-video-background",
+          "reference": "options.color.green.2",
+          "description": "Soft tile for video file icons.",
+          "type": "color"
+        },
+        "decision.color.file-icon.video.foreground": {
+          "value": "oklch(82% 0.2 155)",
+          "name": "even-file-icon-video-foreground",
+          "reference": "options.color.green.9",
+          "description": "Icon ink on the video file tile.",
+          "type": "color"
+        },
+        "decision.color.file-icon.archive.background": {
+          "value": "oklch(33.5% 0.075 80)",
+          "name": "even-file-icon-archive-background",
+          "reference": "options.color.amber.2",
+          "description": "Soft tile for archive file icons.",
+          "type": "color"
+        },
+        "decision.color.file-icon.archive.foreground": {
+          "value": "oklch(82% 0.1954956 80)",
+          "name": "even-file-icon-archive-foreground",
+          "reference": "options.color.amber.9",
+          "description": "Icon ink on the archive file tile.",
+          "type": "color"
+        },
+        "decision.color.file-icon.generic.background": {
+          "value": "oklch(32% 0 0)",
+          "name": "even-file-icon-generic-background",
+          "reference": "options.color.neutral.2",
+          "description": "Soft tile for unrecognized file icons.",
+          "type": "color"
+        },
+        "decision.color.file-icon.generic.foreground": {
+          "value": "oklch(79% 0 0)",
+          "name": "even-file-icon-generic-foreground",
+          "reference": "options.color.neutral.9",
+          "description": "Icon ink on the generic file tile.",
+          "type": "color"
+        },
+        "decision.color.file-card.interactive-background": {
+          "value": "oklch(40% 0 0)",
+          "name": "even-file-card-interactive-background",
+          "reference": "options.color.neutral.4",
+          "description": "Stronger neutral fill for hovered, pressed, or expanded file cards. Supports primary and secondary text.",
+          "type": "color"
+        },
         "decision.color.label.background": {
           "value": "oklch(100% 0 0 / 0.105975)",
           "name": "even-label-background",
@@ -8849,6 +9409,34 @@
           "name": "even-size-object-row-minimum",
           "reference": "options.dimension.256",
           "description": "Minimum width for dense category/title rows; a narrow hierarchy pane scrolls rather than hiding the entire object title.",
+          "type": "dimension"
+        },
+        "decision.size.preview.file": {
+          "value": "16rem",
+          "name": "even-size-preview-file",
+          "reference": "options.dimension.256",
+          "description": "Uniform preferred width for sent file cards; shrink to fit narrow chat columns and truncate long filenames.",
+          "type": "dimension"
+        },
+        "decision.size.preview.pending-file": {
+          "value": "12rem",
+          "name": "even-size-preview-pending-file",
+          "reference": "options.dimension.192",
+          "description": "Maximum width for a pending file card in the composer’s attachment shelf.",
+          "type": "dimension"
+        },
+        "decision.size.preview.spine": {
+          "value": "0.5rem",
+          "name": "even-size-preview-spine",
+          "reference": "options.dimension.8",
+          "description": "Preferred width of a compressed attachment marker at the edge of the composer’s file shelf.",
+          "type": "dimension"
+        },
+        "decision.size.preview.image": {
+          "value": "12rem",
+          "name": "even-size-preview-image",
+          "reference": "options.dimension.192",
+          "description": "Preferred side length of a square image preview; allow narrow containers to constrain it.",
           "type": "dimension"
         },
         "decision.size.icon.small": {
