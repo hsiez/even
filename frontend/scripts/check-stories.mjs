@@ -97,9 +97,10 @@ try {
       await page.goto(
         `${base}/iframe.html?id=${story.id}&viewMode=story&globals=theme:${theme}`,
       );
-      await page.waitForFunction(
-        () => document.querySelector("#storybook-root")?.childNodes.length > 0,
+      const renderedStory = page.locator(
+        "#storybook-root:has(> :not(script, style, template))",
       );
+      await renderedStory.waitFor({ state: "visible" });
       assert.equal(
         await page.locator(".sb-errordisplay").isVisible(),
         false,
@@ -108,20 +109,18 @@ try {
       await page.evaluate(() => document.fonts.ready);
       await waitForFiniteMotion(page);
       await page.addScriptTag({ content: axe });
-      const violations = await page.evaluate(
-        async (auditColor) =>
-          (
-            await window.axe.run(document.body, {
-              rules: {
-                "color-contrast": { enabled: auditColor },
-                region: { enabled: false },
-              },
-            })
-          ).violations.map((item) => ({
-            id: item.id,
-            elements: item.nodes.map((node) => node.html),
-          })),
-        true,
+      const violations = await renderedStory.evaluate(async (root) =>
+        (
+          await window.axe.run(root.ownerDocument.body, {
+            rules: {
+              "color-contrast": { enabled: true },
+              region: { enabled: false },
+            },
+          })
+        ).violations.map((item) => ({
+          id: item.id,
+          elements: item.nodes.map((node) => node.html),
+        })),
       );
       assert.deepEqual(errors, [], `${story.id}: runtime errors`);
       assert.deepEqual(violations, [], `${story.id}: accessibility`);

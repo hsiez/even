@@ -21,7 +21,7 @@ Start with the behavior that could regress and the observable result that would 
 | Browser checks | Behavior that depends on real rendering or browser interaction, including layout, contrast, focus and portals, scrolling, and representative end-to-end workflows. Wait for the intended state before checking it. |
 | Storybook stories | Interactive examples and fixtures. Run automated accessibility checks against the rendered story and the relevant open states. |
 
-ESLint rejects `axe-core` imports in frontend unit test files. Use component assertions for accessible roles, names, and keyboard behavior. Run rendered Storybook axe audits with `npm --prefix frontend run test:browser` after `npm run build-storybook`.
+For a targeted component axe check, render the component, confirm its intended state through an accessible query, and scan the mounted DOM. Use a real browser for layout and contrast. Run the full Storybook axe audit with `npm --prefix frontend run test:browser` after `npm run build-storybook`. The audit waits for rendered story content and scans the document so it includes portals.
 
 Keep a colocated behavior test for each public frontend component. Add another case when it covers a distinct failure, input boundary, or user interaction. When two layers exercise the same behavior, keep both only if each catches a different failure. A unit test for sorting can coexist with a browser check for the rendered keyboard focus indicator.
 
