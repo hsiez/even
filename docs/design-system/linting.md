@@ -25,7 +25,9 @@ For a targeted component axe check, render the component, confirm its intended s
 
 Keep a colocated behavior test for each public frontend component. Add another case when it covers a distinct failure, input boundary, or user interaction. When two layers exercise the same behavior, keep both only if each catches a different failure. A unit test for sorting can coexist with a browser check for the rendered keyboard focus indicator.
 
-Before removing a test, name the retained check that would catch the same regression. Preserve unique assertions when consolidating cases. If a check passes without exercising its subject, verify which coverage exists elsewhere and describe the gap explicitly. Use the case count as an inventory for review and evaluate the suite by the regressions it can catch.
+In the PR's **Test coverage** section, name the regression that added coverage catches and why existing tests would miss it. The **Test files changed** summary in the Quality workflow points reviewers to the suite and browser check files touched by the PR.
+
+Before removing a test, name the retained check that would catch the same regression. Preserve unique assertions when consolidating cases. If a check passes without exercising its subject, verify which coverage exists elsewhere and describe the gap explicitly.
 
 ## Design rules
 

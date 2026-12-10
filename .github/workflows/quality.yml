@@ -12,6 +12,25 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v6
+        with:
+          fetch-depth: 2
+      - name: Summarize test changes
+        if: github.event_name == 'pull_request'
+        shell: bash
+        run: |
+          changes=$(git diff --name-status --no-renames HEAD^1 HEAD -- \
+            ':(glob)**/*.test.*' \
+            ':(glob)**/*.spec.*' \
+            ':(glob)frontend/scripts/check-*.mjs' \
+            scripts/verify-pack.js)
+          {
+            printf '### Test files changed\n\n'
+            if [[ -n "$changes" ]]; then
+              printf '```text\n%s\n```\n' "$changes"
+            else
+              printf 'No test files changed.\n'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/setup-node@v6
         with:
           node-version: 24

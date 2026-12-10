@@ -7,6 +7,7 @@ For frontend work, read [frontend/AGENTS.md](frontend/AGENTS.md) for the compone
 ## Test creation and review
 
 - Name the regression and the observable result that would expose it. Add a case when a feature introduces a contract, a bug exposes a gap, or a high-impact path needs stronger coverage.
+- In the PR's Test coverage section, explain what added coverage catches that existing tests would miss. For consolidations, point to the retained check.
 - Use the quickest reliable layer. Keep deterministic behavior in unit or component tests, boundary failures in contract or integration tests, and real rendering, focus, scrolling, and story accessibility in browser checks.
 - Confirm the intended UI state rendered before running an accessibility scan. Use targeted axe checks on mounted components and run the full Storybook audit in a browser.
 - Before cutting a test, identify the retained check that catches the same failure or demonstrate that the existing case never exercises its subject. Keep the colocated behavior test for each public frontend component.
