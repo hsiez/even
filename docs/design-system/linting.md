@@ -10,6 +10,21 @@ npm run test:lint
 
 `lint` fails on any error or warning. It runs ESLint, Stylelint, and the effect-review inventory check. `test:all` runs lint before both unit suites. The [Quality GitHub workflow](../../.github/workflows/quality.yml) runs on every push and pull request. Its **Lint** job reports JavaScript/React, design-system, reviewed-effect and linter-regression checks as separate steps. **Tests and build** runs only after lint passes, covering both unit suites, token freshness, frontend formatting and the Storybook build. Both jobs install the root and frontend dependencies with lockfiles on Node 24, have time limits and use read-only repository permissions. New runs cancel superseded runs for the same ref. Browser interaction/contrast checks remain a separate `npm --prefix frontend run test:browser` gate after building Storybook. Merge protection is configured separately in GitHub repository rules; adding this workflow alone does not make its checks required for merging.
 
+## Test creation and review
+
+Start with the behavior that could regress and the observable result that would expose it. Add a case when a feature introduces a contract, a bug exposes a gap, or a high-impact path needs stronger coverage. Use the quickest test environment that can reproduce the failure reliably.
+
+| Coverage | What belongs there |
+| --- | --- |
+| Unit or component tests | Deterministic inputs and results, accessible interactions, state changes, errors, and component independence. Test behavior through public inputs, outputs, and accessible queries. |
+| Contract and integration tests | Boundaries that can break even when both sides pass isolated tests, including HTTP semantics, Eve transport, persistence, and cleanup. |
+| Browser checks | Behavior that depends on real rendering or browser interaction, including layout, contrast, focus and portals, scrolling, and representative end-to-end workflows. Wait for the intended state before checking it. |
+| Storybook stories | Interactive examples and fixtures. Run automated accessibility checks against the rendered story and the relevant open states. |
+
+Keep a colocated behavior test for each public frontend component. Add another case when it covers a distinct failure, input boundary, or user interaction. When two layers exercise the same behavior, keep both only if each catches a different failure. A unit test for sorting can coexist with a browser check for the rendered keyboard focus indicator.
+
+Before removing a test, name the retained check that would catch the same regression. Preserve unique assertions when consolidating cases. If a check passes without exercising its subject, verify which coverage exists elsewhere and describe the gap explicitly. Use the case count as an inventory for review and evaluate the suite by the regressions it can catch.
+
 ## Design rules
 
 CSS and JavaScript inline styles share the policy in `lint/design-policy.mjs`. The generated manifest supplies the real decision and option names. The policy rejects literal colors, nonzero authored lengths for layout, explicit motion durations/easings, raw font families, direct foundation options and unknown Even custom-property references. It checks token fallbacks and literals inside `calc()` as well as standalone values. CSS syntax and duplicate-property checks run alongside the policy.
