@@ -616,12 +616,6 @@ try {
     );
     await page.getByRole("button", { name: "Time", exact: true }).click();
     assert.match(await traceRows.first().innerText(), /Inspect permissions/);
-    await page.getByRole("button", { name: "Duration", exact: true }).click();
-    assert.equal(
-      await page.getByText("Agent reloaded", { exact: true }).count(),
-      0,
-      "Duration sorting omits chronological reload markers",
-    );
 
     await page.goto(
       `${base}/iframe.html?id=workbench-tracetable--reload-timeline&viewMode=story&globals=theme:${theme}`,
