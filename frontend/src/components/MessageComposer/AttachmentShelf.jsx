@@ -121,6 +121,7 @@ export function AttachmentShelf({ count, children }) {
   return (
     <div
       className="even-composer-attachment-shelf"
+      data-scroll-hover-paused={tooltipsPaused || undefined}
       ref={attachViewport}
       onScroll={(event) => {
         const viewport = event.currentTarget;

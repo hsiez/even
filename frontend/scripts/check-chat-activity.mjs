@@ -555,6 +555,9 @@ export async function checkChatActivity(page, base, theme, axe) {
         await row.evaluate((node) => {
           const viewport = node.closest(".even-composer-attachment-shelf");
           const composer = viewport.closest("form");
+          const box = composer.getBoundingClientRect();
+          const shelf = viewport.getBoundingClientRect();
+          const edgeInset = composer.clientLeft + 4;
           const first = node.firstElementChild.getBoundingClientRect();
           const field = composer
             .querySelector("textarea")
@@ -563,17 +566,16 @@ export async function checkChatActivity(page, base, theme, axe) {
             viewport.scrollWidth > viewport.clientWidth &&
             getComputedStyle(viewport).scrollbarWidth === "none" &&
             Math.abs(first.left - field.left) < 1 &&
-            Math.abs(
-              viewport.getBoundingClientRect().left -
-                composer.getBoundingClientRect().left -
-                composer.clientLeft,
-            ) < 1 &&
+            shelf.top > box.top &&
+            Math.abs(field.top - shelf.bottom - 16) < 1 &&
+            Math.abs(shelf.left - (box.left + edgeInset)) < 1 &&
+            Math.abs(shelf.right - (box.right - edgeInset)) < 1 &&
             Array.from(node.children).every(
               (item) => item.getBoundingClientRect().top === first.top,
             )
           );
         }),
-        "The shelf reaches the composer border while the first card starts at the inset",
+        "The shelf clears the border and sits 16px above the input",
       );
       assert.ok((await cards.last().boundingBox()).width < start.width);
       for (const progress of [0.35, 0.8, 0.2, 1]) {
@@ -607,6 +609,97 @@ export async function checkChatActivity(page, base, theme, axe) {
     );
     await audit();
   }
+  await checkAttachmentConversation(page, open);
+}
+
+async function checkAttachmentConversation(page, open) {
+  await page.setViewportSize({ width: 769, height: 568 });
+  await open("workbench-playground--attachments-in-conversation");
+  const log = page.getByRole("log", { name: "Messages" });
+  const draft = page.getByRole("textbox", { name: "Message", exact: true });
+  const shelf = page.locator(".even-composer-attachment-shelf");
+  const send = page.getByRole("button", { name: "Send message", exact: true });
+  const bottomGap = () =>
+    log.evaluate(
+      (node) => node.scrollHeight - node.clientHeight - node.scrollTop,
+    );
+  const settle = () =>
+    page.evaluate(
+      () =>
+        new Promise((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(resolve)),
+        ),
+    );
+  await draft.waitFor();
+  await page.waitForFunction(() =>
+    document.querySelector("textarea")?.value.includes("final handoff"),
+  );
+
+  await draft.fill("");
+  await settle();
+  const compact = await draft.boundingBox();
+  const longDraft = "Check the release notes against the runbook.\n".repeat(20);
+  await draft.fill(longDraft);
+  await settle();
+  assert.ok((await draft.boundingBox()).height > compact.height);
+  assert.ok(
+    (await bottomGap()) < 2,
+    "The latest message follows composer growth",
+  );
+
+  const readingOffset = await log.evaluate((node) => {
+    node.scrollTop = Math.floor(node.scrollTop / 2);
+    return node.scrollTop;
+  });
+  await shelf.evaluate((node) => {
+    node.scrollLeft = 400;
+  });
+  await settle();
+  const shelfOffset = await shelf.evaluate((node) => node.scrollLeft);
+  assert.ok(shelfOffset > 0);
+  assert.equal(await log.evaluate((node) => node.scrollTop), readingOffset);
+  await draft.fill("");
+  await settle();
+  assert.equal(await log.evaluate((node) => node.scrollTop), readingOffset);
+  assert.equal(await shelf.evaluate((node) => node.scrollLeft), shelfOffset);
+
+  await page.setViewportSize({ width: 390, height: 320 });
+  await draft.fill(longDraft);
+  await settle();
+  const transcript = await log.boundingBox();
+  const composer = await page
+    .getByRole("form", { name: "Message composer" })
+    .boundingBox();
+  const controls = await send.boundingBox();
+  const chat = await page.locator(".even-playground").boundingBox();
+  assert.ok(transcript.height >= 64, "The transcript retains a reading area");
+  assert.ok(
+    Math.abs(composer.y - (transcript.y + transcript.height)) < 1,
+    "The transcript edge meets the composer border as the draft grows",
+  );
+  assert.ok(controls.y + controls.height <= chat.y + chat.height);
+  assert.equal(
+    await page
+      .locator(".even-playground-chat")
+      .evaluate((node) => node.scrollTop),
+    0,
+    "Focusing the draft leaves the outer chat in place",
+  );
+  assert.ok(
+    await draft.evaluate((node) => node.scrollHeight > node.clientHeight),
+    "Long drafts scroll inside the textarea on a short viewport",
+  );
+
+  await log.evaluate((node) => {
+    node.scrollTop = node.scrollHeight;
+  });
+  await settle();
+  await send.click();
+  await shelf.waitFor({ state: "detached" });
+  await settle();
+  assert.equal(await draft.inputValue(), "");
+  assert.equal(await log.getByRole("article").count(), 11);
+  assert.ok((await bottomGap()) < 2, "The transcript follows the sent draft");
 }
 
 async function checkDisclosureReading(page, open, audit) {

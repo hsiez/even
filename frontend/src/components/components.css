@@ -2258,14 +2258,14 @@
     flex: 1;
     flex-direction: column;
     container: chat-playground / inline-size;
-    gap: var(--even-space-gap-group);
     min-width: 0;
     min-height: 0;
-    overflow: hidden;
+    overflow: clip;
     padding: var(--even-space-inset-default);
   }
   :where(.even-playground-header) {
     flex: 0 0 auto;
+    margin-block-end: var(--even-space-gap-group);
   }
   :where(.even-playground-header-row) {
     display: grid;
@@ -2310,10 +2310,33 @@
     height: var(--even-size-icon-default);
   }
   :where(.even-playground-chat > .even-conversation) {
+    position: relative;
     display: flex;
     flex-direction: column;
     flex: 1;
     min-height: 0;
+  }
+  :where(.even-playground-chat > .even-conversation)::after {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    block-size: var(--even-space-inset-compact);
+    background: linear-gradient(
+      to bottom,
+      transparent,
+      var(--even-surface-secondary)
+    );
+    content: "";
+    pointer-events: none;
+  }
+  :where(
+    .even-playground[data-layout="conversation"]
+      .even-playground-chat
+      > .even-conversation
+  ) {
+    min-block-size: calc(
+      var(--even-size-control-default) + 2 * var(--even-space-inset-default)
+    );
   }
   :where(
     .even-playground[data-layout="welcome"]
@@ -2839,6 +2862,7 @@
   }
   :where(.even-composer) {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--even-space-gap-related);
   }
   :where(.even-composer textarea) {
@@ -2860,6 +2884,13 @@
   :where(.even-playground-header-row, .even-playground-footer) {
     width: min(100%, var(--even-size-panel-wide));
     margin-inline: auto;
+  }
+  :where(.even-playground[data-layout="conversation"] .even-playground-footer) {
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 1;
+    min-block-size: 0;
+    overflow-y: auto;
   }
   :where(
     .even-playground[data-layout="welcome"]
@@ -2914,8 +2945,9 @@
     margin: 0;
   }
   :where(.even-composer[data-appearance="chat"]) {
-    grid-template-columns: minmax(0, 1fr);
-    align-items: end;
+    display: flex;
+    flex-direction: column;
+    min-block-size: 0;
     padding: var(--even-space-inset-compact);
     border: var(--even-size-border-control) solid var(--even-border-control);
     border-radius: var(--even-size-radius-panel);
@@ -2933,6 +2965,7 @@
   }
   :where(.even-composer-controls) {
     display: flex;
+    flex-shrink: 0;
     align-items: center;
     justify-content: space-between;
     gap: var(--even-space-gap-related);
@@ -2973,12 +3006,13 @@
     width: var(--even-size-icon-small);
     height: var(--even-size-icon-small);
   }
-  :where(.even-composer[data-appearance="chat"] > [role="alert"]) {
-    grid-column: 1 / -1;
-  }
   :where(.even-composer-attachment-shelf) {
+    flex-shrink: 0;
     min-inline-size: 0;
-    margin-inline: calc(-1 * var(--even-space-inset-compact));
+    margin-inline: calc(
+      var(--even-space-inset-tight) - var(--even-space-inset-compact)
+    );
+    margin-block-end: var(--even-space-gap-related);
     overflow-x: auto;
     overflow-y: hidden;
     overscroll-behavior-x: none;
@@ -2987,6 +3021,12 @@
   }
   :where(.even-composer-attachment-shelf)::-webkit-scrollbar {
     display: none;
+  }
+  :where(
+    .even-composer-attachment-shelf[data-scroll-hover-paused],
+    .even-composer-attachment-shelf[data-scroll-hover-paused] .even-icon-button
+  ) {
+    cursor: default;
   }
   :where(.even-composer-attachment-track) {
     inline-size: var(--attachment-track-width, auto);
@@ -2998,7 +3038,9 @@
     gap: var(--even-space-gap-related);
     list-style: none;
     padding: 0;
-    padding-inline: var(--even-space-inset-compact);
+    padding-inline: calc(
+      var(--even-space-inset-compact) - var(--even-space-inset-tight)
+    );
     margin: 0;
   }
   :where(.even-composer-attachments[data-collapsible]) {
