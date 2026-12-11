@@ -1018,9 +1018,19 @@ async function checkTimelineRendering(page, base, theme) {
   await timeline.press("ArrowLeft");
   assert.ok(await tree.evaluate((button) => button.matches(":focus-visible")));
   assert.equal(await timeline.getAttribute("aria-pressed"), "true");
-  const color = (button) =>
-    button.evaluate((node) => getComputedStyle(node).color);
-  assert.notEqual(await color(tree), await color(timeline));
+  const appearance = (button) =>
+    button.evaluate((node) => {
+      const { backgroundColor, color } = getComputedStyle(node);
+      return { backgroundColor, color };
+    });
+  const active = await appearance(timeline);
+  const inactive = await appearance(tree);
+  assert.notEqual(active.backgroundColor, inactive.backgroundColor);
+  assert.notEqual(active.color, inactive.color);
+
+  await tree.press("Space");
+  assert.deepEqual(await appearance(tree), active);
+  assert.deepEqual(await appearance(timeline), inactive);
 }
 
 export async function checkTraceViewer(page, base, theme, axe) {

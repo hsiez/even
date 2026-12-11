@@ -3445,6 +3445,8 @@
     color: var(--even-text-muted);
   }
   :where(.even-trace-viewer-switch .even-icon-button[aria-pressed="true"]) {
+    border-color: var(--even-border-control);
+    background: var(--even-surface-active);
     color: var(--even-text-primary);
   }
   @media (forced-colors: active) {
