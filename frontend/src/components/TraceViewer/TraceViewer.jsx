@@ -150,7 +150,10 @@ function Controller({
   const scopeId = model.scopes.has(requestedScope)
     ? requestedScope
     : (model.owner(defaultSelectedSpanId) ?? model.initial ?? "trace");
-  const scopedSpans = model.scopeSpans(scopeId);
+  const scopedSpans = useMemo(
+    () => model.scopeSpans(scopeId),
+    [model, scopeId],
+  );
   const mode = withTimeline ? viewMode : "tree";
   const pathId = useId();
   const requestedWidth = outlineWidth ?? storedWidth;
@@ -402,6 +405,7 @@ function Path(props) {
     traceSpans,
     scopedSpans,
     scopeId,
+    items,
     view,
     updateView,
     navigate,
@@ -468,7 +472,9 @@ function Path(props) {
       selectedSpanId={view.selected}
     >
       <SpanWaterfall.Timeline
+        key={scopeId}
         traceSpans={traceSpans}
+        scopeSpans={items.length > 1 ? scopedSpans : undefined}
         operationsWidth={operationsWidth}
         onOperationsWidthChange={setOperationsWidth}
         onActivateSpan={activateSpan}

@@ -252,11 +252,7 @@ function timelineBounds(spans) {
     if (start === undefined || spanStart < start) start = spanStart;
     if (end === undefined || spanEnd > end) end = spanEnd;
   }
-  const duration = spanTiming({
-    startTimeNs: start,
-    endTimeNs: end,
-  })?.durationMs;
-  return { start, duration };
+  return { startTimeNs: start, endTimeNs: end };
 }
 
 function tickInterval(duration, divisions) {
@@ -276,10 +272,13 @@ function tickUnit(interval) {
   return ["ns", 0.000001];
 }
 
-function timelineViewport(viewport, duration) {
+function timelineViewport(viewport, duration, offset) {
   const width = Math.min(duration, viewport?.width ?? duration);
   return {
-    start: Math.max(0, Math.min(viewport?.start ?? 0, duration - width)),
+    start: Math.max(
+      offset,
+      Math.min(viewport?.start ?? offset, offset + (duration - width)),
+    ),
     width,
   };
 }
@@ -287,22 +286,23 @@ function timelineViewport(viewport, duration) {
 function changeTimelineViewport(
   viewport,
   duration,
+  offset,
   { factor = 1, anchor = 0.5, pan = 0 },
 ) {
-  const current = timelineViewport(viewport, duration);
+  const current = timelineViewport(viewport, duration, offset);
   const width = Math.min(
     duration,
     Math.max(Math.min(duration, 1), current.width * factor),
   );
   const start =
     current.start + (current.width - width) * anchor + current.width * pan;
-  return timelineViewport({ start, width }, duration);
+  return timelineViewport({ start, width }, duration, offset);
 }
 
-function useTimelineViewport(duration) {
+function useTimelineViewport(duration, offset) {
   const [requested, setRequested] = useState();
   const cancelWheel = useRef(null);
-  const viewport = timelineViewport(requested, duration ?? 0);
+  const viewport = timelineViewport(requested, duration ?? 0, offset);
   const canZoom = duration > 1;
   const attachZoom = useCallback(
     (node) => {
@@ -350,7 +350,7 @@ function useTimelineViewport(duration) {
           setRequested((previous) =>
             updates.reduce(
               (current, update) =>
-                changeTimelineViewport(current, duration, update),
+                changeTimelineViewport(current, duration, offset, update),
               previous,
             ),
           );
@@ -371,7 +371,7 @@ function useTimelineViewport(duration) {
         cancelWheel.current = null;
       };
     },
-    [canZoom, duration],
+    [canZoom, duration, offset],
   );
 
   function onKeyDown(event) {
@@ -395,7 +395,7 @@ function useTimelineViewport(duration) {
     cancelWheel.current?.();
     if (update) {
       setRequested((previous) =>
-        changeTimelineViewport(previous, duration, update),
+        changeTimelineViewport(previous, duration, offset, update),
       );
     } else setRequested(undefined);
   }
@@ -404,7 +404,7 @@ function useTimelineViewport(duration) {
     if (!timing || !canZoom) return;
     cancelWheel.current?.();
     setRequested((previous) => {
-      const { start, width } = timelineViewport(previous, duration);
+      const { start, width } = timelineViewport(previous, duration, offset);
       const spanStart = timing.offsetMs;
       const spanEnd = spanStart + timing.durationMs;
       const windowEnd = start + width;
@@ -418,6 +418,7 @@ function useTimelineViewport(duration) {
       return timelineViewport(
         { start: fits ? centeredStart : spanStart, width },
         duration,
+        offset,
       );
     });
   }
@@ -560,6 +561,7 @@ function Timeline({
   getDescription,
   onActivateSpan,
   traceSpans,
+  scopeSpans,
   operationsWidth,
   onOperationsWidthChange,
 }) {
@@ -578,12 +580,17 @@ function Timeline({
   );
   const { spans, selected, select } = useWaterfall();
   const domainSpans = traceSpans ?? spans;
-  const { start, duration } = useMemo(
-    () => timelineBounds(domainSpans),
-    [domainSpans],
+  const traceBounds = useMemo(() => timelineBounds(domainSpans), [domainSpans]);
+  const start = traceBounds.startTimeNs;
+  const { durationMs: duration, offsetMs: scopeOffset = 0 } = useMemo(
+    () =>
+      (scopeSpans && spanTiming(timelineBounds(scopeSpans), start)) ||
+      spanTiming(traceBounds) ||
+      {},
+    [scopeSpans, start, traceBounds],
   );
   const { viewport, canZoom, attachZoom, onKeyDown, revealTiming } =
-    useTimelineViewport(duration);
+    useTimelineViewport(duration, scopeOffset);
   const entries = useMemo(
     () => timelineEntries(spans, start, duration),
     [spans, start, duration],
@@ -627,9 +634,11 @@ function Timeline({
   const firstTick = interval ? Math.ceil(viewport.start / interval) : 0;
   const end = viewport.start + viewport.width;
   const lastTick = interval ? Math.floor(end / interval) : 0;
-  const firstLabelTick = Math.max(1, firstTick);
+  const showScopeStart = scopeOffset > 0 && viewport.start === scopeOffset;
+  const firstLabelTick = Math.max(1, firstTick + Number(showScopeStart));
   const labelCount = Math.max(0, lastTick - firstLabelTick + 1);
   const [unit, divisor] = tickUnit(interval ?? 1);
+  const tickLabel = (time) => Number((time / divisor).toFixed(6));
 
   return (
     <section
@@ -638,7 +647,7 @@ function Timeline({
       aria-label="Span timing"
       aria-description={
         canZoom
-          ? "Use plus and minus to zoom, left and right arrows to pan, and zero to fit the trace."
+          ? "Use plus and minus to zoom, left and right arrows to pan, and zero to fit the current execution."
           : undefined
       }
       tabIndex={canZoom ? 0 : undefined}
@@ -682,6 +691,11 @@ function Timeline({
               : undefined
           }
         >
+          {showScopeStart && (
+            <span className="even-span-timeline-tick" data-scope-start="">
+              {tickLabel(scopeOffset)}
+            </span>
+          )}
           {duration === undefined
             ? "Timing unavailable"
             : Array.from({ length: labelCount }, (_, index) => {
@@ -693,7 +707,7 @@ function Timeline({
                     className="even-span-timeline-tick"
                     style={{ "--timeline-tick-position": percent(offset) }}
                   >
-                    {Number((time / divisor).toFixed(6))}
+                    {tickLabel(time)}
                   </span>
                 );
               })}

@@ -278,10 +278,9 @@ test("shares selection and navigation between the tree and timeline", async () =
   await user.click(timeline);
   const timelineRegion = () =>
     screen.getByRole("region", { name: "Span timing" });
-  const gridSpacing = () =>
-    timelineRegion().style.getPropertyValue("--timeline-tick-spacing");
-  const traceSpacing = gridSpacing();
-  expect(traceSpacing).not.toBe("");
+  const firstTick = () =>
+    timelineRegion().querySelector(".even-span-timeline-tick").textContent;
+  const rootTick = firstTick();
   const subagent = screen.getByRole("button", {
     name: "Research",
     exact: true,
@@ -294,12 +293,37 @@ test("shares selection and navigation between the tree and timeline", async () =
       .querySelector(".even-trace-open-icon"),
   ).toBeNull();
   await user.click(subagent);
-  expect(gridSpacing()).toBe(traceSpacing);
+  expect(firstTick()).toBe("960");
+  expect(
+    screen.getByRole("button", { name: "Step 0" }),
+  ).toHaveAccessibleDescription(/Starts at 960 ms/);
   const breadcrumbs = screen.getByRole("navigation", {
     name: "Agent execution ancestry",
   });
   expect(breadcrumbs).toHaveTextContent(/Support.*Research/);
   expect(screen.getByRole("button", { name: "Step 0" })).toHaveFocus();
+
+  timelineRegion().focus();
+  await user.keyboard("+");
+  expect(timelineRegion()).toHaveAttribute("data-zoomed");
+  await user.keyboard("0");
+  expect(firstTick()).toBe("960");
+
+  await user.click(
+    screen.getByRole("button", { name: "Source checking", exact: true }),
+  );
+  expect(firstTick()).toBe("1080");
+  expect(
+    screen.getByRole("button", { name: "Step 0" }),
+  ).toHaveAccessibleDescription(/Starts at 1\.08 s/);
+
+  await user.click(
+    within(breadcrumbs).getByRole("button", { name: "Support" }),
+  );
+  expect(firstTick()).toBe(rootTick);
+  expect(
+    screen.getByRole("button", { name: "Step 0" }),
+  ).toHaveAccessibleDescription(/Starts at 0 ms/);
 });
 
 test("closes span details, restores focus, and reopens from the same operation", async () => {

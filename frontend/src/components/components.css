@@ -3565,6 +3565,10 @@
     margin-inline-start: var(--timeline-tick-position);
     translate: -50% 0;
   }
+  :where(.even-span-timeline-tick[data-scope-start]) {
+    margin-inline-start: 0;
+    translate: none;
+  }
   :where(.even-span-timeline-unit) {
     grid-column: 3;
     justify-self: end;
