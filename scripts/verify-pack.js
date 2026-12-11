@@ -1,24 +1,45 @@
 import { execFileSync, spawn } from 'node:child_process';
-import { mkdtemp, cp, symlink, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, cp, symlink, rm, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { once } from 'node:events';
 import assert from 'node:assert/strict';
 
-if (!process.env.EVEN_TEST_NODE_MODULES) throw new Error('Set EVEN_TEST_NODE_MODULES to an installation containing Eve 1.0.0-rc.6.');
+const [tarball, fixture, ...unexpected] = process.argv.slice(2);
+if (unexpected.length || Boolean(tarball) !== Boolean(fixture)) {
+  throw new Error('Usage: node scripts/verify-pack.js [tarball isolated-fixture]');
+}
+if (!fixture && !process.env.EVEN_TEST_NODE_MODULES) {
+  throw new Error('Set EVEN_TEST_NODE_MODULES to an installation containing a supported Eve version.');
+}
 const temp = await mkdtemp(join(tmpdir(), 'even-pack-'));
 let child;
 try {
-  const packed = JSON.parse(execFileSync('npm', ['pack', '--json', '--pack-destination', temp], { encoding: 'utf8' }))[0];
-  execFileSync('npm', ['install', '--prefix', temp, '--no-audit', '--no-fund', join(temp, packed.filename)], { stdio: 'pipe' });
-  const project = join(temp, 'project');
-  await cp(new URL('../test/fixtures/project/', import.meta.url), project, { recursive: true });
-  await symlink(resolve(process.env.EVEN_TEST_NODE_MODULES), join(project, 'node_modules'));
+  const project = fixture ? resolve(fixture) : join(temp, 'project');
+  const installRoot = fixture ? project : temp;
+  let archive = tarball && resolve(tarball);
+  if (!archive) {
+    const [packed] = JSON.parse(execFileSync('npm', ['pack', '--json', '--pack-destination', temp], { encoding: 'utf8' }));
+    archive = join(temp, packed.filename);
+  }
+  const fixtureSource = new URL('../test/fixtures/project/', import.meta.url);
+  if (fixture) {
+    await cp(new URL('agent/', fixtureSource), join(project, 'agent'), { recursive: true });
+  } else {
+    await cp(fixtureSource, project, { recursive: true });
+    await symlink(resolve(process.env.EVEN_TEST_NODE_MODULES), join(project, 'node_modules'));
+  }
+  execFileSync('npm', ['install', '--prefix', installRoot, '--ignore-scripts', '--no-save', '--no-audit', '--no-fund', archive], { stdio: 'inherit' });
+  if (fixture) {
+    const manifest = JSON.parse(await readFile(join(project, 'package.json'), 'utf8'));
+    const installed = JSON.parse(await readFile(join(project, 'node_modules/eve/package.json'), 'utf8'));
+    assert.equal(installed.version, manifest.dependencies.eve, 'Installing the workbench changed the fixture Eve version.');
+  }
   const headerFile = join(temp, 'eve-headers.json');
   await writeFile(headerFile, JSON.stringify({ Authorization: 'Basic ' + Buffer.from('tester:pack-secret').toString('base64') }), { mode: 0o600 });
   await writeFile(join(project, 'agent/channels/eve.js'),
     'import { eveChannel } from "eve/channels/eve"; import { httpBasic } from "eve/channels/auth"; export default eveChannel({ auth: httpBasic({ username: "tester", password: "pack-secret" }) });');
-  child = spawn(join(temp, 'node_modules/.bin/even'), ['--project', project, '--eve-headers', headerFile, '--no-open'], { stdio: ['ignore', 'pipe', 'pipe'] });
+  child = spawn(join(installRoot, 'node_modules/.bin/even'), ['--project', project, '--eve-headers', headerFile, '--no-open'], { stdio: ['ignore', 'pipe', 'pipe'] });
   let errors = '';
   child.stderr.on('data', bytes => { errors += bytes; });
   const launch = await new Promise((resolveLaunch, reject) => {
@@ -38,7 +59,6 @@ try {
   const html = await (await fetch(launch.browserUrl)).text();
   assert.ok(html.includes('<div id="root"></div>'));
   assert.ok(!html.includes(launch.token));
-  assert.ok(packed.files.some(file => file.path === 'frontend/dist/index.html'));
   const script = /src="([^"]+\.js)"/.exec(html)?.[1];
   assert.ok(script);
   assert.equal((await fetch(launch.url + script)).status, 200);
@@ -74,7 +94,6 @@ try {
   assert.equal((await exited)[0], 0);
   child = undefined;
   console.log('Packed CLI verified: authentication, inventory, sessions, messaging, live events, replay, traces, indexed search, shutdown.');
-  console.log('Tarball contents: ' + packed.files.map(file => file.path).join(', '));
 } finally {
   child?.kill('SIGKILL');
   await rm(temp, { recursive: true, force: true });

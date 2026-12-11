@@ -183,6 +183,20 @@ The integration fixture supplies a deterministic model through Eve's model inter
 
 `test:playground` builds the app and drives the real Eve React hook against that deterministic fixture in Chromium. It verifies lazy session creation, streaming replies, independent tabs, retained drafts, closing without cancellation, and both-theme accessibility. Install Chromium once with `npm --prefix frontend exec -- playwright install chromium` if needed.
 
+### Prepare a release
+
+Release Please proposes a version and changelog on `main`. Use Conventional Commit squash titles, such as `feat(chat): preview sent files`. Use `fix` for user-facing fixes and `chore` for internal changes. The release PR changes the version. Publication runs separately.
+
+1. Review the release PR. For the first release, move the historical `Unreleased` notes into the proposed version section. Keep the Git history intact.
+2. Run **Workbench release** with **Publish** off. The workflow checks the version, builds one npm tarball, installs it in each supported Eve fixture, and verifies the installed CLI. The Actions run includes the tarball and proposed release notes.
+3. For an approved release, merge the release PR and push a matching Git tag on that commit. Run **Workbench release** from `main` with that tag and **Publish** on.
+4. The workflow publishes the verified tarball to npm, then publishes the matching GitHub Release. Stable releases carry `eve-compatibility.json` forward and update the Eve versions tested in this run. Prereleases use the npm `next` channel.
+
+Configure npm Trusted Publishing for `.github/workflows/release.yml` and the `npm` environment before using the live workflow. Confirm the package name at launch. An unpublished npm name may need an initial authorized publication before Trusted Publishing can be configured. GitHub Actions needs permission to create pull requests before Release Please can open one. The release workflow clears the pending label after publication so Release Please can propose the next version.
+
+If npm succeeds and GitHub fails, rerun the failed jobs to reuse the verified tarball. The npm job checks registry integrity on retry. GitHub resumes an existing draft and publishes it after the compatibility asset uploads. If a fresh build produces different bytes, use the original verified artifact. Do not move the tag, overwrite an npm version, or replace the index on a published release.
+
+
 Trace inspection reuses one project-installed Eve `TraceStore` per selected agent. Eve owns parsed-segment caching and incremental reads; Even adds no second full-span cache; indexed search uses the separate derived SQLite projection described above. Trace inspection operations queue separately for each agent so concurrent requests cannot observe partially loaded segments. Lists and details retain full trace objects, including spans. Empty or malformed traces are omitted until a valid segment is available. Segment files follow Eve's immutable spool naming and read behavior.
 
 Trace lists support `GET /api/v1/agents/:agentId/traces?sessionId=...`. This uses Eve's summary/query helpers to match recorded session identifiers (`agent.run.id`, falling back to `agent.session.id`), not conversation identifiers. A matching response contains the complete trace, including other sessions if they share that trace. Filtering does not import the recorded session into Even's live-session inventory.

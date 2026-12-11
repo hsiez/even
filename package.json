@@ -56,5 +56,9 @@
     "postcss-value-parser": "^4.2.0",
     "stylelint": "^18.1.0",
     "yaml": "^2.9.1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hsiez/even.git"
   }
 }

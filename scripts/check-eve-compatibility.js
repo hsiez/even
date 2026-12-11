@@ -98,25 +98,30 @@ export function classifyProbe(version, { status, stdout }) {
   return { version, status: 'Passed', details: 'Discovery, chat streaming, replay and trace checks passed' };
 }
 
-async function probe(version, baseline) {
+async function probe(version, baseline, tarball) {
   const workspace = await mkdtemp(join(tmpdir(), 'even-eve-compat-'));
   try {
     const modules = await install(version, workspace, baseline);
     await prepareTests(workspace, version);
     const networkFixture = pathToFileURL(join(workspace, 'test/helpers/eve-compatibility-network.js'));
-    const result = run(process.execPath, ['--test', '--test-reporter=tap', ...integrationTests], {
-      cwd: workspace,
-      env: {
-        PATH: process.env.PATH,
-        CI: process.env.CI,
-        HOME: workspace,
-        NODE_OPTIONS: '--import=' + networkFixture.href,
-        EVEN_TEST_NODE_MODULES: modules,
-      },
-    });
+    const env = {
+      PATH: process.env.PATH,
+      CI: process.env.CI,
+      HOME: workspace,
+      NODE_OPTIONS: '--import=' + networkFixture.href,
+      EVEN_TEST_NODE_MODULES: modules,
+    };
+    const result = run(process.execPath, ['--test', '--test-reporter=tap', ...integrationTests], { cwd: workspace, env });
     process.stdout.write(result.stdout);
     process.stderr.write(result.stderr);
-    return classifyProbe(version, result);
+    const compatibility = classifyProbe(version, result);
+    if (!tarball || compatibility.status !== 'Passed') return compatibility;
+    const packed = run(process.execPath, ['scripts/verify-pack.js', tarball, join(workspace, 'dependencies')], { env });
+    process.stdout.write(packed.stdout);
+    process.stderr.write(packed.stderr);
+    return packed.status === 0
+      ? { ...compatibility, details: 'Real-Eve checks and installed tarball passed' }
+      : { version, status: 'Failed', details: 'The installed tarball smoke test failed' };
   } catch (error) {
     console.error(error.message);
     return { version, status: 'Blocked', details: 'Could not install Eve or run the compatibility harness' };
@@ -126,9 +131,10 @@ async function probe(version, baseline) {
 }
 
 async function main() {
-  const [requested, ...unexpected] = process.argv.slice(2);
-  if (unexpected.length || (requested && requested !== '--discover' && !registryVersion.test(requested))) {
-    throw new Error('Usage: npm run test:eve-compatibility -- [--discover | exact-version]');
+  const [requested, argument, ...unexpected] = process.argv.slice(2);
+  const tarball = requested === '--tarball' && argument ? resolve(argument) : undefined;
+  if (unexpected.length || (!tarball && (argument || (requested && requested !== '--discover' && !registryVersion.test(requested))))) {
+    throw new Error('Usage: npm run test:eve-compatibility -- [--discover | exact-version | --tarball path]');
   }
 
   const fixtureManifest = await readJson(join(fixture, 'package.json'));
@@ -137,13 +143,13 @@ async function main() {
     throw new Error('The Eve fixture must pin a supported version and the support list must contain exact versions.');
   }
 
-  const results = [await probe(baseline, true)];
+  const results = [await probe(baseline, true, tarball)];
   if (results[0].status === 'Passed') {
     const additional = requested === '--discover'
       ? candidateVersions()
-      : requested ? [requested] : supportedVersions.filter(version => version !== baseline);
+      : requested && !tarball ? [requested] : supportedVersions.filter(version => version !== baseline);
     for (const version of additional) {
-      if (version !== baseline) results.push(await probe(version, false));
+      if (version !== baseline) results.push(await probe(version, false, tarball));
     }
   }
   const summary = [

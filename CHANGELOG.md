@@ -4,6 +4,11 @@
 
 ### Added
 
+- Preview sent images, PDFs, documents, and code files from the chat transcript.
+- Scroll through pending attachments in one row. Cards compress at the ends so more attachments stay visible.
+- Inspect trace operations in a tree or on a zoomable timeline.
+- Try chat, the trace table, and the trace viewer in the marketing site demo.
+
 - The plus button opens **+ New Tab** immediately. Its launcher offers two actions and recent sessions from the current server run; New Chat opens a searchable agent picker only when multiple workspace roots are available. Choices replace the launcher in the same tab; resuming replays and continues through Eve's native hook without creating a new session.
 - Session rows show their first user message, agent and relative last activity, with the newest first. Details come from finite native Eve reads with incremental positions; no generated title or extra model call is needed.
 
