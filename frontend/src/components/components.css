@@ -3657,17 +3657,26 @@
     color: var(--trace-operation-icon-color, var(--even-text-muted));
   }
   :where(.even-span-timeline-label-text) {
-    position: relative;
-    flex: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-inline-size: 0;
     overflow: hidden;
     white-space: nowrap;
+  }
+  :where(.even-span-timeline-label-text > span) {
+    grid-area: 1 / 1;
+  }
+  :where(.even-span-timeline-label-visible) {
+    overflow: hidden;
     text-overflow: ellipsis;
   }
   :where(.even-span-timeline-label-source) {
-    position: absolute;
-    inset-inline-start: 0;
+    position: relative;
     inline-size: max-content;
     visibility: hidden;
+  }
+  :where(.even-span-timeline-label-source > span) {
+    position: absolute;
   }
   :where(.even-span-timeline-ruler, .even-span-timeline-duration) {
     font-family: var(--even-font-data);

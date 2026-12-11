@@ -538,8 +538,13 @@ function TimelineLabel({ label, stepDepth, Icon, EndIcon }) {
     >
       {Icon && <Icon focusable="false" />}
       <span className="even-span-timeline-label-text" ref={attach} dir="auto">
-        {layout?.label === label ? layout.shortened : label}
-        <span className="even-span-timeline-label-source">{`${label}…`}</span>
+        <span className="even-span-timeline-label-visible">
+          {layout?.label === label ? layout.shortened : label}
+        </span>
+        <span className="even-span-timeline-label-source">
+          {label}
+          <span>…</span>
+        </span>
       </span>
       {EndIcon && (
         <EndIcon className="even-trace-open-icon" focusable="false" />

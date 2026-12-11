@@ -992,11 +992,27 @@ async function checkTimelineRendering(page, base, theme) {
   await divider.press("Home");
   const subagent = page.getByRole("button", { name: "Research", exact: true });
   await subagent.locator(".even-trace-open-icon").waitFor();
-  const label = subagent.locator(".even-span-timeline-label-text");
+  const label = subagent.locator(".even-span-timeline-label-visible");
   assert.match(
-    await label.evaluate((node) => node.firstChild.textContent),
+    await label.textContent(),
     /[A-Za-z]/,
     "The subagent name keeps visible text beside the arrow at minimum width",
+  );
+
+  await page.setViewportSize({ width: 1280, height: 850 });
+  await divider.press("End");
+  const gapMatches = await label
+    .filter({ hasText: /^Research$/ })
+    .evaluate((node) => {
+      const group = node.closest(".even-span-timeline-label");
+      const arrow = group.querySelector(".even-trace-open-icon");
+      const gap =
+        arrow.getBoundingClientRect().left - node.getBoundingClientRect().right;
+      return Math.abs(gap - parseFloat(getComputedStyle(group).columnGap)) < 1;
+    });
+  assert.ok(
+    gapMatches,
+    "The arrow returns to the end of the full name when there is room",
   );
 
   await timeline.press("ArrowLeft");
