@@ -942,6 +942,71 @@ async function checkBreadcrumbOverflow(page, base, theme) {
   });
 }
 
+async function checkTimelineRendering(page, base, theme) {
+  await page.setViewportSize({ width: 1280, height: 850 });
+  await page.goto(
+    `${base}/iframe.html?id=trace-viewer-traceviewer--timeline&viewMode=story&globals=theme:${theme}`,
+  );
+  const toggle = page.getByRole("group", { name: "Trace view" });
+  const tree = toggle.getByRole("button", { name: "Tree", exact: true });
+  const timeline = toggle.getByRole("button", {
+    name: "Timeline",
+    exact: true,
+  });
+  await timeline.click();
+  const divider = page.getByRole("separator", {
+    name: "Resize timeline operations",
+  });
+
+  await divider.press("End");
+  const shortSpan = page.getByRole("button", {
+    name: "inspect_1",
+    exact: true,
+  });
+  const sample = await shortSpan.evaluate((row) => {
+    const bar = row.querySelector(".even-span-timeline-bar");
+    const track = bar.parentElement.getBoundingClientRect().width;
+    const length = parseFloat(bar.style.getPropertyValue("--span-duration"));
+    return {
+      expectedWidth: (length / 100) * track,
+      width: bar.getBoundingClientRect().width,
+      stroke: getComputedStyle(bar).boxShadow.match(/^[a-z]+\([^)]+\)/)?.[0],
+      background: getComputedStyle(row.closest(".even-trace-viewer"))
+        .backgroundColor,
+    };
+  });
+  assert.ok(sample.expectedWidth > 0 && sample.expectedWidth < 2);
+  assert.ok(
+    Math.abs(sample.expectedWidth - sample.width) < 0.05,
+    "The outline preserves the calculated width of a sub-two-pixel bar",
+  );
+  assert.ok(
+    Color.contrastWCAG21(
+      new Color(sample.stroke),
+      new Color(sample.background),
+    ) >= 3,
+    "The neutral bar outline meets 3:1 against the viewer surface",
+  );
+
+  await page.setViewportSize({ width: 390, height: 800 });
+  await divider.press("Home");
+  const subagent = page.getByRole("button", { name: "Research", exact: true });
+  await subagent.locator(".even-trace-open-icon").waitFor();
+  const label = subagent.locator(".even-span-timeline-label-text");
+  assert.match(
+    await label.evaluate((node) => node.firstChild.textContent),
+    /[A-Za-z]/,
+    "The subagent name keeps visible text beside the arrow at minimum width",
+  );
+
+  await timeline.press("ArrowLeft");
+  assert.ok(await tree.evaluate((button) => button.matches(":focus-visible")));
+  assert.equal(await timeline.getAttribute("aria-pressed"), "true");
+  const color = (button) =>
+    button.evaluate((node) => getComputedStyle(node).color);
+  assert.notEqual(await color(tree), await color(timeline));
+}
+
 export async function checkTraceViewer(page, base, theme, axe) {
   await page.setViewportSize({ width: 390, height: 800 });
   await page.goto(
@@ -968,6 +1033,7 @@ export async function checkTraceViewer(page, base, theme, axe) {
   await checkCategoryLabelDecisions(page, base, theme);
   await checkScopeNavigation(page, base, theme);
   await checkContinuousRail(page, base, theme);
+  await checkTimelineRendering(page, base, theme);
   await page.setViewportSize({ width: 1280, height: 850 });
   const open = async (story) => {
     await page.goto(
