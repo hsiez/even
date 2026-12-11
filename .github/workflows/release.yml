@@ -9,6 +9,8 @@ on:
       - 'package-lock.json'
       - 'scripts/*release*.js'
       - 'scripts/check-eve-compatibility.js'
+      - 'scripts/run-eve-tests.js'
+      - 'test/search-integration.test.js'
       - 'scripts/verify-pack.js'
       - 'src/eve-project.js'
       - 'src/eve-versions.json'
@@ -36,6 +38,7 @@ jobs:
       tag: ${{ steps.version.outputs.tag }}
       channel: ${{ steps.version.outputs.channel }}
       commit: ${{ steps.version.outputs.commit }}
+      previous: ${{ steps.latest.outputs.tag }}
     env:
       REQUESTED_TAG: ${{ inputs.tag }}
       PUBLISH: ${{ inputs.publish }}
@@ -60,10 +63,26 @@ jobs:
             package-lock.json
             frontend/package-lock.json
             test/fixtures/project/package-lock.json
+      - &latest_stable
+        name: Read latest stable GitHub release
+        id: latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          result="$RUNNER_TEMP/latest-release"
+          tag=
+          if gh api --include "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name > "$result"; then
+            tag=$(tail -1 "$result")
+          elif ! grep -Eq '^HTTP/[0-9.]+ 404' "$result"; then
+            echo "Could not look up the latest release." >&2
+            exit 1
+          fi
+          printf 'tag=%s\n' "$tag" >> "$GITHUB_OUTPUT"
       - name: Check tag and prepare release notes
         id: version
         env:
           GH_TOKEN: ${{ github.token }}
+          PREVIOUS_TAG: ${{ steps.latest.outputs.tag }}
         run: |
           version=$(node -p "require('./package.json').version")
           tag="${REQUESTED_TAG:-v$version}"
@@ -75,14 +94,9 @@ jobs:
             git merge-base --is-ancestor HEAD origin/main
             args+=(--publish)
           fi
-          if [[ "$channel" == latest ]]; then
-            if gh api --include "repos/$GITHUB_REPOSITORY/releases/latest" > "$RUNNER_TEMP/latest-release"; then
-              gh release download --pattern eve-compatibility.json --output "$RUNNER_TEMP/previous-index.json"
-              args+=(--previous "$RUNNER_TEMP/previous-index.json")
-            elif ! grep -Eq '^HTTP/[0-9.]+ 404' "$RUNNER_TEMP/latest-release"; then
-              echo "Could not look up the latest release." >&2
-              exit 1
-            fi
+          if [[ "$channel" == latest && -n "$PREVIOUS_TAG" ]]; then
+            gh release download "$PREVIOUS_TAG" --pattern eve-compatibility.json --output "$RUNNER_TEMP/previous-index.json"
+            args+=(--previous "$RUNNER_TEMP/previous-index.json")
           fi
           node scripts/release-plan.js "${args[@]}"
           printf 'tag=%s\nchannel=%s\ncommit=%s\n' "$tag" "$channel" "$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
@@ -99,6 +113,7 @@ jobs:
           name: verified-workbench
           path: ${{ runner.temp }}/release
           if-no-files-found: error
+          overwrite: true
 
   npm:
     name: Publish verified tarball
@@ -109,6 +124,7 @@ jobs:
     environment: npm
     permissions:
       id-token: write
+      contents: read
     env:
       CHANNEL: ${{ needs.verify.outputs.channel }}
     steps:
@@ -120,6 +136,25 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: verified-workbench
+      - *latest_stable
+      - &check_release_base
+        name: Verify the tag and stable release still match the tested plan
+        env:
+          TAG: ${{ needs.verify.outputs.tag }}
+          VERIFIED_COMMIT: ${{ needs.verify.outputs.commit }}
+          PREVIOUS_TAG: ${{ needs.verify.outputs.previous }}
+          CURRENT_TAG: ${{ steps.latest.outputs.tag }}
+        run: |
+          refs=$(git ls-remote "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" "refs/tags/$TAG" "refs/tags/$TAG^{}")
+          actual=$(cut -f1 <<< "$refs" | tail -1)
+          if [[ "$actual" != "$VERIFIED_COMMIT" ]]; then
+            echo "The release tag changed after verification." >&2
+            exit 1
+          fi
+          if [[ "$CHANNEL" == latest && "$CURRENT_TAG" != "$PREVIOUS_TAG" && "$CURRENT_TAG" != "$TAG" ]]; then
+            echo "The latest stable release changed. Run verification again before publishing." >&2
+            exit 1
+          fi
       - name: Publish or verify a matching npm version
         run: |
           archive=$(jq -er '.[0].filename' pack.json)
@@ -132,7 +167,20 @@ jobs:
               exit 1
             fi
             echo "$package is already published with the verified integrity."
-          elif grep -Eq 'npm error code E404' "$RUNNER_TEMP/npm-error"; then
+          elif jq -e '.error.code == "E404"' "$RUNNER_TEMP/npm-integrity" >/dev/null; then
+            if [[ "$CHANNEL" == latest ]]; then
+              latest="$RUNNER_TEMP/npm-latest"
+              if npm view "${package%@*}" dist-tags.latest --json > "$latest"; then
+                published=$(jq -er 'select(test("^[0-9]+\\.[0-9]+\\.[0-9]+$"))' "$latest")
+                version="${package##*@}"
+                if [[ $(printf '%s\n' "$published" "$version" | sort -V | tail -1) != "$version" ]]; then
+                  echo "npm already has a newer stable workbench release." >&2
+                  exit 1
+                fi
+              elif ! jq -e '.error.code == "E404"' "$latest" >/dev/null; then
+                exit 1
+              fi
+            fi
             npm publish "./$archive" --access public --tag "$CHANNEL" --ignore-scripts
           else
             cat "$RUNNER_TEMP/npm-error" >&2
@@ -157,6 +205,8 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: verified-workbench
+      - *latest_stable
+      - *check_release_base
       - name: Publish notes and compatibility index
         run: |
           releases=$(gh release list --limit 100 --json tagName,isDraft,isPrerelease)

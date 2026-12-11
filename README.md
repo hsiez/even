@@ -167,7 +167,6 @@ The [Quality GitHub Actions workflow](.github/workflows/quality.yml) runs on pus
 ```sh
 npm test
 EVEN_TEST_NODE_MODULES=/absolute/path/to/project/node_modules npm test
-EVEN_TEST_NODE_MODULES=/absolute/path/to/project/node_modules node scripts/verify-pack.js
 EVEN_TEST_NODE_MODULES=/absolute/path/to/project/node_modules npm run test:playground
 ```
 
@@ -179,7 +178,7 @@ Run `npm run test:eve-compatibility` for every supported version, `npm run test:
 
 Dependabot opens fixture bump PRs where npm can track the release channel. To promote a passing version, update the fixture manifest and lockfile and add the exact version to the production allowlist in one PR. Retain earlier supported versions while their probes pass. For an incompatible version, keep the last passing support, adapt Even, and report Eve regressions or missing public APIs upstream. If a pinned temporary fork is needed, track its revision and removal condition in the upgrade issue.
 
-The integration fixture supplies a deterministic model through Eve's model interface. The compatibility harness supplies a local response to Eve's compiler model-catalog lookup and restricts fetch traffic during the tests to loopback. The tarball verifier runs `npm pack`, installs the tarball in a temporary directory, launches the installed `even` executable, and checks authentication, inventory, session creation, messaging, live events, replay, traces, indexed search, and shutdown.
+The integration fixture supplies a deterministic model through Eve's model interface. The compatibility harness supplies a local response to Eve's compiler model-catalog lookup and restricts fetch traffic during the tests to loopback. Run `node scripts/verify-pack.js` to build one tarball and test it against every supported Eve version. The verifier runs the real-Eve checks against the installed package and starts the installed CLI to check app assets, authentication, and shutdown.
 
 `test:playground` builds the app and drives the real Eve React hook against that deterministic fixture in Chromium. It verifies lazy session creation, streaming replies, independent tabs, retained drafts, closing without cancellation, and both-theme accessibility. Install Chromium once with `npm --prefix frontend exec -- playwright install chromium` if needed.
 
@@ -194,7 +193,7 @@ Release Please proposes a version and changelog on `main`. Use Conventional Comm
 
 Configure npm Trusted Publishing for `.github/workflows/release.yml` and the `npm` environment before using the live workflow. Confirm the package name at launch. An unpublished npm name may need an initial authorized publication before Trusted Publishing can be configured. GitHub Actions needs permission to create pull requests before Release Please can open one. The release workflow clears the pending label after publication so Release Please can propose the next version.
 
-If npm succeeds and GitHub fails, rerun the failed jobs to reuse the verified tarball. The npm job checks registry integrity on retry. GitHub resumes an existing draft and publishes it after the compatibility asset uploads. If a fresh build produces different bytes, use the original verified artifact. Do not move the tag, overwrite an npm version, or replace the index on a published release.
+If npm succeeds and GitHub fails, rerun the failed jobs to reuse the verified tarball. If another stable release has landed, verify a fresh release plan before publishing. The npm job checks registry integrity on retry. GitHub resumes an existing draft and publishes it after the compatibility asset uploads. If a fresh build produces different bytes, use the original verified artifact. Do not move the tag, overwrite an npm version, or replace the index on a published release.
 
 The [eve-reader installer](installer/README.md) reads the stable release index and selects the exact workbench version for an existing Eve project.
 
