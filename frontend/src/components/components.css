@@ -3709,7 +3709,7 @@
     border-radius: var(--even-size-radius-control);
     background: var(--even-surface-control);
     box-shadow: inset 0 0 0 var(--even-size-border-control)
-      var(--timeline-bar-stroke, var(--even-border-control));
+      var(--timeline-bar-color, var(--even-border-control));
   }
   :where(.even-span-timeline-bar[data-instant]) {
     width: var(--even-size-border-strong);
@@ -3731,13 +3731,13 @@
   ) {
     color: inherit;
   }
-  :where(.even-span-timeline-row[aria-pressed="true"] .even-span-timeline-bar) {
-    --timeline-bar-stroke: var(--even-selection-indicator);
-    background: var(--even-selection-compact-background);
-  }
   :where(.even-span-timeline-row[data-error] .even-span-timeline-bar) {
-    --timeline-bar-stroke: var(--even-status-error-border);
+    --timeline-bar-color: var(--even-status-error-border);
     background: var(--even-status-error-compact-surface);
+  }
+  :where(.even-span-timeline-row[aria-pressed="true"] .even-span-timeline-bar) {
+    background: var(--timeline-bar-color, var(--even-selection-indicator));
+    box-shadow: none;
   }
   @media (forced-colors: active) {
     :where(.even-span-timeline-bar) {
