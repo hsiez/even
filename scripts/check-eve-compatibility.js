@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { appendFile, copyFile, cp, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
+import { appendFile, copyFile, cp, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -47,7 +47,7 @@ export function selectCandidates(metadata, supported) {
 
 async function install(version, workspace, baseline) {
   const dependencyRoot = join(workspace, 'dependencies');
-  await mkdir(dependencyRoot);
+  await cp(join(fixture, 'agent'), join(dependencyRoot, 'agent'), { recursive: true });
   if (baseline) {
     await copyFile(join(fixture, 'package.json'), join(dependencyRoot, 'package.json'));
     await copyFile(join(fixture, 'package-lock.json'), join(dependencyRoot, 'package-lock.json'));
