@@ -3440,6 +3440,9 @@
     min-block-size: calc(
       var(--even-size-control-small) - 2 * var(--even-size-border-control)
     );
+    border-radius: calc(
+      var(--even-size-radius-control) - var(--even-size-border-control)
+    );
     border-color: transparent;
     background: transparent;
     color: var(--even-text-muted);
