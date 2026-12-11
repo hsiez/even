@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { appendFile, copyFile, cp, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
+import { appendFile, copyFile, cp, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -48,7 +48,7 @@ export function selectCandidates(metadata, supported) {
 }
 
 async function install(version, dependencyRoot, baseline, tarball) {
-  await mkdir(dependencyRoot);
+  await cp(join(fixture, 'agent'), join(dependencyRoot, 'agent'), { recursive: true });
   if (baseline) {
     await copyFile(join(fixture, 'package.json'), join(dependencyRoot, 'package.json'));
     await copyFile(join(fixture, 'package-lock.json'), join(dependencyRoot, 'package-lock.json'));
@@ -65,7 +65,6 @@ async function install(version, dependencyRoot, baseline, tarball) {
     const result = run('npm', [...command, '--ignore-scripts', '--no-audit', '--no-fund'], { cwd: dependencyRoot });
     if (result.status !== 0) throw new Error((result.stderr || result.stdout).trim());
   }
-  if (tarball) await cp(join(fixture, 'agent'), join(dependencyRoot, 'agent'), { recursive: true });
   const modules = join(dependencyRoot, 'node_modules');
   const installed = await readJson(join(modules, 'eve/package.json'));
   if (installed.version !== version) throw new Error('Installed Eve version differs from the requested version.');

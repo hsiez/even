@@ -10,6 +10,7 @@ on:
       - 'scripts/*release*.js'
       - 'scripts/check-eve-compatibility.js'
       - 'scripts/run-eve-tests.js'
+      - 'scripts/compatibility-index.js'
       - 'test/search-integration.test.js'
       - 'scripts/verify-pack.js'
       - 'src/eve-versions.json'
