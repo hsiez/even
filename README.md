@@ -196,6 +196,9 @@ Configure npm Trusted Publishing for `.github/workflows/release.yml` and the `np
 
 If npm succeeds and GitHub fails, rerun the failed jobs to reuse the verified tarball. The npm job checks registry integrity on retry. GitHub resumes an existing draft and publishes it after the compatibility asset uploads. If a fresh build produces different bytes, use the original verified artifact. Do not move the tag, overwrite an npm version, or replace the index on a published release.
 
+The [eve-reader installer](installer/README.md) reads the stable release index and selects the exact workbench version for an existing Eve project.
+
+
 
 Trace inspection reuses one project-installed Eve `TraceStore` per selected agent. Eve owns parsed-segment caching and incremental reads; Even adds no second full-span cache; indexed search uses the separate derived SQLite projection described above. Trace inspection operations queue separately for each agent so concurrent requests cannot observe partially loaded segments. Lists and details retain full trace objects, including spans. Empty or malformed traces are omitted until a valid segment is available. Segment files follow Eve's immutable spool naming and read behavior.
 

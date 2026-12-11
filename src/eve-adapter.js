@@ -1,7 +1,7 @@
 import { createTraceReader } from './traces.js';
 import supportedVersions from './eve-versions.json' with { type: 'json' };
-import { createRequire } from 'node:module';
-import { dirname, join, relative, isAbsolute, sep } from 'node:path';
+import { resolveInstalledEve } from './eve-project.js';
+import { join, relative, isAbsolute, sep } from 'node:path';
 import { readFile, realpath, readdir, lstat } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 
@@ -14,31 +14,9 @@ export const supportedEveVersions = Object.freeze(supportedVersions);
 
 export async function loadEve(projectPath) {
   const project = await realpath(projectPath);
-  const require = createRequire(join(project, 'package.json'));
-  let entry;
-  try {
-    entry = require.resolve('eve');
-  } catch {
-    throw new Error('The selected project must have Eve installed. Run its package install first.');
-  }
-  let packageRoot = dirname(entry);
-  let metadata;
-  for (;;) {
-    try {
-      const candidate = JSON.parse(await readFile(join(packageRoot, 'package.json'), 'utf8'));
-      if (candidate.name === 'eve') {
-        metadata = candidate;
-        break;
-      }
-    } catch (error) {
-      if (error.code !== 'ENOENT') throw error;
-    }
-    const parent = dirname(packageRoot);
-    if (parent === packageRoot) throw new Error('Cannot locate the installed Eve package.');
-    packageRoot = parent;
-  }
-  if (!supportedEveVersions.includes(metadata.version)) {
-    throw new Error('Unsupported Eve version ' + metadata.version + '. Supported: ' + supportedEveVersions.join(', '));
+  const { packageRoot, version } = await resolveInstalledEve(project);
+  if (!supportedEveVersions.includes(version)) {
+    throw new Error('Unsupported Eve version ' + version + '. Supported: ' + supportedEveVersions.join(', '));
   }
   const internal = (path) => import(pathToFileURL(join(packageRoot, 'dist/src', path)).href);
   const [{ resolveDiscoveryProject }, { discoverAgent }] = await Promise.all([
@@ -94,7 +72,7 @@ export async function loadEve(projectPath) {
   const readTraces = createTraceReader(internal);
   return {
     project,
-    version: metadata.version,
+    version,
     internal,
     selectAgent,
     traceSources: () => [...agents.values()],

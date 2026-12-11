@@ -1,0 +1,20 @@
+{
+  "name": "eve-reader-install",
+  "version": "0.1.0",
+  "description": "Install the eve-reader workbench tested with your Eve project",
+  "type": "module",
+  "bin": "dist/cli.js",
+  "files": ["dist"],
+  "scripts": {
+    "prepack": "node build.js"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hsiez/even.git",
+    "directory": "installer"
+  }
+}
