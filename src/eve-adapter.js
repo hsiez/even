@@ -1,4 +1,5 @@
 import { createTraceReader } from './traces.js';
+import supportedVersions from './eve-versions.json' with { type: 'json' };
 import { createRequire } from 'node:module';
 import { dirname, join, relative, isAbsolute, sep } from 'node:path';
 import { readFile, realpath, readdir, lstat } from 'node:fs/promises';
@@ -9,7 +10,7 @@ export function isWithin(root, path) {
   return rel === '' || (!rel.startsWith('..' + sep) && rel !== '..' && !isAbsolute(rel));
 }
 
-export const supportedEveVersions = ['1.0.0-rc.6'];
+export const supportedEveVersions = Object.freeze(supportedVersions);
 
 export async function loadEve(projectPath) {
   const project = await realpath(projectPath);

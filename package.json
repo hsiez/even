@@ -35,7 +35,8 @@
     "test:playground": "npm run build:ui && node frontend/scripts/check-playground.mjs",
     "storybook": "npm --prefix frontend run storybook",
     "build-storybook": "npm --prefix frontend run build-storybook",
-    "test:all": "npm run lint && npm test && npm run test:ui"
+    "test:all": "npm run lint && npm test && npm run test:ui",
+    "test:eve-compatibility": "node scripts/check-eve-compatibility.js"
   },
   "license": "MIT",
   "dependencies": {

@@ -171,7 +171,15 @@ EVEN_TEST_NODE_MODULES=/absolute/path/to/project/node_modules node scripts/verif
 EVEN_TEST_NODE_MODULES=/absolute/path/to/project/node_modules npm run test:playground
 ```
 
-The integration fixture supplies a deterministic model through Eve's model interface. The tarball verifier runs `npm pack`, installs the tarball in a temporary directory, launches the installed `even` executable, and checks authentication, inventory, session creation, messaging, live events, replay, traces, indexed search, and shutdown.
+### Eve release compatibility
+
+Even resolves Eve from the selected project. The production allowlist lives in `src/eve-versions.json`; keep it exact because the adapter loads Eve internals. The compatibility job installs the baseline fixture from its committed lockfile, then runs discovery, chat/replay, and trace checks against real Eve. It treats skipped checks as a failure.
+
+Run `npm run test:eve-compatibility` for every supported version, `npm run test:eve-compatibility -- 1.0.0-rc.7` for an exact candidate, or `npm run test:eve-compatibility -- --discover` for current npm candidates. Discovery checks the latest stable and most recently published prerelease and records each result in the workflow summary. Candidate results are advisory in discovery runs. Discovery runs on a schedule and when a PR changes the compatibility harness. Manual runs for a specific version and the baseline CI check fail on a failed probe. Production support is unchanged by a candidate probe, which uses an isolated copy of the adapter.
+
+Dependabot opens fixture bump PRs where npm can track the release channel. To promote a passing version, update the fixture manifest and lockfile and add the exact version to the production allowlist in one PR. Retain earlier supported versions while their probes pass. For an incompatible version, keep the last passing support, adapt Even, and report Eve regressions or missing public APIs upstream. If a pinned temporary fork is needed, track its revision and removal condition in the upgrade issue.
+
+The integration fixture supplies a deterministic model through Eve's model interface. The compatibility harness supplies a local response to Eve's compiler model-catalog lookup and restricts fetch traffic during the tests to loopback. The tarball verifier runs `npm pack`, installs the tarball in a temporary directory, launches the installed `even` executable, and checks authentication, inventory, session creation, messaging, live events, replay, traces, indexed search, and shutdown.
 
 `test:playground` builds the app and drives the real Eve React hook against that deterministic fixture in Chromium. It verifies lazy session creation, streaming replies, independent tabs, retained drafts, closing without cancellation, and both-theme accessibility. Install Chromium once with `npm --prefix frontend exec -- playwright install chromium` if needed.
 

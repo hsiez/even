@@ -1,0 +1,37 @@
+name: Eve compatibility
+on:
+  schedule:
+    - cron: '30 14 * * 1'
+  pull_request:
+    paths:
+      - '.github/workflows/eve-compatibility.yml'
+      - 'scripts/check-eve-compatibility.js'
+      - 'scripts/run-eve-tests.js'
+      - 'test/helpers/eve-compatibility-network.js'
+  workflow_dispatch:
+    inputs:
+      candidate:
+        description: Exact npm version to test. Leave blank to check the registry.
+        type: string
+permissions:
+  contents: read
+jobs:
+  check-eve-releases:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            test/fixtures/project/package-lock.json
+      - run: npm ci
+      - name: Test Eve compatibility
+        env:
+          EVE_CANDIDATE: ${{ inputs.candidate }}
+        run: npm run test:eve-compatibility -- "${EVE_CANDIDATE:---discover}"
