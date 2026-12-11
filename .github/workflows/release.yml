@@ -1,0 +1,243 @@
+name: Workbench release
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/release*.yml'
+      - '*release-please*.json'
+      - 'CHANGELOG.md'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'scripts/*release*.js'
+      - 'scripts/check-eve-compatibility.js'
+      - 'scripts/run-eve-tests.js'
+      - 'scripts/compatibility-index.js'
+      - 'test/search-integration.test.js'
+      - 'scripts/verify-pack.js'
+      - 'src/eve-versions.json'
+      - 'test/fixtures/project/**'
+      - 'test/helpers/eve-compatibility-network.js'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Tag to verify, such as v0.2.0. Leave blank to rehearse the selected branch.
+        type: string
+      publish:
+        description: Publish the existing tag to npm and GitHub after checks pass.
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: ${{ inputs.publish && 'publish-workbench' || format('verify-workbench-{0}', github.ref) }}
+jobs:
+  verify:
+    name: Verify workbench tarball
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+      channel: ${{ steps.version.outputs.channel }}
+      commit: ${{ steps.version.outputs.commit }}
+      previous: ${{ steps.latest.outputs.tag }}
+    env:
+      REQUESTED_TAG: ${{ inputs.tag }}
+      PUBLISH: ${{ inputs.publish }}
+    steps:
+      - name: Check publish request
+        if: inputs.publish
+        run: |
+          if [[ "$GITHUB_REF" != refs/heads/main || ! "$REQUESTED_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "Dispatch publication from main with an existing version tag." >&2
+            exit 1
+          fi
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.publish && format('refs/tags/{0}', inputs.tag) || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            frontend/package-lock.json
+            test/fixtures/project/package-lock.json
+      - &latest_stable
+        name: Read latest stable GitHub release
+        id: latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          result="$RUNNER_TEMP/latest-release"
+          tag=
+          if gh api --include "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name > "$result"; then
+            tag=$(tail -1 "$result")
+          elif ! grep -Eq '^HTTP/[0-9.]+ 404' "$result"; then
+            echo "Could not look up the latest release." >&2
+            exit 1
+          fi
+          printf 'tag=%s\n' "$tag" >> "$GITHUB_OUTPUT"
+      - name: Check tag and prepare release notes
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PREVIOUS_TAG: ${{ steps.latest.outputs.tag }}
+        run: |
+          version=$(node -p "require('./package.json').version")
+          tag="${REQUESTED_TAG:-v$version}"
+          bundle="$RUNNER_TEMP/release"
+          args=(--tag "$tag" --output "$bundle")
+          channel=latest
+          if [[ "$version" == *-* ]]; then channel=next; fi
+          if [[ "$PUBLISH" == true ]]; then
+            git merge-base --is-ancestor HEAD origin/main
+            args+=(--publish)
+          fi
+          if [[ "$channel" == latest && -n "$PREVIOUS_TAG" ]]; then
+            gh release download "$PREVIOUS_TAG" --pattern eve-compatibility.json --output "$RUNNER_TEMP/previous-index.json"
+            args+=(--previous "$RUNNER_TEMP/previous-index.json")
+          fi
+          node scripts/release-plan.js "${args[@]}"
+          printf 'tag=%s\nchannel=%s\ncommit=%s\n' "$tag" "$channel" "$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - run: npm ci
+      - run: npm --prefix frontend ci
+      - name: Pack the workbench
+        run: npm pack --json --pack-destination "$RUNNER_TEMP/release" > "$RUNNER_TEMP/release/pack.json"
+      - name: Install and verify the same tarball against every supported Eve version
+        run: |
+          filename=$(jq -er '.[0].filename' "$RUNNER_TEMP/release/pack.json")
+          npm run test:eve-compatibility -- --tarball "$RUNNER_TEMP/release/$filename"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-workbench
+          path: ${{ runner.temp }}/release
+          if-no-files-found: error
+          overwrite: true
+
+  npm:
+    name: Publish verified tarball
+    needs: verify
+    if: github.event_name == 'workflow_dispatch' && inputs.publish && needs.verify.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: npm
+    permissions:
+      id-token: write
+      contents: read
+    env:
+      CHANNEL: ${{ needs.verify.outputs.channel }}
+    steps:
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: verified-workbench
+      - *latest_stable
+      - &check_release_base
+        name: Verify the tag and stable release still match the tested plan
+        env:
+          TAG: ${{ needs.verify.outputs.tag }}
+          VERIFIED_COMMIT: ${{ needs.verify.outputs.commit }}
+          PREVIOUS_TAG: ${{ needs.verify.outputs.previous }}
+          CURRENT_TAG: ${{ steps.latest.outputs.tag }}
+        run: |
+          refs=$(git ls-remote "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" "refs/tags/$TAG" "refs/tags/$TAG^{}")
+          actual=$(cut -f1 <<< "$refs" | tail -1)
+          if [[ "$actual" != "$VERIFIED_COMMIT" ]]; then
+            echo "The release tag changed after verification." >&2
+            exit 1
+          fi
+          if [[ "$CHANNEL" == latest && "$CURRENT_TAG" != "$PREVIOUS_TAG" && "$CURRENT_TAG" != "$TAG" ]]; then
+            echo "The latest stable release changed. Run verification again before publishing." >&2
+            exit 1
+          fi
+      - name: Publish or verify a matching npm version
+        run: |
+          archive=$(jq -er '.[0].filename' pack.json)
+          package=$(jq -er '.[0].id' pack.json)
+          integrity=$(jq -er '.[0].integrity' pack.json)
+          if npm view "$package" dist.integrity --json > "$RUNNER_TEMP/npm-integrity" 2> "$RUNNER_TEMP/npm-error"; then
+            actual=$(jq -er . "$RUNNER_TEMP/npm-integrity")
+            if [[ "$actual" != "$integrity" ]]; then
+              echo "npm already has different bytes for $package. Use the original verified artifact." >&2
+              exit 1
+            fi
+            echo "$package is already published with the verified integrity."
+          elif jq -e '.error.code == "E404"' "$RUNNER_TEMP/npm-integrity" >/dev/null; then
+            if [[ "$CHANNEL" == latest ]]; then
+              latest="$RUNNER_TEMP/npm-latest"
+              if npm view "${package%@*}" dist-tags.latest --json > "$latest"; then
+                published=$(jq -er 'select(test("^[0-9]+\\.[0-9]+\\.[0-9]+$"))' "$latest")
+                version="${package##*@}"
+                if [[ $(printf '%s\n' "$published" "$version" | sort -V | tail -1) != "$version" ]]; then
+                  echo "npm already has a newer stable workbench release." >&2
+                  exit 1
+                fi
+              elif ! jq -e '.error.code == "E404"' "$latest" >/dev/null; then
+                exit 1
+              fi
+            fi
+            npm publish "./$archive" --access public --tag "$CHANNEL" --ignore-scripts
+          else
+            cat "$RUNNER_TEMP/npm-error" >&2
+            exit 1
+          fi
+
+  github:
+    name: Publish the GitHub release
+    needs: [verify, npm]
+    if: github.event_name == 'workflow_dispatch' && inputs.publish && needs.verify.result == 'success' && needs.npm.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      GH_REPO: ${{ github.repository }}
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ needs.verify.outputs.tag }}
+      CHANNEL: ${{ needs.verify.outputs.channel }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: verified-workbench
+      - *latest_stable
+      - *check_release_base
+      - name: Publish notes and compatibility index
+        run: |
+          releases=$(gh release list --limit 100 --json tagName,isDraft,isPrerelease)
+          existing=$(jq -c --arg tag "$TAG" '.[] | select(.tagName == $tag)' <<< "$releases")
+          if [[ -n "$existing" && $(jq -r .isDraft <<< "$existing") == false ]]; then
+            if [[ "$CHANNEL" == latest ]]; then
+              gh release download "$TAG" --pattern eve-compatibility.json --output "$RUNNER_TEMP/published-index.json"
+              cmp "$RUNNER_TEMP/published-index.json" eve-compatibility.json
+            else
+              jq -e '.isPrerelease == true' <<< "$existing"
+            fi
+            echo "$TAG is already published on GitHub."
+            exit 0
+          fi
+          if [[ -z "$existing" ]]; then
+            options=(--draft --verify-tag --title "$TAG" --notes-file release-notes.md)
+            if [[ "$CHANNEL" == next ]]; then options+=(--prerelease); fi
+            gh release create "$TAG" "${options[@]}"
+          fi
+          if [[ "$CHANNEL" == latest ]]; then
+            gh release upload "$TAG" eve-compatibility.json --clobber
+            gh release edit "$TAG" --draft=false --latest
+          else
+            gh release edit "$TAG" --draft=false --prerelease --latest=false
+          fi
+      - name: Clear the Release Please pending label
+        env:
+          RELEASE_COMMIT: ${{ needs.verify.outputs.commit }}
+        run: |
+          pulls=$(gh api "repos/$GITHUB_REPOSITORY/commits/$RELEASE_COMMIT/pulls")
+          numbers=$(jq -r --arg commit "$RELEASE_COMMIT" '.[] | select(.merge_commit_sha == $commit and (.labels | any(.name == "autorelease: pending"))) | .number' <<< "$pulls")
+          for number in $numbers; do
+            gh pr edit "$number" --remove-label "autorelease: pending"
+          done

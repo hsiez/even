@@ -1,3 +1,5 @@
+<!-- Use a plain Conventional Commit title. Match it when squash merging so Release Please can track the change. -->
+
 ## Summary
 
 ## Test coverage

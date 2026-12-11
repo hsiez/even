@@ -3,8 +3,10 @@ import { appendFile, copyFile, cp, mkdtemp, readFile, rm, symlink, writeFile } f
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import workbenchManifest from '../package.json' with { type: 'json' };
 import supportedVersions from '../src/eve-versions.json' with { type: 'json' };
 
+const packageName = workbenchManifest.name;
 const repo = fileURLToPath(new URL('../', import.meta.url));
 const fixture = join(repo, 'test/fixtures/project');
 const registryVersion = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
@@ -45,8 +47,7 @@ export function selectCandidates(metadata, supported) {
     .filter(version => !supported.includes(version));
 }
 
-async function install(version, workspace, baseline) {
-  const dependencyRoot = join(workspace, 'dependencies');
+async function install(version, dependencyRoot, baseline, tarball) {
   await cp(join(fixture, 'agent'), join(dependencyRoot, 'agent'), { recursive: true });
   if (baseline) {
     await copyFile(join(fixture, 'package.json'), join(dependencyRoot, 'package.json'));
@@ -58,54 +59,68 @@ async function install(version, workspace, baseline) {
       dependencies: { ...manifest.dependencies, eve: version },
     }));
   }
-  const args = [baseline ? 'ci' : 'install', '--ignore-scripts', '--no-audit', '--no-fund'];
-  const result = run('npm', args, { cwd: dependencyRoot });
-  if (result.status !== 0) throw new Error((result.stderr || result.stdout).trim());
+  const commands = [[baseline ? 'ci' : 'install']];
+  if (tarball) commands.push(['install', '--no-save', tarball]);
+  for (const command of commands) {
+    const result = run('npm', [...command, '--ignore-scripts', '--no-audit', '--no-fund'], { cwd: dependencyRoot });
+    if (result.status !== 0) throw new Error((result.stderr || result.stdout).trim());
+  }
   const modules = join(dependencyRoot, 'node_modules');
   const installed = await readJson(join(modules, 'eve/package.json'));
   if (installed.version !== version) throw new Error('Installed Eve version differs from the requested version.');
   return modules;
 }
 
-async function prepareTests(workspace, version) {
-  await cp(join(repo, 'src'), join(workspace, 'src'), { recursive: true });
+async function prepareTests(workspace, version, workbench, tests) {
+  if (workbench === repo) {
+    await cp(join(repo, 'src'), join(workspace, 'src'), { recursive: true });
+    await writeFile(join(workspace, 'src/eve-versions.json'), JSON.stringify([version]));
+  } else {
+    await symlink(join(workbench, 'src'), join(workspace, 'src'));
+  }
   await cp(join(repo, 'test/helpers'), join(workspace, 'test/helpers'), { recursive: true });
   const testProject = join(workspace, 'test/fixtures/project');
   await cp(join(fixture, 'agent'), join(testProject, 'agent'), { recursive: true });
-  for (const testFile of integrationTests) {
+  for (const testFile of tests) {
     await copyFile(join(repo, testFile), join(workspace, testFile));
   }
   for (const file of ['package.json', 'package-lock.json']) {
     await copyFile(join(workspace, 'dependencies', file), join(testProject, file));
   }
   for (const file of ['package.json', 'openapi.yaml']) {
-    await copyFile(join(repo, file), join(workspace, file));
+    await copyFile(join(workbench, file), join(workspace, file));
   }
   await symlink(join(repo, 'node_modules'), join(workspace, 'node_modules'));
-  await writeFile(join(workspace, 'src/eve-versions.json'), JSON.stringify([version]));
 }
 
-async function probe(version, baseline) {
+async function probe(version, baseline, tarball) {
   const workspace = await mkdtemp(join(tmpdir(), 'even-eve-compat-'));
   try {
-    const modules = await install(version, workspace, baseline);
-    await prepareTests(workspace, version);
-    const networkFixture = pathToFileURL(join(workspace, 'test/helpers/eve-compatibility-network.js'));
-    const result = run(process.execPath, [join(repo, 'scripts/run-eve-tests.js'), ...integrationTests], {
-      cwd: workspace,
-      env: {
-        PATH: process.env.PATH,
-        CI: process.env.CI,
-        HOME: workspace,
-        NODE_OPTIONS: '--import=' + networkFixture.href,
-        EVEN_TEST_NODE_MODULES: modules,
-      },
-    });
+    const project = join(workspace, 'dependencies');
+    const modules = await install(version, project, baseline, tarball);
+    const workbench = tarball ? join(modules, packageName) : repo;
+    const tests = tarball ? [...integrationTests, 'test/search-integration.test.js'] : integrationTests;
+    await prepareTests(workspace, version, workbench, tests);
+    const env = {
+      PATH: process.env.PATH,
+      CI: process.env.CI,
+      HOME: workspace,
+      NODE_OPTIONS: '--import=' + pathToFileURL(join(workspace, 'test/helpers/eve-compatibility-network.js')).href,
+      EVEN_TEST_NODE_MODULES: modules,
+    };
+    const result = run(process.execPath, [join(repo, 'scripts/run-eve-tests.js'), ...tests], { cwd: workspace, env });
     process.stdout.write(result.stdout);
     process.stderr.write(result.stderr);
-    return result.status === 0
-      ? { version, status: 'Passed', details: 'Discovery, chat streaming, replay and trace checks passed' }
-      : { version, status: 'Failed', details: 'One or more real-Eve checks failed or were skipped' };
+    if (result.status !== 0) return { version, status: 'Failed', details: 'One or more real-Eve checks failed or were skipped' };
+    if (tarball) {
+      const cli = run(process.execPath, ['scripts/verify-pack.js', project], { env });
+      process.stdout.write(cli.stdout);
+      process.stderr.write(cli.stderr);
+      if (cli.status !== 0) return { version, status: 'Failed', details: 'The installed workbench CLI failed' };
+    }
+    return { version, status: 'Passed', details: tarball
+      ? 'Real-Eve checks and installed workbench CLI passed'
+      : 'Discovery, chat streaming, replay and trace checks passed' };
   } catch (error) {
     console.error(error.message);
     return { version, status: 'Blocked', details: 'Could not install Eve or run the compatibility harness' };
@@ -115,9 +130,10 @@ async function probe(version, baseline) {
 }
 
 async function main() {
-  const [requested, ...unexpected] = process.argv.slice(2);
-  if (unexpected.length || (requested && requested !== '--discover' && !registryVersion.test(requested))) {
-    throw new Error('Usage: npm run test:eve-compatibility -- [--discover | exact-version]');
+  const [requested, argument, ...unexpected] = process.argv.slice(2);
+  const tarball = requested === '--tarball' && argument ? resolve(argument) : undefined;
+  if (unexpected.length || (!tarball && (argument || (requested && requested !== '--discover' && !registryVersion.test(requested))))) {
+    throw new Error('Usage: npm run test:eve-compatibility -- [--discover | exact-version | --tarball path]');
   }
 
   const fixtureManifest = await readJson(join(fixture, 'package.json'));
@@ -126,13 +142,13 @@ async function main() {
     throw new Error('The Eve fixture must pin a supported version and the support list must contain exact versions.');
   }
 
-  const results = [await probe(baseline, true)];
+  const results = [await probe(baseline, true, tarball)];
   if (results[0].status === 'Passed') {
     const additional = requested === '--discover'
       ? candidateVersions()
-      : requested ? [requested] : supportedVersions.filter(version => version !== baseline);
+      : requested && !tarball ? [requested] : supportedVersions.filter(version => version !== baseline);
     for (const version of additional) {
-      if (version !== baseline) results.push(await probe(version, false));
+      if (version !== baseline) results.push(await probe(version, false, tarball));
     }
   }
   const summary = [
