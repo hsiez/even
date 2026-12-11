@@ -1,10 +1,9 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { createHash } from 'node:crypto';
 import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { after, before, test } from 'node:test';
 import { pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
@@ -36,7 +35,7 @@ async function packFixture(name, version) {
       ...packageJson,
       dist: {
         tarball: registry + '/' + packed.filename,
-        integrity: 'sha512-' + createHash('sha512').update(data).digest('base64'),
+        integrity: packed.integrity,
       },
     },
     filename: packed.filename,
@@ -108,13 +107,11 @@ before(async () => {
 
   const source = join(workspace, 'source');
   const installer = join(source, 'installer');
-  await mkdir(installer, { recursive: true });
-  await mkdir(join(source, 'src'));
-  await cp(new URL('../LICENSE', import.meta.url), join(source, 'LICENSE'));
-  for (const file of ['package.json', 'cli.js', 'build.js']) {
-    await cp(new URL('../installer/' + file, import.meta.url), join(installer, file));
+  await cp(new URL('../installer/', import.meta.url), installer, { recursive: true, filter: path => basename(path) !== 'dist' });
+  for (const directory of ['src', 'scripts']) await mkdir(join(source, directory));
+  for (const path of ['LICENSE', 'src/eve-project.js', 'scripts/compatibility-index.js']) {
+    await cp(new URL('../' + path, import.meta.url), join(source, path));
   }
-  await cp(new URL('../src/eve-project.js', import.meta.url), join(source, 'src/eve-project.js'));
   const { stdout } = await run('npm', ['pack', '--json', '--ignore-scripts=false'], { cwd: installer, env });
   const [packed] = JSON.parse(stdout);
   const host = await makeProject('launcher');
@@ -165,9 +162,29 @@ test('dry runs and failures leave the project files unchanged', async () => {
   sendIndex({ schemaVersion: 1, recommended: { [newerEve]: currentReader } });
   await assert.rejects(runInstaller(project), /No tested eve-reader release is listed/);
   sendIndex({ schemaVersion: 1, recommended: { [olderEve]: 'latest' } });
-  await assert.rejects(runInstaller(project), /compatibility index is invalid/);
+  await assert.rejects(runInstaller(project), /compatibility index contains an invalid version/);
   sendIndex(null, 404);
   await assert.rejects(runInstaller(project), /compatibility index is unavailable/);
   assert.equal(await readFile(join(project, 'package.json'), 'utf8'), beforeManifest);
   assert.equal(await readFile(join(project, 'package-lock.json'), 'utf8'), beforeLock);
+});
+
+test('a stale or missing lockfile stops a ranged Eve install before project changes', async () => {
+  const project = await makeProject('drift', olderEve);
+  const manifestPath = join(project, 'package.json');
+  const lockPath = join(project, 'package-lock.json');
+  const beforeManifest = await readFile(manifestPath, 'utf8');
+  const lock = await jsonFile(project, 'package-lock.json');
+  lock.packages['node_modules/eve'].version = newerEve;
+  const beforeLock = JSON.stringify(lock);
+  await writeFile(lockPath, beforeLock);
+
+  sendIndex();
+  await assert.rejects(runInstaller(project), /npm lockfile does not confirm Eve/);
+  assert.equal(await readFile(manifestPath, 'utf8'), beforeManifest);
+  assert.equal(await readFile(lockPath, 'utf8'), beforeLock);
+  await rm(lockPath);
+  await assert.rejects(runInstaller(project), /npm lockfile does not confirm Eve/);
+  await assert.rejects(readFile(lockPath, 'utf8'), { code: 'ENOENT' });
+  assert.equal((await jsonFile(project, 'node_modules/eve/package.json')).version, olderEve);
 });

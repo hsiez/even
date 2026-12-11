@@ -2,15 +2,13 @@
 import { spawnSync } from 'node:child_process';
 import { readFile, realpath } from 'node:fs/promises';
 import { createRequire } from 'node:module';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { resolveInstalledEve } from './eve-project.js';
+import { readRecommendations } from './compatibility-index.js';
 
 const packageName = 'even-workbench';
 const indexUrl = 'https://github.com/hsiez/even/releases/latest/download/eve-compatibility.json';
-const stableVersion = /^(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)$/;
-const eveVersion = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/;
-
 async function readJson(path) {
   return JSON.parse(await readFile(path, 'utf8'));
 }
@@ -24,14 +22,7 @@ async function loadIndex() {
   }
   if (!response.ok) throw new Error('The eve-reader compatibility index is unavailable (HTTP ' + response.status + ').');
 
-  const index = await response.json().catch(() => null);
-  const recommended = index?.recommended;
-  if (index?.schemaVersion !== 1 || !recommended || typeof recommended !== 'object' || Array.isArray(recommended)
-    || !Object.entries(recommended).every(([eve, version]) =>
-      eveVersion.test(eve) && typeof version === 'string' && stableVersion.test(version))) {
-    throw new Error('The eve-reader compatibility index is invalid.');
-  }
-  return recommended;
+  return readRecommendations(await response.json().catch(() => null));
 }
 
 async function installedWorkbenchVersion(manifestPath) {
@@ -45,16 +36,29 @@ async function installedWorkbenchVersion(manifestPath) {
   }
 }
 
-function install(project, packageSpec) {
-  const args = ['install', '--save-dev', '--save-exact', packageSpec];
+function runNpm(project, args, stdio) {
+  const options = { cwd: project, stdio, encoding: 'utf8' };
   const npmPath = process.env.npm_execpath;
-  const result = npmPath
-    ? spawnSync(process.execPath, [npmPath, ...args], { cwd: project, stdio: 'inherit' })
-    : spawnSync(process.platform === 'win32' ? 'npm.cmd ' + args.join(' ') : 'npm',
-      process.platform === 'win32' ? [] : args,
-      { cwd: project, stdio: 'inherit', shell: process.platform === 'win32' });
+  if (npmPath && basename(npmPath) === 'npm-cli.js') {
+    return spawnSync(process.execPath, [npmPath, ...args], options);
+  }
+  if (process.platform === 'win32') {
+    return spawnSync('npm.cmd ' + args.join(' '), { ...options, shell: true });
+  }
+  return spawnSync('npm', args, options);
+}
+
+function confirmLockedEve(project, manifest, version) {
+  const declared = manifest.optionalDependencies?.eve ?? manifest.dependencies?.eve ?? manifest.devDependencies?.eve;
+  if (declared === version) return;
+  const result = runNpm(project, ['ls', 'eve', '--depth=0', '--package-lock-only', '--json'], 'pipe');
   if (result.error) throw result.error;
-  if (result.status !== 0) throw new Error('npm did not finish installing ' + packageSpec + '.');
+  if (result.status === 0) {
+    const { dependencies } = JSON.parse(result.stdout);
+    const locked = dependencies?.[manifest.name]?.dependencies?.eve ?? dependencies?.eve;
+    if (locked?.version === version) return;
+  }
+  throw new Error('The npm lockfile does not confirm Eve ' + version + '. Align the project lockfile and installed Eve before installing eve-reader.');
 }
 
 async function main() {
@@ -90,7 +94,10 @@ async function main() {
     return;
   }
 
-  install(project, packageSpec);
+  confirmLockedEve(project, manifest, eve);
+  const result = runNpm(project, ['install', '--save-dev', '--save-exact', '--package-lock', '--ignore-scripts', packageSpec], 'inherit');
+  if (result.error) throw result.error;
+  if (result.status !== 0) throw new Error('npm did not finish installing ' + packageSpec + '.');
   const { version: installedEve } = await resolveInstalledEve(project);
   if (installedEve !== eve) throw new Error('npm changed Eve from ' + eve + ' to ' + installedEve + '. Check the project lockfile.');
   const updated = await readJson(manifestPath);

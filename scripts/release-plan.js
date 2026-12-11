@@ -3,10 +3,7 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
-const coreVersion = '(?:0|[1-9][0-9]*)';
-const versionCore = coreVersion + '\\.' + coreVersion + '\\.' + coreVersion;
-const stableVersion = new RegExp('^' + versionCore + '$');
-const exactVersion = new RegExp('^' + versionCore + '(?:-[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?$');
+import { exactVersion, stableVersion, readRecommendations } from './compatibility-index.js';
 
 export function validateTag(tag, version) {
   if (!exactVersion.test(version) || tag !== 'v' + version) {
@@ -23,15 +20,9 @@ function newerThan(left, right) {
 
 export function nextCompatibilityIndex(previous, eveVersions, version) {
   if (!stableVersion.test(version)) throw new Error('The compatibility index requires a stable workbench version.');
-  const recommended = previous?.recommended;
-  if (previous?.schemaVersion !== 1 || !recommended || typeof recommended !== 'object' || Array.isArray(recommended)) {
-    throw new Error('The previous compatibility index has an invalid schema.');
-  }
-  for (const [eve, workbench] of Object.entries(recommended)) {
-    if (!exactVersion.test(eve) || typeof workbench !== 'string' || !stableVersion.test(workbench)) {
-      throw new Error('The previous compatibility index contains an invalid version.');
-    }
-    if (newerThan(workbench, version)) throw new Error('A newer stable workbench release already exists.');
+  const recommended = readRecommendations(previous);
+  if (Object.values(recommended).some(workbench => newerThan(workbench, version))) {
+    throw new Error('A newer stable workbench release already exists.');
   }
   if (!Array.isArray(eveVersions) || !eveVersions.length
     || !eveVersions.every(eve => typeof eve === 'string' && exactVersion.test(eve))) {
