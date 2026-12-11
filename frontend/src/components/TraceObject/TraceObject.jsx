@@ -1,6 +1,7 @@
 import React from "react";
 import { describeSpan } from "../../traces/traceModel";
 import { classes } from "../presentation";
+import { getOperationIcon } from "./operationIcons";
 import "../components.css";
 
 export function TraceObject({
@@ -12,6 +13,8 @@ export function TraceObject({
 }) {
   const description = describeSpan(span);
   const step = span.name === "agent.step";
+  const showBadge = categoryAppearance === "label";
+  const Icon = showBadge ? undefined : getOperationIcon(span, description);
   return (
     <span
       {...props}
@@ -20,11 +23,19 @@ export function TraceObject({
       data-category-appearance={categoryAppearance}
     >
       {!step && (
-        <span className="even-trace-object-category">
+        <span
+          className={classes(
+            "even-trace-object-category",
+            !showBadge && "even-visually-hidden",
+          )}
+        >
           {category ?? description.kind}
         </span>
       )}{" "}
-      <span className="even-trace-path-name">{description.label}</span>
+      <span className="even-trace-path-name">
+        {Icon && <Icon aria-hidden="true" focusable="false" />}
+        <span className="even-trace-path-name-text">{description.label}</span>
+      </span>
     </span>
   );
 }

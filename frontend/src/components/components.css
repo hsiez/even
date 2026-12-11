@@ -3432,12 +3432,28 @@
     display: flex;
     flex: none;
     align-items: center;
-    gap: var(--even-space-gap-tight);
+    border: var(--even-size-border-control) solid var(--even-border-muted);
+    border-radius: var(--even-size-radius-control);
+    background: var(--even-surface-control);
   }
-  :where(.even-trace-viewer-switch .even-icon-button[aria-checked="true"]) {
-    border-color: var(--even-selection-indicator);
-    background: var(--even-selection-background);
-    color: var(--even-selection-foreground);
+  :where(.even-trace-viewer-switch .even-icon-button) {
+    min-block-size: calc(
+      var(--even-size-control-small) - 2 * var(--even-size-border-control)
+    );
+    border-color: transparent;
+    background: transparent;
+    color: var(--even-text-muted);
+  }
+  :where(
+    .even-trace-viewer-switch
+      .even-icon-button:is(:hover, :focus-visible, [aria-pressed="true"])
+  ) {
+    color: var(--even-text-primary);
+  }
+  @media (forced-colors: active) {
+    :where(.even-trace-viewer-switch .even-icon-button[aria-pressed="true"]) {
+      border-color: ButtonText;
+    }
   }
   :where(.even-span-timeline) {
     --timeline-columns-space: max(
@@ -3448,11 +3464,17 @@
     --timeline-operations-min: min(
       var(--timeline-operations-max),
       var(--even-size-control-comfortable) + var(--timeline-duration-length) *
-        var(--even-font-size-ui) * 0.65
+        var(--even-font-size-ui) * 0.65 + var(--timeline-label-icon-space, 0px)
     );
     position: relative;
     isolation: isolate;
     padding: var(--even-space-inset-compact);
+  }
+  :where(.even-span-timeline[data-operation-icons]) {
+    --timeline-label-icon-gap: var(--even-space-gap-related);
+    --timeline-label-icon-space: calc(
+      var(--even-size-icon-compact) + var(--timeline-label-icon-gap)
+    );
   }
   :where(
     .even-span-timeline-header,
@@ -3607,16 +3629,31 @@
     gap: var(--even-space-gap-related);
     min-width: 0;
   }
+  :where(.even-span-timeline-label, .even-trace-path-name) {
+    font-size: var(--even-font-size-ui);
+    font-weight: 300;
+  }
   :where(.even-span-timeline-label) {
-    font-weight: 400;
+    display: flex;
+    align-items: center;
+    gap: var(--timeline-label-icon-gap, 0px);
     padding-inline-start: min(
       calc(var(--timeline-step-depth) * var(--even-space-inset-default)),
       25%
     );
   }
+  :where(
+    .even-span-timeline-label > svg:first-child,
+    .even-trace-path-name > svg
+  ) {
+    flex: none;
+    inline-size: var(--even-size-icon-compact);
+    block-size: var(--even-size-icon-compact);
+    color: var(--trace-operation-icon-color, var(--even-text-muted));
+  }
   :where(.even-span-timeline-label-text) {
     position: relative;
-    display: block;
+    flex: 1;
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
@@ -3664,32 +3701,44 @@
     width: var(--span-duration);
     height: var(--even-size-icon-small);
     transform: translateY(-50%);
-    border-radius: var(--even-size-radius-pill);
-    background: var(--even-text-secondary);
+    box-sizing: border-box;
+    border: var(--even-size-border-control) solid var(--even-border-hover);
+    border-radius: var(--even-size-radius-control);
+    background: var(--even-surface-control);
   }
   :where(.even-span-timeline-bar[data-instant]) {
     width: var(--even-size-border-strong);
     translate: -50% 0;
   }
   :where(.even-span-timeline-row[aria-pressed="true"]) {
+    --trace-operation-icon-color: var(--even-selection-indicator);
     background: var(--even-selection-background);
-    color: var(--even-selection-foreground);
+    color: var(--even-selection-compact-foreground);
+  }
+  :where(.even-span-timeline-row[data-error][aria-pressed="true"]) {
+    --trace-operation-icon-color: currentColor;
+    background: var(--even-status-error-hover-surface);
+    color: var(--even-status-error-text);
   }
   :where(
-    .even-span-timeline-row[aria-pressed="true"] .even-span-timeline-duration
+    .even-span-timeline-row[aria-pressed="true"]
+      :is(.even-span-timeline-duration, .even-trace-open-icon)
   ) {
     color: inherit;
   }
   :where(.even-span-timeline-row[aria-pressed="true"] .even-span-timeline-bar) {
-    background: var(--even-selection-indicator);
+    border-color: var(--even-selection-indicator);
+    background: var(--even-selection-compact-background);
   }
   :where(.even-span-timeline-row[data-error] .even-span-timeline-bar) {
-    background: var(--even-status-error-text);
+    border-color: var(--even-status-error-border);
+    background: var(--even-status-error-compact-surface);
   }
   @media (forced-colors: active) {
     :where(.even-span-timeline-bar) {
       forced-color-adjust: none;
-      background: ButtonText;
+      border-color: ButtonText;
+      background: Canvas;
     }
     :where(.even-span-timeline-row[aria-pressed="true"]) {
       outline: var(--even-size-focus-outline) solid Highlight;
@@ -3771,6 +3820,7 @@
   }
   :where(.even-trace-path-tree [aria-selected="true"]) {
     --trace-row-background: var(--even-selection-compact-background);
+    --trace-operation-icon-color: var(--even-selection-indicator);
   }
   :where(.even-trace-path-node) {
     position: absolute;
@@ -3828,7 +3878,7 @@
   }
   :where(.even-trace-object) {
     display: grid;
-    grid-template-columns: var(--even-size-label-category) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
     align-items: center;
     min-width: 0;
     gap: var(--even-space-gap-related);
@@ -3836,63 +3886,53 @@
     font-family: var(--even-font-ui);
     color: inherit;
   }
-  :where(.even-trace-object[data-category="Step"] .even-trace-path-name) {
-    grid-column: 1 / 3;
-  }
-  :where(.even-trace-object-category) {
-    color: var(--even-text-secondary);
-    font-size: 0.75rem;
-    white-space: nowrap;
-  }
-  :where(
-    .even-trace-path-tree [aria-selected="true"] .even-trace-object-category
-  ) {
-    color: var(--even-selection-compact-foreground);
-  }
   :where(.even-trace-path-marker) {
     width: var(--even-size-icon-small);
     height: var(--even-size-icon-small);
-    border: var(--even-size-border-control) solid currentColor;
-    border-radius: 50%;
+    border: var(--even-size-border-control) solid var(--even-border-control);
+    border-radius: var(--even-size-radius-control);
+    corner-shape: squircle;
     box-sizing: border-box;
-    background: var(--even-surface-page);
+    background: var(--even-surface-active);
   }
   :where(.even-trace-path-tree [aria-selected="true"] .even-trace-path-marker) {
-    background: currentColor;
+    border-color: var(--even-selection-indicator);
+    background: var(--even-selection-indicator);
   }
   :where(.even-trace-path-name) {
+    display: flex;
+    align-items: center;
+    gap: var(--even-space-gap-related);
     flex: 1;
     min-width: 0;
-    font-size: 0.8125rem;
-    font-weight: 500;
+  }
+  :where(.even-trace-path-name-text) {
+    display: block;
+    min-width: 0;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  :where(
-    .even-trace-path-tree .even-trace-path-name,
-    .even-trace-path-tree .even-trace-path-node
-  ) {
+  :where(.even-trace-path-tree .even-trace-path-name) {
     color: var(--even-text-secondary);
   }
   :where(
-    .even-trace-path-tree
-      [role="treeitem"]:hover
-      :is(.even-trace-path-name, .even-trace-path-node),
-    .even-trace-path-tree
-      [role="treeitem"]:focus-visible
-      :is(.even-trace-path-name, .even-trace-path-node),
+    .even-trace-path-tree [role="treeitem"]:hover .even-trace-path-name,
+    .even-trace-path-tree [role="treeitem"]:focus-visible .even-trace-path-name,
     .even-trace-path-tree
       [role="treeitem"]:has(:focus-visible)
-      :is(.even-trace-path-name, .even-trace-path-node)
+      .even-trace-path-name
   ) {
     color: var(--even-text-primary);
   }
   :where(.even-trace-path-tree [aria-selected="true"] .even-trace-path-name) {
     color: var(--even-selection-compact-foreground);
   }
-  :where(.even-trace-path-tree [aria-selected="true"] .even-trace-path-node) {
-    color: var(--even-selection-indicator);
+  :where(
+    .even-trace-object[data-category-appearance="label"][data-category="Step"]
+      .even-trace-path-name
+  ) {
+    grid-column: 1 / -1;
   }
   :where(.even-trace-object[data-category-appearance="label"]) {
     grid-template-columns:
@@ -3915,7 +3955,8 @@
     border-radius: var(--even-size-radius-pill);
     background: var(--even-label-background);
     color: var(--even-label-foreground);
-    font-size: 0.75rem;
+    font-size: var(--even-font-size-caption);
+    white-space: nowrap;
     font-weight: 400;
     line-height: 1.2;
   }

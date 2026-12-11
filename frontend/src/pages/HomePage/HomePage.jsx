@@ -471,7 +471,7 @@ function TraceTab({
           aria-label="Trace outline"
         >
           <TraceViewer.Breadcrumbs />
-          <TraceViewer.Path categoryAppearance="label" />
+          <TraceViewer.Path />
         </section>
         <TraceViewer.ResizeHandle />
         <TraceViewer.Raw />

@@ -519,7 +519,7 @@ export function TraceExplorer({
                           </Toolbar.Button>
                         </Toolbar.Root>
                       </header>
-                      <TraceViewer.Path categoryAppearance="label" />
+                      <TraceViewer.Path />
                       <TraceViewer.ResizeHandle />
                       <TraceViewer.Raw />
                     </TraceViewer>

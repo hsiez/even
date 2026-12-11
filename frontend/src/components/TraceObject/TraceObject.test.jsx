@@ -13,13 +13,15 @@ test("shows the step title without repeating the type or displaying metrics", ()
   expect(container.querySelector("svg")).toBeNull();
   expect(screen.queryByRole("img")).toBeNull();
 });
-test("names categories directly, keeps tool operations under Tool, and permits an explicit subagent context", () => {
+test("exposes category text to assistive technology and preserves explicit subagent labels", () => {
   const { rerender } = render(
     <TraceObject
       span={viewerTrace.spans.find((span) => span.spanId === "model-0")}
     />,
   );
-  expect(screen.getByText("Model", { exact: true })).toBeVisible();
+  expect(screen.getByText("Model", { exact: true })).toHaveClass(
+    "even-visually-hidden",
+  );
   for (const name of [
     "read_file",
     "write_file",
@@ -37,7 +39,9 @@ test("names categories directly, keeps tool operations under Tool, and permits a
         }}
       />,
     );
-    expect(screen.getByText("Tool", { exact: true })).toBeVisible();
+    expect(screen.getByText("Tool", { exact: true })).toHaveClass(
+      "even-visually-hidden",
+    );
     expect(screen.getByText(name)).toBeVisible();
   }
   for (const [id, category] of [
@@ -51,7 +55,9 @@ test("names categories directly, keeps tool operations under Tool, and permits a
         span={viewerTrace.spans.find((span) => span.spanId === id)}
       />,
     );
-    expect(screen.getByText(category, { exact: true })).toBeVisible();
+    expect(screen.getByText(category, { exact: true })).toHaveClass(
+      "even-visually-hidden",
+    );
   }
   rerender(
     <TraceObject
@@ -59,5 +65,7 @@ test("names categories directly, keeps tool operations under Tool, and permits a
       category="Subagent"
     />,
   );
-  expect(screen.getByText("Subagent", { exact: true })).toBeVisible();
+  expect(screen.getByText("Subagent", { exact: true })).toHaveClass(
+    "even-visually-hidden",
+  );
 });

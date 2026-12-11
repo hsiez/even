@@ -7,8 +7,8 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { Radio } from "@base-ui/react/radio";
-import { RadioGroup } from "@base-ui/react/radio-group";
+import { Toggle } from "@base-ui/react/toggle";
+import { ToggleGroup } from "@base-ui/react/toggle-group";
 import { TraceBreadcrumbs } from "../TraceBreadcrumbs/TraceBreadcrumbs";
 import { TracePath } from "../TracePath/TracePath";
 import { TraceRawPanel } from "../TraceRawPanel/TraceRawPanel";
@@ -17,10 +17,12 @@ import { LoadingState } from "../LoadingState/LoadingState";
 import { Button } from "../Button/Button";
 import { SpanWaterfall } from "../SpanWaterfall/SpanWaterfall";
 import { IconButton } from "../IconButton/IconButton";
-import { TimelineIcon, TraceIcon } from "../icons";
+import { OpenExecutionIcon, TimelineIcon, TraceIcon } from "../icons";
+import { getOperationIcon } from "../TraceObject/operationIcons";
 import { classes } from "../presentation";
 import {
   describeSpan,
+  isActivation,
   pathSpans,
   traceScopes,
   traceTokenUsage,
@@ -331,17 +333,19 @@ function Breadcrumbs(props) {
 function ViewSwitch() {
   const { mode, setMode, pathId } = useViewer();
   return (
-    <RadioGroup
+    <ToggleGroup
       aria-label="Trace view"
       aria-controls={pathId}
       className="even-trace-viewer-switch"
-      value={mode}
-      onValueChange={setMode}
+      value={[mode]}
+      onValueChange={([nextMode], details) => {
+        if (nextMode) setMode(nextMode);
+        else details.cancel();
+      }}
     >
       {viewModes.map(({ value, label, Icon }) => (
-        <Radio.Root
+        <Toggle
           key={value}
-          nativeButton
           value={value}
           render={
             <IconButton label={label} size="small" tooltip={label}>
@@ -350,7 +354,7 @@ function ViewSwitch() {
           }
         />
       ))}
-    </RadioGroup>
+    </ToggleGroup>
   );
 }
 function PaneResize(props) {
@@ -448,7 +452,7 @@ function Path(props) {
 
   function activateSpan(id) {
     const span = scopedSpans.find((span) => span.spanId === id);
-    if (span && describeSpan(span).activation && id !== scopeId) navigate(id);
+    if (span && isActivation(span) && id !== scopeId) navigate(id);
     else updateView({ selected: id });
   }
 
@@ -469,9 +473,14 @@ function Path(props) {
         onOperationsWidthChange={setOperationsWidth}
         onActivateSpan={activateSpan}
         getLabel={(span) => describeSpan(span).label}
-        getDescription={(span) =>
-          describeSpan(span).activation ? "Opens agent execution." : undefined
+        getIcon={getOperationIcon}
+        getEndIcon={(span) =>
+          isActivation(span) ? OpenExecutionIcon : undefined
         }
+        getDescription={(span) => {
+          const { kind, activation } = describeSpan(span);
+          return activation ? "Subagent. Opens agent execution." : `${kind}.`;
+        }}
       />
     </SpanWaterfall>
   ) : (

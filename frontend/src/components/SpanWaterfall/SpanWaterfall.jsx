@@ -469,7 +469,7 @@ function measureTimelineSplit(handle) {
   };
 }
 
-function TimelineLabel({ label, stepDepth }) {
+function TimelineLabel({ label, stepDepth, Icon, EndIcon }) {
   const [layout, setLayout] = useState();
   const attach = useCallback(
     (node) => {
@@ -536,16 +536,22 @@ function TimelineLabel({ label, stepDepth }) {
       style={{ "--timeline-step-depth": stepDepth }}
       aria-hidden="true"
     >
+      {Icon && <Icon focusable="false" />}
       <span className="even-span-timeline-label-text" ref={attach} dir="auto">
         {layout?.label === label ? layout.shortened : label}
         <span className="even-span-timeline-label-source">{`${label}…`}</span>
       </span>
+      {EndIcon && (
+        <EndIcon className="even-trace-open-icon" focusable="false" />
+      )}
     </span>
   );
 }
 
 function Timeline({
   getLabel = (span) => span.name,
+  getIcon,
+  getEndIcon,
   getDescription,
   onActivateSpan,
   traceSpans,
@@ -633,6 +639,7 @@ function Timeline({
       tabIndex={canZoom ? 0 : undefined}
       ref={attachZoom}
       onKeyDown={onKeyDown}
+      data-operation-icons={getIcon ? "" : undefined}
       data-zoomed={viewport.width < duration ? "" : undefined}
       style={{
         "--timeline-duration-length": durationLength,
@@ -739,7 +746,12 @@ function Timeline({
                   }}
                 >
                   <span className="even-span-timeline-entry">
-                    <TimelineLabel label={label} stepDepth={stepDepth} />
+                    <TimelineLabel
+                      label={label}
+                      stepDepth={stepDepth}
+                      Icon={getIcon?.(span)}
+                      EndIcon={getEndIcon?.(span)}
+                    />
                     <span
                       className="even-span-timeline-duration"
                       aria-hidden="true"
