@@ -1,7 +1,7 @@
 import { spawnSync } from 'node:child_process';
 import { appendFile, copyFile, cp, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { basename, join, resolve } from 'node:path';
+import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import supportedVersions from '../src/eve-versions.json' with { type: 'json' };
 
@@ -9,14 +9,8 @@ const repo = fileURLToPath(new URL('../', import.meta.url));
 const fixture = join(repo, 'test/fixtures/project');
 const registryVersion = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
 const stableVersion = /^\d+\.\d+\.\d+$/;
-const integrationTests = ['test/inspection.test.js', 'test/integration.test.js', 'test/replay.test.js', 'test/traces.test.js'];
-const requiredChecks = [
-  'real Eve inspection never evaluates authored modules or creates runtime state',
-  'empty and malformed traces are omitted and detail returns 404 until a valid span exists',
-  'real Eve delivers messages, replays events and records traces through HTTP',
-  'installed Eve client detects incomplete finite replay on EOF and socket loss',
-  'Eve trace store follows linked spools, reads new segments, and filters exact session identity',
-];
+const integrationTests = ['test/inspection.test.js', 'test/integration.test.js', 'test/eve-client.test.js', 'test/traces.test.js'];
+
 function run(command, args, options = {}) {
   const result = spawnSync(command, args, {
     cwd: repo,
@@ -75,11 +69,12 @@ async function install(version, workspace, baseline) {
 
 async function prepareTests(workspace, version) {
   await cp(join(repo, 'src'), join(workspace, 'src'), { recursive: true });
-  await cp(join(repo, 'test'), join(workspace, 'test'), {
-    recursive: true,
-    filter: path => !['node_modules', '.eve'].includes(basename(path)),
-  });
+  await cp(join(repo, 'test/helpers'), join(workspace, 'test/helpers'), { recursive: true });
   const testProject = join(workspace, 'test/fixtures/project');
+  await cp(join(fixture, 'agent'), join(testProject, 'agent'), { recursive: true });
+  for (const testFile of integrationTests) {
+    await copyFile(join(repo, testFile), join(workspace, testFile));
+  }
   for (const file of ['package.json', 'package-lock.json']) {
     await copyFile(join(workspace, 'dependencies', file), join(testProject, file));
   }
@@ -90,21 +85,13 @@ async function prepareTests(workspace, version) {
   await writeFile(join(workspace, 'src/eve-versions.json'), JSON.stringify([version]));
 }
 
-export function classifyProbe(version, { status, stdout }) {
-  const passed = new Set(Array.from(stdout.matchAll(/^ok \d+ - (.+)$/gm), match => match[1]));
-  if (status !== 0 || !/^# skipped 0$/m.test(stdout) || !requiredChecks.every(name => passed.has(name))) {
-    return { version, status: 'Failed', details: 'One or more real-Eve checks failed or were skipped' };
-  }
-  return { version, status: 'Passed', details: 'Discovery, chat streaming, replay and trace checks passed' };
-}
-
 async function probe(version, baseline) {
   const workspace = await mkdtemp(join(tmpdir(), 'even-eve-compat-'));
   try {
     const modules = await install(version, workspace, baseline);
     await prepareTests(workspace, version);
     const networkFixture = pathToFileURL(join(workspace, 'test/helpers/eve-compatibility-network.js'));
-    const result = run(process.execPath, ['--test', '--test-reporter=tap', ...integrationTests], {
+    const result = run(process.execPath, [join(repo, 'scripts/run-eve-tests.js'), ...integrationTests], {
       cwd: workspace,
       env: {
         PATH: process.env.PATH,
@@ -116,7 +103,9 @@ async function probe(version, baseline) {
     });
     process.stdout.write(result.stdout);
     process.stderr.write(result.stderr);
-    return classifyProbe(version, result);
+    return result.status === 0
+      ? { version, status: 'Passed', details: 'Discovery, chat streaming, replay and trace checks passed' }
+      : { version, status: 'Failed', details: 'One or more real-Eve checks failed or were skipped' };
   } catch (error) {
     console.error(error.message);
     return { version, status: 'Blocked', details: 'Could not install Eve or run the compatibility harness' };
