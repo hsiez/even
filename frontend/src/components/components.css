@@ -3564,14 +3564,16 @@
   :where(.even-span-timeline-operations-header .even-trace-breadcrumbs ol) {
     padding: 0;
   }
+  :where(.even-span-timeline-operations-header .even-trace-breadcrumbs) {
+    margin-inline-start: calc(-1 * var(--even-space-inset-compact));
+  }
   :where(
     .even-span-timeline-operations-header
-      .even-trace-breadcrumbs
-      li:first-child
-      > :is(button, [aria-current])
+      .even-trace-breadcrumbs:has(li:first-child > button)
   ) {
-    padding-inline-start: 0;
-    border-inline-start-width: 0;
+    margin-inline-start: calc(
+      -1 * (var(--even-space-inset-compact) + var(--even-size-border-control))
+    );
   }
   :where(.even-span-timeline-ruler) {
     grid-column: 2;
