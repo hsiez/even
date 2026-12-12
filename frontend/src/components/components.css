@@ -3552,6 +3552,11 @@
     color: var(--even-text-secondary);
     font-size: var(--even-font-size-ui);
   }
+  :where(
+    .even-span-timeline-header:has(.even-span-timeline-operations-header)
+  ) {
+    border-block-end-color: var(--even-border-default);
+  }
   :where(.even-span-timeline-operations-header) {
     grid-column: 1;
     min-width: 0;
@@ -3566,6 +3571,9 @@
     min-width: 0;
     border-block-end: var(--even-size-border-control) solid
       var(--even-border-default);
+  }
+  :where(.even-span-timeline-operations-header + .even-span-timeline-ruler) {
+    border-block-end-color: transparent;
   }
   :where(.even-span-timeline-tick) {
     grid-area: 1 / 1;
