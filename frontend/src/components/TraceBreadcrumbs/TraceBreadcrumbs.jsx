@@ -19,14 +19,6 @@ export function TraceBreadcrumbs({
       <ol>
         {items.map((item, index) => (
           <li key={item.id}>
-            {index > 0 && (
-              <span
-                className="even-trace-breadcrumb-separator"
-                aria-hidden="true"
-              >
-                /
-              </span>
-            )}
             {index === items.length - 1 ? (
               onSelectCurrent ? (
                 <Button
@@ -49,6 +41,14 @@ export function TraceBreadcrumbs({
               >
                 {item.label}
               </Button>
+            )}
+            {(index < items.length - 1 || items.length === 1) && (
+              <span
+                className="even-trace-breadcrumb-separator"
+                aria-hidden="true"
+              >
+                /
+              </span>
             )}
           </li>
         ))}

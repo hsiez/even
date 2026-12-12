@@ -260,6 +260,16 @@ export async function checkTracePage(page, base, theme, axe) {
   );
   const raw = page.getByRole("region", { name: "raw span JSON content" });
   assert.equal(JSON.parse(await raw.textContent()).spanId, "logs");
+  const viewSwitch = await page
+    .getByRole("group", { name: "Trace view" })
+    .boundingBox();
+  const copySpan = await page
+    .getByRole("button", { name: "Copy raw span JSON" })
+    .boundingBox();
+  assert.ok(
+    Math.abs(viewSwitch.y - copySpan.y) <= 1,
+    "The side-by-side panel controls share one top inset",
+  );
   const geometry = await page
     .locator(".even-home-trace-page")
     .evaluate((node) => {

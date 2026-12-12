@@ -289,7 +289,9 @@ test("evicts the oldest trace panel and restores its view state on revisit", asy
   const firstRaw = raw();
   fireEvent.scroll(outline(), { target: { scrollTop: 60, scrollLeft: 8 } });
   fireEvent.scroll(firstRaw, { target: { scrollTop: 70, scrollLeft: 15 } });
-  await user.click(screen.getByRole("radio", { name: "Timeline" }));
+  await user.click(
+    screen.getByRole("button", { name: "Timeline", exact: true }),
+  );
   fireEvent.scroll(outline(), { target: { scrollTop: 90, scrollLeft: 0 } });
 
   await open(second);
@@ -317,10 +319,12 @@ test("evicts the oldest trace panel and restores its view state on revisit", asy
   expect(
     screen.getByRole("navigation", { name: "Agent execution ancestry" }),
   ).toHaveTextContent("Support/Research");
-  expect(screen.getByRole("radio", { name: "Timeline" })).toBeChecked();
+  expect(
+    screen.getByRole("button", { name: "Timeline", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
   expect(screen.getByRole("region", { name: "Span timing" })).toBeVisible();
   expect(outline().scrollTop).toBe(90);
-  await user.click(screen.getByRole("radio", { name: "Tree" }));
+  await user.click(screen.getByRole("button", { name: "Tree", exact: true }));
   expect(outline().scrollTop).toBe(60);
   expect(outline().scrollLeft).toBe(8);
   expect(restoredRaw.scrollTop).toBe(70);

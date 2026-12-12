@@ -182,8 +182,8 @@ async function checkTitleEmphasis(page, theme) {
             .color,
           expected: getComputedStyle(probe).color,
           background: getComputedStyle(probe).backgroundColor,
-          category: getComputedStyle(
-            row.querySelector(".even-trace-object-category"),
+          operationIcon: getComputedStyle(
+            row.querySelector(".even-trace-path-name > svg"),
           ).color,
           icon: getComputedStyle(
             row.querySelector(".even-trace-path-node .even-trace-path-marker"),
@@ -194,17 +194,22 @@ async function checkTitleEmphasis(page, theme) {
         };
         probe.style.color = `var(--even-${iconRole})`;
         result.expectedIcon = getComputedStyle(probe).color;
-        probe.style.color = `var(--even-${role === "selection-compact-foreground" ? "selection-compact-foreground" : "text-secondary"})`;
-        result.expectedMetrics = getComputedStyle(probe).color;
+        probe.style.color =
+          row.getAttribute("aria-selected") === "true"
+            ? "var(--even-selection-indicator)"
+            : "var(--even-text-muted)";
+        result.expectedOperationIcon = getComputedStyle(probe).color;
         result.iconBackground = getComputedStyle(
           row.querySelector(".even-trace-path-node"),
         ).backgroundColor;
+        probe.style.backgroundColor = "var(--even-surface-active)";
+        result.restingMarkerFill = getComputedStyle(probe).backgroundColor;
         probe.remove();
         return result;
       },
       { role, surface, iconRole },
     );
-  const check = async (row, role, surface, iconRole = role) => {
+  const check = async (row, role, surface, iconRole = "border-control") => {
     const sample = await colors(row, role, surface, iconRole);
     assert.ok(
       new Color(sample.title).deltaE(new Color(sample.expected), "OK") < 0.001,
@@ -217,18 +222,13 @@ async function checkTitleEmphasis(page, theme) {
       ) >= 4.5,
       `${theme}: ${role} title meets 4.5:1`,
     );
-    for (const color of [sample.category]) {
-      assert.ok(
-        new Color(color).deltaE(new Color(sample.expectedMetrics), "OK") <
-          0.001,
-        `${theme}: category labels use the intended foreground`,
-      );
-      assert.ok(
-        Color.contrastWCAG21(new Color(color), new Color(sample.background)) >=
-          4.5,
-        `${theme}: category labels meet 4.5:1`,
-      );
-    }
+    assert.ok(
+      new Color(sample.operationIcon).deltaE(
+        new Color(sample.expectedOperationIcon),
+        "OK",
+      ) < 0.001,
+      `${theme}: operation icons use the intended foreground`,
+    );
     assert.ok(
       new Color(sample.icon).deltaE(new Color(sample.expectedIcon), "OK") <
         0.001,
@@ -246,11 +246,11 @@ async function checkTitleEmphasis(page, theme) {
         new Color(
           role === "selection-compact-foreground"
             ? sample.expectedIcon
-            : sample.iconBackground,
+            : sample.restingMarkerFill,
         ),
         "OK",
       ) < 0.001,
-      "Only the selected marker is filled",
+      "Markers use the active surface gray at rest and blue when selected",
     );
     return sample;
   };
@@ -259,14 +259,14 @@ async function checkTitleEmphasis(page, theme) {
   await model.hover();
   const hovered = await check(model, "text-primary", "surface-hover");
   assert.equal(
-    hovered.category,
-    resting.category,
-    "Category labels retain secondary emphasis",
+    hovered.operationIcon,
+    resting.operationIcon,
+    "Operation icons retain secondary emphasis",
   );
-  assert.notEqual(
+  assert.equal(
     hovered.icon,
     resting.icon,
-    "Marker brightens with the title",
+    "Unselected markers keep a neutral border on hover",
   );
   await page.mouse.move(1, 1);
   await check(model, "text-secondary", "surface-page");
@@ -461,7 +461,9 @@ async function checkContinuousRail(page, base, theme) {
   for (const [id, category] of Object.entries(expectedCategories))
     assert.equal(
       await page
-        .locator(`[data-span-id="${id}"] .even-trace-object-category`)
+        .locator(
+          `[data-span-id="${id}"] .even-trace-object-category.even-visually-hidden`,
+        )
         .textContent(),
       category,
     );
@@ -940,6 +942,132 @@ async function checkBreadcrumbOverflow(page, base, theme) {
   });
 }
 
+async function checkTimelineRendering(page, base, theme) {
+  await page.setViewportSize({ width: 1280, height: 850 });
+  await page.goto(
+    `${base}/iframe.html?id=trace-viewer-traceviewer--timeline&viewMode=story&globals=theme:${theme}`,
+  );
+  const toggle = page.getByRole("group", { name: "Trace view" });
+  const tree = toggle.getByRole("button", { name: "Tree", exact: true });
+  const timeline = toggle.getByRole("button", {
+    name: "Timeline",
+    exact: true,
+  });
+  const treeHeader = page.locator(".even-trace-execution-header");
+  const treeCrumb = await treeHeader.getByRole("navigation").boundingBox();
+  const treeStep = await page
+    .getByRole("treeitem", { name: "Step 0", exact: true })
+    .boundingBox();
+  const treeDivider = await treeHeader.evaluate(
+    (node) => getComputedStyle(node).borderBottomColor,
+  );
+  await timeline.click();
+  const timing = page.getByRole("region", { name: "Span timing" });
+  const timelineStep = await timing
+    .getByRole("button", { name: "Step 0", exact: true })
+    .boundingBox();
+  assert.ok(
+    Math.abs(treeStep.y - timelineStep.y) <= 1,
+    "The first step starts at the same height in both views",
+  );
+  const breadcrumbs = timing.getByRole("navigation", {
+    name: "Agent execution ancestry",
+  });
+  const ruler = await timing.locator(".even-span-timeline-ruler").boundingBox();
+  const crumb = await breadcrumbs.boundingBox();
+  assert.ok(Math.abs(treeCrumb.x - crumb.x) <= 1);
+  assert.ok(Math.abs(treeCrumb.y - crumb.y) <= 1);
+  assert.equal(
+    await timing
+      .locator(".even-trace-execution-header")
+      .evaluate((node) => getComputedStyle(node).borderBottomColor),
+    treeDivider,
+  );
+  assert.ok(crumb.x + crumb.width <= ruler.x);
+  assert.ok(
+    Math.abs(crumb.y + crumb.height / 2 - ruler.y - ruler.height / 2) <= 1,
+    "The breadcrumb and ruler share one visual row above the operations",
+  );
+
+  const divider = page.getByRole("separator", {
+    name: "Resize timeline operations",
+  });
+
+  await divider.press("End");
+  const shortSpan = page.getByRole("button", {
+    name: "inspect_1",
+    exact: true,
+  });
+  const sample = await shortSpan.evaluate((row) => {
+    const bar = row.querySelector(".even-span-timeline-bar");
+    const track = bar.parentElement.getBoundingClientRect().width;
+    const length = parseFloat(bar.style.getPropertyValue("--span-duration"));
+    return {
+      expectedWidth: (length / 100) * track,
+      width: bar.getBoundingClientRect().width,
+      stroke: getComputedStyle(bar).boxShadow.match(/^[a-z]+\([^)]+\)/)?.[0],
+      background: getComputedStyle(row.closest(".even-trace-viewer"))
+        .backgroundColor,
+    };
+  });
+  assert.ok(sample.expectedWidth > 0 && sample.expectedWidth < 2);
+  assert.ok(
+    Math.abs(sample.expectedWidth - sample.width) < 0.05,
+    "The outline preserves the calculated width of a sub-two-pixel bar",
+  );
+  assert.ok(
+    Color.contrastWCAG21(
+      new Color(sample.stroke),
+      new Color(sample.background),
+    ) >= 3,
+    "The neutral bar outline meets 3:1 against the viewer surface",
+  );
+
+  await page.setViewportSize({ width: 390, height: 800 });
+  await divider.press("Home");
+  const subagent = page.getByRole("button", { name: "Research", exact: true });
+  await subagent.locator(".even-trace-open-icon").waitFor();
+  const label = subagent.locator(".even-span-timeline-label-visible");
+  assert.match(
+    await label.textContent(),
+    /[A-Za-z]/,
+    "The subagent name keeps visible text beside the arrow at minimum width",
+  );
+
+  await page.setViewportSize({ width: 1280, height: 850 });
+  await divider.press("End");
+  const gapMatches = await label
+    .filter({ hasText: /^Research$/ })
+    .evaluate((node) => {
+      const group = node.closest(".even-span-timeline-label");
+      const arrow = group.querySelector(".even-trace-open-icon");
+      const gap =
+        arrow.getBoundingClientRect().left - node.getBoundingClientRect().right;
+      return Math.abs(gap - parseFloat(getComputedStyle(group).columnGap)) < 1;
+    });
+  assert.ok(
+    gapMatches,
+    "The arrow returns to the end of the full name when there is room",
+  );
+
+  await timeline.press("ArrowLeft");
+  assert.ok(await tree.evaluate((button) => button.matches(":focus-visible")));
+  assert.equal(await timeline.getAttribute("aria-pressed"), "true");
+  const appearance = (button) =>
+    button.evaluate((node) => {
+      const { backgroundColor, color } = getComputedStyle(node);
+      return { backgroundColor, color };
+    });
+  const active = await appearance(timeline);
+  const inactive = await appearance(tree);
+  assert.notEqual(active.backgroundColor, inactive.backgroundColor);
+  assert.notEqual(active.color, inactive.color);
+
+  await tree.press("Space");
+  assert.deepEqual(await appearance(tree), active);
+  assert.deepEqual(await appearance(timeline), inactive);
+}
+
 export async function checkTraceViewer(page, base, theme, axe) {
   await page.setViewportSize({ width: 390, height: 800 });
   await page.goto(
@@ -966,6 +1094,7 @@ export async function checkTraceViewer(page, base, theme, axe) {
   await checkCategoryLabelDecisions(page, base, theme);
   await checkScopeNavigation(page, base, theme);
   await checkContinuousRail(page, base, theme);
+  await checkTimelineRendering(page, base, theme);
   await page.setViewportSize({ width: 1280, height: 850 });
   const open = async (story) => {
     await page.goto(

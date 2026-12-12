@@ -7,8 +7,8 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { Radio } from "@base-ui/react/radio";
-import { RadioGroup } from "@base-ui/react/radio-group";
+import { Toggle } from "@base-ui/react/toggle";
+import { ToggleGroup } from "@base-ui/react/toggle-group";
 import { TraceBreadcrumbs } from "../TraceBreadcrumbs/TraceBreadcrumbs";
 import { TracePath } from "../TracePath/TracePath";
 import { TraceRawPanel } from "../TraceRawPanel/TraceRawPanel";
@@ -17,10 +17,12 @@ import { LoadingState } from "../LoadingState/LoadingState";
 import { Button } from "../Button/Button";
 import { SpanWaterfall } from "../SpanWaterfall/SpanWaterfall";
 import { IconButton } from "../IconButton/IconButton";
-import { TimelineIcon, TraceIcon } from "../icons";
+import { OpenExecutionIcon, TimelineIcon, TraceIcon } from "../icons";
+import { getOperationIcon } from "../TraceObject/operationIcons";
 import { classes } from "../presentation";
 import {
   describeSpan,
+  isActivation,
   pathSpans,
   traceScopes,
   traceTokenUsage,
@@ -148,7 +150,10 @@ function Controller({
   const scopeId = model.scopes.has(requestedScope)
     ? requestedScope
     : (model.owner(defaultSelectedSpanId) ?? model.initial ?? "trace");
-  const scopedSpans = model.scopeSpans(scopeId);
+  const scopedSpans = useMemo(
+    () => model.scopeSpans(scopeId),
+    [model, scopeId],
+  );
   const mode = withTimeline ? viewMode : "tree";
   const pathId = useId();
   const requestedWidth = outlineWidth ?? storedWidth;
@@ -286,8 +291,8 @@ function Controller({
       >
         {children ?? (
           <>
-            <Breadcrumbs />
-            <Path />
+            {withTimeline ? <ViewSwitch /> : <Breadcrumbs />}
+            <Path breadcrumbs={withTimeline && <Breadcrumbs />} />
             <PaneResize />
             <Raw />
           </>
@@ -306,9 +311,8 @@ function Root(props) {
   return <Viewer key={props.trace?.traceId ?? "empty"} {...props} />;
 }
 function Breadcrumbs(props) {
-  const { items, navigate, scopedSpans, scopeId, updateView, withTimeline } =
-    useViewer();
-  const crumbs = (
+  const { items, navigate, scopedSpans, scopeId, updateView } = useViewer();
+  return (
     <TraceBreadcrumbs
       {...props}
       items={items}
@@ -320,37 +324,35 @@ function Breadcrumbs(props) {
       }
     />
   );
-  if (!withTimeline) return crumbs;
-  return (
-    <div className="even-trace-outline-header">
-      {crumbs}
-      <ViewSwitch />
-    </div>
-  );
 }
 function ViewSwitch() {
-  const { mode, setMode, pathId } = useViewer();
+  const { mode, setMode, pathId, withTimeline } = useViewer();
+  if (!withTimeline) return null;
   return (
-    <RadioGroup
-      aria-label="Trace view"
-      aria-controls={pathId}
-      className="even-trace-viewer-switch"
-      value={mode}
-      onValueChange={setMode}
-    >
-      {viewModes.map(({ value, label, Icon }) => (
-        <Radio.Root
-          key={value}
-          nativeButton
-          value={value}
-          render={
-            <IconButton label={label} size="small" tooltip={label}>
-              <Icon focusable="false" />
-            </IconButton>
-          }
-        />
-      ))}
-    </RadioGroup>
+    <div className="even-trace-outline-header">
+      <ToggleGroup
+        aria-label="Trace view"
+        aria-controls={pathId}
+        className="even-trace-viewer-switch"
+        value={[mode]}
+        onValueChange={([nextMode], details) => {
+          if (nextMode) setMode(nextMode);
+          else details.cancel();
+        }}
+      >
+        {viewModes.map(({ value, label, Icon }) => (
+          <Toggle
+            key={value}
+            value={value}
+            render={
+              <IconButton label={label} size="small" tooltip={label}>
+                <Icon focusable="false" />
+              </IconButton>
+            }
+          />
+        ))}
+      </ToggleGroup>
+    </div>
   );
 }
 function PaneResize(props) {
@@ -393,11 +395,12 @@ function PaneResize(props) {
     />
   );
 }
-function Path(props) {
+function Path({ breadcrumbs, ...props }) {
   const {
     traceSpans,
     scopedSpans,
     scopeId,
+    items,
     view,
     updateView,
     navigate,
@@ -448,7 +451,7 @@ function Path(props) {
 
   function activateSpan(id) {
     const span = scopedSpans.find((span) => span.spanId === id);
-    if (span && describeSpan(span).activation && id !== scopeId) navigate(id);
+    if (span && isActivation(span) && id !== scopeId) navigate(id);
     else updateView({ selected: id });
   }
 
@@ -464,14 +467,22 @@ function Path(props) {
       selectedSpanId={view.selected}
     >
       <SpanWaterfall.Timeline
+        key={scopeId}
         traceSpans={traceSpans}
+        scopeSpans={items.length > 1 ? scopedSpans : undefined}
+        operationsHeader={breadcrumbs}
         operationsWidth={operationsWidth}
         onOperationsWidthChange={setOperationsWidth}
         onActivateSpan={activateSpan}
         getLabel={(span) => describeSpan(span).label}
-        getDescription={(span) =>
-          describeSpan(span).activation ? "Opens agent execution." : undefined
+        getIcon={getOperationIcon}
+        getEndIcon={(span) =>
+          isActivation(span) ? OpenExecutionIcon : undefined
         }
+        getDescription={(span) => {
+          const { kind, activation } = describeSpan(span);
+          return activation ? "Subagent. Opens agent execution." : `${kind}.`;
+        }}
       />
     </SpanWaterfall>
   ) : (
@@ -503,7 +514,14 @@ function Path(props) {
         });
     },
   };
-  return <div {...surface}>{content}</div>;
+  return (
+    <div {...surface}>
+      {breadcrumbs && (!timeline || loading || error) && (
+        <div className="even-trace-execution-header">{breadcrumbs}</div>
+      )}
+      {content}
+    </div>
+  );
 }
 
 function Raw(props) {
@@ -558,6 +576,7 @@ function Raw(props) {
 }
 export const TraceViewer = Object.assign(Root, {
   Breadcrumbs,
+  ViewSwitch,
   Path,
   ResizeHandle: PaneResize,
   Raw,

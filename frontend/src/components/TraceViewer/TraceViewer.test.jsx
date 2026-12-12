@@ -228,23 +228,32 @@ test("shares selection and navigation between the tree and timeline", async () =
       resizable
       withTimeline
     >
-      <TraceViewer.Breadcrumbs />
-      <TraceViewer.Path />
+      <TraceViewer.ViewSwitch />
+      <TraceViewer.Path breadcrumbs={<TraceViewer.Breadcrumbs />} />
       <TraceViewer.ResizeHandle />
       <TraceViewer.Raw />
     </TraceViewer>,
   );
 
-  const tree = screen.getByRole("radio", { name: "Tree" });
-  const timeline = screen.getByRole("radio", { name: "Timeline" });
-  expect(tree).toBeChecked();
+  const tree = screen.getByRole("button", { name: "Tree", exact: true });
+  const timeline = screen.getByRole("button", {
+    name: "Timeline",
+    exact: true,
+  });
+  expect(tree).toHaveAttribute("aria-pressed", "true");
   expect(
     screen.getByRole("separator", { name: "Resize trace outline" }),
   ).toHaveAttribute("aria-orientation", "vertical");
   await user.tab();
   await user.click(tree);
   await user.keyboard("{ArrowRight}");
-  expect(timeline).toBeChecked();
+  expect(timeline).toHaveFocus();
+  expect(tree).toHaveAttribute("aria-pressed", "true");
+  await user.keyboard(" ");
+  expect(timeline).toHaveAttribute("aria-pressed", "true");
+  expect(tree).toHaveAttribute("aria-pressed", "false");
+  await user.click(timeline);
+  expect(timeline).toHaveAttribute("aria-pressed", "true");
   expect(
     screen.getByRole("separator", { name: "Resize timeline" }),
   ).toHaveAttribute("aria-orientation", "horizontal");
@@ -255,7 +264,7 @@ test("shares selection and navigation between the tree and timeline", async () =
       .querySelector(".even-span-timeline-label")
       .style.getPropertyValue("--timeline-step-depth");
   expect(operation).toHaveAttribute("aria-pressed", "true");
-  expect(operation).toHaveAccessibleDescription(/In Step 0\./);
+  expect(operation).toHaveAccessibleDescription(/Tool\. In Step 0\./);
   expect(depth(operation)).toBe("1");
   expect(depth(step)).toBe("0");
   const skill = screen.getByRole("button", { name: "deployment_debugging" });
@@ -269,17 +278,52 @@ test("shares selection and navigation between the tree and timeline", async () =
   await user.click(timeline);
   const timelineRegion = () =>
     screen.getByRole("region", { name: "Span timing" });
-  const gridSpacing = () =>
-    timelineRegion().style.getPropertyValue("--timeline-tick-spacing");
-  const traceSpacing = gridSpacing();
-  expect(traceSpacing).not.toBe("");
-  await user.click(screen.getByRole("button", { name: "Research" }));
-  expect(gridSpacing()).toBe(traceSpacing);
+  const firstTick = () =>
+    timelineRegion().querySelector(".even-span-timeline-tick").textContent;
+  const rootTick = firstTick();
+  const subagent = screen.getByRole("button", {
+    name: "Research",
+    exact: true,
+  });
+  expect(subagent).toHaveAccessibleDescription(/Opens agent execution/);
+  expect(subagent.querySelector(".even-trace-open-icon")).toBeInTheDocument();
+  expect(
+    screen
+      .getByRole("button", { name: "Delegate to Research", exact: true })
+      .querySelector(".even-trace-open-icon"),
+  ).toBeNull();
+  await user.click(subagent);
+  expect(firstTick()).toBe("960");
+  expect(
+    screen.getByRole("button", { name: "Step 0" }),
+  ).toHaveAccessibleDescription(/Starts at 960 ms/);
   const breadcrumbs = screen.getByRole("navigation", {
     name: "Agent execution ancestry",
   });
   expect(breadcrumbs).toHaveTextContent(/Support.*Research/);
   expect(screen.getByRole("button", { name: "Step 0" })).toHaveFocus();
+
+  timelineRegion().focus();
+  await user.keyboard("+");
+  expect(timelineRegion()).toHaveAttribute("data-zoomed");
+  await user.keyboard("0");
+  expect(firstTick()).toBe("960");
+
+  await user.click(
+    screen.getByRole("button", { name: "Source checking", exact: true }),
+  );
+  expect(firstTick()).toBe("1080");
+  expect(
+    screen.getByRole("button", { name: "Step 0" }),
+  ).toHaveAccessibleDescription(/Starts at 1\.08 s/);
+
+  await user.click(
+    within(timelineRegion()).getByRole("button", { name: "Support" }),
+  );
+  expect(firstTick()).toBe(rootTick);
+  expect(
+    screen.getByRole("button", { name: "Step 0" }),
+  ).toHaveAccessibleDescription(/Starts at 0 ms/);
 });
 
 test("closes span details, restores focus, and reopens from the same operation", async () => {
@@ -293,8 +337,8 @@ test("closes span details, restores focus, and reopens from the same operation",
       resizable
       withTimeline
     >
-      <TraceViewer.Breadcrumbs />
-      <TraceViewer.Path />
+      <TraceViewer.ViewSwitch />
+      <TraceViewer.Path breadcrumbs={<TraceViewer.Breadcrumbs />} />
       <TraceViewer.ResizeHandle />
       <TraceViewer.Raw />
     </TraceViewer>,
@@ -304,7 +348,9 @@ test("closes span details, restores focus, and reopens from the same operation",
   const inspector = () =>
     screen.queryByRole("region", { name: "Raw span inspector" });
 
-  await user.click(screen.getByRole("radio", { name: "Timeline" }));
+  await user.click(
+    screen.getByRole("button", { name: "Timeline", exact: true }),
+  );
   const logs = screen.getByRole("button", { name: "read_logs" });
   close().focus();
   await user.keyboard("{Enter}");
@@ -323,7 +369,7 @@ test("closes span details, restores focus, and reopens from the same operation",
   ).toBeInTheDocument();
 
   await user.click(close());
-  await user.click(screen.getByRole("radio", { name: "Tree" }));
+  await user.click(screen.getByRole("button", { name: "Tree", exact: true }));
   expect(inspector()).toBeNull();
   await user.click(screen.getByRole("treeitem", { name: "Tool read_logs" }));
   expect(raw().spanId).toBe("logs");

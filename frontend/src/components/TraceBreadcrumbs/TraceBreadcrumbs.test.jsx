@@ -51,6 +51,8 @@ test("the current activation can be inspected without navigating away", async ()
     />,
   );
   const current = screen.getByRole("button", { name: "Support" });
+  expect(screen.getByText("/")).toHaveAttribute("aria-hidden", "true");
+  expect(screen.getByRole("navigation")).toHaveTextContent(/^Support\/$/);
   expect(current).toHaveAttribute("aria-current", "location");
   await user.tab();
   await user.keyboard("{Enter}");
