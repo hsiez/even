@@ -60,6 +60,9 @@ export async function startServer(adapter, { port = 0, eveHeaders, traceSearch =
     response.setHeader('set-cookie', 'even_browser_' + app.server.address().port + '=' + browserSecret + '; Path=/api/v1; HttpOnly; SameSite=Strict');
     json(response, 200, { connected: true });
   });
+  app.get('/api/v1/reader/status', (_request, response) => {
+    json(response, 200, { workspaceId });
+  });
   app.get('/api/v1/agents', async (_request, response) => {
     try {
       const inventory = await adapter.inventory();
@@ -251,6 +254,7 @@ export async function startServer(adapter, { port = 0, eveHeaders, traceSearch =
     url,
     browserUrl: url + '/#token=' + token,
     token,
+    workspaceId,
     async close() {
       const closed = new Promise((resolve, reject) => app.server.close(error => error ? reject(error) : resolve()));
       app.server.closeAllConnections();

@@ -48,6 +48,24 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+  /reader/status:
+    get:
+      operationId: getReaderLaunchStatus
+      summary: Verify an authenticated local Even launch before reusing it
+      responses:
+        '200':
+          description: Launch identity
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [workspaceId]
+                properties:
+                  workspaceId:
+                    type: string
+                    pattern: '^[a-f0-9]{32}$'
+        "401": *a2
+        "403": *a3
   /browser-session:
     post:
       operationId: connectBrowser
