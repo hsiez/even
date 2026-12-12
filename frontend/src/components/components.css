@@ -3372,16 +3372,6 @@
     align-items: center;
     gap: var(--even-space-gap-tight);
   }
-  :where(.even-trace-breadcrumbs li:only-child) {
-    position: relative;
-  }
-  :where(
-    .even-trace-breadcrumbs li:only-child > .even-trace-breadcrumb-separator
-  ) {
-    position: absolute;
-    inset-inline-start: 0;
-    pointer-events: none;
-  }
   :where(.even-trace-breadcrumbs [aria-current]) {
     padding: var(--even-space-inset-tight) var(--even-space-inset-compact);
     font-weight: 600;
