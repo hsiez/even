@@ -3564,6 +3564,15 @@
   :where(.even-span-timeline-operations-header .even-trace-breadcrumbs ol) {
     padding: 0;
   }
+  :where(
+    .even-span-timeline-operations-header
+      .even-trace-breadcrumbs
+      li:first-child
+      > :is(button, [aria-current])
+  ) {
+    padding-inline-start: 0;
+    border-inline-start-width: 0;
+  }
   :where(.even-span-timeline-ruler) {
     grid-column: 2;
     display: grid;
