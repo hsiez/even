@@ -15,6 +15,15 @@
           "components": [0.5019607843, 0.5019607843, 0.5019607843]
         }
       },
+      "gray-soft": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.5647058823529412, 0.5647058823529412, 0.5647058823529412
+          ]
+        }
+      },
       "black": {
         "$type": "color",
         "$value": {

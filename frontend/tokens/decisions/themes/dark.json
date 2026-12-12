@@ -15,6 +15,35 @@
           "$description": "Low-emphasis context text on page and secondary surfaces with at least 4.5:1 contrast."
         }
       },
+      "selection": {
+        "neutral-track": {
+          "$type": "color",
+          "$value": "{decision.color.surface.control}",
+          "$description": "Backing surface for unselected options in a neutral grouped control."
+        },
+        "neutral-background": {
+          "$type": "color",
+          "$value": "{decision.color.surface.active}",
+          "$description": "Persistent neutral fill for the selected option in a grouped control."
+        },
+        "neutral-border": {
+          "$type": "color",
+          "$value": "{decision.color.border.control}",
+          "$description": "Edge of the selected option in a neutral grouped control."
+        }
+      },
+      "data-mark": {
+        "neutral-background": {
+          "$type": "color",
+          "$value": "{decision.color.surface.control}",
+          "$description": "Fill for neutral data marks on the page canvas."
+        },
+        "neutral-border": {
+          "$type": "color",
+          "$value": "{decision.color.border.control}",
+          "$description": "Outline for neutral data marks with at least 3:1 contrast on the page canvas."
+        }
+      },
       "surface": {
         "row-subtle": {
           "$type": "color",

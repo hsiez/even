@@ -15,6 +15,11 @@
 .even-home .even-workbench-tab-bar:has(> .even-home-project-menu) {
   padding-inline-end: 0;
 }
+html[data-even-theme="light"]
+  .even-home-theme-options
+  .even-menu-item[data-highlighted] {
+  background: var(--even-surface-active);
+}
 .even-home .even-workbench-tabs {
   display: flex;
   flex: 1;

@@ -196,6 +196,24 @@ export const contrastPairs = [
     purpose: "Selected row text",
   },
   {
+    foreground: "text.primary",
+    background: "selection.neutral-background",
+    minimum: 3,
+    purpose: "Selected icon in a neutral grouped control",
+  },
+  {
+    foreground: "text.muted",
+    background: "selection.neutral-track",
+    minimum: 3,
+    purpose: "Unselected icon in a neutral grouped control",
+  },
+  {
+    foreground: "data-mark.neutral-border",
+    background: "surface.page",
+    minimum: 3,
+    purpose: "Neutral duration bar outline on the timeline canvas",
+  },
+  {
     foreground: "selection.compact-foreground",
     background: "selection.compact-background",
     minimum: 4.5,

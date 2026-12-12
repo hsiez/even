@@ -333,6 +333,9 @@
     system-ui, sans-serif; /** System sans-serif stack for interface labels and readable text. */
   --even-monochrome-white: rgb(100% 100% 100%);
   --even-monochrome-gray: rgb(50.19607843% 50.19607843% 50.19607843%);
+  --even-monochrome-gray-soft: rgb(
+    56.4705882353% 56.4705882353% 56.4705882353%
+  );
   --even-monochrome-black: rgb(0% 0% 0%);
   --even-overlay-scrim: rgb(
     0% 0% 0% / 0.64
@@ -621,6 +624,12 @@
   --even-icon-muted: var(
     --even-palette-neutral-6
   ); /** Resting icons for low-emphasis actions on page and secondary surfaces. */
+  --even-data-mark-neutral-background: var(
+    --even-palette-neutral-3
+  ); /** Fill for neutral data marks on the page canvas. */
+  --even-data-mark-neutral-border: var(
+    --even-monochrome-gray-soft
+  ); /** Outline for neutral data marks with at least 3:1 contrast on the page canvas. */
   --even-interaction-delay-removal: var(
     --even-duration-75
   ); /** Brief visible gap after an item is removed, before surrounding items reflow. State changes immediately; skip the gap for keyboard and reduced-motion interactions. */
@@ -867,12 +876,21 @@
   --even-label-foreground: var(
     --even-text-secondary
   ); /** Readable secondary text on the translucent label composite. Selected labels use selection.foreground. */
+  --even-selection-neutral-track: var(
+    --even-surface-active
+  ); /** Backing surface for unselected options in a neutral grouped control. */
+  --even-selection-neutral-background: var(
+    --even-surface-page
+  ); /** Persistent neutral fill for the selected option in a grouped control. */
   --even-action-border: var(
     --even-fill-border-neutral
   ); /** Persistent boundary for filled primary actions, including hover. */
   --even-shadow-floating-subtle: var(
     --even-shadow-subtle
   ); /** Lower-emphasis cast shadow for inline callouts that float over an illustration. */
+  --even-selection-neutral-border: var(
+    --even-selection-neutral-background
+  ); /** Edge of the selected option in a neutral grouped control. */
   --even-shadow-floating: var(
     --even-shadow-soft
   ); /** Shared cast shadow for floating menus, selects, popovers, tooltips and dialog panels. Apply by visual purpose, independently of z-index. */
@@ -1211,6 +1229,9 @@
     system-ui, sans-serif; /** System sans-serif stack for interface labels and readable text. */
   --even-monochrome-white: rgb(100% 100% 100%);
   --even-monochrome-gray: rgb(50.19607843% 50.19607843% 50.19607843%);
+  --even-monochrome-gray-soft: rgb(
+    56.4705882353% 56.4705882353% 56.4705882353%
+  );
   --even-monochrome-black: rgb(0% 0% 0%);
   --even-overlay-scrim: rgb(
     0% 0% 0% / 0.64
@@ -1739,12 +1760,27 @@
   --even-label-foreground: var(
     --even-text-secondary
   ); /** Readable secondary text on the translucent label composite. Selected labels use selection.foreground. */
+  --even-selection-neutral-track: var(
+    --even-surface-control
+  ); /** Backing surface for unselected options in a neutral grouped control. */
+  --even-selection-neutral-background: var(
+    --even-surface-active
+  ); /** Persistent neutral fill for the selected option in a grouped control. */
+  --even-selection-neutral-border: var(
+    --even-border-control
+  ); /** Edge of the selected option in a neutral grouped control. */
   --even-action-border: var(
     --even-fill-border-neutral
   ); /** Persistent boundary for filled primary actions, including hover. */
   --even-icon-muted: var(
     --even-text-muted
   ); /** Resting icons for low-emphasis actions on page and secondary surfaces. */
+  --even-data-mark-neutral-background: var(
+    --even-surface-control
+  ); /** Fill for neutral data marks on the page canvas. */
+  --even-data-mark-neutral-border: var(
+    --even-border-control
+  ); /** Outline for neutral data marks with at least 3:1 contrast on the page canvas. */
   --even-shadow-floating: var(
     --even-shadow-soft
   ); /** Shared cast shadow for floating menus, selects, popovers, tooltips and dialog panels. Apply by visual purpose, independently of z-index. */

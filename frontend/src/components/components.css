@@ -3264,6 +3264,7 @@
   :where(
     .even-tab,
     .even-menu-item,
+    .even-span-timeline-row,
     .even-trace-operation-action,
     .even-workbench-tab-close,
     .even-workbench-tab-action
@@ -3435,7 +3436,7 @@
     align-items: center;
     border: var(--even-size-border-control) solid var(--even-border-muted);
     border-radius: var(--even-size-radius-control);
-    background: var(--even-surface-control);
+    background: var(--even-selection-neutral-track);
   }
   :where(.even-trace-viewer-switch .even-icon-button) {
     min-block-size: calc(
@@ -3449,8 +3450,8 @@
     color: var(--even-text-muted);
   }
   :where(.even-trace-viewer-switch .even-icon-button[aria-pressed="true"]) {
-    border-color: var(--even-border-control);
-    background: var(--even-surface-active);
+    border-color: var(--even-selection-neutral-border);
+    background: var(--even-selection-neutral-background);
     color: var(--even-text-primary);
   }
   @media (forced-colors: active) {
@@ -3459,10 +3460,7 @@
     }
   }
   :where(.even-span-timeline) {
-    --timeline-columns-space: max(
-      0px,
-      100% - var(--even-size-control-small) - 2 * var(--even-space-gap-related)
-    );
+    --timeline-columns-space: max(0px, 100% - var(--even-space-gap-related));
     --timeline-operations-max: calc(var(--timeline-columns-space) * 0.75);
     --timeline-operations-min: min(
       var(--timeline-operations-max),
@@ -3474,6 +3472,7 @@
     position: relative;
     isolation: isolate;
     padding: var(--even-space-inset-compact);
+    padding-inline-end: 0;
   }
   :where(.even-span-timeline[data-operation-icons]) {
     --timeline-label-icon-space: calc(
@@ -3503,15 +3502,15 @@
         ),
         var(--timeline-operations-max)
       )
-      minmax(0, 1fr) var(--even-size-control-small);
+      minmax(0, 1fr);
     align-items: center;
     gap: var(--even-space-gap-related);
-    padding-inline: var(--even-space-inset-compact);
+    padding-inline-start: var(--even-space-inset-compact);
   }
   :where(.even-span-timeline-split) {
     position: absolute;
     inset-block: 0;
-    inset-inline: var(--even-space-inset-compact);
+    inset-inline: var(--even-space-inset-compact) 0;
     z-index: 2;
     align-items: stretch;
     border: var(--even-size-border-control) solid transparent;
@@ -3599,9 +3598,11 @@
     translate: none;
   }
   :where(.even-span-timeline-unit) {
-    grid-column: 3;
+    grid-area: 1 / 1;
     justify-self: end;
     font-family: var(--even-font-data);
+    padding-inline: var(--even-space-gap-related)
+      var(--even-space-inset-compact);
   }
   :where(.even-span-timeline:focus-visible) {
     outline: var(--even-size-focus-outline) solid var(--even-border-focus);
@@ -3617,6 +3618,15 @@
     z-index: 1;
     pointer-events: none;
     border: var(--even-size-border-control) solid transparent;
+  }
+  :where(
+    .even-span-timeline-header,
+    .even-span-timeline-row,
+    .even-span-timeline-grid,
+    .even-span-timeline-split
+  ) {
+    padding-inline-end: 0;
+    border-inline-end-width: 0;
   }
   :where(.even-span-timeline-grid)::before {
     content: "";
@@ -3651,7 +3661,7 @@
     content: "";
     position: absolute;
     inset-block-start: calc(var(--even-space-gap-section) / 2);
-    inset-inline: var(--even-space-inset-compact);
+    inset-inline: var(--even-space-inset-compact) 0;
     border-block-start: var(--even-size-border-control) dashed
       var(--even-border-default);
     pointer-events: none;
@@ -3660,6 +3670,8 @@
     width: 100%;
     text-align: start;
     padding-block: 0;
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
     color: var(--even-text-secondary);
   }
   :where(.even-span-timeline-row:is(:hover, :focus-visible)) {
@@ -3754,9 +3766,17 @@
     height: var(--even-size-icon-small);
     transform: translateY(-50%);
     border-radius: var(--even-size-radius-control);
-    background: var(--even-surface-control);
+    background: var(--even-data-mark-neutral-background);
     box-shadow: inset 0 0 0 var(--even-size-border-control)
-      var(--timeline-bar-color, var(--even-border-control));
+      var(--timeline-bar-color, var(--even-data-mark-neutral-border));
+  }
+  :where(.even-span-timeline-bar[data-clipped-start]) {
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+  }
+  :where(.even-span-timeline-bar[data-clipped-end]) {
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
   }
   :where(.even-span-timeline-bar[data-instant]) {
     width: var(--even-size-border-strong);
