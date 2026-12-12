@@ -562,6 +562,7 @@ function Timeline({
   onActivateSpan,
   traceSpans,
   scopeSpans,
+  operationsHeader,
   operationsWidth,
   onOperationsWidthChange,
 }) {
@@ -625,7 +626,12 @@ function Timeline({
     return () => observer.disconnect();
   }, []);
   if (!spans.length)
-    return <p className="even-trace-empty">No spans recorded.</p>;
+    return (
+      <>
+        {operationsHeader}
+        <p className="even-trace-empty">No spans recorded.</p>
+      </>
+    );
 
   const percent = (milliseconds) =>
     viewport.width ? `${(milliseconds / viewport.width) * 100}%` : "0%";
@@ -681,9 +687,15 @@ function Timeline({
           }}
         />
       </div>
-      <div className="even-span-timeline-header" aria-hidden="true">
+      <div className="even-span-timeline-header">
+        {operationsHeader && (
+          <div className="even-span-timeline-operations-header">
+            {operationsHeader}
+          </div>
+        )}
         <span
           className="even-span-timeline-ruler"
+          aria-hidden="true"
           ref={attachRuler}
           title={
             canZoom
@@ -713,7 +725,9 @@ function Timeline({
               })}
         </span>
         {duration !== undefined && (
-          <span className="even-span-timeline-unit">{unit}</span>
+          <span className="even-span-timeline-unit" aria-hidden="true">
+            {unit}
+          </span>
         )}
       </div>
       <div className="even-span-timeline-body">

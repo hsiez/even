@@ -470,8 +470,8 @@ function TraceTab({
           className="even-home-trace-page-outline"
           aria-label="Trace outline"
         >
-          <TraceViewer.Breadcrumbs />
-          <TraceViewer.Path />
+          <TraceViewer.ViewSwitch />
+          <TraceViewer.Path breadcrumbs={<TraceViewer.Breadcrumbs />} />
         </section>
         <TraceViewer.ResizeHandle />
         <TraceViewer.Raw />

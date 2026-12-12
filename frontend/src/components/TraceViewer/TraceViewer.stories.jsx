@@ -64,8 +64,8 @@ export const Timeline = {
   render: () => (
     <Frame>
       <TraceViewer trace={longViewerTrace} resizable withTimeline>
-        <TraceViewer.Breadcrumbs />
-        <TraceViewer.Path />
+        <TraceViewer.ViewSwitch />
+        <TraceViewer.Path breadcrumbs={<TraceViewer.Breadcrumbs />} />
         <TraceViewer.ResizeHandle />
         <TraceViewer.Raw />
       </TraceViewer>

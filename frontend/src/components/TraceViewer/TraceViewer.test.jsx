@@ -228,8 +228,8 @@ test("shares selection and navigation between the tree and timeline", async () =
       resizable
       withTimeline
     >
-      <TraceViewer.Breadcrumbs />
-      <TraceViewer.Path />
+      <TraceViewer.ViewSwitch />
+      <TraceViewer.Path breadcrumbs={<TraceViewer.Breadcrumbs />} />
       <TraceViewer.ResizeHandle />
       <TraceViewer.Raw />
     </TraceViewer>,
@@ -318,7 +318,7 @@ test("shares selection and navigation between the tree and timeline", async () =
   ).toHaveAccessibleDescription(/Starts at 1\.08 s/);
 
   await user.click(
-    within(breadcrumbs).getByRole("button", { name: "Support" }),
+    within(timelineRegion()).getByRole("button", { name: "Support" }),
   );
   expect(firstTick()).toBe(rootTick);
   expect(
@@ -337,8 +337,8 @@ test("closes span details, restores focus, and reopens from the same operation",
       resizable
       withTimeline
     >
-      <TraceViewer.Breadcrumbs />
-      <TraceViewer.Path />
+      <TraceViewer.ViewSwitch />
+      <TraceViewer.Path breadcrumbs={<TraceViewer.Breadcrumbs />} />
       <TraceViewer.ResizeHandle />
       <TraceViewer.Raw />
     </TraceViewer>,

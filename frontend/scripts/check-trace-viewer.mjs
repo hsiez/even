@@ -954,6 +954,18 @@ async function checkTimelineRendering(page, base, theme) {
     exact: true,
   });
   await timeline.click();
+  const timing = page.getByRole("region", { name: "Span timing" });
+  const breadcrumbs = timing.getByRole("navigation", {
+    name: "Agent execution ancestry",
+  });
+  const ruler = await timing.locator(".even-span-timeline-ruler").boundingBox();
+  const crumb = await breadcrumbs.boundingBox();
+  assert.ok(crumb.x + crumb.width <= ruler.x);
+  assert.ok(
+    Math.abs(crumb.y + crumb.height / 2 - ruler.y - ruler.height / 2) <= 1,
+    "The breadcrumb and ruler share one visual row above the operations",
+  );
+
   const divider = page.getByRole("separator", {
     name: "Resize timeline operations",
   });

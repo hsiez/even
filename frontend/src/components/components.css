@@ -3420,13 +3420,14 @@
   }
   :where(.even-trace-outline-header) {
     display: flex;
-    align-items: center;
-    min-width: 0;
-    gap: var(--even-space-gap-tight);
-    padding-inline-end: var(--even-space-inset-compact);
+    justify-content: flex-end;
+    padding: var(--even-space-inset-tight) var(--even-space-inset-compact);
   }
-  :where(.even-trace-outline-header > .even-trace-breadcrumbs) {
-    flex: 1;
+  :where(.even-trace-viewer-path > .even-trace-breadcrumbs) {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 1;
+    background: var(--even-surface-page);
   }
   :where(.even-trace-viewer-switch) {
     display: flex;
@@ -3550,6 +3551,13 @@
     background: var(--even-surface-page);
     color: var(--even-text-secondary);
     font-size: var(--even-font-size-ui);
+  }
+  :where(.even-span-timeline-operations-header) {
+    grid-column: 1;
+    min-width: 0;
+  }
+  :where(.even-span-timeline-operations-header .even-trace-breadcrumbs ol) {
+    padding: 0;
   }
   :where(.even-span-timeline-ruler) {
     grid-column: 2;

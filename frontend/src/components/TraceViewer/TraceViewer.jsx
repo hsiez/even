@@ -291,8 +291,8 @@ function Controller({
       >
         {children ?? (
           <>
-            <Breadcrumbs />
-            <Path />
+            {withTimeline ? <ViewSwitch /> : <Breadcrumbs />}
+            <Path breadcrumbs={withTimeline && <Breadcrumbs />} />
             <PaneResize />
             <Raw />
           </>
@@ -311,9 +311,8 @@ function Root(props) {
   return <Viewer key={props.trace?.traceId ?? "empty"} {...props} />;
 }
 function Breadcrumbs(props) {
-  const { items, navigate, scopedSpans, scopeId, updateView, withTimeline } =
-    useViewer();
-  const crumbs = (
+  const { items, navigate, scopedSpans, scopeId, updateView } = useViewer();
+  return (
     <TraceBreadcrumbs
       {...props}
       items={items}
@@ -325,39 +324,35 @@ function Breadcrumbs(props) {
       }
     />
   );
-  if (!withTimeline) return crumbs;
-  return (
-    <div className="even-trace-outline-header">
-      {crumbs}
-      <ViewSwitch />
-    </div>
-  );
 }
 function ViewSwitch() {
-  const { mode, setMode, pathId } = useViewer();
+  const { mode, setMode, pathId, withTimeline } = useViewer();
+  if (!withTimeline) return null;
   return (
-    <ToggleGroup
-      aria-label="Trace view"
-      aria-controls={pathId}
-      className="even-trace-viewer-switch"
-      value={[mode]}
-      onValueChange={([nextMode], details) => {
-        if (nextMode) setMode(nextMode);
-        else details.cancel();
-      }}
-    >
-      {viewModes.map(({ value, label, Icon }) => (
-        <Toggle
-          key={value}
-          value={value}
-          render={
-            <IconButton label={label} size="small" tooltip={label}>
-              <Icon focusable="false" />
-            </IconButton>
-          }
-        />
-      ))}
-    </ToggleGroup>
+    <div className="even-trace-outline-header">
+      <ToggleGroup
+        aria-label="Trace view"
+        aria-controls={pathId}
+        className="even-trace-viewer-switch"
+        value={[mode]}
+        onValueChange={([nextMode], details) => {
+          if (nextMode) setMode(nextMode);
+          else details.cancel();
+        }}
+      >
+        {viewModes.map(({ value, label, Icon }) => (
+          <Toggle
+            key={value}
+            value={value}
+            render={
+              <IconButton label={label} size="small" tooltip={label}>
+                <Icon focusable="false" />
+              </IconButton>
+            }
+          />
+        ))}
+      </ToggleGroup>
+    </div>
   );
 }
 function PaneResize(props) {
@@ -400,7 +395,7 @@ function PaneResize(props) {
     />
   );
 }
-function Path(props) {
+function Path({ breadcrumbs, ...props }) {
   const {
     traceSpans,
     scopedSpans,
@@ -475,6 +470,7 @@ function Path(props) {
         key={scopeId}
         traceSpans={traceSpans}
         scopeSpans={items.length > 1 ? scopedSpans : undefined}
+        operationsHeader={breadcrumbs}
         operationsWidth={operationsWidth}
         onOperationsWidthChange={setOperationsWidth}
         onActivateSpan={activateSpan}
@@ -518,7 +514,12 @@ function Path(props) {
         });
     },
   };
-  return <div {...surface}>{content}</div>;
+  return (
+    <div {...surface}>
+      {(!timeline || loading || error) && breadcrumbs}
+      {content}
+    </div>
+  );
 }
 
 function Raw(props) {
@@ -573,6 +574,7 @@ function Raw(props) {
 }
 export const TraceViewer = Object.assign(Root, {
   Breadcrumbs,
+  ViewSwitch,
   Path,
   ResizeHandle: PaneResize,
   Raw,
