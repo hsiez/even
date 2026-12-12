@@ -382,6 +382,7 @@ function ProjectMenu({ theme, onThemeChange }) {
         <Menu.Group>
           <Menu.GroupLabel>Theme</Menu.GroupLabel>
           <Menu.RadioGroup
+            className="even-home-theme-options"
             value={theme}
             onValueChange={onThemeChange}
             aria-label="Color theme"

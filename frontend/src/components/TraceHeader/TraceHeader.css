@@ -58,9 +58,6 @@
   font-weight: inherit;
   line-height: inherit;
 }
-.even-home-trace-page-id:is(:hover, :focus-visible):enabled {
-  text-decoration: underline;
-}
 .even-home-trace-page-id + .even-copy-error {
   margin-inline-start: var(--even-space-gap-tight);
 }

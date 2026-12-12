@@ -68,6 +68,9 @@ Authored styles and inline JavaScript presentation are checked by the shared [de
 
 - The theme decisions define `text.muted` for low-emphasis context such as the read-only chat path. It uses Neutral 8 in light mode and Neutral 7 in dark mode, with 4.5:1 minimum contrast on page and secondary surfaces in both gamuts.
 
+- Neutral grouped controls use `selection.neutral-background` and `selection.neutral-border` for their selected option, over `selection.neutral-track`. In light mode, the selected option uses the page surface against a Neutral 3 track. Dark mode uses the active surface and control border against the control surface.
+- Neutral duration bars use `data-mark.neutral-background` for the fill and `data-mark.neutral-border` for the outline. Light mode pairs a Neutral 3 fill with a soft gray outline. Dark mode uses the control surface and control border. The outline is checked at 3:1 against the page canvas in both themes and gamuts.
+
 - Compact selection labels use `selection.compact-foreground` (Blue 9) on `selection.compact-background` (Blue 3). The pair is checked at 4.5:1 in both themes and gamuts.
 
 - `icon.muted` gives low-emphasis action icons a separate contrast target from text. It uses Neutral 6 in light mode and aliases `text.muted` in dark mode. Page and secondary surfaces are checked at 3:1 in both gamuts.

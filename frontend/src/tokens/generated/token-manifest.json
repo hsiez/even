@@ -1017,6 +1017,13 @@
           "description": "",
           "type": "color"
         },
+        "options.monochrome.gray-soft": {
+          "value": "rgb(56.4705882353% 56.4705882353% 56.4705882353%)",
+          "name": "even-monochrome-gray-soft",
+          "reference": null,
+          "description": "",
+          "type": "color"
+        },
         "options.monochrome.black": {
           "value": "rgb(0% 0% 0%)",
           "name": "even-monochrome-black",
@@ -1514,6 +1521,27 @@
           "description": "Persistent mark for the selected item, independent of keyboard focus.",
           "type": "color"
         },
+        "decision.color.selection.neutral-track": {
+          "value": "rgb(89.4117647059% 89.4117647059% 89.4117647059%)",
+          "name": "even-selection-neutral-track",
+          "reference": "decision.color.surface.active",
+          "description": "Backing surface for unselected options in a neutral grouped control.",
+          "type": "color"
+        },
+        "decision.color.selection.neutral-background": {
+          "value": "rgb(98.8235294118% 98.8235294118% 98.8235294118%)",
+          "name": "even-selection-neutral-background",
+          "reference": "decision.color.surface.page",
+          "description": "Persistent neutral fill for the selected option in a grouped control.",
+          "type": "color"
+        },
+        "decision.color.selection.neutral-border": {
+          "value": "rgb(98.8235294118% 98.8235294118% 98.8235294118%)",
+          "name": "even-selection-neutral-border",
+          "reference": "decision.color.selection.neutral-background",
+          "description": "Edge of the selected option in a neutral grouped control.",
+          "type": "color"
+        },
         "decision.color.action.background": {
           "value": "rgb(44.3137254902% 44.3137254902% 44.3137254902%)",
           "name": "even-action-background",
@@ -1799,6 +1827,20 @@
           "name": "even-icon-muted",
           "reference": "options.color.neutral.6",
           "description": "Resting icons for low-emphasis actions on page and secondary surfaces.",
+          "type": "color"
+        },
+        "decision.color.data-mark.neutral-background": {
+          "value": "rgb(89.4117647059% 89.4117647059% 89.4117647059%)",
+          "name": "even-data-mark-neutral-background",
+          "reference": "options.color.neutral.3",
+          "description": "Fill for neutral data marks on the page canvas.",
+          "type": "color"
+        },
+        "decision.color.data-mark.neutral-border": {
+          "value": "rgb(56.4705882353% 56.4705882353% 56.4705882353%)",
+          "name": "even-data-mark-neutral-border",
+          "reference": "options.monochrome.gray-soft",
+          "description": "Outline for neutral data marks with at least 3:1 contrast on the page canvas.",
           "type": "color"
         },
         "decision.interaction.delay.removal": {
@@ -3476,6 +3518,13 @@
           "description": "",
           "type": "color"
         },
+        "options.monochrome.gray-soft": {
+          "value": "rgb(56.4705882353% 56.4705882353% 56.4705882353%)",
+          "name": "even-monochrome-gray-soft",
+          "reference": null,
+          "description": "",
+          "type": "color"
+        },
         "options.monochrome.black": {
           "value": "rgb(0% 0% 0%)",
           "name": "even-monochrome-black",
@@ -3973,6 +4022,27 @@
           "description": "Persistent mark for the selected item, independent of keyboard focus.",
           "type": "color"
         },
+        "decision.color.selection.neutral-track": {
+          "value": "oklch(92% 0 0)",
+          "name": "even-selection-neutral-track",
+          "reference": "decision.color.surface.active",
+          "description": "Backing surface for unselected options in a neutral grouped control.",
+          "type": "color"
+        },
+        "decision.color.selection.neutral-background": {
+          "value": "oklch(99% 0 0)",
+          "name": "even-selection-neutral-background",
+          "reference": "decision.color.surface.page",
+          "description": "Persistent neutral fill for the selected option in a grouped control.",
+          "type": "color"
+        },
+        "decision.color.selection.neutral-border": {
+          "value": "oklch(99% 0 0)",
+          "name": "even-selection-neutral-border",
+          "reference": "decision.color.selection.neutral-background",
+          "description": "Edge of the selected option in a neutral grouped control.",
+          "type": "color"
+        },
         "decision.color.action.background": {
           "value": "oklch(55% 0 0)",
           "name": "even-action-background",
@@ -4258,6 +4328,20 @@
           "name": "even-icon-muted",
           "reference": "options.color.neutral.6",
           "description": "Resting icons for low-emphasis actions on page and secondary surfaces.",
+          "type": "color"
+        },
+        "decision.color.data-mark.neutral-background": {
+          "value": "oklch(92% 0 0)",
+          "name": "even-data-mark-neutral-background",
+          "reference": "options.color.neutral.3",
+          "description": "Fill for neutral data marks on the page canvas.",
+          "type": "color"
+        },
+        "decision.color.data-mark.neutral-border": {
+          "value": "rgb(56.4705882353% 56.4705882353% 56.4705882353%)",
+          "name": "even-data-mark-neutral-border",
+          "reference": "options.monochrome.gray-soft",
+          "description": "Outline for neutral data marks with at least 3:1 contrast on the page canvas.",
           "type": "color"
         },
         "decision.interaction.delay.removal": {
@@ -5937,6 +6021,13 @@
           "description": "",
           "type": "color"
         },
+        "options.monochrome.gray-soft": {
+          "value": "rgb(56.4705882353% 56.4705882353% 56.4705882353%)",
+          "name": "even-monochrome-gray-soft",
+          "reference": null,
+          "description": "",
+          "type": "color"
+        },
         "options.monochrome.black": {
           "value": "rgb(0% 0% 0%)",
           "name": "even-monochrome-black",
@@ -6434,6 +6525,27 @@
           "description": "Persistent mark for the selected item, independent of keyboard focus.",
           "type": "color"
         },
+        "decision.color.selection.neutral-track": {
+          "value": "rgb(16.862745098% 16.862745098% 16.862745098%)",
+          "name": "even-selection-neutral-track",
+          "reference": "decision.color.surface.control",
+          "description": "Backing surface for unselected options in a neutral grouped control.",
+          "type": "color"
+        },
+        "decision.color.selection.neutral-background": {
+          "value": "rgb(22.7450980392% 22.7450980392% 22.7450980392%)",
+          "name": "even-selection-neutral-background",
+          "reference": "decision.color.surface.active",
+          "description": "Persistent neutral fill for the selected option in a grouped control.",
+          "type": "color"
+        },
+        "decision.color.selection.neutral-border": {
+          "value": "rgb(52.5490196078% 52.5490196078% 52.5490196078%)",
+          "name": "even-selection-neutral-border",
+          "reference": "decision.color.border.control",
+          "description": "Edge of the selected option in a neutral grouped control.",
+          "type": "color"
+        },
         "decision.color.action.background": {
           "value": "rgb(57.2549019608% 57.2549019608% 57.2549019608%)",
           "name": "even-action-background",
@@ -6719,6 +6831,20 @@
           "name": "even-icon-muted",
           "reference": "decision.color.text.muted",
           "description": "Resting icons for low-emphasis actions on page and secondary surfaces.",
+          "type": "color"
+        },
+        "decision.color.data-mark.neutral-background": {
+          "value": "rgb(16.862745098% 16.862745098% 16.862745098%)",
+          "name": "even-data-mark-neutral-background",
+          "reference": "decision.color.surface.control",
+          "description": "Fill for neutral data marks on the page canvas.",
+          "type": "color"
+        },
+        "decision.color.data-mark.neutral-border": {
+          "value": "rgb(52.5490196078% 52.5490196078% 52.5490196078%)",
+          "name": "even-data-mark-neutral-border",
+          "reference": "decision.color.border.control",
+          "description": "Outline for neutral data marks with at least 3:1 contrast on the page canvas.",
           "type": "color"
         },
         "decision.interaction.delay.removal": {
@@ -8396,6 +8522,13 @@
           "description": "",
           "type": "color"
         },
+        "options.monochrome.gray-soft": {
+          "value": "rgb(56.4705882353% 56.4705882353% 56.4705882353%)",
+          "name": "even-monochrome-gray-soft",
+          "reference": null,
+          "description": "",
+          "type": "color"
+        },
         "options.monochrome.black": {
           "value": "rgb(0% 0% 0%)",
           "name": "even-monochrome-black",
@@ -8893,6 +9026,27 @@
           "description": "Persistent mark for the selected item, independent of keyboard focus.",
           "type": "color"
         },
+        "decision.color.selection.neutral-track": {
+          "value": "oklch(29% 0 0)",
+          "name": "even-selection-neutral-track",
+          "reference": "decision.color.surface.control",
+          "description": "Backing surface for unselected options in a neutral grouped control.",
+          "type": "color"
+        },
+        "decision.color.selection.neutral-background": {
+          "value": "oklch(35% 0 0)",
+          "name": "even-selection-neutral-background",
+          "reference": "decision.color.surface.active",
+          "description": "Persistent neutral fill for the selected option in a grouped control.",
+          "type": "color"
+        },
+        "decision.color.selection.neutral-border": {
+          "value": "oklch(62% 0 0)",
+          "name": "even-selection-neutral-border",
+          "reference": "decision.color.border.control",
+          "description": "Edge of the selected option in a neutral grouped control.",
+          "type": "color"
+        },
         "decision.color.action.background": {
           "value": "oklch(66% 0 0)",
           "name": "even-action-background",
@@ -9178,6 +9332,20 @@
           "name": "even-icon-muted",
           "reference": "decision.color.text.muted",
           "description": "Resting icons for low-emphasis actions on page and secondary surfaces.",
+          "type": "color"
+        },
+        "decision.color.data-mark.neutral-background": {
+          "value": "oklch(29% 0 0)",
+          "name": "even-data-mark-neutral-background",
+          "reference": "decision.color.surface.control",
+          "description": "Fill for neutral data marks on the page canvas.",
+          "type": "color"
+        },
+        "decision.color.data-mark.neutral-border": {
+          "value": "oklch(62% 0 0)",
+          "name": "even-data-mark-neutral-border",
+          "reference": "decision.color.border.control",
+          "description": "Outline for neutral data marks with at least 3:1 contrast on the page canvas.",
           "type": "color"
         },
         "decision.interaction.delay.removal": {

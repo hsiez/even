@@ -1000,16 +1000,32 @@ async function checkTimelineRendering(page, base, theme) {
   });
   const sample = await shortSpan.evaluate((row) => {
     const bar = row.querySelector(".even-span-timeline-bar");
-    const track = bar.parentElement.getBoundingClientRect().width;
+    const track = bar.parentElement.getBoundingClientRect();
+    const timeline = row.closest(".even-span-timeline");
+    const ruler = timeline.querySelector(".even-span-timeline-ruler");
+    const grid = timeline.querySelector(".even-span-timeline-grid");
     const length = parseFloat(bar.style.getPropertyValue("--span-duration"));
     return {
-      expectedWidth: (length / 100) * track,
+      expectedWidth: (length / 100) * track.width,
       width: bar.getBoundingClientRect().width,
+      rightEdges: [
+        track.right,
+        row.getBoundingClientRect().right,
+        ruler.getBoundingClientRect().right,
+        grid.getBoundingClientRect().right,
+      ],
+      gridWidth: parseFloat(getComputedStyle(grid, "::before").width),
+      trackWidth: track.width,
       stroke: getComputedStyle(bar).boxShadow.match(/^[a-z]+\([^)]+\)/)?.[0],
       background: getComputedStyle(row.closest(".even-trace-viewer"))
         .backgroundColor,
     };
   });
+  assert.ok(
+    Math.max(...sample.rightEdges) - Math.min(...sample.rightEdges) <= 1 &&
+      Math.abs(sample.gridWidth - sample.trackWidth) <= 1,
+    "The ruler, grid, bars, and row highlight share the right edge",
+  );
   assert.ok(sample.expectedWidth > 0 && sample.expectedWidth < 2);
   assert.ok(
     Math.abs(sample.expectedWidth - sample.width) < 0.05,

@@ -15,6 +15,7 @@ import { ResizeHandle } from "../ResizeHandle/ResizeHandle";
 import { previewPaneSize } from "../ResizeHandle/paneSizing";
 import { classes } from "../presentation";
 import { measureTextRanges, segmentGraphemes } from "../textMeasurement";
+const nanosecondsPerMillisecond = 1e6;
 const Context = createContext(null);
 function useWaterfall() {
   const value = useContext(Context);
@@ -27,8 +28,11 @@ export function spanTiming(span, origin) {
     const start = BigInt(span.startTimeNs);
     const end = BigInt(span.endTimeNs);
     if (end < start) return undefined;
-    const durationMs = Number(end - start) / 1e6;
-    const offsetMs = origin == null ? 0 : Number(start - BigInt(origin)) / 1e6;
+    const durationMs = Number(end - start) / nanosecondsPerMillisecond;
+    const offsetMs =
+      origin == null
+        ? 0
+        : Number(start - BigInt(origin)) / nanosecondsPerMillisecond;
     if (Number.isFinite(durationMs) && Number.isFinite(offsetMs))
       return { durationMs, offsetMs };
   } catch {
@@ -607,22 +611,29 @@ function Timeline({
     (longest, label) => Math.max(longest, label.length),
     0,
   );
-  const [divisions, setDivisions] = useState(4);
+  const [rulerLayout, setRulerLayout] = useState();
   const attachRuler = useCallback((node) => {
     if (!node) return;
+    const unitLabel = node.querySelector(".even-span-timeline-unit");
     const measure = () => {
-      if (node.clientWidth === 0) return;
+      const width = node.clientWidth;
+      if (width === 0) return;
       const fontSize = parseFloat(getComputedStyle(node).fontSize);
-      if (fontSize > 0) {
-        setDivisions(
-          Math.max(1, Math.floor(node.clientWidth / (fontSize * 7))),
-        );
-      }
+      if (!(fontSize > 0)) return;
+      const unitWidth = unitLabel.clientWidth;
+      setRulerLayout((current) =>
+        current?.width === width &&
+        current.fontSize === fontSize &&
+        current.unitWidth === unitWidth
+          ? current
+          : { width, fontSize, unitWidth },
+      );
     };
     measure();
     if (typeof ResizeObserver === "undefined") return;
     const observer = new ResizeObserver(measure);
     observer.observe(node);
+    observer.observe(unitLabel);
     return () => observer.disconnect();
   }, []);
   if (!spans.length)
@@ -637,6 +648,9 @@ function Timeline({
 
   const percent = (milliseconds) =>
     viewport.width ? `${(milliseconds / viewport.width) * 100}%` : "0%";
+  const divisions = rulerLayout
+    ? Math.max(1, Math.floor(rulerLayout.width / (rulerLayout.fontSize * 7)))
+    : 4;
   const interval =
     viewport.width > 0 ? tickInterval(viewport.width, divisions) : undefined;
   const firstTick = interval ? Math.ceil(viewport.start / interval) : 0;
@@ -720,22 +734,33 @@ function Timeline({
             : Array.from({ length: labelCount }, (_, index) => {
                 const time = (firstLabelTick + index) * interval;
                 const offset = time - viewport.start;
+                const label = tickLabel(time);
+                if (rulerLayout) {
+                  const { width, fontSize, unitWidth } = rulerLayout;
+                  const center = (offset / viewport.width) * width;
+                  if (
+                    center + (String(label).length * fontSize) / 2 >
+                    width - unitWidth
+                  )
+                    return null;
+                }
                 return (
                   <span
                     key={time}
                     className="even-span-timeline-tick"
                     style={{ "--timeline-tick-position": percent(offset) }}
                   >
-                    {tickLabel(time)}
+                    {label}
                   </span>
                 );
               })}
-        </span>
-        {duration !== undefined && (
-          <span className="even-span-timeline-unit" aria-hidden="true">
-            {unit}
+          <span
+            className="even-span-timeline-unit"
+            hidden={duration === undefined}
+          >
+            {duration !== undefined && unit}
           </span>
-        )}
+        </span>
       </div>
       <div className="even-span-timeline-body">
         {interval && (
@@ -743,12 +768,17 @@ function Timeline({
         )}
         <ul id={listId} className="even-span-timeline-list" role="list">
           {entries.map(({ span, timing, parentStep, stepDepth }, index) => {
-            const barStart =
-              timing && Math.max(viewport.start, timing.offsetMs);
-            const barEnd =
-              timing && Math.min(end, timing.offsetMs + timing.durationMs);
+            const spanStart = timing?.offsetMs;
+            const spanEnd = timing && spanStart + timing.durationMs;
+            const barStart = timing && Math.max(viewport.start, spanStart);
+            const barEnd = timing && Math.min(end, spanEnd);
             const instant = timing?.durationMs === 0;
             const visible = instant ? barEnd === barStart : barEnd > barStart;
+            const clippedStart = visible && !instant && spanStart < barStart;
+            const clippedEnd =
+              visible &&
+              !instant &&
+              Math.round((spanEnd - barEnd) * nanosecondsPerMillisecond) > 0;
             const label = String(getLabel(span) ?? "");
             const [durationValue, durationUnit] =
               durationLabels[index].split(" ");
@@ -761,6 +791,8 @@ function Timeline({
               getDescription?.(span),
               parentStep && `In ${getLabel(parentStep)}.`,
               timingText,
+              clippedStart && "Starts before the visible timeline.",
+              clippedEnd && "Ends after the visible timeline.",
             ]
               .filter(Boolean)
               .join(" ");
@@ -812,6 +844,8 @@ function Timeline({
                       <span
                         className="even-span-timeline-bar"
                         data-instant={instant || undefined}
+                        data-clipped-start={clippedStart || undefined}
+                        data-clipped-end={clippedEnd || undefined}
                         style={{
                           "--span-start": percent(barStart - viewport.start),
                           "--span-duration": percent(barEnd - barStart),

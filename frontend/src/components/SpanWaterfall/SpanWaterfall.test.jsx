@@ -261,6 +261,54 @@ function timed(name, start, end) {
   };
 }
 
+test("marks bar ends that continue past the visible timeline", async () => {
+  const user = userEvent.setup();
+  render(
+    <SpanWaterfall
+      spans={[
+        timed("Trace", 0, 1000),
+        timed("Early operation", 0, 500),
+        timed("Fits the zoomed window", 100, 900),
+        timed("Late operation", 500, 1000),
+      ]}
+    >
+      <SpanWaterfall.Timeline />
+    </SpanWaterfall>,
+  );
+  const timeline = screen.getByRole("region", { name: "Span timing" });
+  const trace = screen.getByRole("button", { name: "Trace", exact: true });
+  const early = screen.getByRole("button", { name: "Early operation" });
+  const late = screen.getByRole("button", { name: "Late operation" });
+  const fits = screen.getByRole("button", { name: "Fits the zoomed window" });
+  const bar = (row) => row.querySelector(".even-span-timeline-bar");
+
+  timeline.focus();
+  await user.keyboard("=");
+  expect(bar(trace)).toHaveAttribute("data-clipped-start");
+  expect(bar(trace)).toHaveAttribute("data-clipped-end");
+  expect(bar(early)).toHaveAttribute("data-clipped-start");
+  expect(bar(early)).not.toHaveAttribute("data-clipped-end");
+  expect(bar(late)).not.toHaveAttribute("data-clipped-start");
+  expect(bar(late)).toHaveAttribute("data-clipped-end");
+  expect(bar(fits)).not.toHaveAttribute("data-clipped-start");
+  expect(bar(fits)).not.toHaveAttribute("data-clipped-end");
+  expect(early).toHaveAccessibleDescription(
+    /Starts before the visible timeline/,
+  );
+
+  await user.keyboard("{ArrowLeft}{ArrowLeft}");
+  expect(bar(trace)).not.toHaveAttribute("data-clipped-start");
+  expect(bar(trace)).toHaveAttribute("data-clipped-end");
+
+  await user.keyboard("{ArrowRight}{ArrowRight}{ArrowRight}");
+  expect(bar(trace)).toHaveAttribute("data-clipped-start");
+  expect(bar(trace)).not.toHaveAttribute("data-clipped-end");
+
+  await user.keyboard("0");
+  expect(bar(trace)).not.toHaveAttribute("data-clipped-start");
+  expect(bar(trace)).not.toHaveAttribute("data-clipped-end");
+});
+
 test("brings offscreen operations back into view at the current zoom", async () => {
   const user = userEvent.setup();
   render(
