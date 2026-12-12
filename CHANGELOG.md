@@ -1,5 +1,29 @@
 # Changelog
 
+## [0.2.0](https://github.com/hsiez/even/compare/v0.1.0...v0.2.0) (2026-12-12)
+
+
+### Features
+
+* **installer:** choose the workbench release tested with local Eve ([70e359f](https://github.com/hsiez/even/commit/70e359fc4227e35a171413d0d7908301fe56a55d))
+* **installer:** choose the workbench release tested with local Eve ([9f2db2b](https://github.com/hsiez/even/commit/9f2db2bd5a20fde9b20b7fc9566bc970d6898252))
+* **installer:** choose the workbench release tested with local Eve ([#43](https://github.com/hsiez/even/issues/43)) ([70e359f](https://github.com/hsiez/even/commit/70e359fc4227e35a171413d0d7908301fe56a55d))
+* **release:** verify the workbench tarball before publishing ([b2b923d](https://github.com/hsiez/even/commit/b2b923dd2089fd1516cb6cd54fe160fd9fc622b6))
+* **release:** verify the workbench tarball before publishing ([76880f8](https://github.com/hsiez/even/commit/76880f89ffd45e5eac78463998b508c96d4dfd32))
+* **release:** verify the workbench tarball before publishing ([#42](https://github.com/hsiez/even/issues/42)) ([b2b923d](https://github.com/hsiez/even/commit/b2b923dd2089fd1516cb6cd54fe160fd9fc622b6))
+* **trace:** refine the tree and timeline views ([#46](https://github.com/hsiez/even/issues/46)) ([0bccd94](https://github.com/hsiez/even/commit/0bccd94735aaff97022a95f50565bbce5bfc2625))
+
+
+### Bug Fixes
+
+* **ci:** give the Eve credential check an authored fixture ([9afdfa6](https://github.com/hsiez/even/commit/9afdfa66a3e631b1023cd632c773cc9d7afab77e))
+* **ci:** use real test results for the Eve compatibility gate ([9ca295d](https://github.com/hsiez/even/commit/9ca295d057113ff3c35d0f1953ff7d20ef2f3609))
+* **installer:** check the Eve lock before changing the project ([d211aca](https://github.com/hsiez/even/commit/d211acac01923bfe820f1b2c8b9934e7194ddcf9))
+* **release:** test installed code and reject stale publish retries ([dce7926](https://github.com/hsiez/even/commit/dce7926ce1ca10f32a0a5369762e37dd6509f619))
+* **trace:** align clipped bars with timeline edges ([#47](https://github.com/hsiez/even/issues/47)) ([e0ef0fe](https://github.com/hsiez/even/commit/e0ef0fe5fca3c6053e39f43c783ba6b7b84fb7f0))
+
+## Changelog
+
 ## Unreleased
 
 ### Added
