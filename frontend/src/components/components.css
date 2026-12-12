@@ -3399,6 +3399,13 @@
   :where(.even-trace-breadcrumbs .even-button) {
     text-align: start;
   }
+  :where(
+    .even-trace-breadcrumbs .even-button:hover:not(:disabled, [data-disabled])
+  ) {
+    background: transparent;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
   :where(.even-trace-breadcrumb-separator) {
     color: var(--even-text-secondary);
   }
