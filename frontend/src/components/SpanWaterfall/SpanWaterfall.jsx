@@ -628,7 +628,9 @@ function Timeline({
   if (!spans.length)
     return (
       <>
-        {operationsHeader}
+        {operationsHeader && (
+          <div className="even-trace-execution-header">{operationsHeader}</div>
+        )}
         <p className="even-trace-empty">No spans recorded.</p>
       </>
     );
@@ -687,7 +689,12 @@ function Timeline({
           }}
         />
       </div>
-      <div className="even-span-timeline-header">
+      <div
+        className={classes(
+          "even-span-timeline-header",
+          operationsHeader && "even-trace-execution-header",
+        )}
+      >
         {operationsHeader && (
           <div className="even-span-timeline-operations-header">
             {operationsHeader}

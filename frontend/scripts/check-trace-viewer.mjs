@@ -953,13 +953,36 @@ async function checkTimelineRendering(page, base, theme) {
     name: "Timeline",
     exact: true,
   });
+  const treeHeader = page.locator(".even-trace-execution-header");
+  const treeCrumb = await treeHeader.getByRole("navigation").boundingBox();
+  const treeStep = await page
+    .getByRole("treeitem", { name: "Step 0", exact: true })
+    .boundingBox();
+  const treeDivider = await treeHeader.evaluate(
+    (node) => getComputedStyle(node).borderBottomColor,
+  );
   await timeline.click();
   const timing = page.getByRole("region", { name: "Span timing" });
+  const timelineStep = await timing
+    .getByRole("button", { name: "Step 0", exact: true })
+    .boundingBox();
+  assert.ok(
+    Math.abs(treeStep.y - timelineStep.y) <= 1,
+    "The first step starts at the same height in both views",
+  );
   const breadcrumbs = timing.getByRole("navigation", {
     name: "Agent execution ancestry",
   });
   const ruler = await timing.locator(".even-span-timeline-ruler").boundingBox();
   const crumb = await breadcrumbs.boundingBox();
+  assert.ok(Math.abs(treeCrumb.x - crumb.x) <= 1);
+  assert.ok(Math.abs(treeCrumb.y - crumb.y) <= 1);
+  assert.equal(
+    await timing
+      .locator(".even-trace-execution-header")
+      .evaluate((node) => getComputedStyle(node).borderBottomColor),
+    treeDivider,
+  );
   assert.ok(crumb.x + crumb.width <= ruler.x);
   assert.ok(
     Math.abs(crumb.y + crumb.height / 2 - ruler.y - ruler.height / 2) <= 1,

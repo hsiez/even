@@ -516,7 +516,9 @@ function Path({ breadcrumbs, ...props }) {
   };
   return (
     <div {...surface}>
-      {(!timeline || loading || error) && breadcrumbs}
+      {breadcrumbs && (!timeline || loading || error) && (
+        <div className="even-trace-execution-header">{breadcrumbs}</div>
+      )}
       {content}
     </div>
   );

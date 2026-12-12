@@ -19,7 +19,7 @@ export function TraceBreadcrumbs({
       <ol>
         {items.map((item, index) => (
           <li key={item.id}>
-            {index > 0 && (
+            {(index > 0 || items.length === 1) && (
               <span
                 className="even-trace-breadcrumb-separator"
                 aria-hidden="true"
