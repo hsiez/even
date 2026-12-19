@@ -74,13 +74,13 @@ export class TabMotion extends React.Component {
       isKeyboardMotion(track)
     )
       return null;
-    const rows = [...track.querySelectorAll(".even-workbench-tab")];
-    const closes = [...track.querySelectorAll(".even-workbench-tab-close")];
-    const indicator = track.querySelector(".even-workbench-tab-indicator");
+    const rows = [...track.querySelectorAll(".eve-lens-workbench-tab")];
+    const closes = [...track.querySelectorAll(".eve-lens-workbench-tab-close")];
+    const indicator = track.querySelector(".eve-lens-workbench-tab-indicator");
     if (!indicator || indicator.hidden) return null;
     const active = track
-      .querySelector(".even-tab[data-active]")
-      ?.closest(".even-workbench-tab");
+      .querySelector(".eve-lens-tab[data-active]")
+      ?.closest(".eve-lens-workbench-tab");
     const continuing = removed && this.motion?.kind === "remove";
     const repeated =
       removed &&
@@ -150,13 +150,13 @@ export class TabMotion extends React.Component {
       this.motion.animations.length &&
       containsPoint(this.lastCloseRect, event)
     ) {
-      const pressed = event.target.closest(".even-workbench-tab-close");
+      const pressed = event.target.closest(".eve-lens-workbench-tab-close");
       const rect = this.lastCloseRect;
       const projected = this.motion.closeTargets?.find((target) =>
         containsPoint(target.box, event),
       )?.button;
       const button = projected ?? pressed;
-      if (button?.closest(".even-workbench-tab-track") === track) {
+      if (button?.closest(".eve-lens-workbench-tab-track") === track) {
         this.pauseForPointer();
         this.pendingClose = { button, rect };
         if (pressed !== button) {
@@ -170,7 +170,7 @@ export class TabMotion extends React.Component {
   };
 
   captureClick = (event) => {
-    const close = event.target.closest(".even-workbench-tab-close");
+    const close = event.target.closest(".eve-lens-workbench-tab-close");
     const pending = this.pendingClose;
     this.pendingClose = null;
     const repeatIntent =
@@ -179,7 +179,7 @@ export class TabMotion extends React.Component {
       event.detail > 0 &&
       containsPoint(pending.rect, event) &&
       pending.button.isConnected &&
-      pending.button.closest(".even-workbench-tab-track") ===
+      pending.button.closest(".eve-lens-workbench-tab-track") ===
         this.track.current;
     if (repeatIntent && close !== pending.button) {
       event.preventDefault();
@@ -230,7 +230,7 @@ export class TabMotion extends React.Component {
   playRemoval(snapshot) {
     const track = this.track.current;
     const viewport = track.parentElement;
-    const indicator = track.querySelector(".even-workbench-tab-indicator");
+    const indicator = track.querySelector(".eve-lens-workbench-tab-indicator");
     const hold = snapshot.repeated ? 0 : readInteractionDelay(track, "removal");
     const move = readMotionTiming(
       track,
@@ -244,14 +244,14 @@ export class TabMotion extends React.Component {
     const animations = [];
     const view = viewport.getBoundingClientRect();
     const active = track
-      .querySelector(".even-tab[data-active]")
-      ?.closest(".even-workbench-tab");
+      .querySelector(".eve-lens-tab[data-active]")
+      ?.closest(".eve-lens-workbench-tab");
     const activeValue =
       active && this.props.values[Number(active.dataset.tabColumn) - 1];
     const activeOld = snapshot.rows.get(activeValue);
     const activeBox = active?.getBoundingClientRect();
 
-    for (const close of track.querySelectorAll(".even-workbench-tab-close")) {
+    for (const close of track.querySelectorAll(".eve-lens-workbench-tab-close")) {
       close.toggleAttribute(
         "data-active-tab",
         close.dataset.tabColumn === active?.dataset.tabColumn,
@@ -259,7 +259,7 @@ export class TabMotion extends React.Component {
     }
 
     const closeTargets = [
-      ...track.querySelectorAll(".even-workbench-tab-close"),
+      ...track.querySelectorAll(".eve-lens-workbench-tab-close"),
     ]
       .map((button) => ({ button, box: button.getBoundingClientRect() }))
       .sort(
@@ -277,11 +277,11 @@ export class TabMotion extends React.Component {
             : activeOld.left - activeBox.left
         : 0;
     for (const node of track.querySelectorAll(
-      ".even-workbench-tab, .even-workbench-tab-close",
+      ".eve-lens-workbench-tab, .eve-lens-workbench-tab-close",
     )) {
       const value = this.props.values[Number(node.dataset.tabColumn) - 1];
       const old = (
-        node.classList.contains("even-workbench-tab")
+        node.classList.contains("eve-lens-workbench-tab")
           ? snapshot.rows
           : snapshot.closes
       ).get(value);
@@ -307,7 +307,7 @@ export class TabMotion extends React.Component {
         ],
         { duration: total },
       );
-      animation.id = "even-tab-remove-gap";
+      animation.id = "eve-lens-tab-remove-gap";
       animations.push(animation);
     }
     const motion = {
@@ -338,11 +338,11 @@ export class TabMotion extends React.Component {
     const total = enter.duration + move.duration;
     if (!total) return;
     const viewport = track.parentElement;
-    const rows = [...track.querySelectorAll(".even-workbench-tab")];
+    const rows = [...track.querySelectorAll(".eve-lens-workbench-tab")];
     const added = rows.at(-1);
-    const indicator = track.querySelector(".even-workbench-tab-indicator");
+    const indicator = track.querySelector(".eve-lens-workbench-tab-indicator");
     if (
-      !added?.querySelector(".even-tab[data-active]") ||
+      !added?.querySelector(".eve-lens-tab[data-active]") ||
       !indicator ||
       indicator.hidden
     )
@@ -351,8 +351,8 @@ export class TabMotion extends React.Component {
     const viewportBox = viewport.getBoundingClientRect();
     const origin =
       track
-        .closest(".even-workbench-tab-bar")
-        .querySelector(".even-workbench-new")
+        .closest(".eve-lens-workbench-tab-bar")
+        .querySelector(".eve-lens-workbench-new")
         ?.getBoundingClientRect().left ?? addedBox.right;
     const enteredFrom = Math.max(0, origin - addedBox.left);
     const jumped =
@@ -414,10 +414,10 @@ export class TabMotion extends React.Component {
           },
         ],
         enter.duration,
-        row === added ? "even-tab-enter" : "even-tab-make-room",
+        row === added ? "eve-lens-tab-enter" : "eve-lens-tab-make-room",
       );
     }
-    for (const close of track.querySelectorAll(".even-workbench-tab-close")) {
+    for (const close of track.querySelectorAll(".eve-lens-workbench-tab-close")) {
       const box = close.getBoundingClientRect();
       if (box.right < viewportBox.left || box.left > viewportBox.right)
         continue;
@@ -437,7 +437,7 @@ export class TabMotion extends React.Component {
           { transform: "translateX(0px)" },
         ],
         enter.duration,
-        "even-tab-close-enter",
+        "eve-lens-tab-close-enter",
       );
     }
     const focus = indicator.animate(
@@ -456,7 +456,7 @@ export class TabMotion extends React.Component {
       ],
       { duration: total },
     );
-    focus.id = "even-tab-create-focus";
+    focus.id = "eve-lens-tab-create-focus";
     animations.push(focus);
     const motion = {
       kind: "create",
@@ -481,8 +481,8 @@ export class TabMotion extends React.Component {
     return (
       <div
         ref={this.track}
-        className="even-workbench-tab-track"
-        style={{ "--even-tab-count": Math.max(1, this.props.values.length) }}
+        className="eve-lens-workbench-tab-track"
+        style={{ "--eve-lens-tab-count": Math.max(1, this.props.values.length) }}
         onPointerDownCapture={this.preparePointer}
         onPointerCancelCapture={() => {
           this.pendingClose = null;

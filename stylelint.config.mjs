@@ -8,7 +8,7 @@ export default {
     "**/storybook-static/**",
   ],
   rules: {
-    "even/decision-values": true,
+    "eve-lens/decision-values": true,
     "color-no-invalid-hex": true,
     "declaration-block-no-duplicate-properties": true,
     "block-no-empty": true,

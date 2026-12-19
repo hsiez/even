@@ -1,6 +1,6 @@
 import { createTraceReader } from './traces.js';
 import supportedVersions from './eve-versions.json' with { type: 'json' };
-import { resolveInstalledEve } from './eve-project.js';
+import { projectFolder, resolveInstalledEve } from './eve-project.js';
 import { join, relative, isAbsolute, sep } from 'node:path';
 import { readFile, realpath, readdir, lstat } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
@@ -12,11 +12,19 @@ export function isWithin(root, path) {
 
 export const supportedEveVersions = Object.freeze(supportedVersions);
 
+export class UnsupportedEveError extends Error {
+  constructor(project, version) {
+    super('This version of eve-lens cannot start with Eve ' + version + '.');
+    this.project = project;
+    this.version = version;
+  }
+}
+
 export async function loadEve(projectPath) {
-  const project = await realpath(projectPath);
+  const project = await projectFolder(projectPath);
   const { packageRoot, version } = await resolveInstalledEve(project);
   if (!supportedEveVersions.includes(version)) {
-    throw new Error('Unsupported Eve version ' + version + '. Supported: ' + supportedEveVersions.join(', '));
+    throw new UnsupportedEveError(project, version);
   }
   const internal = (path) => import(pathToFileURL(join(packageRoot, 'dist/src', path)).href);
   const [{ resolveDiscoveryProject }, { discoverAgent }] = await Promise.all([

@@ -71,7 +71,7 @@ export function InteractionRequest({
   return (
     <RequestCard
       {...props}
-      className={classes("even-interaction-request", className)}
+      className={classes("eve-lens-interaction-request", className)}
       data-status={status}
       icon={Icon}
       title={title}
@@ -114,9 +114,9 @@ export function InteractionRequest({
         </a>
       )}
       {canAnswer && request.options?.length > 0 && (
-        <div className="even-interaction-request-choices">
+        <div className="eve-lens-interaction-request-choices">
           {request.options.map((option, index) => (
-            <div key={option.id} className="even-interaction-request-option">
+            <div key={option.id} className="eve-lens-interaction-request-option">
               <Button
                 size="compact"
                 variant={option.style === "primary" ? "primary" : "secondary"}
@@ -136,7 +136,7 @@ export function InteractionRequest({
               {option.description && (
                 <p
                   id={`${optionId}-option-${index}`}
-                  className="even-interaction-request-note"
+                  className="eve-lens-interaction-request-note"
                 >
                   {option.description}
                 </p>
@@ -146,7 +146,7 @@ export function InteractionRequest({
         </div>
       )}
       {!onResponseError && canAnswer && request.options?.length > 0 && (
-        <div className="even-feedback-slot">{!textError && feedback}</div>
+        <div className="eve-lens-feedback-slot">{!textError && feedback}</div>
       )}
       {canAnswer && (request.allowFreeform || request.display === "text") && (
         <form
@@ -171,20 +171,20 @@ export function InteractionRequest({
             Submit response
           </Button>
           {!onResponseError && (
-            <div className="even-feedback-slot">{textError && feedback}</div>
+            <div className="eve-lens-feedback-slot">{textError && feedback}</div>
           )}
         </form>
       )}
       {answer && (
-        <p className="even-interaction-request-note">
+        <p className="eve-lens-interaction-request-note">
           {selected?.label ?? answer.text ?? answer.optionId}
         </p>
       )}
       {status === "settled" && !signIn && interaction.outcome && (
-        <p className="even-interaction-request-note">{interaction.outcome}</p>
+        <p className="eve-lens-interaction-request-note">{interaction.outcome}</p>
       )}
       {status === "open" && answer && (
-        <p className="even-interaction-request-note">Waiting for the agent.</p>
+        <p className="eve-lens-interaction-request-note">Waiting for the agent.</p>
       )}
       {pending && <p role="status">Submitting response…</p>}
     </RequestCard>

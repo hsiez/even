@@ -1,11 +1,11 @@
 {
-  "name": "even-live-agent",
+  "name": "eve-lens-live-agent",
   "private": true,
   "type": "module",
   "dependencies": {
-    "eve": "1.0.0-rc.6"
+    "eve": "1.21.0"
   },
   "devDependencies": {
-    "just-bash": "^3.6.4"
+    "just-bash": "3.6.4"
   }
 }

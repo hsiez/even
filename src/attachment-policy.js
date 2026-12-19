@@ -1,4 +1,4 @@
-export async function preflightAttachments(adapter, metadata) {
+export async function preflightAttachments({ internal, uploadPolicy }, metadata) {
   if (!metadata || typeof metadata !== 'object' || Array.isArray(metadata))
     throw Object.assign(new Error('Expected attachment metadata.'), { status: 400 });
   const { files, textParts } = metadata;
@@ -9,28 +9,14 @@ export async function preflightAttachments(adapter, metadata) {
     !Number.isSafeInteger(file.size) || file.size < 0 || Object.keys(file).some(key => !['filename', 'mediaType', 'size'].includes(key))
   )) throw Object.assign(new Error('Expected attachment metadata.'), { status: 400 });
   const [{ MAX_MESSAGE_PARTS }, policyHelpers] = await Promise.all([
-    adapter.internal('shared/message-content.js'),
-    adapter.internal('public/channels/upload-policy.js'),
+    internal('shared/message-content.js'),
+    internal('channel/upload-policy.js'),
   ]);
   if (files.length + textParts > MAX_MESSAGE_PARTS)
     throw Object.assign(new Error('Too many files. Attach up to ' + (MAX_MESSAGE_PARTS - textParts) + ' files.'), { status: 400 });
-  const [{ readActiveDevelopmentRuntimeArtifactsSnapshot }, { loadCompiledManifest }, { createCompiledBindingNamespaceLoader }, { frameworkAgentSourceRegistry }, { normalizeChannelDefinition }] = await Promise.all([
-    adapter.internal('internal/nitro/dev-runtime-artifacts.js'),
-    adapter.internal('runtime/loaders/manifest.js'),
-    adapter.internal('compiler/load-binding-namespace.js'),
-    adapter.internal('framework/sources/registry.js'),
-    adapter.internal('internal/authored-definition/channel.js'),
-  ]);
-  const snapshot = readActiveDevelopmentRuntimeArtifactsSnapshot(adapter.project);
-  if (!snapshot) throw new Error('Uploads unavailable. Retry when the agent is ready.');
-  const manifest = await loadCompiledManifest({ compiledArtifactsSource: { kind: 'disk', appRoot: snapshot.runtimeAppRoot } });
-  const route = manifest.channelRoutes.effective.find(route => route.method === 'POST' && route.urlPath === '/eve/v1/session');
-  if (!route) throw new Error('The agent does not expose the Eve session channel.');
-  const load = createCompiledBindingNamespaceLoader({ appRoot: adapter.project, bindings: manifest.bindings, registries: [frameworkAgentSourceRegistry] });
-  const namespace = await load(route.sourceId);
-  const channel = normalizeChannelDefinition(namespace[route.exportName ?? 'default'], 'Expected the compiled Eve channel.');
-  if (!channel.adapter) throw new Error('The selected channel does not expose an Eve upload policy.');
-  const policy = policyHelpers.mergeUploadPolicy(channel.adapter?.uploadPolicy);
+  const snapshot = await uploadPolicy();
+  if (snapshot === undefined) return { accepted: true, deferred: true };
+  const policy = policyHelpers.mergeUploadPolicy(snapshot);
   for (const file of files) {
     const violation = !policyHelpers.isMediaTypeAllowed(file.mediaType, policy)
       ? { kind: 'disallowed-media-type', filename: file.filename, mediaType: file.mediaType, allowedMediaTypes: policy === 'disabled' || policy.allowedMediaTypes === '*' ? [] : policy.allowedMediaTypes }

@@ -9,7 +9,7 @@ export function observeTabViewport(viewport, updateOverflow, onScrollIdle) {
   let selectedId = null;
   let alive = true;
   const track = viewport.firstElementChild;
-  const bar = viewport.closest(".even-workbench-tab-bar");
+  const bar = viewport.closest(".eve-lens-workbench-tab-bar");
   let timer;
   function sync() {
     if (!alive) return;
@@ -17,18 +17,18 @@ export function observeTabViewport(viewport, updateOverflow, onScrollIdle) {
     if (!viewport.clientWidth) return;
     let trackBox = track.getBoundingClientRect();
 
-    if (bar) set(bar, "--even-tab-row-height", getComputedStyle(track).height);
+    if (bar) set(bar, "--eve-lens-tab-row-height", getComputedStyle(track).height);
     if (track.hasAttribute("data-creating")) return;
     const row = track.querySelector(
-      ".even-workbench-tab:has(.even-tab[data-active])",
+      ".eve-lens-workbench-tab:has(.eve-lens-tab[data-active])",
     );
     const viewBox = viewport.getBoundingClientRect();
     set(
       track,
-      "--even-tab-viewport-start",
+      "--eve-lens-tab-viewport-start",
       `${viewBox.left - trackBox.left}px`,
     );
-    set(track, "--even-tab-viewport-width", `${viewport.clientWidth}px`);
+    set(track, "--eve-lens-tab-viewport-width", `${viewport.clientWidth}px`);
     if (!row) {
       selectedId = null;
       for (const close of track.querySelectorAll("[data-active-tab]")) {
@@ -37,8 +37,8 @@ export function observeTabViewport(viewport, updateOverflow, onScrollIdle) {
       track.dataset.stickyEdge = "";
       return;
     }
-    const trigger = row.querySelector(".even-tab[data-active]");
-    const count = Number(track.style.getPropertyValue("--even-tab-count")) || 1;
+    const trigger = row.querySelector(".eve-lens-tab[data-active]");
+    const count = Number(track.style.getPropertyValue("--eve-lens-tab-count")) || 1;
     const column = Number(row.dataset.tabColumn);
     const width = track.clientWidth / count;
 
@@ -57,15 +57,15 @@ export function observeTabViewport(viewport, updateOverflow, onScrollIdle) {
         trackBox = track.getBoundingClientRect();
         set(
           track,
-          "--even-tab-viewport-start",
+          "--eve-lens-tab-viewport-start",
           `${viewBox.left - trackBox.left}px`,
         );
       }
     }
     const box = row.getBoundingClientRect();
-    set(track, "--even-active-tab-width", `${box.width}px`);
+    set(track, "--eve-lens-active-tab-width", `${box.width}px`);
     const shift = box.left - (trackBox.left + (column - 1) * width);
-    for (const close of track.querySelectorAll(".even-workbench-tab-close")) {
+    for (const close of track.querySelectorAll(".eve-lens-workbench-tab-close")) {
       const active = close.dataset.tabColumn === row.dataset.tabColumn;
       if (close.hasAttribute("data-active-tab") !== active)
         close.toggleAttribute("data-active-tab", active);
@@ -103,11 +103,11 @@ export function observeTabViewport(viewport, updateOverflow, onScrollIdle) {
     scrolling();
   }
   function revealClose(event) {
-    const close = event.target.closest(".even-workbench-tab-close");
+    const close = event.target.closest(".eve-lens-workbench-tab-close");
     if (!close || close.hasAttribute("data-active-tab")) return;
     sync();
     const row = track.querySelector(
-      ".even-workbench-tab:has(.even-tab[data-active])",
+      ".eve-lens-workbench-tab:has(.eve-lens-tab[data-active])",
     );
     if (!row) return;
     const active = row.getBoundingClientRect();
@@ -147,9 +147,9 @@ export function observeTabViewport(viewport, updateOverflow, onScrollIdle) {
     const selected = track.querySelector('[role="tab"][aria-selected="true"]');
     if (selected) {
       const box = viewport.getBoundingClientRect();
-      const row = selected.closest(".even-workbench-tab");
+      const row = selected.closest(".eve-lens-workbench-tab");
       const count =
-        Number(track.style.getPropertyValue("--even-tab-count")) || 1;
+        Number(track.style.getPropertyValue("--eve-lens-tab-count")) || 1;
       const width = track.clientWidth / count;
       const left =
         track.getBoundingClientRect().left +

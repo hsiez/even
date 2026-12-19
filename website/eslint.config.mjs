@@ -19,7 +19,7 @@ const eslintConfig = defineConfig([
       noInlineConfig: true,
       reportUnusedDisableDirectives: "error",
     },
-    rules: { ...reactQuality.rules, "even/no-comments": "error" },
+    rules: { ...reactQuality.rules, "eve-lens/no-comments": "error" },
   },
   globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts"]),
 ]);

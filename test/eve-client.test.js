@@ -9,9 +9,9 @@ import { once } from 'node:events';
 import { replayEvents } from '../src/sessions.js';
 
 test('client uses Eve credential callback per request and explicit authorization takes precedence', {
-  skip: !process.env.EVEN_TEST_NODE_MODULES,
-}, async () => {
-  const installed = await loadEve(resolve(process.env.EVEN_TEST_NODE_MODULES, '..'));
+  skip: !process.env.EVE_LENS_TEST_NODE_MODULES,
+}, async t => {
+  const installed = await loadEve(resolve(process.env.EVE_LENS_TEST_NODE_MODULES, '..'));
   let calls = 0;
   const project = '/selected/project';
   const adapter = {
@@ -29,21 +29,32 @@ test('client uses Eve credential callback per request and explicit authorization
       return installed.internal(path);
     },
   };
-  const client = await createEveClient(adapter, 'http://127.0.0.1:1234');
+  let serverId = 'original';
+  const upstream = createServer((request, response) => {
+    assert.equal(request.headers.authorization, undefined);
+    response.end(JSON.stringify({ serverId, revision: '1' }));
+  });
+  upstream.listen(0, '127.0.0.1');
+  await once(upstream, 'listening');
+  t.after(() => upstream.close());
+  const record = { url: 'http://127.0.0.1:' + upstream.address().port, id: serverId };
+  const client = await createEveClient(adapter, record);
   assert.equal(client.options.redirect, 'manual');
   assert.equal(await client.options.auth.bearer(), 'credential-1');
   assert.equal(await client.options.auth.bearer(), 'credential-2');
-  assert.equal(client.options.headers?.['x-eve-dev-interactive-client'], undefined);
-  const explicit = await createEveClient(adapter, 'http://127.0.0.1:1234', { Authorization: 'Bearer custom' });
+  assert.equal((await client.options.headers())['x-eve-dev-interactive-client'], undefined);
+  const explicit = await createEveClient(adapter, record, { Authorization: 'Bearer custom' });
   assert.equal(explicit.options.auth, undefined);
-  assert.equal(explicit.options.headers.Authorization, 'Bearer custom');
+  assert.equal((await explicit.options.headers()).Authorization, 'Bearer custom');
+  serverId = 'replacement';
+  await assert.rejects(explicit.options.headers(), { status: 503 });
   assert.equal(calls, 2);
 });
 
 test('installed Eve client detects incomplete finite replay on EOF and socket loss', {
-  skip: !process.env.EVEN_TEST_NODE_MODULES,
+  skip: !process.env.EVE_LENS_TEST_NODE_MODULES,
 }, async t => {
-  const { Client } = await import(pathToFileURL(resolve(process.env.EVEN_TEST_NODE_MODULES, 'eve/dist/src/client/index.js')).href);
+  const { Client } = await import(pathToFileURL(resolve(process.env.EVE_LENS_TEST_NODE_MODULES, 'eve/dist/src/client/index.js')).href);
   let disconnect = false;
   const upstream = createServer((_request, response) => {
     response.writeHead(200, {

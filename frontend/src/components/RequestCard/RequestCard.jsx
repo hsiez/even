@@ -21,15 +21,15 @@ export function RequestCard({
         undefined
       }
       {...props}
-      className={classes("even-request-card", className)}
+      className={classes("eve-lens-request-card", className)}
     >
       {Icon && <Icon aria-hidden="true" focusable="false" />}
-      <div className="even-request-content">
-        <div className="even-request-heading">
+      <div className="eve-lens-request-content">
+        <div className="eve-lens-request-heading">
           <h3 id={id}>{title}</h3>
           {status && (
             <span
-              className="even-request-status"
+              className="eve-lens-request-status"
               data-tone={tone}
               id={id + "-status"}
               role="status"

@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { startServer } from '../src/server.js';
 import { get } from 'node:http';
 
-test('simultaneous Even launches keep separate browser sessions', async (t) => {
+test('simultaneous Eve Lens launches keep separate browser sessions', async (t) => {
   const servers = await Promise.all(
     [0, 1].map(() => startServer({ inventory: async () => ({ agents: [] }) }))
   );
@@ -48,7 +48,7 @@ test('simultaneous Even launches keep separate browser sessions', async (t) => {
 });
 
 test('public browser assets share one origin while APIs retain launch authentication', async (t) => {
-  const directory = await mkdtemp(join(tmpdir(), 'even-browser-'));
+  const directory = await mkdtemp(join(tmpdir(), 'eve-lens-browser-'));
   let server;
   t.after(async () => {
     await server?.close();
@@ -57,7 +57,7 @@ test('public browser assets share one origin while APIs retain launch authentica
   await mkdir(join(directory, 'assets'));
   await writeFile(
     join(directory, 'index.html'),
-    '<!doctype html><title>Even</title>'
+    '<!doctype html><title>Eve Lens</title>'
   );
   await writeFile(
     join(directory, 'assets/app.js'),
@@ -79,7 +79,7 @@ test('public browser assets share one origin while APIs retain launch authentica
     null,
     'Public HTML cannot mint a browser credential'
   );
-  assert.ok((await root.text()).includes('<title>Even</title>'));
+  assert.ok((await root.text()).includes('<title>Eve Lens</title>'));
   assert.ok(!root.headers.get('cache-control').includes('public'));
   assert.ok(
     root.headers
@@ -96,7 +96,7 @@ test('public browser assets share one origin while APIs retain launch authentica
     '/private.js',
     '/assets/linked.js',
     '/assets/%2e%2e%2fprivate.js',
-    '/.even/search-v1.sqlite',
+    '/.eve-lens/search-v1.sqlite',
   ])
     assert.equal((await fetch(server.url + path)).status, 404);
   assert.equal((await fetch(server.url + '/api/v1/agents')).status, 401);

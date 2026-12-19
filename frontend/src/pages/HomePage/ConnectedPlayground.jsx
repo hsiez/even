@@ -152,7 +152,7 @@ export default function ConnectedPlayground({
         let delivery;
         try {
           delivery = await agent.send(message, {
-            headers: { "x-even-preview": "attachment" },
+            headers: { "x-eve-lens-preview": "attachment" },
           });
         } finally {
           setUpload((current) =>

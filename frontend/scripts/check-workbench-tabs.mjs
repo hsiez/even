@@ -13,8 +13,8 @@ import {
 import { checkStickyTabs } from "./check-sticky-tabs.mjs";
 
 function hoverGeometry(node) {
-  const wrapper = node.closest(".even-workbench-tab");
-  const track = wrapper.closest(".even-workbench-tab-track");
+  const wrapper = node.closest(".eve-lens-workbench-tab");
+  const track = wrapper.closest(".eve-lens-workbench-tab-track");
   const hover = getComputedStyle(wrapper, "::before");
   const top =
     wrapper.getBoundingClientRect().top +
@@ -22,14 +22,14 @@ function hoverGeometry(node) {
     parseFloat(hover.top);
   const bottom = top + parseFloat(hover.height);
   const label = node
-    .querySelector(".even-workbench-tab-label")
+    .querySelector(".eve-lens-workbench-tab-label")
     .getBoundingClientRect();
   const activeLabel = track
     .querySelector(
-      '[role="tab"][aria-selected="true"] .even-workbench-tab-label',
+      '[role="tab"][aria-selected="true"] .eve-lens-workbench-tab-label',
     )
     .getBoundingClientRect();
-  const indicator = track.querySelector(".even-workbench-tab-indicator");
+  const indicator = track.querySelector(".eve-lens-workbench-tab-indicator");
   const active = indicator.getBoundingClientRect();
   const stroke = parseFloat(getComputedStyle(indicator).borderLeftWidth);
   const outerRadius = parseFloat(
@@ -77,11 +77,11 @@ function closeGeometry(node) {
   const top = target.top + parseFloat(style.top);
   const width = parseFloat(style.width);
   const height = parseFloat(style.height);
-  const track = node.closest(".even-workbench-tab-track");
+  const track = node.closest(".eve-lens-workbench-tab-track");
   const owner = track.querySelector(
-    `.even-workbench-tab[data-tab-column="${node.dataset.tabColumn}"]`,
+    `.eve-lens-workbench-tab[data-tab-column="${node.dataset.tabColumn}"]`,
   );
-  const active = !!owner.querySelector(".even-tab[data-active]");
+  const active = !!owner.querySelector(".eve-lens-tab[data-active]");
   const parent = owner;
   const bounds = parent.getBoundingClientRect();
   const surface = getComputedStyle(parent, active ? null : "::before");
@@ -135,7 +135,7 @@ function assertCloseGeometry(geometry) {
 
 async function scrollIdle(page) {
   await page.waitForFunction(
-    () => !document.querySelector(".even-workbench-tab-track[data-scrolling]"),
+    () => !document.querySelector(".eve-lens-workbench-tab-track[data-scrolling]"),
   );
 
   await page.evaluate(async () => {
@@ -146,14 +146,14 @@ async function scrollIdle(page) {
 
 async function settled(page) {
   await page.waitForFunction(() => {
-    const frame = document.querySelector(".even-tabs-design-frame");
-    const indicator = frame?.querySelector(".even-workbench-tab-indicator");
+    const frame = document.querySelector(".eve-lens-tabs-design-frame");
+    const indicator = frame?.querySelector(".eve-lens-workbench-tab-indicator");
     const tab = frame?.querySelector('[role="tab"][aria-selected="true"]');
     if (!indicator || indicator.hidden || !tab) return false;
     const actual = indicator.getBoundingClientRect();
-    const expected = tab.closest(".even-workbench-tab").getBoundingClientRect();
+    const expected = tab.closest(".eve-lens-workbench-tab").getBoundingClientRect();
     return (
-      !frame.querySelector(".even-workbench-tab-track[data-scrolling]") &&
+      !frame.querySelector(".eve-lens-workbench-tab-track[data-scrolling]") &&
       Math.abs(actual.left - expected.left) < 1 &&
       Math.abs(actual.width - expected.width) < 1
     );
@@ -172,16 +172,16 @@ export async function checkWorkbenchTabs(page, base, theme, axe) {
   await page.getByRole("combobox", { name: "Tab size" }).click();
   await page.getByRole("option", { name: "Current", exact: true }).click();
   await page.getByRole("listbox").waitFor({ state: "hidden" });
-  const frame = page.locator(".even-tabs-design-frame");
+  const frame = page.locator(".eve-lens-tabs-design-frame");
   await frame.evaluate((node) => {
     node.style.width = "960px";
   });
   await settled(page);
-  await page.screenshot({ path: `/tmp/even-tab-density-${theme}.png` });
-  const indicator = page.locator(".even-workbench-tab-indicator");
+  await page.screenshot({ path: `/tmp/eve-lens-tab-density-${theme}.png` });
+  const indicator = page.locator(".eve-lens-workbench-tab-indicator");
   await page.getByRole("tab", { name: "Traces", exact: true }).hover();
   await scrollIdle(page);
-  await page.screenshot({ path: `/tmp/even-tab-inactive-hover-${theme}.png` });
+  await page.screenshot({ path: `/tmp/eve-lens-tab-inactive-hover-${theme}.png` });
 
   for (const name of ["Playground 1", "Tool errors"]) {
     const tab = page.getByRole("tab", { name, exact: true });
@@ -194,9 +194,9 @@ export async function checkWorkbenchTabs(page, base, theme, axe) {
     const fill = await tab.evaluateHandle((node) =>
       node.getAttribute("aria-selected") === "true"
         ? node
-            .closest(".even-workbench-tab-track")
-            .querySelector(".even-workbench-tab-indicator")
-        : node.closest(".even-workbench-tab"),
+            .closest(".eve-lens-workbench-tab-track")
+            .querySelector(".eve-lens-workbench-tab-indicator")
+        : node.closest(".eve-lens-workbench-tab"),
     );
     await page.mouse.move(0, 0);
     assert.equal(
@@ -279,7 +279,7 @@ export async function checkWorkbenchTabs(page, base, theme, axe) {
     await scrollIdle(page);
     assertCloseGeometry(await close.evaluate(closeGeometry));
     await page.screenshot({
-      path: `/tmp/even-tab-close-${active ? "active" : "inactive"}-${theme}.png`,
+      path: `/tmp/eve-lens-tab-close-${active ? "active" : "inactive"}-${theme}.png`,
     });
     assert.equal(
       await tab.evaluate((node) => getComputedStyle(node).color),
@@ -329,9 +329,9 @@ export async function checkWorkbenchTabs(page, base, theme, axe) {
     );
     await fill.dispose();
   }
-  await page.screenshot({ path: `/tmp/even-tab-close-hover-${theme}.png` });
+  await page.screenshot({ path: `/tmp/eve-lens-tab-close-hover-${theme}.png` });
   await frame.evaluate((node) =>
-    node.style.setProperty("--even-size-radius-panel", "0.75rem"),
+    node.style.setProperty("--eve-lens-size-radius-panel", "0.75rem"),
   );
   await settled(page);
   const neighbor = page.getByRole("tab", { name: "Traces", exact: true });
@@ -350,14 +350,14 @@ export async function checkWorkbenchTabs(page, base, theme, axe) {
     "Inner radius follows a changed outer-radius decision",
   );
   await frame.evaluate((node) =>
-    node.style.removeProperty("--even-size-radius-panel"),
+    node.style.removeProperty("--eve-lens-size-radius-panel"),
   );
   await settled(page);
   await page.mouse.move(0, 0);
   await page.waitForFunction(
     () =>
       !document
-        .querySelector(".even-workbench-tab-track")
+        .querySelector(".eve-lens-workbench-tab-track")
         .hasAttribute("data-scrolling"),
   );
   const target = await page
@@ -378,7 +378,7 @@ export async function checkWorkbenchTabs(page, base, theme, axe) {
     await new Promise(requestAnimationFrame);
     const middle = node.getBoundingClientRect().left;
     const end = target
-      .closest(".even-workbench-tab")
+      .closest(".eve-lens-workbench-tab")
       .getBoundingClientRect().left;
     const selected = target.getAttribute("aria-selected");
     animation.finish();
@@ -399,7 +399,7 @@ export async function checkWorkbenchTabs(page, base, theme, axe) {
 
   const widths = () =>
     page
-      .locator(".even-workbench-tab")
+      .locator(".eve-lens-workbench-tab")
       .evaluateAll((nodes) =>
         nodes.map((node) => node.getBoundingClientRect().width),
       );
@@ -417,7 +417,7 @@ export async function checkWorkbenchTabs(page, base, theme, axe) {
   for (let n = 0; n < 3; n++) await add();
   await settled(page);
   const shared = await widths();
-  await page.screenshot({ path: `/tmp/even-tab-compressed-${theme}.png` });
+  await page.screenshot({ path: `/tmp/eve-lens-tab-compressed-${theme}.png` });
   assert.equal(shared.length, 6);
   assert.ok(
     shared[0] < initial[0] - 5 && shared[0] > 128,
@@ -431,7 +431,7 @@ export async function checkWorkbenchTabs(page, base, theme, axe) {
   (await widths()).forEach((width) =>
     assert.ok(Math.abs(width - 128) < 1, "Tabs stop shrinking at the minimum"),
   );
-  const scroll = page.locator(".even-workbench-tab-scroll");
+  const scroll = page.locator(".eve-lens-workbench-tab-scroll");
   assert.ok(
     await scroll.evaluate((node) => node.scrollWidth > node.clientWidth),
     "The strip scrolls at minimum width",
@@ -439,7 +439,7 @@ export async function checkWorkbenchTabs(page, base, theme, axe) {
   assert.ok(
     await page
       .getByRole("tab", { name: "Playground 1", exact: true })
-      .locator(".even-workbench-tab-label")
+      .locator(".eve-lens-workbench-tab-label")
       .evaluate(
         (node) =>
           getComputedStyle(node).maskImage !== "none" &&
@@ -451,7 +451,7 @@ export async function checkWorkbenchTabs(page, base, theme, axe) {
     node.style.width = "360px";
   });
   await page.waitForFunction(() => {
-    const viewport = document.querySelector(".even-workbench-tab-scroll");
+    const viewport = document.querySelector(".eve-lens-workbench-tab-scroll");
     const tab = viewport.querySelector('[role="tab"][aria-selected="true"]');
     const visible = viewport.getBoundingClientRect(),
       selected = tab.getBoundingClientRect();
@@ -559,11 +559,11 @@ export async function checkImmediateCreation(page, base, theme) {
     "Rapid creation retains every appended tab",
   );
   await page
-    .locator(".even-tabs-design-frame")
+    .locator(".eve-lens-tabs-design-frame")
     .evaluate((node) => (node.style.width = "360px"));
   assert.ok(
     await page
-      .locator(".even-workbench-tab-scroll")
+      .locator(".eve-lens-workbench-tab-scroll")
       .evaluate((node) => node.scrollWidth > node.clientWidth),
     "Direct-create fixture supports overflow review",
   );
@@ -576,10 +576,10 @@ export async function checkImmediateCreation(page, base, theme) {
     (node) => node === document.activeElement,
     await replacement.elementHandle(),
   );
-  const viewport = page.locator(".even-workbench-tab-scroll");
+  const viewport = page.locator(".eve-lens-workbench-tab-scroll");
   const assertFilledEnd = async () => {
     await page.waitForFunction(() => {
-      const viewport = document.querySelector(".even-workbench-tab-scroll");
+      const viewport = document.querySelector(".eve-lens-workbench-tab-scroll");
       const track = viewport.firstElementChild;
       const style = getComputedStyle(viewport);
       const extent = Math.max(
@@ -652,8 +652,8 @@ async function checkTabTypeIcons(page, base, theme) {
     );
     for (const tab of [traces, chat]) {
       const geometry = await tab.evaluate((node) => {
-        const icon = node.querySelector(".even-workbench-tab-icon");
-        const label = node.querySelector(".even-workbench-tab-label");
+        const icon = node.querySelector(".eve-lens-workbench-tab-icon");
+        const label = node.querySelector(".eve-lens-workbench-tab-label");
         const box = icon.getBoundingClientRect();
         return {
           width: box.width,
@@ -689,7 +689,7 @@ async function checkTabTypeIcons(page, base, theme) {
   const created = page.getByRole("tab", { name: "Playground 3", exact: true });
   await created.waitFor();
   assert.equal(await created.locator("svg.lucide-message-square").count(), 1);
-  await page.screenshot({ path: `/tmp/even-lucide-tab-types-${theme}.png` });
+  await page.screenshot({ path: `/tmp/eve-lens-lucide-tab-types-${theme}.png` });
   console.log(
     `Verified ${theme} trace/chat tab icons, decorative semantics, current-color inheritance and token-scaled sizing/spacing.`,
   );
@@ -702,21 +702,21 @@ async function checkOverflowFades(page, base, theme, axe) {
   await page.getByRole("tab", { name: "Traces", exact: true }).waitFor();
   const tabs = page.getByRole("tab");
   assert.equal(await tabs.count(), 60, "Overflow story exercises many tabs");
-  const scroll = page.locator(".even-workbench-tab-scroll");
+  const scroll = page.locator(".eve-lens-workbench-tab-scroll");
   const plus = page.getByRole("button", { name: "New tab", exact: true });
   async function cornerClearance() {
     await page.waitForFunction(() => {
-      const active = document.querySelector(".even-workbench-tab-indicator");
+      const active = document.querySelector(".eve-lens-workbench-tab-indicator");
       const selected = document.querySelector(
         '[role="tab"][aria-selected="true"]',
       );
-      const plus = document.querySelector(".even-workbench-new");
+      const plus = document.querySelector(".eve-lens-workbench-new");
       const radius = parseFloat(getComputedStyle(active).borderTopRightRadius);
       const box = active.getBoundingClientRect();
       return (
         Math.abs(
           box.left -
-            selected.closest(".even-workbench-tab").getBoundingClientRect()
+            selected.closest(".eve-lens-workbench-tab").getBoundingClientRect()
               .left,
         ) < 0.5 &&
         box.right + radius <= plus.getBoundingClientRect().left + radius + 0.5
@@ -726,7 +726,7 @@ async function checkOverflowFades(page, base, theme, axe) {
   async function edges(start, end) {
     await page.waitForFunction(
       ({ start, end }) => {
-        const node = document.querySelector(".even-workbench-tab-scroll");
+        const node = document.querySelector(".eve-lens-workbench-tab-scroll");
         return (
           node.hasAttribute("data-overflow-start") === start &&
           node.hasAttribute("data-overflow-end") === end
@@ -748,7 +748,7 @@ async function checkOverflowFades(page, base, theme, axe) {
   await edges(false, true);
   const plusShape = await plus.evaluate((node) => {
     const style = getComputedStyle(node);
-    const active = document.querySelector(".even-workbench-tab-indicator");
+    const active = document.querySelector(".eve-lens-workbench-tab-indicator");
     return {
       outline: style.borderTopColor,
       shoulder: getComputedStyle(node, "::after").content,
@@ -813,7 +813,7 @@ async function checkOverflowFades(page, base, theme, axe) {
   });
   await edges(true, true);
   await page.screenshot({
-    path: `/tmp/even-tabs-overflow-middle-${theme}.png`,
+    path: `/tmp/eve-lens-tabs-overflow-middle-${theme}.png`,
   });
   const long = tabs.nth(9);
   const fullName = await long.textContent();
@@ -823,14 +823,14 @@ async function checkOverflowFades(page, base, theme, axe) {
     const node = document.querySelector('[role="tab"][aria-selected="true"]');
     const box = node.getBoundingClientRect();
     const viewport = node
-      .closest(".even-workbench-tab-scroll")
+      .closest(".eve-lens-workbench-tab-scroll")
       .getBoundingClientRect();
     const plus = document
-      .querySelector(".even-workbench-new")
+      .querySelector(".eve-lens-workbench-new")
       .getBoundingClientRect();
     return box.left >= viewport.left && box.right <= plus.left;
   });
-  const label = long.locator(".even-workbench-tab-label");
+  const label = long.locator(".eve-lens-workbench-tab-label");
   assert.ok(
     await label.evaluate((node) => node.scrollWidth > node.clientWidth),
     "Long labels overflow their visible area",
@@ -839,7 +839,7 @@ async function checkOverflowFades(page, base, theme, axe) {
     .getByRole("button", { name: `Close ${fullName}`, exact: true })
     .hover();
   await scrollIdle(page);
-  await page.screenshot({ path: `/tmp/even-tabs-title-fade-${theme}.png` });
+  await page.screenshot({ path: `/tmp/eve-lens-tabs-title-fade-${theme}.png` });
   await long.focus();
   await long.press("End");
   await edges(true, false);
@@ -851,8 +851,8 @@ async function checkOverflowFades(page, base, theme, axe) {
     const style = getComputedStyle(node);
     const hover = getComputedStyle(node, "::before");
     const active = node
-      .closest(".even-workbench-tab-bar")
-      .querySelector(".even-workbench-tab-indicator");
+      .closest(".eve-lens-workbench-tab-bar")
+      .querySelector(".eve-lens-workbench-tab-indicator");
     const activeBox = active.getBoundingClientRect();
     const stroke = parseFloat(style.borderLeftWidth);
     const left = box.left + stroke + parseFloat(hover.left);
@@ -885,7 +885,7 @@ async function checkOverflowFades(page, base, theme, axe) {
     last.x + last.width <= plusBounds.x + 1,
     "The last selected tab remains clear of the overlapping plus",
   );
-  await page.screenshot({ path: `/tmp/even-tabs-overflow-end-${theme}.png` });
+  await page.screenshot({ path: `/tmp/eve-lens-tabs-overflow-end-${theme}.png` });
   await plus.click();
   await page
     .getByRole("menuitem", { name: "New trace explorer", exact: true })
@@ -908,7 +908,7 @@ async function checkOverflowFades(page, base, theme, axe) {
   await edges(true, false);
   await cornerClearance();
   await page.screenshot({
-    path: `/tmp/even-tabs-overflow-narrow-${theme}.png`,
+    path: `/tmp/eve-lens-tabs-overflow-narrow-${theme}.png`,
   });
   assert.ok(
     await page.evaluate(
@@ -925,7 +925,7 @@ async function checkOverflowFades(page, base, theme, axe) {
   );
   await page.getByRole("tab", { name: "Traces", exact: true }).waitFor();
   await page.waitForFunction(() => {
-    const node = document.querySelector(".even-workbench-tab-scroll");
+    const node = document.querySelector(".eve-lens-workbench-tab-scroll");
     return (
       !node.hasAttribute("data-overflow-start") &&
       !node.hasAttribute("data-overflow-end")
@@ -939,7 +939,7 @@ async function checkOverflowFades(page, base, theme, axe) {
   await edges(false, true);
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.waitForFunction(() => {
-    const node = document.querySelector(".even-workbench-tab-scroll");
+    const node = document.querySelector(".eve-lens-workbench-tab-scroll");
     return (
       !node.hasAttribute("data-overflow-start") &&
       !node.hasAttribute("data-overflow-end")
@@ -968,7 +968,7 @@ async function checkTabDividers(page, base, theme) {
   await page.goto(
     `${base}/iframe.html?id=workbench-workbenchtabs--overflow&viewMode=story&globals=theme:${theme}`,
   );
-  const tabs = page.getByRole("tablist").locator(".even-workbench-tab");
+  const tabs = page.getByRole("tablist").locator(".eve-lens-workbench-tab");
   await page.getByRole("tab", { name: "Traces 2", exact: true }).waitFor();
   await page.mouse.move(0, 0);
   const widths = await tabs.evaluateAll((nodes) =>
@@ -977,7 +977,7 @@ async function checkTabDividers(page, base, theme) {
   async function expectDividers(active, hovered = -1) {
     const actual = await tabs.evaluateAll((nodes) =>
       nodes.map((node) => {
-        if (node.querySelector(".even-tab[data-active]")) return false;
+        if (node.querySelector(".eve-lens-tab[data-active]")) return false;
         const divider = getComputedStyle(node, "::after");
         return divider.content !== "none" && Number(divider.opacity) > 0;
       }),
@@ -994,11 +994,11 @@ async function checkTabDividers(page, base, theme) {
     );
   }
   await expectDividers(0);
-  await page.screenshot({ path: `/tmp/even-tab-dividers-${theme}.png` });
+  await page.screenshot({ path: `/tmp/eve-lens-tab-dividers-${theme}.png` });
   await page.getByRole("tab", { name: "Traces 3", exact: true }).hover();
   await scrollIdle(page);
   await expectDividers(0, 2);
-  await page.screenshot({ path: `/tmp/even-tab-dividers-hover-${theme}.png` });
+  await page.screenshot({ path: `/tmp/eve-lens-tab-dividers-hover-${theme}.png` });
   await page
     .getByRole("button", { name: "Close Traces 3", exact: true })
     .hover();
@@ -1052,7 +1052,7 @@ async function checkSizeOptions(page, base, theme, axe) {
     const tab = region.getByRole("tab", { name: "Tool errors", exact: true });
     await tab.waitFor();
     const measured = await tab.evaluate((node) => ({
-      width: node.closest(".even-workbench-tab").getBoundingClientRect().width,
+      width: node.closest(".eve-lens-workbench-tab").getBoundingClientRect().width,
       height: node.getBoundingClientRect().height,
     }));
     assert.ok(
@@ -1115,7 +1115,7 @@ async function checkSizeOptions(page, base, theme, axe) {
     assert.ok(Color.contrast(icon.color, icon.background, "WCAG21") >= 4.5);
   }
   await page.mouse.move(0, 0);
-  await page.screenshot({ path: `/tmp/even-tab-size-comparison-${theme}.png` });
+  await page.screenshot({ path: `/tmp/eve-lens-tab-size-comparison-${theme}.png` });
   await page.addScriptTag({ content: axe });
   assert.deepEqual(
     await page.evaluate(
@@ -1144,7 +1144,7 @@ async function checkSizeOptions(page, base, theme, axe) {
       "true",
     );
     const before = await page
-      .locator(".even-tabs-size-comparison > section")
+      .locator(".eve-lens-tabs-size-comparison > section")
       .evaluateAll((regions) =>
         regions.map((node) => node.querySelectorAll('[role="tab"]').length),
       );
@@ -1157,7 +1157,7 @@ async function checkSizeOptions(page, base, theme, axe) {
         .evaluate((node) => node === document.activeElement),
     );
     const after = await page
-      .locator(".even-tabs-size-comparison > section")
+      .locator(".eve-lens-tabs-size-comparison > section")
       .evaluateAll((regions) =>
         regions.map((node) => node.querySelectorAll('[role="tab"]').length),
       );
@@ -1199,19 +1199,19 @@ async function checkTokenResilience(page, base, theme) {
   );
   const selected = page.getByRole("tab", { selected: true });
   await page.getByRole("tab", { name: "Traces 5", exact: true }).click();
-  const frame = page.locator(".even-tabs-design-frame");
+  const frame = page.locator(".eve-lens-tabs-design-frame");
   await frame.evaluate((node) => {
-    node.style.setProperty("--even-space-inset-compact", "0.75rem");
-    node.style.setProperty("--even-size-radius-panel", "1.5rem");
+    node.style.setProperty("--eve-lens-space-inset-compact", "0.75rem");
+    node.style.setProperty("--eve-lens-size-radius-panel", "1.5rem");
   });
   async function verify() {
-    const close = page.locator(".even-workbench-tab-close[data-active-tab]");
+    const close = page.locator(".eve-lens-workbench-tab-close[data-active-tab]");
     await close.hover();
     await scrollIdle(page);
     const measured = await close.evaluate((node) => {
-      const bar = node.closest(".even-workbench-tab-bar");
+      const bar = node.closest(".eve-lens-workbench-tab-bar");
       const row = bar.querySelector(
-        ".even-workbench-tab:has(.even-tab[data-active])",
+        ".eve-lens-workbench-tab:has(.eve-lens-tab[data-active])",
       );
       const outer = row.getBoundingClientRect();
       const target = node.getBoundingClientRect();
@@ -1227,10 +1227,10 @@ async function checkTokenResilience(page, base, theme) {
         right,
         height: outer.height,
         minimum: parseFloat(
-          getComputedStyle(row.querySelector(".even-tab")).minHeight,
+          getComputedStyle(row.querySelector(".eve-lens-tab")).minHeight,
         ),
         plusHeight: bar
-          .querySelector(".even-workbench-new")
+          .querySelector(".eve-lens-workbench-new")
           .getBoundingClientRect().height,
         radius: parseFloat(highlight.borderTopRightRadius),
         expectedRadius: Math.max(
@@ -1259,29 +1259,29 @@ async function checkTokenResilience(page, base, theme) {
   await verify();
   await page.addStyleTag({
     content:
-      ".even-tabs-design-frame .even-tab {font-size:1.5rem;line-height:1.8}",
+      ".eve-lens-tabs-design-frame .eve-lens-tab {font-size:1.5rem;line-height:1.8}",
   });
   await verify();
   await page.evaluate(() => (document.documentElement.style.fontSize = "20px"));
   await verify();
   await page
-    .locator(".even-workbench-tab-scroll")
+    .locator(".eve-lens-workbench-tab-scroll")
     .evaluate((node) => (node.scrollLeft = 3000));
   await verify();
   await selected.press("End");
   await page
-    .locator(".even-workbench-tab-scroll")
+    .locator(".eve-lens-workbench-tab-scroll")
     .evaluate((node) => (node.scrollLeft = 0));
   await verify();
   await page.screenshot({
-    path: `/tmp/even-tabs-token-resilience-${theme}.png`,
+    path: `/tmp/eve-lens-tabs-token-resilience-${theme}.png`,
   });
   await frame.evaluate((node) => (node.style.zoom = "1.25"));
   await page.waitForFunction(() => {
     const row = document.querySelector(
-      ".even-workbench-tab:has(.even-tab[data-active])",
+      ".eve-lens-workbench-tab:has(.eve-lens-tab[data-active])",
     );
-    const plus = document.querySelector(".even-workbench-new");
+    const plus = document.querySelector(".eve-lens-workbench-new");
     return (
       Math.abs(
         row.getBoundingClientRect().height -
@@ -1308,10 +1308,10 @@ export async function checkTabCursorContinuity(page, base, theme) {
     }
     await scrollIdle(page);
     const geometry = await page
-      .locator(".even-workbench-tab-scroll")
+      .locator(".eve-lens-workbench-tab-scroll")
       .evaluate((node) => {
         const view = node.getBoundingClientRect();
-        const rows = [...node.querySelectorAll(".even-workbench-tab")].map(
+        const rows = [...node.querySelectorAll(".eve-lens-workbench-tab")].map(
           (row) => row.getBoundingClientRect(),
         );
         const seams = [];
@@ -1391,8 +1391,8 @@ export async function checkTabDesignDecisions(page, base, theme) {
     );
     const tab = page.getByRole("tab").nth(1);
     await tab.waitFor();
-    const close = page.locator(".even-workbench-tab-close").first();
-    const add = page.locator(".even-workbench-new");
+    const close = page.locator(".eve-lens-workbench-tab-close").first();
+    const add = page.locator(".eve-lens-workbench-new");
     for (const [button, icon] of [
       [close, "x"],
       [add, "plus"],
@@ -1415,7 +1415,7 @@ export async function checkTabDesignDecisions(page, base, theme) {
         await page.evaluate(
           (width) =>
             document.documentElement.style.setProperty(
-              "--even-size-focus-outline",
+              "--eve-lens-size-focus-outline",
               `${width}px`,
             ),
           width,
@@ -1451,13 +1451,13 @@ export async function checkTabDesignDecisions(page, base, theme) {
   );
   await page.getByRole("tab").first().waitFor();
   await scrollIdle(page);
-  const track = page.locator(".even-workbench-tab-track");
+  const track = page.locator(".eve-lens-workbench-tab-track");
   for (const delay of [350, 0]) {
     const elapsed = await track.evaluate(
       (node, delay) =>
         new Promise((resolve) => {
           node.style.setProperty(
-            "--even-interaction-delay-scroll-idle",
+            "--eve-lens-interaction-delay-scroll-idle",
             `${delay}ms`,
           );
           const viewport = node.parentElement;

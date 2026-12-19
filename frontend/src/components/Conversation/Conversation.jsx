@@ -160,7 +160,7 @@ export function Conversation({
   }, []);
   return (
     <section
-      className="even-conversation"
+      className="eve-lens-conversation"
       data-appearance={appearance}
       aria-label={label}
     >
@@ -183,7 +183,7 @@ export function Conversation({
             <li key={message.id} data-role={message.role}>
               <article aria-label={`${message.role} message`}>
                 <Heading
-                  className={`even-conversation-author${appearance === "chat" ? " even-visually-hidden" : ""}`}
+                  className={`eve-lens-conversation-author${appearance === "chat" ? " eve-lens-visually-hidden" : ""}`}
                 >
                   {appearance === "chat"
                     ? message.role === "user"

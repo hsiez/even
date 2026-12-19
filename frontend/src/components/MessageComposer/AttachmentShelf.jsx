@@ -120,7 +120,7 @@ export function AttachmentShelf({ count, children }) {
 
   return (
     <div
-      className="even-composer-attachment-shelf"
+      className="eve-lens-composer-attachment-shelf"
       data-scroll-hover-paused={tooltipsPaused || undefined}
       ref={attachViewport}
       onScroll={(event) => {
@@ -179,8 +179,8 @@ export function AttachmentShelf({ count, children }) {
         paintShelf(viewport, current);
       }}
     >
-      <div className="even-composer-attachment-track">
-        <ul className="even-composer-attachments" aria-label="Attachments">
+      <div className="eve-lens-composer-attachment-track">
+        <ul className="eve-lens-composer-attachments" aria-label="Attachments">
           {children(tooltipsPaused)}
         </ul>
       </div>

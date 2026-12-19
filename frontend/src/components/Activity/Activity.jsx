@@ -7,14 +7,14 @@ function Line({ status, className, ...props }) {
   return (
     <span
       {...props}
-      className={classes("even-activity-line", className)}
+      className={classes("eve-lens-activity-line", className)}
       data-status={status}
       aria-busy={props["aria-busy"] ?? (status === "running" || undefined)}
     />
   );
 }
 
-const StyledTitle = styledPart("span", "even-activity-title");
+const StyledTitle = styledPart("span", "eve-lens-activity-title");
 
 function Title({ children, ...props }) {
   return (
@@ -22,7 +22,7 @@ function Title({ children, ...props }) {
       {children}
       {(typeof children === "string" || typeof children === "number") && (
         <span
-          className="even-activity-glow"
+          className="eve-lens-activity-glow"
           data-text={String(children)}
           aria-hidden="true"
         />
@@ -35,7 +35,7 @@ function Icon(props) {
   return (
     <span
       {...props}
-      className={classes("even-activity-icon", props.className)}
+      className={classes("eve-lens-activity-icon", props.className)}
       aria-hidden="true"
     />
   );
@@ -47,7 +47,7 @@ function Description({ children, className, ...props }) {
       {" "}
       <span
         {...props}
-        className={classes("even-activity-description", className)}
+        className={classes("eve-lens-activity-description", className)}
       >
         {children}
       </span>
@@ -60,11 +60,11 @@ function Trigger({ children, className, ...props }) {
     <Collapsible.Trigger
       data-disclosure-trigger=""
       {...props}
-      className={classes("even-activity-trigger", className)}
+      className={classes("eve-lens-activity-trigger", className)}
     >
       {children}
       <ActivityDisclosureIcon
-        className="even-activity-chevron"
+        className="eve-lens-activity-chevron"
         aria-hidden="true"
       />
     </Collapsible.Trigger>
@@ -76,13 +76,13 @@ function Panel(props) {
     <Collapsible.Panel
       keepMounted
       {...props}
-      className={classes("even-activity-panel", props.className)}
+      className={classes("eve-lens-activity-panel", props.className)}
     />
   );
 }
 
-export const Activity = Object.assign(styledPart("div", "even-activity"), {
-  Item: styledPart(Collapsible.Root, "even-activity-item"),
+export const Activity = Object.assign(styledPart("div", "eve-lens-activity"), {
+  Item: styledPart(Collapsible.Root, "eve-lens-activity-item"),
   Trigger,
   Panel,
   Line,

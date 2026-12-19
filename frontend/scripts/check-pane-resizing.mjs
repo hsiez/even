@@ -9,7 +9,7 @@ export async function checkPaneResizing(page, base, theme, axe) {
   const outer = page.getByRole("separator", { name: "Resize trace drawer" });
   const inner = page.getByRole("separator", { name: "Resize trace outline" });
   const path = page.locator(
-    ".even-home-trace-drawer-viewer .even-trace-viewer-path",
+    ".eve-lens-home-trace-drawer-viewer .eve-lens-trace-viewer-path",
   );
   const raw = drawer.getByRole("region", { name: "raw span JSON content" });
   const table = page.getByRole("region", { name: "Recorded trace results" });
@@ -19,7 +19,7 @@ export async function checkPaneResizing(page, base, theme, axe) {
   );
   const columnPositions = () =>
     page
-      .locator(".even-trace-table th")
+      .locator(".eve-lens-trace-table th")
       .evaluateAll((nodes) =>
         nodes.map((node) => node.getBoundingClientRect().x),
       );
@@ -85,7 +85,7 @@ export async function checkPaneResizing(page, base, theme, axe) {
   await page.mouse.down();
   assert.equal(
     await page
-      .locator(".even-trace-scope-snapshot")
+      .locator(".eve-lens-trace-scope-snapshot")
       .evaluate((node) => node.childElementCount),
     0,
   );

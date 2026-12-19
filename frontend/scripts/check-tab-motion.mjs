@@ -4,7 +4,7 @@ export async function checkTabMotion(page, base, theme) {
   const url = `${base}/iframe.html?id=workbench-workbenchtabs--design-sandbox&viewMode=story&globals=theme:${theme}`;
   await page.setViewportSize({ width: 1200, height: 700 });
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  const track = page.locator(".even-workbench-tab-track");
+  const track = page.locator(".eve-lens-workbench-tab-track");
   const plus = page.getByRole("button", { name: "New tab", exact: true });
   const create = async () => {
     await plus.click();
@@ -13,17 +13,17 @@ export async function checkTabMotion(page, base, theme) {
       .click();
     await page.waitForFunction(() =>
       document
-        .querySelector(".even-workbench-tab-track")
+        .querySelector(".eve-lens-workbench-tab-track")
         .hasAttribute("data-creating"),
     );
   };
   const pose = async (time) =>
     page.evaluate(async (time) => {
-      const track = document.querySelector(".even-workbench-tab-track");
-      window.__evenTabMotion ??= track
+      const track = document.querySelector(".eve-lens-workbench-tab-track");
+      window.__eveLensTabMotion ??= track
         .getAnimations({ subtree: true })
-        .filter((a) => a.id.startsWith("even-tab-"));
-      for (const animation of window.__evenTabMotion) {
+        .filter((a) => a.id.startsWith("eve-lens-tab-"));
+      for (const animation of window.__eveLensTabMotion) {
         animation.pause();
         animation.currentTime = Math.min(
           time,
@@ -31,29 +31,29 @@ export async function checkTabMotion(page, base, theme) {
         );
       }
       await new Promise(requestAnimationFrame);
-      const rows = [...track.querySelectorAll(".even-workbench-tab")];
+      const rows = [...track.querySelectorAll(".eve-lens-workbench-tab")];
       return {
         entering: new DOMMatrixReadOnly(getComputedStyle(rows.at(-1)).transform)
           .m41,
         previous: rows[1].getBoundingClientRect().left,
         indicator: track
-          .querySelector(".even-workbench-tab-indicator")
+          .querySelector(".eve-lens-workbench-tab-indicator")
           .getBoundingClientRect().left,
         target: rows.at(-1).getBoundingClientRect().left,
         width: track
-          .querySelector(".even-workbench-tab-indicator")
+          .querySelector(".eve-lens-workbench-tab-indicator")
           .getBoundingClientRect().width,
       };
     }, time);
   const finish = async () => {
     await page.evaluate(() => {
-      window.__evenTabMotion?.forEach((a) => a.finish());
-      delete window.__evenTabMotion;
+      window.__eveLensTabMotion?.forEach((a) => a.finish());
+      delete window.__eveLensTabMotion;
     });
     await page.waitForFunction(
       () =>
         !document
-          .querySelector(".even-workbench-tab-track")
+          .querySelector(".eve-lens-workbench-tab-track")
           .hasAttribute("data-creating"),
     );
   };
@@ -79,7 +79,7 @@ export async function checkTabMotion(page, base, theme) {
     .click();
   await page.waitForFunction(() =>
     document
-      .querySelector(".even-workbench-tab-track")
+      .querySelector(".eve-lens-workbench-tab-track")
       .hasAttribute("data-creating"),
   );
   const entering = await pose(100);
@@ -88,7 +88,7 @@ export async function checkTabMotion(page, base, theme) {
       Math.abs(entering.indicator - entering.previous) < 2,
     "New tab enters from the right while the indicator follows the previous tab left",
   );
-  await page.screenshot({ path: `/tmp/even-tab-create-enter-${theme}.png` });
+  await page.screenshot({ path: `/tmp/eve-lens-tab-create-enter-${theme}.png` });
   const inserted = await pose(200);
   assert.ok(
     Math.abs(inserted.entering) < 0.5 &&
@@ -101,7 +101,7 @@ export async function checkTabMotion(page, base, theme) {
       focusing.indicator < focusing.target - 1,
     "Indicator then slides right onto the new tab",
   );
-  await page.screenshot({ path: `/tmp/even-tab-create-focus-${theme}.png` });
+  await page.screenshot({ path: `/tmp/eve-lens-tab-create-focus-${theme}.png` });
   await finish();
   const created = page.getByRole("tab", { name: "Traces 4", exact: true });
   await page.waitForFunction(
@@ -111,7 +111,7 @@ export async function checkTabMotion(page, base, theme) {
   assert.equal(await created.getAttribute("aria-selected"), "true");
 
   await page.goto(url);
-  await page.locator(".even-tabs-design-frame").evaluate((node) => {
+  await page.locator(".eve-lens-tabs-design-frame").evaluate((node) => {
     node.style.width = "600px";
   });
   await create();
@@ -142,7 +142,7 @@ export async function checkTabMotion(page, base, theme) {
   await page.waitForFunction(
     () =>
       !document
-        .querySelector(".even-workbench-tab-track")
+        .querySelector(".eve-lens-workbench-tab-track")
         .hasAttribute("data-creating"),
   );
 
@@ -151,7 +151,7 @@ export async function checkTabMotion(page, base, theme) {
   await pose(80);
   await create();
   await page.evaluate(() => {
-    delete window.__evenTabMotion;
+    delete window.__eveLensTabMotion;
   });
   await pose(310);
   await finish();
@@ -166,13 +166,13 @@ export async function checkTabMotion(page, base, theme) {
   await page.goto(url);
   await create();
   await pose(80);
-  await page.locator(".even-tabs-design-frame").evaluate((node) => {
+  await page.locator(".eve-lens-tabs-design-frame").evaluate((node) => {
     node.style.width = "360px";
   });
   await page.waitForFunction(
     () =>
       !document
-        .querySelector(".even-workbench-tab-track")
+        .querySelector(".eve-lens-workbench-tab-track")
         .hasAttribute("data-creating"),
   );
   assert.equal(await created.getAttribute("aria-selected"), "true");
@@ -203,14 +203,14 @@ export async function checkTabMotion(page, base, theme) {
 
 export async function checkTabRemovalMotion(page, base, theme) {
   const url = `${base}/iframe.html?id=workbench-workbenchtabs--immediate-creation&viewMode=story&globals=theme:${theme}`;
-  const track = page.locator(".even-workbench-tab-track");
-  const viewport = page.locator(".even-workbench-tab-scroll");
+  const track = page.locator(".eve-lens-workbench-tab-track");
+  const viewport = page.locator(".eve-lens-workbench-tab-scroll");
   const add = page.getByRole("button", { name: "New trace tab", exact: true });
   const loadOverflow = async () => {
     await page.goto(url);
     await add.waitFor();
     await page
-      .locator(".even-tabs-design-frame")
+      .locator(".eve-lens-tabs-design-frame")
       .evaluate((node) => (node.style.width = "560px"));
 
     for (let i = 0; i < 8; i++) {
@@ -219,34 +219,34 @@ export async function checkTabRemovalMotion(page, base, theme) {
     }
     await page.waitForFunction(
       () =>
-        !document.querySelector(".even-workbench-tab-track[data-scrolling]"),
+        !document.querySelector(".eve-lens-workbench-tab-track[data-scrolling]"),
     );
   };
   const pose = async (time) =>
     page.evaluate(async (time) => {
-      const track = document.querySelector(".even-workbench-tab-track");
+      const track = document.querySelector(".eve-lens-workbench-tab-track");
       const animations = track
         .getAnimations({ subtree: true })
-        .filter((a) => a.id === "even-tab-remove-gap");
+        .filter((a) => a.id === "eve-lens-tab-remove-gap");
       for (const animation of animations) {
         animation.pause();
         animation.currentTime = time;
       }
       await new Promise(requestAnimationFrame);
       const row = track
-        .querySelector(".even-tab[data-active]")
-        .closest(".even-workbench-tab");
+        .querySelector(".eve-lens-tab[data-active]")
+        .closest(".eve-lens-workbench-tab");
       const box = row.getBoundingClientRect();
       const close = track
-        .querySelector(".even-workbench-tab-close[data-active-tab]")
+        .querySelector(".eve-lens-workbench-tab-close[data-active-tab]")
         .getBoundingClientRect();
       const matrix = new DOMMatrixReadOnly(getComputedStyle(row).transform);
       const milliseconds = (purpose) => {
         const value = getComputedStyle(track)
           .getPropertyValue(
             purpose === "removal"
-              ? "--even-interaction-delay-removal"
-              : "--even-motion-duration-reflow",
+              ? "--eve-lens-interaction-delay-removal"
+              : "--eve-lens-motion-duration-reflow",
           )
           .trim();
         return parseFloat(value) * (value.endsWith("ms") ? 1 : 1000);
@@ -270,11 +270,11 @@ export async function checkTabRemovalMotion(page, base, theme) {
     await track.evaluate((node) =>
       node
         .getAnimations({ subtree: true })
-        .filter((a) => a.id === "even-tab-remove-gap")
+        .filter((a) => a.id === "eve-lens-tab-remove-gap")
         .forEach((a) => a.finish()),
     );
     await page.waitForFunction(
-      () => !document.querySelector(".even-workbench-tab-track[data-removing]"),
+      () => !document.querySelector(".eve-lens-workbench-tab-track[data-removing]"),
     );
   };
   await page.emulateMedia({ reducedMotion: "no-preference" });
@@ -282,7 +282,7 @@ export async function checkTabRemovalMotion(page, base, theme) {
   const previous = await page
     .getByRole("tab", { name: "Traces 10", exact: true })
     .evaluate((node) =>
-      node.closest(".even-workbench-tab").getBoundingClientRect().toJSON(),
+      node.closest(".eve-lens-workbench-tab").getBoundingClientRect().toJSON(),
     );
   await page
     .getByRole("button", { name: "Close Traces 11", exact: true })
@@ -311,7 +311,7 @@ export async function checkTabRemovalMotion(page, base, theme) {
     Math.abs(held.left - start.left) < 1,
     "The gap remains visible for the removal beat",
   );
-  await page.screenshot({ path: `/tmp/even-tab-remove-gap-${theme}.png` });
+  await page.screenshot({ path: `/tmp/eve-lens-tab-remove-gap-${theme}.png` });
   const middle = await pose(start.hold + start.move / 2);
   assert.ok(
     middle.left > start.left + 5 && middle.left < start.left + start.width - 5,
@@ -328,13 +328,13 @@ export async function checkTabRemovalMotion(page, base, theme) {
     ) < 1,
     "Close control moves with the active outline",
   );
-  await page.screenshot({ path: `/tmp/even-tab-remove-slide-${theme}.png` });
+  await page.screenshot({ path: `/tmp/eve-lens-tab-remove-slide-${theme}.png` });
   await finish();
   const final = await page
     .getByRole("tab", { name: "Traces 10", exact: true })
     .evaluate(
       (node) =>
-        node.closest(".even-workbench-tab").getBoundingClientRect().left,
+        node.closest(".eve-lens-workbench-tab").getBoundingClientRect().left,
     );
   assert.ok(
     Math.abs(final - start.left - start.width) < 1,
@@ -363,7 +363,7 @@ export async function checkTabRemovalMotion(page, base, theme) {
     .getByRole("tab", { name: "Traces 8", exact: true })
     .evaluate(
       (node) =>
-        node.closest(".even-workbench-tab").getBoundingClientRect().left,
+        node.closest(".eve-lens-workbench-tab").getBoundingClientRect().left,
     );
   await page
     .getByRole("button", { name: "Close Traces 9", exact: true })
@@ -390,13 +390,13 @@ export async function checkTabRemovalMotion(page, base, theme) {
   await page.goto(url);
   await track.waitFor();
   await track.evaluate((node) => {
-    node.style.setProperty("--even-interaction-delay-removal", "100ms");
-    node.style.setProperty("--even-motion-duration-reflow", "250ms");
+    node.style.setProperty("--eve-lens-interaction-delay-removal", "100ms");
+    node.style.setProperty("--eve-lens-motion-duration-reflow", "250ms");
   });
   const remaining = await page
     .getByRole("tab", { name: "Playground 1", exact: true })
     .evaluate((node) =>
-      node.closest(".even-workbench-tab").getBoundingClientRect().toJSON(),
+      node.closest(".eve-lens-workbench-tab").getBoundingClientRect().toJSON(),
     );
   await page
     .getByRole("button", { name: "Close Tool errors", exact: true })
@@ -422,7 +422,7 @@ export async function checkTabRemovalMotion(page, base, theme) {
       (node) =>
         node
           .getAnimations({ subtree: true })
-          .filter((a) => a.id === "even-tab-remove-gap").length,
+          .filter((a) => a.id === "eve-lens-tab-remove-gap").length,
     ),
     0,
     "Reduced motion closes and compacts immediately",
@@ -434,19 +434,19 @@ export async function checkTabRemovalMotion(page, base, theme) {
 }
 
 export async function checkDenseRemoval(page, base, theme) {
-  const track = page.locator(".even-workbench-tab-track");
-  const viewport = page.locator(".even-workbench-tab-scroll");
+  const track = page.locator(".eve-lens-workbench-tab-track");
+  const viewport = page.locator(".eve-lens-workbench-tab-scroll");
   const finish = async () => {
     await track.evaluate((node) =>
       node
         .getAnimations({ subtree: true })
-        .filter((a) => a.id === "even-tab-remove-gap")
+        .filter((a) => a.id === "eve-lens-tab-remove-gap")
         .forEach((a) => a.finish()),
     );
     await page.waitForFunction(
       () =>
         !document.querySelector(
-          ".even-workbench-tab-track[data-removing], .even-workbench-tab-track[data-scrolling]",
+          ".eve-lens-workbench-tab-track[data-removing], .eve-lens-workbench-tab-track[data-scrolling]",
         ),
     );
   };
@@ -470,7 +470,7 @@ export async function checkDenseRemoval(page, base, theme) {
     await page.waitForFunction(
       () =>
         !document.querySelector(
-          ".even-workbench-tab-track[data-indicator-moving]",
+          ".eve-lens-workbench-tab-track[data-indicator-moving]",
         ),
     );
     await viewport.evaluate((node, edge) => {
@@ -483,25 +483,25 @@ export async function checkDenseRemoval(page, base, theme) {
     }, edge);
     await page.waitForFunction(
       () =>
-        !document.querySelector(".even-workbench-tab-track[data-scrolling]"),
+        !document.querySelector(".eve-lens-workbench-tab-track[data-scrolling]"),
     );
     const before = await viewport.evaluate((node) => node.scrollLeft);
-    await page.locator(".even-workbench-tab-close[data-active-tab]").click();
+    await page.locator(".eve-lens-workbench-tab-close[data-active-tab]").click();
     const motion = await track.evaluate(async (node) => {
       const animations = node
         .getAnimations({ subtree: true })
-        .filter((a) => a.id === "even-tab-remove-gap");
+        .filter((a) => a.id === "eve-lens-tab-remove-gap");
       animations.forEach((a) => {
         a.pause();
         a.currentTime = 70;
       });
       await new Promise(requestAnimationFrame);
       const row = node
-        .querySelector(".even-tab[data-active]")
-        .closest(".even-workbench-tab")
+        .querySelector(".eve-lens-tab[data-active]")
+        .closest(".eve-lens-workbench-tab")
         .getBoundingClientRect();
       const close = node
-        .querySelector(".even-workbench-tab-close[data-active-tab]")
+        .querySelector(".eve-lens-workbench-tab-close[data-active-tab]")
         .getBoundingClientRect();
       return {
         removing: node.hasAttribute("data-removing"),
@@ -546,7 +546,7 @@ export async function checkDenseRemoval(page, base, theme) {
   const add = page.getByRole("button", { name: "New trace tab", exact: true });
   await add.waitFor();
   await page
-    .locator(".even-tabs-design-frame")
+    .locator(".eve-lens-tabs-design-frame")
     .evaluate((node) => (node.style.width = "960px"));
   for (let i = 0; i < 4; i++) {
     await add.focus();
@@ -556,7 +556,7 @@ export async function checkDenseRemoval(page, base, theme) {
   await page.waitForFunction(
     () =>
       !document.querySelector(
-        ".even-workbench-tab-track[data-scrolling], .even-workbench-tab-track[data-indicator-moving]",
+        ".eve-lens-workbench-tab-track[data-scrolling], .eve-lens-workbench-tab-track[data-indicator-moving]",
       ),
   );
   for (const label of ["Tool errors", "Playground 1"]) {
@@ -571,7 +571,7 @@ export async function checkDenseRemoval(page, base, theme) {
     await track.evaluate((node) =>
       node
         .getAnimations({ subtree: true })
-        .filter((a) => a.id === "even-tab-remove-gap")
+        .filter((a) => a.id === "eve-lens-tab-remove-gap")
         .forEach((a) => {
           a.pause();
           a.currentTime = 80;
@@ -579,7 +579,7 @@ export async function checkDenseRemoval(page, base, theme) {
     );
     assert.ok(
       await track.evaluate((node) =>
-        [...node.querySelectorAll(".even-workbench-tab")].every(
+        [...node.querySelectorAll(".eve-lens-workbench-tab")].every(
           (tab) =>
             getComputedStyle(tab, "::before").backgroundColor ===
             "rgba(0, 0, 0, 0)",
@@ -589,7 +589,7 @@ export async function checkDenseRemoval(page, base, theme) {
     );
     assert.ok(
       await track.evaluate((node) =>
-        [...node.querySelectorAll(".even-workbench-tab-close")].every(
+        [...node.querySelectorAll(".eve-lens-workbench-tab-close")].every(
           (close) =>
             getComputedStyle(close, "::before").backgroundColor ===
             "rgba(0, 0, 0, 0)",
@@ -600,18 +600,18 @@ export async function checkDenseRemoval(page, base, theme) {
     await finish();
 
     await page.waitForFunction((point) => {
-      const track = document.querySelector(".even-workbench-tab-track");
+      const track = document.querySelector(".eve-lens-workbench-tab-track");
       const hit = document
         .elementFromPoint(point.x, point.y)
         ?.closest("[data-tab-column]");
-      const tab = track.querySelector(".even-workbench-tab[data-hovered]");
+      const tab = track.querySelector(".eve-lens-workbench-tab[data-hovered]");
       const close = track.querySelector(
-        ".even-workbench-tab-close[data-close-hovered]",
+        ".eve-lens-workbench-tab-close[data-close-hovered]",
       );
       return (
         tab?.dataset.tabColumn === hit?.dataset.tabColumn &&
         close?.dataset.tabColumn ===
-          (hit?.classList.contains("even-workbench-tab-close")
+          (hit?.classList.contains("eve-lens-workbench-tab-close")
             ? hit.dataset.tabColumn
             : undefined)
       );
@@ -620,15 +620,15 @@ export async function checkDenseRemoval(page, base, theme) {
       const hit = node.ownerDocument
         .elementFromPoint(point.x, point.y)
         ?.closest("[data-tab-column]");
-      const tab = node.querySelector(".even-workbench-tab[data-hovered]");
+      const tab = node.querySelector(".eve-lens-workbench-tab[data-hovered]");
       const close = node.querySelector(
-        ".even-workbench-tab-close[data-close-hovered]",
+        ".eve-lens-workbench-tab-close[data-close-hovered]",
       );
       return {
         hit: hit?.dataset.tabColumn,
         tab: tab?.dataset.tabColumn,
         close: close?.dataset.tabColumn,
-        hitClose: hit?.classList.contains("even-workbench-tab-close"),
+        hitClose: hit?.classList.contains("eve-lens-workbench-tab-close"),
       };
     }, point);
     assert.equal(
@@ -642,7 +642,7 @@ export async function checkDenseRemoval(page, base, theme) {
       "X highlight belongs only to that same hovered tab",
     );
     await page.screenshot({
-      path: `/tmp/even-tab-hover-after-close-${theme}-${label.replaceAll(" ", "-")}.png`,
+      path: `/tmp/eve-lens-tab-hover-after-close-${theme}-${label.replaceAll(" ", "-")}.png`,
     });
   }
   console.log(
@@ -672,7 +672,7 @@ export async function checkRemovalLeftOfActive(page, base, theme) {
     await page.waitForFunction(
       () =>
         !document.querySelector(
-          ".even-workbench-tab-track[data-scrolling], .even-workbench-tab-track[data-indicator-moving]",
+          ".eve-lens-workbench-tab-track[data-scrolling], .eve-lens-workbench-tab-track[data-indicator-moving]",
         ),
     );
     const removed = page.getByRole("tab").nth(59 - distance);
@@ -680,10 +680,10 @@ export async function checkRemovalLeftOfActive(page, base, theme) {
     const label = await removed.innerText();
     const predecessorLabel = await predecessor.innerText();
     const before = await predecessor.evaluate((node) =>
-      node.closest(".even-workbench-tab").getBoundingClientRect().toJSON(),
+      node.closest(".eve-lens-workbench-tab").getBoundingClientRect().toJSON(),
     );
     const activeBefore = await active.evaluate((node) =>
-      node.closest(".even-workbench-tab").getBoundingClientRect().toJSON(),
+      node.closest(".eve-lens-workbench-tab").getBoundingClientRect().toJSON(),
     );
     await page
       .getByRole("button", { name: `Close ${label}`, exact: true })
@@ -693,7 +693,7 @@ export async function checkRemovalLeftOfActive(page, base, theme) {
       await new Promise(requestAnimationFrame);
       await new Promise(requestAnimationFrame);
     });
-    const track = page.locator(".even-workbench-tab-track");
+    const track = page.locator(".eve-lens-workbench-tab-track");
     assert.equal(
       await track.getAttribute("data-removing"),
       "",
@@ -708,7 +708,7 @@ export async function checkRemovalLeftOfActive(page, base, theme) {
         (node, time) =>
           node
             .getAnimations({ subtree: true })
-            .filter((a) => a.id === "even-tab-remove-gap")
+            .filter((a) => a.id === "eve-lens-tab-remove-gap")
             .forEach((a) => {
               a.pause();
               a.currentTime = time;
@@ -717,7 +717,7 @@ export async function checkRemovalLeftOfActive(page, base, theme) {
       );
       await page.evaluate(() => new Promise(requestAnimationFrame));
       return following.evaluate((node) =>
-        node.closest(".even-workbench-tab").getBoundingClientRect().toJSON(),
+        node.closest(".eve-lens-workbench-tab").getBoundingClientRect().toJSON(),
       );
     };
     const held = await pose(37.5);
@@ -726,7 +726,7 @@ export async function checkRemovalLeftOfActive(page, base, theme) {
       "Tab to the left retains its old position so the closed slot is visibly empty",
     );
     await page.screenshot({
-      path: `/tmp/even-left-of-active-gap-${theme}-${distance}.png`,
+      path: `/tmp/eve-lens-left-of-active-gap-${theme}-${distance}.png`,
     });
     const sliding = await pose(150);
     assert.ok(
@@ -735,7 +735,7 @@ export async function checkRemovalLeftOfActive(page, base, theme) {
       "Left tabs slide right into the vacant slot after the gap beat",
     );
     const activeDuring = await active.evaluate((node) =>
-      node.closest(".even-workbench-tab").getBoundingClientRect().toJSON(),
+      node.closest(".eve-lens-workbench-tab").getBoundingClientRect().toJSON(),
     );
     assert.ok(
       Math.abs(activeDuring.left - activeBefore.left) < 1 &&
@@ -743,19 +743,19 @@ export async function checkRemovalLeftOfActive(page, base, theme) {
       "Active tab stays fixed while its left neighbors slide",
     );
     await page.screenshot({
-      path: `/tmp/even-left-of-active-slide-${theme}-${distance}.png`,
+      path: `/tmp/eve-lens-left-of-active-slide-${theme}-${distance}.png`,
     });
     await track.evaluate((node) =>
       node
         .getAnimations({ subtree: true })
-        .filter((a) => a.id === "even-tab-remove-gap")
+        .filter((a) => a.id === "eve-lens-tab-remove-gap")
         .forEach((a) => a.finish()),
     );
     await page.waitForFunction(
-      () => !document.querySelector(".even-workbench-tab-track[data-removing]"),
+      () => !document.querySelector(".eve-lens-workbench-tab-track[data-removing]"),
     );
     const settled = await following.evaluate((node) =>
-      node.closest(".even-workbench-tab").getBoundingClientRect().toJSON(),
+      node.closest(".eve-lens-workbench-tab").getBoundingClientRect().toJSON(),
     );
     assert.ok(
       Math.abs(settled.left - before.left - before.width) < 1,
@@ -765,7 +765,7 @@ export async function checkRemovalLeftOfActive(page, base, theme) {
     assert.equal(await page.getByRole("tab").count(), 59);
     assert.ok(
       await page
-        .locator(".even-workbench-tab-scroll")
+        .locator(".eve-lens-workbench-tab-scroll")
         .evaluate(
           (node) =>
             Math.abs(node.scrollWidth - node.clientWidth - node.scrollLeft) < 2,
@@ -795,7 +795,7 @@ export async function checkCreationFadeOverlap(page, base, theme) {
     });
     await add.waitFor();
     await page
-      .locator(".even-tabs-design-frame")
+      .locator(".eve-lens-tabs-design-frame")
       .evaluate((node, width) => (node.style.width = `${width}px`), width);
     for (let i = 3; i < count; i++) {
       await add.focus();
@@ -803,18 +803,18 @@ export async function checkCreationFadeOverlap(page, base, theme) {
     }
     await page.waitForFunction(
       () =>
-        !document.querySelector(".even-workbench-tab-track[data-scrolling]"),
+        !document.querySelector(".eve-lens-workbench-tab-track[data-scrolling]"),
     );
     await add.click();
     await page.waitForFunction(() =>
-      document.querySelector(".even-workbench-tab-track[data-creating]"),
+      document.querySelector(".eve-lens-workbench-tab-track[data-creating]"),
     );
     await page.evaluate(
       () =>
         (window.__creationFadeAnimations = document
-          .querySelector(".even-workbench-tab-track")
+          .querySelector(".eve-lens-workbench-tab-track")
           .getAnimations({ subtree: true })
-          .filter((a) => a.id.startsWith("even-tab-"))),
+          .filter((a) => a.id.startsWith("eve-lens-tab-"))),
     );
     let expectedWidth;
     for (const time of [250, 310, 370]) {
@@ -824,15 +824,15 @@ export async function checkCreationFadeOverlap(page, base, theme) {
           a.currentTime = Math.min(time, a.effect.getTiming().duration);
         }
         await new Promise(requestAnimationFrame);
-        const track = document.querySelector(".even-workbench-tab-track");
-        const indicator = track.querySelector(".even-workbench-tab-indicator");
+        const track = document.querySelector(".eve-lens-workbench-tab-track");
+        const indicator = track.querySelector(".eve-lens-workbench-tab-indicator");
         return {
           box: indicator.getBoundingClientRect().toJSON(),
           scale: new DOMMatrixReadOnly(getComputedStyle(indicator).transform).a,
           fades: [
             getComputedStyle(track, "::before").opacity,
             getComputedStyle(track, "::after").opacity,
-            ...[...track.querySelectorAll(".even-workbench-active-fade")].map(
+            ...[...track.querySelectorAll(".eve-lens-workbench-active-fade")].map(
               (n) => getComputedStyle(n).opacity,
             ),
           ],
@@ -866,10 +866,10 @@ export async function checkCreationFadeOverlap(page, base, theme) {
             probe.fillRect(0, 0, 1, 1);
             return [...probe.getImageData(0, 0, 1, 1).data].slice(0, 3);
           };
-          const node = document.querySelector(".even-workbench-tab-indicator");
+          const node = document.querySelector(".eve-lens-workbench-tab-indicator");
           const ink = rgb(getComputedStyle(node).borderRightColor);
           const page = rgb(
-            getComputedStyle(node).getPropertyValue("--even-surface-page"),
+            getComputedStyle(node).getPropertyValue("--eve-lens-surface-page"),
           );
           const distance = (a, b) =>
             Math.max(...a.map((v, i) => Math.abs(v - b[i])));
@@ -899,7 +899,7 @@ export async function checkCreationFadeOverlap(page, base, theme) {
       );
       if (time === 370)
         await page.screenshot({
-          path: `/tmp/even-create-uncovered-border-${theme}-${count}-${width}.png`,
+          path: `/tmp/eve-lens-create-uncovered-border-${theme}-${count}-${width}.png`,
         });
     }
     await page.evaluate(() => {
@@ -907,18 +907,18 @@ export async function checkCreationFadeOverlap(page, base, theme) {
       delete window.__creationFadeAnimations;
     });
     await page.waitForFunction(
-      () => !document.querySelector(".even-workbench-tab-track[data-creating]"),
+      () => !document.querySelector(".eve-lens-workbench-tab-track[data-creating]"),
     );
 
     if (count > 3) {
-      const viewport = page.locator(".even-workbench-tab-scroll");
+      const viewport = page.locator(".eve-lens-workbench-tab-scroll");
       await viewport.evaluate(
         (node) => (node.scrollLeft = node.scrollWidth / 2),
       );
       await page.waitForFunction(
         () =>
           getComputedStyle(
-            document.querySelector(".even-workbench-tab-track"),
+            document.querySelector(".eve-lens-workbench-tab-track"),
             "::after",
           ).opacity === "1",
       );
@@ -942,14 +942,14 @@ export async function checkRapidRemovals(page, base, theme) {
     await page.keyboard.press("Enter");
   }
   await page.waitForFunction(
-    () => !document.querySelector(".even-workbench-tab-track[data-scrolling]"),
+    () => !document.querySelector(".eve-lens-workbench-tab-track[data-scrolling]"),
   );
-  const track = page.locator(".even-workbench-tab-track");
+  const track = page.locator(".eve-lens-workbench-tab-track");
   const sample = () =>
     track.evaluate((node) => {
       const animation = node
         .getAnimations({ subtree: true })
-        .find((a) => a.id === "even-tab-remove-gap");
+        .find((a) => a.id === "eve-lens-tab-remove-gap");
       return animation
         ? {
             duration: animation.effect.getTiming().duration,
@@ -963,7 +963,7 @@ export async function checkRapidRemovals(page, base, theme) {
     const point = await page.evaluate(async () => {
       await new Promise(requestAnimationFrame);
       const box = document
-        .querySelector(".even-workbench-tab-close[data-active-tab]")
+        .querySelector(".eve-lens-workbench-tab-close[data-active-tab]")
         .getBoundingClientRect();
       return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
     });
@@ -995,14 +995,14 @@ export async function checkRapidRemovals(page, base, theme) {
     await page.waitForTimeout(i % 2 ? 0 : 35);
   }
   await page.waitForFunction(
-    () => !document.querySelector(".even-workbench-tab-track[data-removing]"),
+    () => !document.querySelector(".eve-lens-workbench-tab-track[data-removing]"),
   );
   assert.equal(
     await track.evaluate(
       (node) =>
         node
           .getAnimations({ subtree: true })
-          .filter((a) => a.id === "even-tab-remove-gap").length,
+          .filter((a) => a.id === "eve-lens-tab-remove-gap").length,
     ),
     0,
     "A burst leaves no queued removal animations",
@@ -1013,7 +1013,7 @@ export async function checkRapidRemovals(page, base, theme) {
       const v = getComputedStyle(node).getPropertyValue(variable).trim();
       return parseFloat(v) * (v.endsWith("ms") ? 1 : 1000);
     };
-    return ms("--even-interaction-delay-repeat");
+    return ms("--eve-lens-interaction-delay-repeat");
   });
   await page.waitForTimeout(cycle + 20);
   await closeImmediately();
@@ -1027,11 +1027,11 @@ export async function checkRapidRemovals(page, base, theme) {
   await track.evaluate((node) =>
     node
       .getAnimations({ subtree: true })
-      .filter((a) => a.id === "even-tab-remove-gap")
+      .filter((a) => a.id === "eve-lens-tab-remove-gap")
       .forEach((a) => a.finish()),
   );
   await page.waitForFunction(
-    () => !document.querySelector(".even-workbench-tab-track[data-removing]"),
+    () => !document.querySelector(".eve-lens-workbench-tab-track[data-removing]"),
   );
   console.log(
     `Verified ${theme} rapid native-pointer removals, immediate counts, skipped repeat holds, short continuous reflow, no queued animations and isolated-close recovery.`,
@@ -1056,10 +1056,10 @@ export async function checkStationaryRemovals(page, base, theme) {
     }
     await page.waitForFunction(
       () =>
-        !document.querySelector(".even-workbench-tab-track[data-scrolling]"),
+        !document.querySelector(".eve-lens-workbench-tab-track[data-scrolling]"),
     );
     const box = await page
-      .locator(".even-workbench-tab-close[data-active-tab]")
+      .locator(".eve-lens-workbench-tab-close[data-active-tab]")
       .boundingBox();
     return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
   };
@@ -1082,11 +1082,11 @@ export async function checkStationaryRemovals(page, base, theme) {
       );
       if (i > 0) {
         const rapid = await page
-          .locator(".even-workbench-tab-track")
+          .locator(".eve-lens-workbench-tab-track")
           .evaluate((node) => {
             const animation = node
               .getAnimations({ subtree: true })
-              .find((a) => a.id === "even-tab-remove-gap");
+              .find((a) => a.id === "eve-lens-tab-remove-gap");
             return (
               animation && {
                 duration: animation.effect.getTiming().duration,
@@ -1121,11 +1121,11 @@ export async function checkStationaryRemovals(page, base, theme) {
   }
   const point = await load();
   await page.mouse.click(point.x, point.y);
-  const track = page.locator(".even-workbench-tab-track");
+  const track = page.locator(".eve-lens-workbench-tab-track");
   await track.evaluate((node) =>
     node
       .getAnimations({ subtree: true })
-      .filter((a) => a.id === "even-tab-remove-gap")
+      .filter((a) => a.id === "eve-lens-tab-remove-gap")
       .forEach((a) => {
         a.pause();
         a.currentTime = 40;
@@ -1162,26 +1162,26 @@ export async function checkRapidRemovalCue(page, base, theme) {
     await page.keyboard.press("Enter");
   }
   await page.waitForFunction(
-    () => !document.querySelector(".even-workbench-tab-track[data-scrolling]"),
+    () => !document.querySelector(".eve-lens-workbench-tab-track[data-scrolling]"),
   );
   const close = await page
-    .locator(".even-workbench-tab-close[data-active-tab]")
+    .locator(".eve-lens-workbench-tab-close[data-active-tab]")
     .boundingBox();
   const point = { x: close.x + close.width / 2, y: close.y + close.height / 2 };
-  const track = page.locator(".even-workbench-tab-track");
+  const track = page.locator(".eve-lens-workbench-tab-track");
   const pose = async (time) =>
     track.evaluate(async (node, time) => {
       const animations = node
         .getAnimations({ subtree: true })
-        .filter((a) => a.id === "even-tab-remove-gap");
+        .filter((a) => a.id === "eve-lens-tab-remove-gap");
       animations.forEach((a) => {
         a.pause();
         a.currentTime = time;
       });
       await new Promise(requestAnimationFrame);
       const row = node
-        .querySelector(".even-tab[data-active]")
-        .closest(".even-workbench-tab");
+        .querySelector(".eve-lens-tab[data-active]")
+        .closest(".eve-lens-workbench-tab");
       const box = row.getBoundingClientRect(),
         matrix = new DOMMatrixReadOnly(getComputedStyle(row).transform);
       return {
@@ -1200,7 +1200,7 @@ export async function checkRapidRemovalCue(page, base, theme) {
     .getByRole("tab", { name: "Traces 13", exact: true })
     .evaluate(
       (node) =>
-        node.closest(".even-workbench-tab").getBoundingClientRect().left,
+        node.closest(".eve-lens-workbench-tab").getBoundingClientRect().left,
     );
   await page.mouse.click(point.x, point.y);
   const start = await pose(0);
@@ -1225,7 +1225,7 @@ export async function checkRapidRemovalCue(page, base, theme) {
     "The repeat has a real spatial displacement",
   );
   await page.screenshot({
-    path: `/tmp/even-rapid-removal-cue-start-${theme}.png`,
+    path: `/tmp/eve-lens-rapid-removal-cue-start-${theme}.png`,
   });
   const middle = await pose(35);
   assert.ok(
@@ -1234,13 +1234,13 @@ export async function checkRapidRemovalCue(page, base, theme) {
   );
   assert.equal(middle.opacity, "1");
   await page.screenshot({
-    path: `/tmp/even-rapid-removal-cue-moving-${theme}.png`,
+    path: `/tmp/eve-lens-rapid-removal-cue-moving-${theme}.png`,
   });
   const beforeNext = await page
     .getByRole("tab", { name: "Traces 12", exact: true })
     .evaluate(
       (node) =>
-        node.closest(".even-workbench-tab").getBoundingClientRect().left,
+        node.closest(".eve-lens-workbench-tab").getBoundingClientRect().left,
     );
   await page.mouse.click(point.x, point.y);
   const redirected = await pose(0);
@@ -1256,18 +1256,18 @@ export async function checkRapidRemovalCue(page, base, theme) {
   await track.evaluate((node) =>
     node
       .getAnimations({ subtree: true })
-      .filter((a) => a.id === "even-tab-remove-gap")
+      .filter((a) => a.id === "eve-lens-tab-remove-gap")
       .forEach((a) => a.finish()),
   );
   await page.waitForFunction(
-    () => !document.querySelector(".even-workbench-tab-track[data-removing]"),
+    () => !document.querySelector(".eve-lens-workbench-tab-track[data-removing]"),
   );
   assert.equal(
     await track.evaluate(
       (node) =>
         node
           .getAnimations({ subtree: true })
-          .filter((a) => a.id === "even-tab-remove-gap").length,
+          .filter((a) => a.id === "eve-lens-tab-remove-gap").length,
     ),
     0,
     "No stale slide remains queued after settling",

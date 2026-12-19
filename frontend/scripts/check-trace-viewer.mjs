@@ -4,8 +4,8 @@ import { viewerTrace } from "../src/test/traceViewerFixtures.js";
 
 async function checkRail(page) {
   await page.waitForFunction(() => {
-    const paths = document.querySelectorAll(".even-trace-route");
-    const dots = [...document.querySelectorAll(".even-trace-path-node")];
+    const paths = document.querySelectorAll(".eve-lens-trace-route");
+    const dots = [...document.querySelectorAll(".eve-lens-trace-path-node")];
     if (paths.length !== 1 || !dots.length) return false;
     const path = paths[0];
     const d = path.getAttribute("d");
@@ -45,8 +45,8 @@ async function checkRail(page) {
 
 async function checkLevelGuides(page) {
   await page.waitForFunction(() => {
-    const guide = document.querySelector(".even-trace-level-guides");
-    const content = guide?.closest(".even-trace-path-content");
+    const guide = document.querySelector(".eve-lens-trace-level-guides");
+    const content = guide?.closest(".eve-lens-trace-path-content");
     if (!content) return false;
     const segments = [
       ...(guide.getAttribute("d") ?? "").matchAll(
@@ -58,7 +58,7 @@ async function checkLevelGuides(page) {
     const matrix = guide.getScreenCTM();
     const center = (row) => {
       const box = row
-        .querySelector(".even-trace-path-node")
+        .querySelector(".eve-lens-trace-path-node")
         .getBoundingClientRect();
       return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
     };
@@ -88,13 +88,13 @@ async function checkLevelGuides(page) {
 
 async function checkStepGap(page, previousId) {
   const result = await page
-    .locator(".even-trace-route")
+    .locator(".eve-lens-trace-route")
     .evaluate((path, previousId) => {
       const previous = document
-        .querySelector(`[data-span-id="${previousId}"] .even-trace-path-node`)
+        .querySelector(`[data-span-id="${previousId}"] .eve-lens-trace-path-node`)
         .getBoundingClientRect();
       const next = document
-        .querySelector('[data-span-id="step-1"] .even-trace-path-node')
+        .querySelector('[data-span-id="step-1"] .eve-lens-trace-path-node')
         .getBoundingClientRect();
       const matrix = path.getScreenCTM();
       const length = path.getTotalLength();
@@ -119,7 +119,7 @@ async function checkStepGap(page, previousId) {
 
 async function checkHierarchyContrast(page, theme) {
   const samples = await page
-    .locator(".even-trace-rail path")
+    .locator(".eve-lens-trace-rail path")
     .evaluateAll((paths) =>
       paths.map((path) => {
         const style = getComputedStyle(path);
@@ -127,7 +127,7 @@ async function checkHierarchyContrast(page, theme) {
         for (let node = path; node; node = node.parentElement)
           opacity *= Number(getComputedStyle(node).opacity);
         const probe = document.createElement("span");
-        path.closest(".even-trace-path").append(probe);
+        path.closest(".eve-lens-trace-path").append(probe);
         const backgrounds = [
           "surface-page",
           "surface-secondary",
@@ -136,7 +136,7 @@ async function checkHierarchyContrast(page, theme) {
           "surface-active",
           "selection-background",
         ].map((surface) => {
-          probe.style.color = `var(--even-${surface})`;
+          probe.style.color = `var(--eve-lens-${surface})`;
           return { surface, color: getComputedStyle(probe).color };
         });
         probe.remove();
@@ -174,36 +174,36 @@ async function checkTitleEmphasis(page, theme) {
     row.evaluate(
       (row, { role, surface, iconRole }) => {
         const probe = document.createElement("span");
-        probe.style.color = `var(--even-${role})`;
-        probe.style.backgroundColor = `var(--even-${surface})`;
-        row.closest(".even-trace-path").append(probe);
+        probe.style.color = `var(--eve-lens-${role})`;
+        probe.style.backgroundColor = `var(--eve-lens-${surface})`;
+        row.closest(".eve-lens-trace-path").append(probe);
         const result = {
-          title: getComputedStyle(row.querySelector(".even-trace-path-name"))
+          title: getComputedStyle(row.querySelector(".eve-lens-trace-path-name"))
             .color,
           expected: getComputedStyle(probe).color,
           background: getComputedStyle(probe).backgroundColor,
           operationIcon: getComputedStyle(
-            row.querySelector(".even-trace-path-name > svg"),
+            row.querySelector(".eve-lens-trace-path-name > svg"),
           ).color,
-          icon: getComputedStyle(row.querySelector(".even-trace-path-node > *"))
+          icon: getComputedStyle(row.querySelector(".eve-lens-trace-path-node > *"))
             .borderTopColor,
           markerFill: getComputedStyle(
-            row.querySelector(".even-trace-path-node > *"),
+            row.querySelector(".eve-lens-trace-path-node > *"),
           ).backgroundColor,
         };
-        probe.style.color = `var(--even-${iconRole})`;
+        probe.style.color = `var(--eve-lens-${iconRole})`;
         result.expectedIcon = getComputedStyle(probe).color;
         probe.style.color =
           row.getAttribute("aria-selected") === "true"
-            ? "var(--even-selection-indicator)"
-            : "var(--even-text-muted)";
+            ? "var(--eve-lens-selection-indicator)"
+            : "var(--eve-lens-text-muted)";
         result.expectedOperationIcon = row.hasAttribute("data-error")
           ? result.expected
           : getComputedStyle(probe).color;
         result.iconBackground = getComputedStyle(
-          row.querySelector(".even-trace-path-node"),
+          row.querySelector(".eve-lens-trace-path-node"),
         ).backgroundColor;
-        probe.style.backgroundColor = "var(--even-surface-active)";
+        probe.style.backgroundColor = "var(--eve-lens-surface-active)";
         result.restingMarkerFill = getComputedStyle(probe).backgroundColor;
         probe.remove();
         return result;
@@ -243,7 +243,7 @@ async function checkTitleEmphasis(page, theme) {
       `${theme}: marker meets 3:1 on its backing`,
     );
     if (role === "status-error-text") {
-      assert.equal(await row.locator(".even-trace-path-node svg").count(), 1);
+      assert.equal(await row.locator(".eve-lens-trace-path-node svg").count(), 1);
       assert.equal(
         await row.evaluate(
           (node) => getComputedStyle(node, "::before").backgroundColor,
@@ -313,7 +313,7 @@ async function checkTitleEmphasis(page, theme) {
     "selection-compact-background",
     "selection-indicator",
   );
-  await logs.locator(".even-trace-path-node").click();
+  await logs.locator(".eve-lens-trace-path-node").click();
   await page.mouse.move(1, 1);
   console.log(
     `Verified ${theme} resting, hover, keyboard-focus and selected title/icon tokens, selection precedence and text/icon contrast.`,
@@ -334,17 +334,17 @@ async function checkContinuousRail(page, base, theme) {
   await checkTitleEmphasis(page, theme);
   await checkHierarchyContrast(page, theme);
   const stations = await page
-    .locator(".even-trace-path-node")
+    .locator(".eve-lens-trace-path-node")
     .evaluateAll((nodes) =>
       nodes.map((node) => {
-        const icon = node.querySelector(".even-trace-path-marker, svg"),
+        const icon = node.querySelector(".eve-lens-trace-path-marker, svg"),
           style = getComputedStyle(node);
         const row = node.closest('[role="treeitem"]');
         return {
           stroke: getComputedStyle(icon).borderTopColor,
           bg: style.backgroundColor,
           iconCount: [
-            ...row.querySelectorAll(".even-trace-path-node > *"),
+            ...row.querySelectorAll(".eve-lens-trace-path-node > *"),
           ].filter((icon) => getComputedStyle(icon).display !== "none").length,
         };
       }),
@@ -358,14 +358,14 @@ async function checkContinuousRail(page, base, theme) {
     );
   }
   const leafStation = page.locator(
-    '[data-span-id="logs"] .even-trace-path-node',
+    '[data-span-id="logs"] .eve-lens-trace-path-node',
   );
   await leafStation.click();
   assert.equal(
     await page.locator('[data-span-id="logs"]').getAttribute("aria-selected"),
     "true",
   );
-  const before = await page.locator(".even-trace-route").getAttribute("d");
+  const before = await page.locator(".eve-lens-trace-route").getAttribute("d");
   const control = page.getByRole("button", {
     name: "Collapse Step 0",
     exact: true,
@@ -375,7 +375,7 @@ async function checkContinuousRail(page, base, theme) {
     "",
     "A neutral marker retains the branch disclosure target",
   );
-  assert.equal(await control.locator(".even-trace-path-marker").count(), 1);
+  assert.equal(await control.locator(".eve-lens-trace-path-marker").count(), 1);
   const rowBoxes = await page
     .getByRole("treeitem")
     .evaluateAll((rows) =>
@@ -387,12 +387,12 @@ async function checkContinuousRail(page, base, theme) {
       "One-line objects have additional vertical breathing room",
     );
   const guides = await page
-    .locator(".even-trace-level-guides")
+    .locator(".eve-lens-trace-level-guides")
     .getAttribute("d");
   await page.getByRole("treeitem", { name: /^Subagent Research\b/ }).hover();
   await page.getByRole("treeitem", { name: /^Span custom\.cache/ }).click();
   assert.equal(
-    await page.locator(".even-trace-level-guides").getAttribute("d"),
+    await page.locator(".eve-lens-trace-level-guides").getAttribute("d"),
     guides,
     "Level references stay fixed across hover and selection",
   );
@@ -403,12 +403,12 @@ async function checkContinuousRail(page, base, theme) {
   await page
     .getByRole("button", { name: "Collapse Step 0", exact: true })
     .click();
-  assert.equal(await page.locator(".even-trace-path-node").count(), 5);
+  assert.equal(await page.locator(".eve-lens-trace-path-node").count(), 5);
   await checkRail(page);
   await checkLevelGuides(page);
   await checkStepGap(page, "step-0");
   assert.notEqual(
-    await page.locator(".even-trace-route").getAttribute("d"),
+    await page.locator(".eve-lens-trace-route").getAttribute("d"),
     before,
   );
   await page
@@ -416,20 +416,20 @@ async function checkContinuousRail(page, base, theme) {
     .click();
   await checkRail(page);
   await page.getByRole("treeitem", { name: /^Step 1\b/ }).hover();
-  await page.screenshot({ path: `/tmp/even-continuous-rail-${theme}.png` });
+  await page.screenshot({ path: `/tmp/eve-lens-continuous-rail-${theme}.png` });
   await open("long-titles");
   await page.setViewportSize({ width: 340, height: 800 });
   await page.mouse.move(1, 1);
   await checkRail(page);
   await checkLevelGuides(page);
   const alignment = await page
-    .locator(".even-trace-object")
+    .locator(".eve-lens-trace-object")
     .evaluateAll((rows) =>
       rows.map((row) => {
         const pathIcon = row
           .closest('[role="treeitem"]')
-          .querySelector(".even-trace-path-node");
-        const nodes = [pathIcon, row.querySelector(".even-trace-path-name")];
+          .querySelector(".eve-lens-trace-path-node");
+        const nodes = [pathIcon, row.querySelector(".eve-lens-trace-path-name")];
         const children = nodes.map((node) => node.getBoundingClientRect());
         const center = (box) => box.y + box.height / 2;
         const [icon, title] = children;
@@ -469,14 +469,14 @@ async function checkContinuousRail(page, base, theme) {
     assert.equal(
       await page
         .locator(
-          `[data-span-id="${id}"] .even-trace-object-category.even-visually-hidden`,
+          `[data-span-id="${id}"] .eve-lens-trace-object-category.eve-lens-visually-hidden`,
         )
         .textContent(),
       category,
     );
   assert.equal(
     await page
-      .locator('[data-span-id="step-0"] .even-trace-object-category')
+      .locator('[data-span-id="step-0"] .eve-lens-trace-object-category')
       .count(),
     0,
     "Step titles do not repeat their category",
@@ -493,34 +493,34 @@ async function checkContinuousRail(page, base, theme) {
 
   await page.evaluate(() => {
     document.documentElement.style.fontSize = "20px";
-    const content = document.querySelector(".even-trace-path-content");
+    const content = document.querySelector(".eve-lens-trace-path-content");
     content.style.transformOrigin = "top left";
     content.style.transform = "scale(0.8)";
   });
   await checkRail(page);
   await checkLevelGuides(page);
   await page.screenshot({
-    path: `/tmp/even-continuous-rail-long-title-${theme}.png`,
+    path: `/tmp/eve-lens-continuous-rail-long-title-${theme}.png`,
   });
   await page.evaluate(() =>
     document.documentElement.style.removeProperty("font-size"),
   );
   await page.setViewportSize({ width: 1280, height: 850 });
   await open("collapsed");
-  assert.equal(await page.locator(".even-trace-path-node").count(), 2);
+  assert.equal(await page.locator(".eve-lens-trace-path-node").count(), 2);
   await checkStepGap(page, "step-0");
   await open("no-steps");
   assert.equal(
-    (await page.locator(".even-trace-route").getAttribute("d")).match(/M/g)
+    (await page.locator(".eve-lens-trace-route").getAttribute("d")).match(/M/g)
       .length,
     1,
     "Traces without recorded steps retain their route",
   );
   await open("missing-parents-and-cycles");
-  assert.equal(await page.locator(".even-trace-path-node").count(), 3);
+  assert.equal(await page.locator(".eve-lens-trace-path-node").count(), 3);
   await page.getByRole("treeitem").first().hover();
   assert.equal(
-    await page.locator(".even-trace-level-guides").getAttribute("d"),
+    await page.locator(".eve-lens-trace-level-guides").getAttribute("d"),
     "",
   );
   console.log(
@@ -551,14 +551,14 @@ async function checkScopeNavigation(page, base, theme) {
   assert.equal(
     await page
       .getByRole("treeitem", { name: /^Subagent Research\b/ })
-      .locator(".even-trace-open-icon")
+      .locator(".eve-lens-trace-open-icon")
       .count(),
     1,
   );
   assert.equal(
     await page
       .getByRole("treeitem", { name: /^Tool read_logs\b/ })
-      .locator(".even-trace-open-icon")
+      .locator(".eve-lens-trace-open-icon")
       .count(),
     0,
   );
@@ -571,7 +571,7 @@ async function checkScopeNavigation(page, base, theme) {
         animation.currentTime = animation.effect.getTiming().duration * 0.7;
       });
       const snapshots = [
-        ...root.querySelector(".even-trace-scope-snapshot").children,
+        ...root.querySelector(".eve-lens-trace-scope-snapshot").children,
       ];
       const live = [...root.querySelectorAll("[data-trace-surface]")];
       return {
@@ -635,7 +635,7 @@ async function checkScopeNavigation(page, base, theme) {
       .count(),
     1,
   );
-  await page.screenshot({ path: `/tmp/even-scope-navigation-${theme}.png` });
+  await page.screenshot({ path: `/tmp/eve-lens-scope-navigation-${theme}.png` });
   await viewer.evaluate((root) =>
     root
       .getAnimations({ subtree: true })
@@ -660,7 +660,7 @@ async function checkScopeNavigation(page, base, theme) {
   assert.equal(await viewer.getAttribute("data-scope-transition"), null);
   assert.equal(await parentCrumb.getAttribute("aria-current"), null);
   assert.equal(
-    await viewer.locator(".even-trace-scope-snapshot > *").count(),
+    await viewer.locator(".eve-lens-trace-scope-snapshot > *").count(),
     0,
   );
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -673,7 +673,7 @@ async function checkScopeNavigation(page, base, theme) {
     ),
     "Reduced motion only changes opacity",
   );
-  await page.screenshot({ path: `/tmp/even-scope-reduced-${theme}.png` });
+  await page.screenshot({ path: `/tmp/eve-lens-scope-reduced-${theme}.png` });
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.waitForFunction(
     () => !document.querySelector("[data-scope-transition]"),
@@ -693,11 +693,11 @@ async function checkScopeNavigation(page, base, theme) {
     () => !document.querySelector("[data-scope-transition]"),
   );
   assert.equal(
-    await viewer.locator(".even-trace-scope-snapshot > *").count(),
+    await viewer.locator(".eve-lens-trace-scope-snapshot > *").count(),
     0,
   );
   await viewer.evaluate((root) =>
-    root.style.setProperty("--even-motion-duration-move-large", "0.6s"),
+    root.style.setProperty("--eve-lens-motion-duration-move-large", "0.6s"),
   );
   await parentCrumb.click();
   motion = await inspect();
@@ -710,7 +710,7 @@ async function checkScopeNavigation(page, base, theme) {
     () => !document.querySelector("[data-scope-transition]"),
   );
   assert.equal(
-    await viewer.locator(".even-trace-scope-snapshot > *").count(),
+    await viewer.locator(".eve-lens-trace-scope-snapshot > *").count(),
     0,
   );
   await page.setViewportSize({ width: 300, height: 800 });
@@ -752,7 +752,7 @@ async function checkCategoryLabelDecisions(page, base, theme) {
   });
   await viewer.waitFor();
   const labels = page.locator(
-    '.even-trace-object[data-category-appearance="label"] :is(.even-trace-object-category, .even-trace-object[data-category="Step"] .even-trace-path-name)',
+    '.eve-lens-trace-object[data-category-appearance="label"] :is(.eve-lens-trace-object-category, .eve-lens-trace-object[data-category="Step"] .eve-lens-trace-path-name)',
   );
   const styles = () =>
     labels.evaluateAll((nodes) =>
@@ -761,12 +761,12 @@ async function checkCategoryLabelDecisions(page, base, theme) {
         const selected = row.getAttribute("aria-selected") === "true";
         const probe = document.createElement("span");
         probe.style.color = selected
-          ? "var(--even-selection-foreground)"
-          : "var(--even-label-foreground)";
+          ? "var(--eve-lens-selection-foreground)"
+          : "var(--eve-lens-label-foreground)";
         probe.style.backgroundColor = selected
-          ? "var(--even-label-selected-background)"
-          : "var(--even-label-background)";
-        probe.style.borderRadius = "var(--even-size-radius-pill)";
+          ? "var(--eve-lens-label-selected-background)"
+          : "var(--eve-lens-label-background)";
+        probe.style.borderRadius = "var(--eve-lens-size-radius-pill)";
         row.append(probe);
         const actual = getComputedStyle(node),
           expected = getComputedStyle(probe);
@@ -775,7 +775,7 @@ async function checkCategoryLabelDecisions(page, base, theme) {
         canvas.width = canvas.height = 1;
         const context = canvas.getContext("2d");
         context.fillStyle = getComputedStyle(
-          row.closest(".even-trace-viewer"),
+          row.closest(".eve-lens-trace-viewer"),
         ).backgroundColor;
         context.fillRect(0, 0, 1, 1);
         context.fillStyle = rowFill;
@@ -862,8 +862,8 @@ async function checkCategoryLabelDecisions(page, base, theme) {
     .getByRole("treeitem", { name: "Tool read_logs", exact: true })
     .click();
   await page
-    .locator(".even-trace-path")
-    .screenshot({ path: `/tmp/even-category-pill-rounded-${theme}.png` });
+    .locator(".eve-lens-trace-path")
+    .screenshot({ path: `/tmp/eve-lens-category-pill-rounded-${theme}.png` });
   const before = await styles();
   assert.ok(
     new Color(before[0].bg).alpha > 0 && new Color(before[0].bg).alpha < 1,
@@ -875,10 +875,10 @@ async function checkCategoryLabelDecisions(page, base, theme) {
     "The selected pill has its own blue fill within the selected row",
   );
   await viewer.evaluate((root) => {
-    root.style.setProperty("--even-surface-active", "rgb(255, 0, 255)");
-    root.style.setProperty("--even-size-radius-panel", "2rem");
-    root.style.setProperty("--even-size-radius-control", "0.5rem");
-    root.style.setProperty("--even-text-primary", "rgb(255, 0, 255)");
+    root.style.setProperty("--eve-lens-surface-active", "rgb(255, 0, 255)");
+    root.style.setProperty("--eve-lens-size-radius-panel", "2rem");
+    root.style.setProperty("--eve-lens-size-radius-control", "0.5rem");
+    root.style.setProperty("--eve-lens-text-primary", "rgb(255, 0, 255)");
   });
   assert.deepEqual(
     await styles(),
@@ -886,19 +886,19 @@ async function checkCategoryLabelDecisions(page, base, theme) {
     "Active controls, floating panels and primary text do not drive passive/selected labels",
   );
   await viewer.evaluate((root) => {
-    root.style.removeProperty("--even-surface-active");
-    root.style.removeProperty("--even-size-radius-panel");
-    root.style.removeProperty("--even-size-radius-control");
-    root.style.removeProperty("--even-text-primary");
+    root.style.removeProperty("--eve-lens-surface-active");
+    root.style.removeProperty("--eve-lens-size-radius-panel");
+    root.style.removeProperty("--eve-lens-size-radius-control");
+    root.style.removeProperty("--eve-lens-text-primary");
     root.style.setProperty(
-      "--even-label-background",
-      "var(--even-surface-control)",
+      "--eve-lens-label-background",
+      "var(--eve-lens-surface-control)",
     );
     root.style.setProperty(
-      "--even-label-selected-background",
-      "var(--even-selection-background)",
+      "--eve-lens-label-selected-background",
+      "var(--eve-lens-selection-background)",
     );
-    root.style.setProperty("--even-size-radius-pill", "0.75rem");
+    root.style.setProperty("--eve-lens-size-radius-pill", "0.75rem");
   });
   const overridden = await assertDecisions();
   assert.notEqual(
@@ -960,7 +960,7 @@ async function checkTimelineRendering(page, base, theme) {
     name: "Timeline",
     exact: true,
   });
-  const treeHeader = page.locator(".even-trace-execution-header");
+  const treeHeader = page.locator(".eve-lens-trace-execution-header");
   const treeCrumb = await treeHeader.getByRole("navigation").boundingBox();
   const treeStep = await page
     .getByRole("treeitem", { name: "Step 0", exact: true })
@@ -985,13 +985,13 @@ async function checkTimelineRendering(page, base, theme) {
   const breadcrumbs = timing.getByRole("navigation", {
     name: "Agent execution ancestry",
   });
-  const ruler = await timing.locator(".even-span-timeline-ruler").boundingBox();
+  const ruler = await timing.locator(".eve-lens-span-timeline-ruler").boundingBox();
   const crumb = await breadcrumbs.boundingBox();
   assert.ok(Math.abs(treeCrumb.x - crumb.x) <= 1);
   assert.ok(Math.abs(treeCrumb.y - crumb.y) <= 1);
   assert.equal(
     await timing
-      .locator(".even-trace-execution-header")
+      .locator(".eve-lens-trace-execution-header")
       .evaluate((node) => getComputedStyle(node).borderBottomColor),
     treeDivider,
   );
@@ -1010,11 +1010,11 @@ async function checkTimelineRendering(page, base, theme) {
     name: /^inspect_1 [0-9]/,
   });
   const sample = await shortSpan.evaluate((row) => {
-    const bar = row.querySelector(".even-span-timeline-bar");
+    const bar = row.querySelector(".eve-lens-span-timeline-bar");
     const track = bar.parentElement.getBoundingClientRect();
-    const timeline = row.closest(".even-span-timeline");
-    const ruler = timeline.querySelector(".even-span-timeline-ruler");
-    const grid = timeline.querySelector(".even-span-timeline-grid");
+    const timeline = row.closest(".eve-lens-span-timeline");
+    const ruler = timeline.querySelector(".eve-lens-span-timeline-ruler");
+    const grid = timeline.querySelector(".eve-lens-span-timeline-grid");
     const length = parseFloat(bar.style.getPropertyValue("--span-duration"));
     return {
       expectedWidth: (length / 100) * track.width,
@@ -1028,7 +1028,7 @@ async function checkTimelineRendering(page, base, theme) {
       gridWidth: parseFloat(getComputedStyle(grid, "::before").width),
       trackWidth: track.width,
       stroke: getComputedStyle(bar).boxShadow.match(/^[a-z]+\([^)]+\)/)?.[0],
-      background: getComputedStyle(row.closest(".even-trace-viewer"))
+      background: getComputedStyle(row.closest(".eve-lens-trace-viewer"))
         .backgroundColor,
     };
   });
@@ -1053,8 +1053,8 @@ async function checkTimelineRendering(page, base, theme) {
   await page.setViewportSize({ width: 390, height: 800 });
   await divider.press("Home");
   const subagent = page.getByRole("button", { name: /^Research [0-9]/ });
-  await subagent.locator(".even-trace-open-icon").waitFor();
-  const label = subagent.locator(".even-span-timeline-label-visible");
+  await subagent.locator(".eve-lens-trace-open-icon").waitFor();
+  const label = subagent.locator(".eve-lens-span-timeline-label-visible");
   assert.match(
     await label.textContent(),
     /[A-Za-z]/,
@@ -1066,8 +1066,8 @@ async function checkTimelineRendering(page, base, theme) {
   const gapMatches = await label
     .filter({ hasText: /^Research$/ })
     .evaluate((node) => {
-      const group = node.closest(".even-span-timeline-label");
-      const arrow = group.querySelector(".even-trace-open-icon");
+      const group = node.closest(".eve-lens-span-timeline-label");
+      const arrow = group.querySelector(".eve-lens-trace-open-icon");
       const gap =
         arrow.getBoundingClientRect().left - node.getBoundingClientRect().right;
       return Math.abs(gap - parseFloat(getComputedStyle(group).columnGap)) < 1;
@@ -1101,12 +1101,12 @@ export async function checkTraceViewer(page, base, theme, axe) {
     `${base}/iframe.html?id=trace-viewer-tracerawpanel--long-payload&viewMode=story&globals=theme:${theme}`,
   );
   const wrapped = await page
-    .locator(".even-json-string")
+    .locator(".eve-lens-json-string")
     .filter({ hasText: /^"Captured value with spaces\./ })
     .evaluate((value) => {
       const key = value
-        .closest(".even-json-line")
-        .querySelector(".even-json-key");
+        .closest(".eve-lens-json-line")
+        .querySelector(".eve-lens-json-key");
       const propertyStart = key.getBoundingClientRect().left;
       const lines = [...value.getClientRects()].filter(
         (rect) => rect.width > 0,
@@ -1152,7 +1152,7 @@ export async function checkTraceViewer(page, base, theme, axe) {
   assert.equal(await copy.textContent(), "");
   assert.equal(
     await page
-      .locator(".even-payload-toolbar")
+      .locator(".eve-lens-payload-toolbar")
       .getByText("JSON", { exact: true })
       .count(),
     1,
@@ -1242,7 +1242,7 @@ export async function checkTraceViewer(page, base, theme, axe) {
     .waitFor({ state: "attached" });
   const contrasts = await page
     .locator(
-      ".even-json-line :is(.even-json-key, .even-json-string, .even-json-number, .even-json-literal, .even-json-punctuation):visible",
+      ".eve-lens-json-line :is(.eve-lens-json-key, .eve-lens-json-string, .eve-lens-json-number, .eve-lens-json-literal, .eve-lens-json-punctuation):visible",
     )
     .evaluateAll((nodes) =>
       nodes.map((node) => ({
@@ -1281,7 +1281,7 @@ export async function checkTraceViewer(page, base, theme, axe) {
     node.scrollTop = 120;
   });
   await page.waitForFunction(
-    () => document.querySelector(".even-trace-viewer-path").scrollTop === 120,
+    () => document.querySelector(".eve-lens-trace-viewer-path").scrollTop === 120,
   );
   await page.getByRole("treeitem", { name: /^Subagent Research\b/ }).click();
   await page.getByRole("button", { name: "Support", exact: true }).click();
@@ -1302,7 +1302,7 @@ export async function checkTraceViewer(page, base, theme, axe) {
     ),
     "Long JSON wraps within the pane and scrolls vertically",
   );
-  const toolsBefore = await page.locator(".even-payload-toolbar").boundingBox();
+  const toolsBefore = await page.locator(".eve-lens-payload-toolbar").boundingBox();
   await code.evaluate((node) => {
     node.scrollTop = 30;
     node.scrollLeft = 30;
@@ -1312,7 +1312,7 @@ export async function checkTraceViewer(page, base, theme, axe) {
     [30, 0],
   );
   assert.deepEqual(
-    await page.locator(".even-payload-toolbar").boundingBox(),
+    await page.locator(".eve-lens-payload-toolbar").boundingBox(),
     toolsBefore,
     "JSON tools stay fixed while the code scrolls",
   );
@@ -1323,7 +1323,7 @@ export async function checkTraceViewer(page, base, theme, axe) {
   );
   assert.equal(await path.evaluate((node) => node.scrollTop), before);
   await page.setViewportSize({ width: 390, height: 800 });
-  const bounds = await page.locator(".even-trace-viewer").evaluate((node) => ({
+  const bounds = await page.locator(".eve-lens-trace-viewer").evaluate((node) => ({
     client: node.clientWidth,
     scroll: node.scrollWidth,
   }));
@@ -1332,19 +1332,19 @@ export async function checkTraceViewer(page, base, theme, axe) {
     "Narrow layout contains horizontal overflow",
   );
   const pathBox = await path.boundingBox(),
-    rawBox = await page.locator(".even-trace-raw-panel").boundingBox();
+    rawBox = await page.locator(".eve-lens-trace-raw-panel").boundingBox();
   assert.ok(
     rawBox.y >= pathBox.y + pathBox.height - 1,
     "Narrow layout stacks the raw panel below the bounded path",
   );
-  await page.screenshot({ path: `/tmp/even-viewer-mobile-${theme}.png` });
+  await page.screenshot({ path: `/tmp/eve-lens-viewer-mobile-${theme}.png` });
   await page.setViewportSize({ width: 1280, height: 850 });
   await open("partial-trace");
   assert.equal(await page.getByRole("treeitem").count(), 3);
   await open("composed");
   const step = page.getByRole("treeitem", { name: /^Step 0\b/ });
   assert.equal(
-    await page.locator(".even-trace-path-tree .even-trace-path-meta").count(),
+    await page.locator(".eve-lens-trace-path-tree .eve-lens-trace-path-meta").count(),
     0,
   );
   assert.equal((await step.textContent()).trim(), "Step 0");
@@ -1352,8 +1352,8 @@ export async function checkTraceViewer(page, base, theme, axe) {
   const metrics = page.getByRole("group", { name: "Selected span metrics" });
   assert.ok((await metrics.textContent()).includes("1.50 s"));
   assert.ok((await metrics.textContent()).includes("170 tokens"));
-  const metricBox = await page.locator(".even-trace-raw-heading").boundingBox();
-  const jsonToolsBox = await page.locator(".even-trace-raw-copy").boundingBox();
+  const metricBox = await page.locator(".eve-lens-trace-raw-heading").boundingBox();
+  const jsonToolsBox = await page.locator(".eve-lens-trace-raw-copy").boundingBox();
   const preBox = await page
     .getByRole("region", { name: "raw span JSON content", exact: true })
     .boundingBox();
@@ -1372,7 +1372,7 @@ export async function checkTraceViewer(page, base, theme, axe) {
   assert.equal((await metrics.textContent()).trim(), "420 ms");
   const aligned = await page
     .locator(
-      '[data-span-id="model-0"] .even-trace-path-name, [data-span-id="dispatch"] .even-trace-path-name',
+      '[data-span-id="model-0"] .eve-lens-trace-path-name, [data-span-id="dispatch"] .eve-lens-trace-path-name',
     )
     .evaluateAll((nodes) =>
       nodes.map((node) => node.getBoundingClientRect().left),
@@ -1381,7 +1381,7 @@ export async function checkTraceViewer(page, base, theme, axe) {
     Math.abs(aligned[0] - aligned[1]) < 1,
     "Objects at the same depth reserve the same control slot",
   );
-  await page.screenshot({ path: `/tmp/even-viewer-composed-${theme}.png` });
+  await page.screenshot({ path: `/tmp/eve-lens-viewer-composed-${theme}.png` });
   console.log(
     `Verified ${theme} trace drill-in/back navigation, raw JSON fidelity/copy, syntax contrast, focus, independent scrolling, partial traces and narrow layout.`,
   );

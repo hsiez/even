@@ -21,8 +21,8 @@ export function DimensionGrid({ theme = "light", kind = "options" }) {
       : "Sizing decisions";
   return (
     <section
-      className="even-color-grid even-dimension-grid"
-      data-even-theme={theme}
+      className="eve-lens-color-grid eve-lens-dimension-grid"
+      data-eve-lens-theme={theme}
       aria-label={title}
     >
       <h2>{title}</h2>
@@ -69,8 +69,8 @@ export function DimensionGrid({ theme = "light", kind = "options" }) {
                   className={
                     token.key?.startsWith("radius.") ||
                     token.name?.startsWith("size.radius.")
-                      ? "even-dimension-grid__radius"
-                      : "even-dimension-grid__bar"
+                      ? "eve-lens-dimension-grid__radius"
+                      : "eve-lens-dimension-grid__bar"
                   }
                   aria-hidden="true"
                   style={

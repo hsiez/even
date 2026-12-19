@@ -1,5 +1,5 @@
 import React from "react";
 
 export function CellOverflow({ children }) {
-  return <span className="even-trace-cell-content">{children}</span>;
+  return <span className="eve-lens-trace-cell-content">{children}</span>;
 }

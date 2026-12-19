@@ -25,7 +25,7 @@ function Tab({
   const TypeIcon = iconForTab(kind);
   return (
     <div
-      className="even-workbench-tab"
+      className="eve-lens-workbench-tab"
       role="presentation"
       data-closable={!!onClose || undefined}
       data-tab-column={column}
@@ -51,20 +51,20 @@ function Tab({
       >
         {TypeIcon && (
           <TypeIcon
-            className="even-workbench-tab-icon"
+            className="eve-lens-workbench-tab-icon"
             aria-hidden="true"
             focusable="false"
           />
         )}
-        <span className="even-workbench-tab-label">{children}</span>
+        <span className="eve-lens-workbench-tab-label">{children}</span>
       </Tabs.Trigger>
       <span
         aria-hidden="true"
-        className="even-workbench-active-fade even-workbench-active-fade-start"
+        className="eve-lens-workbench-active-fade eve-lens-workbench-active-fade-start"
       />
       <span
         aria-hidden="true"
-        className="even-workbench-active-fade even-workbench-active-fade-end"
+        className="eve-lens-workbench-active-fade eve-lens-workbench-active-fade-end"
       />
     </div>
   );
@@ -95,12 +95,12 @@ function List({ children, className, ...props }) {
         ) ??
         (event?.type === "pointerleave" ? event.relatedTarget : event?.target);
       const part = hit?.closest?.("[data-tab-column]");
-      if (part?.closest(".even-workbench-tab-track") === track) {
+      if (part?.closest(".eve-lens-workbench-tab-track") === track) {
         const column = Number(part.dataset.tabColumn);
         if (column > 0)
           next = {
             column,
-            close: part.classList.contains("even-workbench-tab-close"),
+            close: part.classList.contains("eve-lens-workbench-tab-close"),
           };
       }
     }
@@ -142,9 +142,9 @@ function List({ children, className, ...props }) {
     [updateOverflow, updateHover],
   );
   return (
-    <div className="even-workbench-tab-window">
+    <div className="eve-lens-workbench-tab-window">
       <div
-        className="even-workbench-tab-scroll"
+        className="eve-lens-workbench-tab-scroll"
         ref={attachViewport}
         data-overflow-start={overflow.start || undefined}
         data-overflow-end={overflow.end || undefined}
@@ -164,7 +164,7 @@ function List({ children, className, ...props }) {
         >
           <Tabs.List
             {...props}
-            className={classes("even-workbench-tab-list", className)}
+            className={classes("eve-lens-workbench-tab-list", className)}
           >
             {tabs.map((tab, index) =>
               React.cloneElement(tab, {
@@ -181,7 +181,7 @@ function List({ children, className, ...props }) {
               tab.props.onClose && (
                 <IconButton
                   key={tab.key}
-                  className="even-workbench-tab-close"
+                  className="eve-lens-workbench-tab-close"
                   style={{ gridColumn: index + 1, gridRow: 1 }}
                   label={tab.props.closeLabel ?? `Close ${tab.props.children}`}
                   tooltip="Close tab"
@@ -201,7 +201,7 @@ function List({ children, className, ...props }) {
                   }}
                 >
                   <CloseIcon
-                    className="even-workbench-close-icon"
+                    className="eve-lens-workbench-close-icon"
                     aria-hidden="true"
                     focusable="false"
                   />
@@ -225,12 +225,12 @@ function New({ onCreate, finalFocus, className, ...props }) {
         size="compact"
         {...props}
         className={classes(
-          "even-workbench-new even-workbench-tab-action",
+          "eve-lens-workbench-new eve-lens-workbench-tab-action",
           className,
         )}
       >
         <AddIcon
-          className="even-workbench-add-icon"
+          className="eve-lens-workbench-add-icon"
           aria-hidden="true"
           focusable="false"
         />
@@ -249,12 +249,12 @@ function New({ onCreate, finalFocus, className, ...props }) {
         data-size="compact"
         {...props}
         className={classes(
-          "even-workbench-new even-workbench-tab-action",
+          "eve-lens-workbench-new eve-lens-workbench-tab-action",
           className,
         )}
       >
         <AddIcon
-          className="even-workbench-add-icon"
+          className="eve-lens-workbench-add-icon"
           aria-hidden="true"
           focusable="false"
         />
@@ -286,12 +286,12 @@ function New({ onCreate, finalFocus, className, ...props }) {
 }
 
 export const WorkbenchTabs = Object.assign(
-  styledPart(Tabs, "even-workbench-tabs"),
+  styledPart(Tabs, "eve-lens-workbench-tabs"),
   {
-    Bar: styledPart("div", "even-workbench-tab-bar"),
+    Bar: styledPart("div", "eve-lens-workbench-tab-bar"),
     List,
     Tab,
     New,
-    Panel: styledPart(Tabs.Panel, "even-workbench-tab-panel"),
+    Panel: styledPart(Tabs.Panel, "eve-lens-workbench-tab-panel"),
   },
 );

@@ -1,68 +1,68 @@
-.even-color-grid {
-  background: var(--even-surface-page);
-  color: var(--even-text-primary);
+.eve-lens-color-grid {
+  background: var(--eve-lens-surface-page);
+  color: var(--eve-lens-text-primary);
   padding: 1.5rem;
   font:
     14px/1.5 system-ui,
     sans-serif;
 }
-.even-color-grid a {
-  color: var(--even-text-link);
+.eve-lens-color-grid a {
+  color: var(--eve-lens-text-link);
 }
-.even-color-grid small {
+.eve-lens-color-grid small {
   display: block;
   font-weight: normal;
 }
-.even-color-grid table {
+.eve-lens-color-grid table {
   border-collapse: collapse;
   width: 100%;
   text-align: left;
 }
-.even-color-grid th,
-.even-color-grid td {
+.eve-lens-color-grid th,
+.eve-lens-color-grid td {
   padding: 0.6rem;
   vertical-align: top;
-  border-bottom: var(--even-size-border-control) solid
-    var(--even-border-default);
+  border-bottom: var(--eve-lens-size-border-control) solid
+    var(--eve-lens-border-default);
 }
-.even-color-grid code {
+.eve-lens-color-grid code {
   overflow-wrap: anywhere;
 }
-.even-color-grid summary {
+.eve-lens-color-grid summary {
   cursor: pointer;
   margin-block: 1rem;
   font-weight: 600;
 }
-.even-color-grid__scroll {
+.eve-lens-color-grid__scroll {
   overflow-x: auto;
 }
-.even-color-grid__scroll table {
+.eve-lens-color-grid__scroll table {
   min-width: 1400px;
 }
-.even-color-grid__swatch {
+.eve-lens-color-grid__swatch {
   height: 3rem;
 }
-.even-color-grid__alpha-base {
+.eve-lens-color-grid__alpha-base {
   background: linear-gradient(
     to right,
-    var(--even-surface-page) 50%,
-    var(--even-palette-blue-3) 50%
+    var(--eve-lens-surface-page) 50%,
+    var(--eve-lens-palette-blue-3) 50%
   );
 }
-.even-color-grid__pair {
+.eve-lens-color-grid__pair {
   display: inline-block;
   padding: 0.5rem;
 }
-.even-color-grid__boundary {
+.eve-lens-color-grid__boundary {
   display: inline-block;
   padding: 0.5rem;
-  border: var(--even-size-border-strong) solid;
+  border: var(--eve-lens-size-border-strong) solid;
 }
-.even-color-grid :focus-visible {
-  outline: var(--even-size-focus-outline) solid var(--even-focus-ring);
+.eve-lens-color-grid :focus-visible {
+  outline: var(--eve-lens-size-focus-outline) solid var(--eve-lens-focus-ring);
   outline-offset: 3px;
 }
-.even-color-grid__both {
+.eve-lens-color-grid__both {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 650px), 1fr));
 }

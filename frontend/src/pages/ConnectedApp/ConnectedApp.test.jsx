@@ -103,7 +103,7 @@ test("the connected workbench searches all agents and opens details through the 
 
 test("the tab bar theme menu updates the document without resetting tabs", async () => {
   const user = userEvent.setup();
-  const previous = document.documentElement.dataset.evenTheme;
+  const previous = document.documentElement.dataset.eveLensTheme;
   const client = {
     inventory: async () => ({ agents: [{ id: "support" }] }),
     search: async () => ({
@@ -130,7 +130,7 @@ test("the tab bar theme menu updates the document without resetting tabs", async
       await screen.findByRole("menuitemradio", { name: "Light", exact: true }),
     );
     await waitFor(() =>
-      expect(document.documentElement.dataset.evenTheme).toBe("light"),
+      expect(document.documentElement.dataset.eveLensTheme).toBe("light"),
     );
     expect(
       screen.getByRole("tab", { name: "Playground 1", exact: true }),
@@ -140,12 +140,12 @@ test("the tab bar theme menu updates the document without resetting tabs", async
       screen.getByRole("menuitemradio", { name: "Dark", exact: true }),
     );
     await waitFor(() =>
-      expect(document.documentElement.dataset.evenTheme).toBe("dark"),
+      expect(document.documentElement.dataset.eveLensTheme).toBe("dark"),
     );
   } finally {
     if (previous === undefined)
-      delete document.documentElement.dataset.evenTheme;
-    else document.documentElement.dataset.evenTheme = previous;
+      delete document.documentElement.dataset.eveLensTheme;
+    else document.documentElement.dataset.eveLensTheme = previous;
   }
 });
 

@@ -38,12 +38,12 @@ export function TraceRail({ contentRef }) {
     const guide = guideRef.current;
 
     const content =
-      contentRef.current ?? path?.closest(".even-trace-path-content");
+      contentRef.current ?? path?.closest(".eve-lens-trace-path-content");
     const tree = content?.querySelector('[role="tree"]');
     if (!tree || !path || !guide) return;
     const rowFrom = (dot) => dot.closest('[role="treeitem"]');
     const isStep = (row) =>
-      row?.querySelector(".even-trace-object")?.dataset.category === "Step";
+      row?.querySelector(".eve-lens-trace-object")?.dataset.category === "Step";
     function ancestors(row) {
       const parents = [];
       let group = row?.closest('[role="group"]');
@@ -69,7 +69,7 @@ export function TraceRail({ contentRef }) {
       const scaleX = box.width / parseFloat(style.width);
       const scaleY = box.height / parseFloat(style.height);
       const rows = new Map();
-      const markers = [...tree.querySelectorAll(".even-trace-path-node")];
+      const markers = [...tree.querySelectorAll(".eve-lens-trace-path-node")];
       const points = markers.map((dot, index) => {
         const marker = dot.getBoundingClientRect();
         const row = rowFrom(dot);
@@ -102,7 +102,7 @@ export function TraceRail({ contentRef }) {
       const guides = [];
       for (const [row, from] of rows) {
         const group = groups.get(row.getAttribute("aria-owns"));
-        const lastDot = group?.querySelectorAll(".even-trace-path-node");
+        const lastDot = group?.querySelectorAll(".eve-lens-trace-path-node");
         const to = lastDot?.length
           ? rows.get(rowFrom(lastDot[lastDot.length - 1]))
           : null;
@@ -118,7 +118,7 @@ export function TraceRail({ contentRef }) {
       resize?.disconnect();
       resize?.observe(content);
       for (const row of tree.querySelectorAll(
-        '[role="treeitem"], .even-trace-path-node',
+        '[role="treeitem"], .eve-lens-trace-path-node',
       ))
         resize?.observe(row);
       measure();
@@ -138,9 +138,9 @@ export function TraceRail({ contentRef }) {
     };
   }, [contentRef]);
   return (
-    <svg className="even-trace-rail" aria-hidden="true" focusable="false">
-      <path ref={guideRef} className="even-trace-level-guides" />
-      <path ref={pathRef} className="even-trace-route" />
+    <svg className="eve-lens-trace-rail" aria-hidden="true" focusable="false">
+      <path ref={guideRef} className="eve-lens-trace-level-guides" />
+      <path ref={pathRef} className="eve-lens-trace-route" />
     </svg>
   );
 }

@@ -100,7 +100,7 @@ export function ResizeHandle({
   return (
     <div
       {...props}
-      className={classes("even-resize-handle", className)}
+      className={classes("eve-lens-resize-handle", className)}
       ref={attach}
       role="separator"
       tabIndex={0}

@@ -99,14 +99,14 @@ export const HierarchyMockup = {
     const [monospace, setMonospace] = useState(true);
     const [selected, setSelected] = useState();
     return (
-      <div style={{ display: "grid", gap: "var(--even-space-gap-group)" }}>
+      <div style={{ display: "grid", gap: "var(--eve-lens-space-gap-group)" }}>
         <div
           role="group"
           aria-label="Table appearance comparison"
           style={{
             display: "flex",
             flexWrap: "wrap",
-            gap: "var(--even-space-gap-related)",
+            gap: "var(--eve-lens-space-gap-related)",
           }}
         >
           {[
@@ -148,7 +148,7 @@ export const HierarchyMockup = {
             Clear selection
           </Button>
         </div>
-        <p style={{ margin: 0, color: "var(--even-text-secondary)" }}>
+        <p style={{ margin: 0, color: "var(--eve-lens-text-secondary)" }}>
           Simulated traces · Compare appearance, density, and typography
           independently.
         </p>
@@ -356,7 +356,7 @@ export const NarrowWithLongContent = {
       ],
     }));
     return (
-      <div style={{ width: "min(100%, var(--even-size-panel-preferred))" }}>
+      <div style={{ width: "min(100%, var(--eve-lens-size-panel-preferred))" }}>
         <TraceTable
           traces={longTraces}
           reloads={observedReloads}
@@ -406,8 +406,8 @@ export const CharacterEllipsis = {
         <div
           style={{
             display: "flex",
-            gap: "var(--even-space-gap-related)",
-            marginBlockEnd: "var(--even-space-gap-group)",
+            gap: "var(--eve-lens-space-gap-related)",
+            marginBlockEnd: "var(--eve-lens-space-gap-group)",
           }}
         >
           <Button onClick={() => setWidths({ operation: 200 })}>

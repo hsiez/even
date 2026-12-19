@@ -144,7 +144,7 @@ export class TraceSearchIndex {
       const version = this.db.prepare('PRAGMA user_version').get().user_version;
       if (version !== 0 && version !== 1)
         throw new Error(
-          'Search index version is incompatible. Stop Even and remove its .even/search-v1.sqlite cache to rebuild.'
+          'Search index version is incompatible. Stop Eve Lens and remove its .eve-lens/search-v1.sqlite cache to rebuild.'
         );
       this.db.exec(`BEGIN IMMEDIATE;
         CREATE TABLE IF NOT EXISTS state (id INTEGER PRIMARY KEY CHECK(id=1), epoch TEXT NOT NULL, revision INTEGER NOT NULL);

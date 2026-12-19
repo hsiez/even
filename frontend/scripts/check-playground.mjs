@@ -14,18 +14,18 @@ import { chromium } from "playwright";
 import { loadEve } from "../../src/eve-adapter.js";
 import { startServer } from "../../src/server.js";
 
-if (!process.env.EVEN_TEST_NODE_MODULES)
+if (!process.env.EVE_LENS_TEST_NODE_MODULES)
   throw new Error(
-    "Set EVEN_TEST_NODE_MODULES to an Eve 1.0.0-rc.6 installation.",
+    "Set EVE_LENS_TEST_NODE_MODULES to an Eve 1.21.0 installation.",
   );
-const project = await mkdtemp(join(tmpdir(), "even-playground-browser-"));
+const project = await mkdtemp(join(tmpdir(), "eve-lens-playground-browser-"));
 let browser, server;
 try {
   await cp(new URL("../../test/fixtures/project/", import.meta.url), project, {
     recursive: true,
   });
   await symlink(
-    resolve(process.env.EVEN_TEST_NODE_MODULES),
+    resolve(process.env.EVE_LENS_TEST_NODE_MODULES),
     join(project, "node_modules"),
   );
   const agentPath = join(project, "agent/agent.js");
@@ -33,9 +33,9 @@ try {
     agentPath,
     (await readFile(agentPath, "utf8"))
       .replaceAll(
-        "'Even fixture reply'",
+        "'Eve Lens fixture reply'",
         JSON.stringify(
-          "Even fixture reply\n\n- **Read files** in the workspace.\n- Run `npm test`.",
+          "Eve Lens fixture reply\n\n- **Read files** in the workspace.\n- Run `npm test`.",
         ),
       )
       .replace(
@@ -142,7 +142,7 @@ export default defineSandbox(() => environment.open());
     .fill("Fixture prompt one");
   await chat.getByRole("button", { name: "Send message", exact: true }).click();
   await page
-    .getByText("Even fixture reply", { exact: true })
+    .getByText("Eve Lens fixture reply", { exact: true })
     .waitFor({ timeout: 60000 });
   assert.equal(creationRequests().length, 1);
   const agentReply = chat.getByRole("article", { name: "assistant message" });
@@ -208,7 +208,7 @@ export default defineSandbox(() => environment.open());
     "Unsent draft",
   );
   assert.equal(
-    await page.getByText("Even fixture reply", { exact: true }).count(),
+    await page.getByText("Eve Lens fixture reply", { exact: true }).count(),
     1,
   );
   assert.equal(
@@ -233,7 +233,7 @@ export default defineSandbox(() => environment.open());
     .waitFor();
   await page
     .getByRole("tabpanel", { name: "Playground 2", exact: true })
-    .getByText("Even fixture reply", { exact: true })
+    .getByText("Eve Lens fixture reply", { exact: true })
     .waitFor();
   assert.equal(
     creationRequests().length,
@@ -262,18 +262,18 @@ export default defineSandbox(() => environment.open());
   await page.evaluate(axe);
   for (const theme of ["light", "dark"]) {
     await page.evaluate((theme) => {
-      document.documentElement.dataset.evenTheme = theme;
+      document.documentElement.dataset.eveLensTheme = theme;
     }, theme);
     const violations = await page.evaluate(
       async () =>
         (
           await window.axe.run(
-            document.querySelector(".even-home-live-playground"),
+            document.querySelector(".eve-lens-home-live-playground"),
           )
         ).violations,
     );
     assert.deepEqual(violations, [], theme + " playground accessibility");
-    await page.screenshot({ path: `/tmp/even-playground-${theme}.png` });
+    await page.screenshot({ path: `/tmp/eve-lens-playground-${theme}.png` });
   }
   await chat
     .getByRole("textbox", { name: "Message", exact: true })
@@ -290,11 +290,11 @@ export default defineSandbox(() => environment.open());
     await page.setViewportSize({ width, height: 900 });
     for (const theme of ["light", "dark"]) {
       await page.evaluate((theme) => {
-        document.documentElement.dataset.evenTheme = theme;
+        document.documentElement.dataset.eveLensTheme = theme;
       }, theme);
       const geometry = await chat.evaluate((panel) => {
         const conversation = panel.querySelector(
-          '.even-conversation[data-appearance="chat"]',
+          '.eve-lens-conversation[data-appearance="chat"]',
         );
         const log = conversation.querySelector('[role="log"]');
         const users = conversation.querySelectorAll(
@@ -306,7 +306,7 @@ export default defineSandbox(() => environment.open());
           .getBoundingClientRect();
         const column = conversation.querySelector("ol").getBoundingClientRect();
         const composer = panel
-          .querySelector(".even-composer")
+          .querySelector(".eve-lens-composer")
           .getBoundingClientRect();
         const before = composer.bottom;
         log.scrollTop = 0;
@@ -317,7 +317,7 @@ export default defineSandbox(() => environment.open());
           columnRight: column.right,
           composerBottom: before,
           afterScroll: panel
-            .querySelector(".even-composer")
+            .querySelector(".eve-lens-composer")
             .getBoundingClientRect().bottom,
           viewportHeight: innerHeight,
           documentWidth: document.documentElement.scrollWidth,
@@ -355,7 +355,7 @@ export default defineSandbox(() => environment.open());
         async () =>
           (
             await window.axe.run(
-              document.querySelector(".even-home-live-playground"),
+              document.querySelector(".eve-lens-home-live-playground"),
             )
           ).violations,
       );
@@ -479,7 +479,7 @@ export default defineSandbox(() => environment.open());
   );
   await checkAttachmentOrder();
   const pdfCard = chat.getByRole("button", { name: pdf.filename, exact: true });
-  const header = chat.locator(".even-playground-header");
+  const header = chat.locator(".eve-lens-playground-header");
   const tracesLink = header.getByRole("button", {
     name: "Traces",
     exact: true,
@@ -530,7 +530,7 @@ export default defineSandbox(() => environment.open());
   const chatBounds = () =>
     chat.evaluate((panel) => {
       const log = panel.querySelector('[role="log"]');
-      const composer = panel.querySelector(".even-composer");
+      const composer = panel.querySelector(".eve-lens-composer");
       return [
         log.getBoundingClientRect().bottom,
         composer.getBoundingClientRect().top,
@@ -558,7 +558,7 @@ export default defineSandbox(() => environment.open());
     await rejection.evaluate((node) => {
       const box = node.getBoundingClientRect();
       const log = node
-        .closest(".even-playground-chat")
+        .closest(".eve-lens-playground-chat")
         .querySelector('[role="log"]')
         .getBoundingClientRect();
       return (
@@ -666,26 +666,26 @@ export default defineSandbox(() => environment.open());
   );
   const chatGeometry = () =>
     page
-      .locator(".even-playground[data-layout='conversation']:visible")
+      .locator(".eve-lens-playground[data-layout='conversation']:visible")
       .evaluate((root) => {
         const header = root
-          .querySelector(".even-playground-header")
+          .querySelector(".eve-lens-playground-header")
           .getBoundingClientRect();
         const composer = root
-          .querySelector(".even-composer")
+          .querySelector(".eve-lens-composer")
           .getBoundingClientRect();
         return [header.top, header.height, composer.top, composer.height];
       });
   await page.reload({ waitUntil: "domcontentloaded" });
   await page
-    .locator('.even-loading-skeleton[data-appearance="chat"]:visible')
+    .locator('.eve-lens-loading-skeleton[data-appearance="chat"]:visible')
     .waitFor();
   const connectingGeometry = await chatGeometry();
   const streamRequested = page.waitForRequest(sessionStream);
   inventoryGate.resolve();
   await streamRequested;
   await page
-    .locator(".even-playground-header .even-agent-path:visible")
+    .locator(".eve-lens-playground-header .eve-lens-agent-path:visible")
     .waitFor();
   const loadingGeometry = await chatGeometry();
   streamGate.resolve();
@@ -732,7 +732,7 @@ export default defineSandbox(() => environment.open());
     assert.ok(await img.evaluate((node) => node.naturalWidth > 0));
   });
   await inspectFile(localFile(word), (panel) =>
-    panel.locator(".even-message-preview-text").waitFor(),
+    panel.locator(".eve-lens-message-preview-text").waitFor(),
   );
   await inspectFile(localFile(code), (panel) =>
     panel.getByText(/export const refresh/).waitFor(),
@@ -824,7 +824,7 @@ export default defineSandbox(() => environment.open());
     .click();
   const restored = page.getByRole("tabpanel", { name: /^Playground/ });
   await restored.getByText("Fixture prompt two", { exact: true }).waitFor();
-  await restored.getByText("Even fixture reply", { exact: true }).waitFor();
+  await restored.getByText("Eve Lens fixture reply", { exact: true }).waitFor();
   await restored.getByText("eve-workspace /", { exact: true }).waitFor();
   assert.equal(
     await restored.getByRole("combobox", { name: "Agent" }).count(),

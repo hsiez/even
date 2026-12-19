@@ -1,15 +1,17 @@
 {
-  "name": "even-workbench",
+  "name": "eve-lens",
   "version": "0.1.0",
-  "description": "Local authenticated backend adapter for Eve projects",
+  "description": "Local workbench for running Eve agents and inspecting traces",
   "type": "module",
   "bin": {
-    "even": "src/cli.js"
+    "eve-lens": "src/cli.js"
   },
   "files": [
     "src",
     "frontend/dist",
     "README.md",
+    "installer/README.md",
+    "docs/design-system/cli.md",
     "CHANGELOG.md",
     "LICENSE",
     "openapi.yaml"
@@ -60,6 +62,6 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/hsiez/even.git"
+    "url": "git+https://github.com/hsiez/eve-lens.git"
   }
 }

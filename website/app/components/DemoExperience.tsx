@@ -2,29 +2,29 @@
 
 import { useReducer, useRef, useState } from "react";
 import type { ComponentType, PropsWithChildren } from "react";
-import { AgentSelector } from "even-ui/components/AgentSelector";
-import { IconButton } from "even-ui/components/IconButton";
-import { Menu } from "even-ui/components/Menu";
-import { Playground } from "even-ui/components/Playground";
-import { TabHome } from "even-ui/components/TabHome";
-import { workspaceReducer } from "even-ui/workspace-state";
-import { TraceHeader } from "even-ui/components/TraceHeader";
+import { AgentSelector } from "eve-lens-ui/components/AgentSelector";
+import { IconButton } from "eve-lens-ui/components/IconButton";
+import { Menu } from "eve-lens-ui/components/Menu";
+import { Playground } from "eve-lens-ui/components/Playground";
+import { TabHome } from "eve-lens-ui/components/TabHome";
+import { workspaceReducer } from "eve-lens-ui/workspace-state";
+import { TraceHeader } from "eve-lens-ui/components/TraceHeader";
 import {
   TraceViewer,
   useTraceViewState,
-} from "even-ui/components/TraceViewer";
-import { WorkbenchLayout } from "even-ui/components/WorkbenchLayout";
-import { WorkbenchTabs } from "even-ui/components/WorkbenchTabs";
+} from "eve-lens-ui/components/TraceViewer";
+import { WorkbenchLayout } from "eve-lens-ui/components/WorkbenchLayout";
+import { WorkbenchTabs } from "eve-lens-ui/components/WorkbenchTabs";
 import {
   DarkThemeIcon,
   LightThemeIcon,
   MoreOptionsIcon,
   SelectedIcon,
   TraceIcon,
-} from "even-ui/icons";
-import { viewerTrace } from "even-ui/trace-fixtures";
-import { TraceExplorer } from "even-ui/trace-explorer";
-import { parseTraceQuery, searchTraces } from "even-ui/trace-search";
+} from "eve-lens-ui/icons";
+import { viewerTrace } from "eve-lens-ui/trace-fixtures";
+import { TraceExplorer } from "eve-lens-ui/trace-explorer";
+import { parseTraceQuery, searchTraces } from "eve-lens-ui/trace-search";
 
 type SharedProps = PropsWithChildren<Record<string, unknown>>;
 type TabsComponent = ComponentType<SharedProps> & {
@@ -457,7 +457,7 @@ function DemoChat({
         parts: [
           {
             type: "text",
-            text: "This demo uses a canned reply. Connect Eve Reader to your Eve project to chat with your agent and browse its real traces.",
+            text: "This demo uses a canned reply. Connect Eve Lens to your Eve project to chat with your agent and browse its real traces.",
           },
         ],
       },
@@ -465,7 +465,7 @@ function DemoChat({
   }
 
   return (
-    <div className="even-home-live-playground">
+    <div className="eve-lens-home-live-playground">
       <UiPlayground
         messages={messages.map((message) =>
           message.id === "sample-response"
@@ -547,13 +547,13 @@ export function DemoExperience({
   }
 
   return (
-    <UiWorkbenchLayout className="even-home even-reader-demo">
+    <UiWorkbenchLayout className="eve-lens-home eve-lens-demo">
       <UiWorkbenchTabs
         value={activeTabId}
         onValueChange={(id: string) => dispatch({ type: "activate", id })}
       >
         <UiWorkbenchTabs.Bar>
-          <UiWorkbenchTabs.List label="Eve Reader demo tabs">
+          <UiWorkbenchTabs.List label="Eve Lens demo tabs">
             {tabs.map((tab: DemoTab) => (
               <UiWorkbenchTabs.Tab
                 key={tab.id}
@@ -587,7 +587,7 @@ export function DemoExperience({
             <UiMenu.Trigger
               render={
                 <UiIconButton
-                  className="even-workbench-tab-action even-home-project-menu"
+                  className="eve-lens-workbench-tab-action eve-lens-home-project-menu"
                   label="Project menu"
                   variant="ghost"
                   size="medium"
@@ -605,27 +605,27 @@ export function DemoExperience({
                   aria-label="Color theme"
                 >
                   <UiMenu.RadioItem value="light">
-                    <span className="even-menu-item-label">
+                    <span className="eve-lens-menu-item-label">
                       <LightThemeIcon
-                        className="even-menu-icon"
+                        className="eve-lens-menu-icon"
                         aria-hidden="true"
                       />
                       Light
                     </span>
                     <UiMenu.RadioItemIndicator keepMounted aria-hidden="true">
-                      <SelectedIcon className="even-menu-icon" />
+                      <SelectedIcon className="eve-lens-menu-icon" />
                     </UiMenu.RadioItemIndicator>
                   </UiMenu.RadioItem>
                   <UiMenu.RadioItem value="dark">
-                    <span className="even-menu-item-label">
+                    <span className="eve-lens-menu-item-label">
                       <DarkThemeIcon
-                        className="even-menu-icon"
+                        className="eve-lens-menu-icon"
                         aria-hidden="true"
                       />
                       Dark
                     </span>
                     <UiMenu.RadioItemIndicator keepMounted aria-hidden="true">
-                      <SelectedIcon className="even-menu-icon" />
+                      <SelectedIcon className="eve-lens-menu-icon" />
                     </UiMenu.RadioItemIndicator>
                   </UiMenu.RadioItem>
                 </UiMenu.RadioGroup>
@@ -680,10 +680,10 @@ export function DemoExperience({
         })}
 
         <UiWorkbenchTabs.Panel value="trace">
-          <section className="even-home-trace-page" aria-label="Trace details">
+          <section className="eve-lens-home-trace-page" aria-label="Trace details">
             <UiTraceHeader trace={demoTrace} />
             <UiTraceViewer
-              className="even-home-trace-page-viewer"
+              className="eve-lens-home-trace-page-viewer"
               trace={demoTrace}
               resizable
               withTimeline
@@ -691,7 +691,7 @@ export function DemoExperience({
               defaultSelectedSpanId={traceView.spanId}
             >
               <section
-                className="even-home-trace-page-outline"
+                className="eve-lens-home-trace-page-outline"
                 aria-label="Trace outline"
               >
                 <UiTraceViewer.ViewSwitch />

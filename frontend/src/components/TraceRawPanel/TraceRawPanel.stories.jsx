@@ -9,7 +9,7 @@ export default {
 };
 export const Default = {
   render: () => (
-    <div className="even-trace-raw-story">
+    <div className="eve-lens-trace-raw-story">
       <TraceRawPanel
         span={viewerTrace.spans.find((span) => span.spanId === "logs")}
       />
@@ -18,7 +18,7 @@ export const Default = {
 };
 export const EncodedMessages = {
   render: () => (
-    <div className="even-trace-raw-story">
+    <div className="eve-lens-trace-raw-story">
       <TraceRawPanel
         span={{
           ...viewerTrace.spans[0],
@@ -38,7 +38,7 @@ export const EncodedMessages = {
 };
 export const LongPayload = {
   render: () => (
-    <div className="even-trace-raw-story">
+    <div className="eve-lens-trace-raw-story">
       <TraceRawPanel
         span={{
           ...viewerTrace.spans[0],

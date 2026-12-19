@@ -99,14 +99,14 @@ export async function checkTraceHierarchy(page, base, theme, axe) {
   await checkErrorText();
   assert.equal(
     await errorRow
-      .locator(".even-trace-status")
+      .locator(".eve-lens-trace-status")
       .evaluate((node) => getComputedStyle(node).backgroundColor),
     "rgba(0, 0, 0, 0)",
   );
   await errorRow.hover();
   colorMatches(await background(), "status.error.hover-surface");
   await checkErrorText();
-  const normalStatus = rows.first().locator(".even-trace-status");
+  const normalStatus = rows.first().locator(".eve-lens-trace-status");
   assert.equal(
     await normalStatus.evaluate(
       (node) => getComputedStyle(node).backgroundColor,
@@ -138,8 +138,8 @@ export async function checkTraceHierarchy(page, base, theme, axe) {
     const foreground = getComputedStyle(row).color;
     return [
       row.querySelector('[data-column-id="session"]'),
-      row.querySelector(".even-timestamp-context"),
-      row.querySelector(".even-trace-status"),
+      row.querySelector(".eve-lens-timestamp-context"),
+      row.querySelector(".eve-lens-trace-status"),
     ].every((node) => getComputedStyle(node).color === foreground);
   });
   assert.ok(selectedColors, "Supporting text follows the selected foreground");
@@ -178,7 +178,7 @@ export async function checkTraceHierarchy(page, base, theme, axe) {
   await page.getByRole("button", { name: "Clear selection" }).click();
   await page.mouse.move(0, 0);
   await page.screenshot({
-    path: `/tmp/even-trace-hierarchy-${theme}.png`,
+    path: `/tmp/eve-lens-trace-hierarchy-${theme}.png`,
     clip: await page.locator("#storybook-root").boundingBox(),
   });
   await page.setViewportSize({ width: 390, height: 844 });

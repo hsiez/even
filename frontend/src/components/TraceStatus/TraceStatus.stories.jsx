@@ -14,7 +14,7 @@ export const RecordedErrors = {
     <div
       style={{
         display: "grid",
-        gap: "var(--even-space-gap-related)",
+        gap: "var(--eve-lens-space-gap-related)",
         justifyItems: "start",
       }}
     >
@@ -49,11 +49,11 @@ export const Constrained = {
   render: () => (
     <div
       style={{
-        maxWidth: "calc(var(--even-size-panel-preferred) / 2)",
-        fontFamily: "var(--even-font-data)",
+        maxWidth: "calc(var(--eve-lens-size-panel-preferred) / 2)",
+        fontFamily: "var(--eve-lens-font-data)",
         display: "grid",
         justifyItems: "start",
-        gap: "var(--even-space-gap-related)",
+        gap: "var(--eve-lens-space-gap-related)",
       }}
     >
       <TraceStatus errorCount={1} />
@@ -73,12 +73,12 @@ export const SurfaceHierarchy = {
     },
   },
   render: () => (
-    <div style={{ display: "grid", gap: "var(--even-space-gap-group)" }}>
+    <div style={{ display: "grid", gap: "var(--eve-lens-space-gap-group)" }}>
       <div
         style={{
           display: "flex",
           flexWrap: "wrap",
-          gap: "var(--even-space-gap-related)",
+          gap: "var(--eve-lens-space-gap-related)",
         }}
       >
         <TraceStatus errorCount={1} />

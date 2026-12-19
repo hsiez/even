@@ -97,7 +97,7 @@ export class ScopeMotion extends React.Component {
 
     const probe = root.ownerDocument.createElement("div");
     probe.style.cssText =
-      "position:absolute;width:var(--even-space-gap-group);visibility:hidden";
+      "position:absolute;width:var(--eve-lens-space-gap-group);visibility:hidden";
     root.append(probe);
     const distance = reduced ? 0 : probe.getBoundingClientRect().width;
     probe.remove();
@@ -156,7 +156,7 @@ export class ScopeMotion extends React.Component {
           onPointerDownCapture?.(event);
           if (
             !event.defaultPrevented &&
-            event.target.closest?.(".even-resize-handle")
+            event.target.closest?.(".eve-lens-resize-handle")
           )
             this.stop();
         }}
@@ -168,7 +168,7 @@ export class ScopeMotion extends React.Component {
       >
         {children}
         <div
-          className="even-trace-scope-snapshot"
+          className="eve-lens-trace-scope-snapshot"
           ref={this.overlay}
           aria-hidden="true"
           inert

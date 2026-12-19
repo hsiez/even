@@ -112,10 +112,10 @@ export const IconRatioComparison = {
       <section
         aria-label="Session icon ratio comparison"
         style={{
-          padding: "var(--even-space-inset-default)",
+          padding: "var(--eve-lens-space-inset-default)",
           display: "grid",
-          gap: "var(--even-space-gap-group)",
-          fontFamily: "var(--even-font-ui)",
+          gap: "var(--eve-lens-space-gap-group)",
+          fontFamily: "var(--eve-lens-font-ui)",
         }}
       >
         <header>
@@ -129,8 +129,8 @@ export const IconRatioComparison = {
           style={{
             display: "grid",
             gridTemplateColumns:
-              "repeat(auto-fit, minmax(min(100%, var(--even-size-panel-preferred)), 1fr))",
-            gap: "var(--even-space-gap-group)",
+              "repeat(auto-fit, minmax(min(100%, var(--eve-lens-size-panel-preferred)), 1fr))",
+            gap: "var(--eve-lens-space-gap-group)",
           }}
         >
           {[
@@ -151,16 +151,16 @@ export const IconRatioComparison = {
               style={{
                 minWidth: 0,
                 border:
-                  "var(--even-size-border-control) solid var(--even-border-default)",
-                borderRadius: "var(--even-size-radius-panel)",
+                  "var(--eve-lens-size-border-control) solid var(--eve-lens-border-default)",
+                borderRadius: "var(--eve-lens-size-radius-panel)",
                 overflow: "hidden",
               }}
             >
               <header
                 style={{
-                  padding: "var(--even-space-inset-default)",
+                  padding: "var(--eve-lens-space-inset-default)",
                   borderBottom:
-                    "var(--even-size-border-control) solid var(--even-border-default)",
+                    "var(--eve-lens-size-border-control) solid var(--eve-lens-border-default)",
                 }}
               >
                 <h2>{option.title}</h2>

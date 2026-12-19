@@ -47,7 +47,7 @@ test("the neutral marker toggles a branch without a separate plus/minus or selec
   );
   const toggle = screen.getByRole("button", { name: "Collapse Step 0" });
   expect(toggle).not.toHaveTextContent(/[+−]/);
-  expect(toggle.querySelector(".even-trace-path-marker")).not.toBeNull();
+  expect(toggle.querySelector(".eve-lens-trace-path-marker")).not.toBeNull();
   await user.click(toggle);
   expect(screen.getByRole("treeitem", { name: /^Step 0\b/ })).toHaveAttribute(
     "aria-expanded",
@@ -70,14 +70,14 @@ test("every visible operation has one neutral station and leaf stations select t
     />,
   );
   for (const row of screen.getAllByRole("treeitem")) {
-    expect(row.querySelectorAll(".even-trace-path-node")).toHaveLength(1);
-    expect(row.querySelector(".even-trace-path-node")).toHaveAttribute(
+    expect(row.querySelectorAll(".eve-lens-trace-path-node")).toHaveLength(1);
+    expect(row.querySelector(".eve-lens-trace-path-node")).toHaveAttribute(
       "aria-hidden",
       "true",
     );
   }
   const read = screen.getByRole("treeitem", { name: /^Tool read_logs\b/ });
-  await user.click(read.querySelector(".even-trace-path-node"));
+  await user.click(read.querySelector(".eve-lens-trace-path-node"));
   expect(select).toHaveBeenCalledWith("logs");
   expect(read).toHaveFocus();
 });
@@ -117,8 +117,8 @@ test("failed calls retain their error description and replace the marker, includ
     selected: true,
   });
   expect(failed).toHaveAccessibleDescription(/Error/);
-  expect(failed.querySelector(".even-trace-path-node svg")).not.toBeNull();
+  expect(failed.querySelector(".eve-lens-trace-path-node svg")).not.toBeNull();
   expect(
-    failed.querySelector(".even-trace-path-marker, .even-failure-icon"),
+    failed.querySelector(".eve-lens-trace-path-marker, .eve-lens-failure-icon"),
   ).toBeNull();
 });

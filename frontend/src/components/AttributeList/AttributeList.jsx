@@ -22,7 +22,7 @@ export function AttributeList({ attributes = {} }) {
   );
   return (
     <section
-      className="even-detail-section even-attributes"
+      className="eve-lens-detail-section eve-lens-attributes"
       aria-label="Attributes"
     >
       <TextField

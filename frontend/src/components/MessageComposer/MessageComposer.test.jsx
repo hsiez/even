@@ -244,11 +244,11 @@ test("scrolling dismisses the filename tooltip until the shelf settles and the p
   ]);
   const shelf = screen
     .getByRole("list", { name: "Attachments" })
-    .closest(".even-composer-attachment-shelf");
+    .closest(".eve-lens-composer-attachment-shelf");
   shelf.onscrollend = null;
   const report = screen.getByText("report.txt");
   const notes = screen.getByText("notes.txt");
-  const popup = { selector: ".even-tooltip-popup[data-open]" };
+  const popup = { selector: ".eve-lens-tooltip-popup[data-open]" };
 
   await user.hover(report);
   expect(await screen.findByText("report.txt", popup)).toBeInTheDocument();
@@ -477,7 +477,7 @@ test("scrolling pauses the attachment action hint without losing keyboard focus"
   fireEvent.scroll(
     screen
       .getByRole("list", { name: "Attachments" })
-      .closest(".even-composer-attachment-shelf"),
+      .closest(".eve-lens-composer-attachment-shelf"),
   );
   expect(remove).toHaveFocus();
   expect(screen.queryByText("Remove attachment")).toBeNull();

@@ -13,7 +13,7 @@ export function TraceBreadcrumbs({
   return (
     <nav
       {...props}
-      className={classes("even-trace-breadcrumbs", className)}
+      className={classes("eve-lens-trace-breadcrumbs", className)}
       aria-label={label}
     >
       <ol>
@@ -44,7 +44,7 @@ export function TraceBreadcrumbs({
             )}
             {(index < items.length - 1 || items.length === 1) && (
               <span
-                className="even-trace-breadcrumb-separator"
+                className="eve-lens-trace-breadcrumb-separator"
                 aria-hidden="true"
               >
                 /

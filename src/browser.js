@@ -58,7 +58,7 @@ export async function serveBrowser(
       request.method === 'HEAD'
         ? undefined
         : entry
-          ? 'Even browser files are unavailable. In a checkout, install frontend dependencies and run npm run build:ui.'
+          ? 'Eve Lens browser files are unavailable. In a checkout, install frontend dependencies and run npm run build:ui.'
           : 'Not found.'
     );
   }

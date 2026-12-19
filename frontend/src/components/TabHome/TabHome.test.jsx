@@ -101,7 +101,7 @@ test("unavailable choices stay disabled and instances preserve caller styling an
       <TabHome agents={[{ id: "root" }]} />
     </>,
   );
-  expect(ref.current).toHaveClass("even-tab-home", "caller-home");
+  expect(ref.current).toHaveClass("eve-lens-tab-home", "caller-home");
   expect(ref.current).toHaveStyle({ width: "100%" });
   const regions = screen.getAllByRole("region", {
     name: "New tab",

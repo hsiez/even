@@ -26,7 +26,7 @@ test("starts settling during scroll and does not recapture the same spine after 
       </AttachmentShelf>,
     );
     const row = screen.getByRole("list", { name: "Attachments" });
-    const viewport = row.closest(".even-composer-attachment-shelf");
+    const viewport = row.closest(".eve-lens-composer-attachment-shelf");
     Object.defineProperty(viewport, "clientWidth", { value: 758 });
     viewport.onscrollend = null;
     viewport.scrollTo = vi.fn();

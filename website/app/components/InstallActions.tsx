@@ -1,22 +1,22 @@
 "use client";
 
-import { CopyButton } from "even-ui/components/CopyButton";
-import { Tooltip } from "even-ui/components/Tooltip";
+import { CopyButton } from "eve-lens-ui/components/CopyButton";
+import { Tooltip } from "eve-lens-ui/components/Tooltip";
 
-const repoUrl = "https://github.com/hsiez/even";
-const program = "npm";
-const argumentsText = "install --save-dev even-workbench";
+const repoUrl = "https://github.com/hsiez/eve-lens";
+const program = "npx";
+const argumentsText = "eve-lens install";
 const command = `${program} ${argumentsText}`;
 
 function CopyInstallCommand() {
   return (
-    <div className="reader-command-card">
+    <div className="eve-lens-command-card">
       <code>
-        <span className="reader-command-path">
+        <span className="eve-lens-command-path">
           ~/eve-project <span aria-hidden="true">›</span>
         </span>{" "}
-        <span className="reader-command-arguments">
-          <span className="reader-command-program">{program}</span>{" "}
+        <span className="eve-lens-command-arguments">
+          <span className="eve-lens-command-program">{program}</span>{" "}
           {argumentsText}
         </span>
       </code>
@@ -33,11 +33,11 @@ function CopyInstallCommand() {
 
 export function InstallActions() {
   return (
-    <div className="reader-install-actions">
+    <div className="eve-lens-install-actions">
       <CopyInstallCommand />
       <Tooltip>
         <Tooltip.Trigger
-          className="reader-fork-link"
+          className="eve-lens-fork-link"
           render={
             <a
               href={`${repoUrl}/fork`}

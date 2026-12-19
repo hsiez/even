@@ -3,19 +3,12 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
-import { exactVersion, stableVersion, readRecommendations } from './compatibility-index.js';
+import { exactVersion, stableVersion, readRecommendations, newerThan } from '../src/compatibility-index.js';
 
 export function validateTag(tag, version) {
   if (!exactVersion.test(version) || tag !== 'v' + version) {
     throw new Error('Release tag ' + tag + ' must match package version ' + version + '.');
   }
-}
-
-function newerThan(left, right) {
-  const leftParts = left.split('.').map(BigInt);
-  const rightParts = right.split('.').map(BigInt);
-  const difference = leftParts.findIndex((part, index) => part !== rightParts[index]);
-  return difference !== -1 && leftParts[difference] > rightParts[difference];
 }
 
 export function nextCompatibilityIndex(previous, eveVersions, version) {

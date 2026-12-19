@@ -5,16 +5,16 @@ export async function checkStickyTabs(page, base, theme, axe) {
   await page.goto(
     `${base}/iframe.html?id=workbench-workbenchtabs--overflow&viewMode=story&globals=theme:${theme}`,
   );
-  const scroll = page.locator(".even-workbench-tab-scroll");
+  const scroll = page.locator(".eve-lens-workbench-tab-scroll");
   const selected = page.getByRole("tab", { selected: true });
   await page.getByRole("tab", { name: "Traces 5", exact: true }).click();
   async function settle(edge) {
     await page.waitForFunction((edge) => {
-      const track = document.querySelector(".even-workbench-tab-track");
+      const track = document.querySelector(".eve-lens-workbench-tab-track");
       const active = track.querySelector(
-        ".even-workbench-tab:has(.even-tab[data-active])",
+        ".eve-lens-workbench-tab:has(.eve-lens-tab[data-active])",
       );
-      const indicator = track.querySelector(".even-workbench-tab-indicator");
+      const indicator = track.querySelector(".eve-lens-workbench-tab-indicator");
       return (
         active &&
         track.dataset.stickyEdge === edge &&
@@ -34,18 +34,18 @@ export async function checkStickyTabs(page, base, theme, axe) {
   async function closeClearance(edge) {
     await page.waitForFunction(
       () =>
-        !document.querySelector(".even-workbench-tab-track[data-scrolling]"),
+        !document.querySelector(".eve-lens-workbench-tab-track[data-scrolling]"),
     );
-    const close = page.locator(".even-workbench-tab-close[data-active-tab]");
+    const close = page.locator(".eve-lens-workbench-tab-close[data-active-tab]");
     await close.hover();
     await page.waitForFunction(
       () =>
-        !document.querySelector(".even-workbench-tab-track[data-scrolling]"),
+        !document.querySelector(".eve-lens-workbench-tab-track[data-scrolling]"),
     );
     const gaps = await close.evaluate((node) => {
-      const track = node.closest(".even-workbench-tab-track");
+      const track = node.closest(".eve-lens-workbench-tab-track");
       const row = track.querySelector(
-        ".even-workbench-tab:has(.even-tab[data-active])",
+        ".eve-lens-workbench-tab:has(.eve-lens-tab[data-active])",
       );
       const outer = row.getBoundingClientRect();
       const target = node.getBoundingClientRect();
@@ -72,8 +72,8 @@ export async function checkStickyTabs(page, base, theme, axe) {
   }
   const geometry = () =>
     selected.evaluate((node) => {
-      const row = node.closest(".even-workbench-tab");
-      const track = row.closest(".even-workbench-tab-track");
+      const row = node.closest(".eve-lens-workbench-tab");
+      const track = row.closest(".eve-lens-workbench-tab-track");
       const view = track.parentElement.getBoundingClientRect();
       const box = row.getBoundingClientRect();
       const close = track.querySelector("[data-active-tab]");
@@ -101,7 +101,7 @@ export async function checkStickyTabs(page, base, theme, axe) {
   await page.waitForFunction(
     () =>
       !document
-        .querySelector(".even-workbench-tab-track")
+        .querySelector(".eve-lens-workbench-tab-track")
         .hasAttribute("data-indicator-moving"),
   );
   const scrollFrames = await scroll.evaluate((node) => {
@@ -110,7 +110,7 @@ export async function checkStickyTabs(page, base, theme, axe) {
       node.scrollLeft = x;
 
       const row = node.querySelector(
-        ".even-workbench-tab:has(.even-tab[data-active])",
+        ".eve-lens-workbench-tab:has(.eve-lens-tab[data-active])",
       );
       const box = row.getBoundingClientRect();
       const close = node.querySelector("[data-active-tab]");
@@ -121,7 +121,7 @@ export async function checkStickyTabs(page, base, theme, axe) {
         border: getComputedStyle(row).borderTopColor,
         shoulder: getComputedStyle(row, "::before").visibility,
         separate: getComputedStyle(
-          node.querySelector(".even-workbench-tab-indicator"),
+          node.querySelector(".eve-lens-workbench-tab-indicator"),
         ).visibility,
         closeOffset: Math.abs(c.right + margin - box.right),
       });
@@ -143,10 +143,10 @@ export async function checkStickyTabs(page, base, theme, axe) {
   const fadeFrames = await scroll.evaluate((node) => {
     node.dispatchEvent(new WheelEvent("wheel", { deltaX: 1 }));
     const row = node.querySelector(
-      ".even-workbench-tab:has(.even-tab[data-active])",
+      ".eve-lens-workbench-tab:has(.eve-lens-tab[data-active])",
     );
-    const start = row.querySelector(".even-workbench-active-fade-start");
-    const end = row.querySelector(".even-workbench-active-fade-end");
+    const start = row.querySelector(".eve-lens-workbench-active-fade-start");
+    const end = row.querySelector(".eve-lens-workbench-active-fade-end");
     const frames = [];
     const range = node.scrollWidth - node.clientWidth;
     for (const x of [0, 500, 620, 4000, range, 0]) {
@@ -200,20 +200,20 @@ export async function checkStickyTabs(page, base, theme, axe) {
     "Active label and close target remain visible above passing controls",
   );
   await closeClearance("start");
-  await page.screenshot({ path: `/tmp/even-sticky-left-${theme}.png` });
+  await page.screenshot({ path: `/tmp/eve-lens-sticky-left-${theme}.png` });
 
   await move(1000, "start");
   const underlay = await page.addStyleTag({
     content:
-      ".even-workbench-tab:not(:has(.even-tab[data-active])) { background: rgb(255, 0, 255); }",
+      ".eve-lens-workbench-tab:not(:has(.eve-lens-tab[data-active])) { background: rgb(255, 0, 255); }",
   });
   const samples = await selected.evaluate((node) => {
-    const row = node.closest(".even-workbench-tab");
+    const row = node.closest(".eve-lens-workbench-tab");
     const box = row.getBoundingClientRect();
-    const bar = row.closest(".even-workbench-tab-bar").getBoundingClientRect();
+    const bar = row.closest(".eve-lens-workbench-tab-bar").getBoundingClientRect();
     const radius = parseFloat(getComputedStyle(row).borderTopLeftRadius);
     const fade = parseFloat(
-      getComputedStyle(row.closest(".even-workbench-tab-track"), "::before")
+      getComputedStyle(row.closest(".eve-lens-workbench-tab-track"), "::before")
         .width,
     );
     return [
@@ -320,7 +320,7 @@ export async function checkStickyTabs(page, base, theme, axe) {
       rightAgain.closeOnTop,
   );
   await closeClearance("end");
-  await page.screenshot({ path: `/tmp/even-sticky-right-${theme}.png` });
+  await page.screenshot({ path: `/tmp/eve-lens-sticky-right-${theme}.png` });
 
   await page.setViewportSize({ width: 390, height: 700 });
   await move(0, "end");
@@ -330,7 +330,7 @@ export async function checkStickyTabs(page, base, theme, axe) {
     const focus = document.activeElement;
     const box = focus.getBoundingClientRect();
     return (
-      focus.classList.contains("even-workbench-tab-close") &&
+      focus.classList.contains("eve-lens-workbench-tab-close") &&
       focus.contains(
         document.elementFromPoint(
           box.left + box.width / 2,
@@ -343,12 +343,12 @@ export async function checkStickyTabs(page, base, theme, axe) {
     await page.evaluate(() => {
       const target = document.activeElement.getBoundingClientRect();
       const row = document.querySelector(
-        ".even-workbench-tab:has(.even-tab[data-active])",
+        ".eve-lens-workbench-tab:has(.eve-lens-tab[data-active])",
       );
       const extent =
         parseFloat(getComputedStyle(row).borderTopLeftRadius) +
         parseFloat(
-          getComputedStyle(row.closest(".even-workbench-tab-track"), "::before")
+          getComputedStyle(row.closest(".eve-lens-workbench-tab-track"), "::before")
             .width,
         );
       return target.right <= row.getBoundingClientRect().left - extent;
@@ -360,7 +360,7 @@ export async function checkStickyTabs(page, base, theme, axe) {
     "true",
     "Revealing an obscured close target does not change selection",
   );
-  await page.screenshot({ path: `/tmp/even-sticky-mobile-${theme}.png` });
+  await page.screenshot({ path: `/tmp/eve-lens-sticky-mobile-${theme}.png` });
 
   await page.setViewportSize({ width: 1000, height: 600 });
   await move(0, "end");
@@ -396,8 +396,8 @@ export async function checkStickyTabs(page, base, theme, axe) {
 }
 
 async function checkGestureContainment(page) {
-  const scroll = page.locator(".even-workbench-tab-scroll");
-  await page.locator(".even-tabs-design-frame").evaluate((frame) => {
+  const scroll = page.locator(".eve-lens-workbench-tab-scroll");
+  await page.locator(".eve-lens-tabs-design-frame").evaluate((frame) => {
     const host = document.createElement("div");
     host.id = "gesture-scroll-host";
     host.style.cssText = "width:720px;height:240px;overflow:auto";
@@ -458,12 +458,12 @@ async function checkScrollHover(page, base, theme) {
   await page.goto(
     `${base}/iframe.html?id=workbench-workbenchtabs--overflow&viewMode=story&globals=theme:${theme}`,
   );
-  const track = page.locator(".even-workbench-tab-track");
+  const track = page.locator(".eve-lens-workbench-tab-track");
   const idle = () =>
     page.waitForFunction(
       () =>
         !document
-          .querySelector(".even-workbench-tab-track")
+          .querySelector(".eve-lens-workbench-tab-track")
           ?.hasAttribute("data-scrolling"),
     );
   await page.getByRole("tab", { name: "Traces 2", exact: true }).waitFor();
@@ -478,12 +478,12 @@ async function checkScrollHover(page, base, theme) {
   const hover = () =>
     track.evaluate((node) => {
       const row = node.querySelector(
-        ".even-workbench-tab[data-hovered]:not(:has(.even-tab[data-active]))",
+        ".eve-lens-workbench-tab[data-hovered]:not(:has(.eve-lens-tab[data-active]))",
       );
       const close =
         row &&
         node.querySelector(
-          `.even-workbench-tab-close[data-tab-column="${row.dataset.tabColumn}"]`,
+          `.eve-lens-workbench-tab-close[data-tab-column="${row.dataset.tabColumn}"]`,
         );
       return (
         row && {
@@ -497,24 +497,24 @@ async function checkScrollHover(page, base, theme) {
   await page.mouse.wheel(180, 0);
   await page.waitForFunction(() =>
     document
-      .querySelector(".even-workbench-tab-track")
+      .querySelector(".eve-lens-workbench-tab-track")
       .hasAttribute("data-scrolling"),
   );
   const moving = await track.evaluate((node) => ({
     rows: [
       ...node.querySelectorAll(
-        ".even-workbench-tab:not(:has(.even-tab[data-active]))",
+        ".eve-lens-workbench-tab:not(:has(.eve-lens-tab[data-active]))",
       ),
     ].map((row) => ({
       surface: getComputedStyle(row, "::before").backgroundColor,
-      text: getComputedStyle(row.querySelector(".even-tab")).color,
+      text: getComputedStyle(row.querySelector(".eve-lens-tab")).color,
     })),
     closes: [
-      ...node.querySelectorAll(".even-workbench-tab-close:not(:focus-visible)"),
+      ...node.querySelectorAll(".eve-lens-workbench-tab-close:not(:focus-visible)"),
     ].map((close) => getComputedStyle(close).opacity),
     dividers: [
       ...node.querySelectorAll(
-        ".even-workbench-tab:not(:has(.even-tab[data-active])) + .even-workbench-tab:not(:has(.even-tab[data-active]))",
+        ".eve-lens-workbench-tab:not(:has(.eve-lens-tab[data-active])) + .eve-lens-workbench-tab:not(:has(.eve-lens-tab[data-active]))",
       ),
     ].map((row) => getComputedStyle(row, "::after").opacity),
   }));
@@ -587,11 +587,11 @@ async function checkScrollHover(page, base, theme) {
   await page.mouse.wheel(80, 0);
   await page.waitForFunction(() =>
     document
-      .querySelector(".even-workbench-tab-track")
+      .querySelector(".eve-lens-workbench-tab-track")
       .hasAttribute("data-scrolling"),
   );
   const focus = await page
-    .locator(".even-workbench-tab-close:focus-visible")
+    .locator(".eve-lens-workbench-tab-close:focus-visible")
     .evaluate((node) => ({
       opacity: getComputedStyle(node).opacity,
       outline: parseFloat(getComputedStyle(node).outlineWidth),

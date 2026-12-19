@@ -11,7 +11,7 @@ export function IconButton({
   return (
     <Button
       {...props}
-      className={classes("even-icon-button", className)}
+      className={classes("eve-lens-icon-button", className)}
       aria-label={label}
       tooltip={tooltip}
     >

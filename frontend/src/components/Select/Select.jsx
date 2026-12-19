@@ -21,21 +21,21 @@ export function Select({
   const id = suppliedId ?? generatedId;
   const items = options.map((option) => (
     <BaseSelect.Item
-      className="even-menu-item"
+      className="eve-lens-menu-item"
       key={option.value}
       value={option.value}
       disabled={option.disabled}
     >
-      <BaseSelect.ItemText className="even-select-option-label">
+      <BaseSelect.ItemText className="eve-lens-select-option-label">
         {option.label}
       </BaseSelect.ItemText>
       <BaseSelect.ItemIndicator aria-hidden="true">✓</BaseSelect.ItemIndicator>
     </BaseSelect.Item>
   ));
   return (
-    <div className="even-field">
+    <div className="eve-lens-field">
       <label
-        className={classes("even-label", hideLabel && "even-visually-hidden")}
+        className={classes("eve-lens-label", hideLabel && "eve-lens-visually-hidden")}
         id={`${id}-label`}
         htmlFor={id}
       >
@@ -49,27 +49,27 @@ export function Select({
         <BaseSelect.Trigger
           id={id}
           aria-labelledby={`${id}-label`}
-          className={classes("even-button even-select-trigger", className)}
+          className={classes("eve-lens-button eve-lens-select-trigger", className)}
           style={style}
         >
           <BaseSelect.Value
-            className="even-select-value"
+            className="eve-lens-select-value"
             placeholder={placeholder}
           />
-          <BaseSelect.Icon className="even-select-indicator" aria-hidden="true">
+          <BaseSelect.Icon className="eve-lens-select-indicator" aria-hidden="true">
             {indicator}
           </BaseSelect.Icon>
         </BaseSelect.Trigger>
         <OverlayPortal portal={BaseSelect.Portal}>
           <BaseSelect.Positioner
-            className="even-positioner"
+            className="eve-lens-positioner"
             alignItemWithTrigger={alignItemWithTrigger}
           >
-            <BaseSelect.Popup className="even-popup even-select-popup">
+            <BaseSelect.Popup className="eve-lens-popup eve-lens-select-popup">
               <BaseSelect.List>
                 {groupLabel ? (
                   <BaseSelect.Group>
-                    <BaseSelect.GroupLabel className="even-menu-label">
+                    <BaseSelect.GroupLabel className="eve-lens-menu-label">
                       {groupLabel}
                     </BaseSelect.GroupLabel>
                     {items}

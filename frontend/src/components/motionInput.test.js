@@ -22,16 +22,16 @@ test("multiple controls share input observation until the last one unmounts", ()
 
 test("modifier keys do not suppress pointer motion and cleanup restores the host attribute", () => {
   const host = document.implementation.createHTMLDocument();
-  host.documentElement.setAttribute("data-even-motion-input", "host-value");
+  host.documentElement.setAttribute("data-eve-lens-motion-input", "host-value");
   const cleanup = observeMotionInput(host);
   host.dispatchEvent(new KeyboardEvent("keydown", { key: "Shift" }));
-  expect(host.documentElement.getAttribute("data-even-motion-input")).toBe(
+  expect(host.documentElement.getAttribute("data-eve-lens-motion-input")).toBe(
     "host-value",
   );
   host.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
   expect(isKeyboardMotion(host.body)).toBe(true);
   cleanup();
-  expect(host.documentElement.getAttribute("data-even-motion-input")).toBe(
+  expect(host.documentElement.getAttribute("data-eve-lens-motion-input")).toBe(
     "host-value",
   );
 });

@@ -89,7 +89,7 @@ export function CopyButton({
       onClick={copy}
     >
       {showIcon && (
-        <Icon className="even-copy-icon" aria-hidden="true" focusable="false" />
+        <Icon className="eve-lens-copy-icon" aria-hidden="true" focusable="false" />
       )}
       {!iconOnly && label}
     </Control>
@@ -117,9 +117,9 @@ export function CopyButton({
         role="status"
         className={
           failed
-            ? "even-copy-error"
+            ? "eve-lens-copy-error"
             : showIcon || tooltipFeedback
-              ? "even-visually-hidden"
+              ? "eve-lens-visually-hidden"
               : undefined
         }
       >

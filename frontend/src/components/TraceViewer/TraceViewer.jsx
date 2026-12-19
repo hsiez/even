@@ -39,23 +39,23 @@ const viewModes = [
   { value: "timeline", label: "Timeline", Icon: TimelineIcon },
 ];
 function measureOutline(handle) {
-  const root = handle.closest(".even-trace-viewer");
-  const path = root.querySelector(".even-trace-viewer-path");
+  const root = handle.closest(".eve-lens-trace-viewer");
+  const path = root.querySelector(".eve-lens-trace-viewer-path");
   const bounds = paneMeasurements(
     root,
-    path.closest(".even-trace-viewer > *"),
-    root.querySelector(".even-trace-viewer-raw"),
+    path.closest(".eve-lens-trace-viewer > *"),
+    root.querySelector(".eve-lens-trace-viewer-raw"),
   );
   root.dataset.paneLayout = bounds.max <= bounds.min ? "stacked" : "columns";
   return bounds;
 }
 function measureTimeline(handle) {
-  const root = handle.closest(".even-trace-viewer");
-  const path = root.querySelector(".even-trace-viewer-path");
+  const root = handle.closest(".eve-lens-trace-viewer");
+  const path = root.querySelector(".eve-lens-trace-viewer-path");
   const bounds = paneMeasurements(
     root,
-    path.closest(".even-trace-viewer > *"),
-    root.querySelector(".even-trace-viewer-raw"),
+    path.closest(".eve-lens-trace-viewer > *"),
+    root.querySelector(".eve-lens-trace-viewer-raw"),
     "horizontal",
   );
   previewPaneSize(root, "--trace-timeline-max-height", bounds.max);
@@ -165,7 +165,7 @@ function Controller({
   const previewWidth = useCallback(
     (value, { element, reason }) => {
       previewPaneSize(
-        element.closest(".even-trace-viewer"),
+        element.closest(".eve-lens-trace-viewer"),
         "--trace-outline-width",
         reason === "cancel" ? requestedWidth : value,
       );
@@ -219,16 +219,16 @@ function Controller({
     setScope(id);
   }
   function closeInspector(event) {
-    const root = event.currentTarget.closest(".even-trace-viewer");
+    const root = event.currentTarget.closest(".eve-lens-trace-viewer");
     if (
       !focusPathSpan(
-        root.querySelector(".even-trace-viewer-path"),
+        root.querySelector(".eve-lens-trace-viewer-path"),
         view.selected,
       )
     )
       root
         .querySelector(
-          '.even-trace-breadcrumbs button[aria-current="location"]',
+          '.eve-lens-trace-breadcrumbs button[aria-current="location"]',
         )
         ?.focus({ preventScroll: true });
     setInspectorClosed(true);
@@ -279,7 +279,7 @@ function Controller({
         data-view-mode={mode}
         data-inspector-closed={inspectorClosed || undefined}
         className={classes(
-          `even-trace-viewer${resizable ? " even-trace-viewer-resizable" : ""}`,
+          `eve-lens-trace-viewer${resizable ? " eve-lens-trace-viewer-resizable" : ""}`,
           className,
         )}
         style={{
@@ -313,9 +313,9 @@ function Controller({
           scopedSpans.length === 1 &&
           scopedSpans[0].spanId === scopeId &&
           isActivation(scopedSpans[0]) ? (
-          <section className="even-single-execution">
+          <section className="eve-lens-single-execution">
             {!header && (
-              <div className="even-trace-execution-header">
+              <div className="eve-lens-trace-execution-header">
                 <Breadcrumbs />
               </div>
             )}
@@ -334,7 +334,7 @@ function Controller({
                 <Raw />
               </>
             )}
-            <span className="even-visually-hidden" role="status">
+            <span className="eve-lens-visually-hidden" role="status">
               {loading
                 ? "Loading trace details…"
                 : `Viewing ${items.at(-1)?.label} execution`}
@@ -368,11 +368,11 @@ function ViewSwitch() {
   const { mode, setMode, pathId, withTimeline } = useViewer();
   if (!withTimeline) return null;
   return (
-    <div className="even-trace-outline-header">
+    <div className="eve-lens-trace-outline-header">
       <ToggleGroup
         aria-label="Trace view"
         aria-controls={pathId}
-        className="even-trace-viewer-switch"
+        className="eve-lens-trace-viewer-switch"
         value={[mode]}
         onValueChange={([nextMode], details) => {
           if (nextMode) setMode(nextMode);
@@ -409,7 +409,7 @@ function PaneResize(props) {
   const previewHeight = useCallback(
     (value, { element, reason }) => {
       previewPaneSize(
-        element.closest(".even-trace-viewer"),
+        element.closest(".eve-lens-trace-viewer"),
         "--trace-outline-height",
         reason === "cancel" ? storedHeight : value,
       );
@@ -421,7 +421,7 @@ function PaneResize(props) {
     <ResizeHandle
       {...props}
       key={mode}
-      className={classes("even-trace-pane-resizer", props.className)}
+      className={classes("eve-lens-trace-pane-resizer", props.className)}
       aria-label={
         props["aria-label"] ??
         (timeline ? "Resize timeline" : "Resize trace outline")
@@ -531,7 +531,7 @@ function Path({ breadcrumbs, ...props }) {
   const surface = {
     id: pathId,
     "data-trace-surface": "path",
-    className: "even-trace-viewer-path",
+    className: "eve-lens-trace-viewer-path",
     ref: attach,
     onScroll(event) {
       if (!loading && hasSpans && event.target === event.currentTarget)
@@ -544,7 +544,7 @@ function Path({ breadcrumbs, ...props }) {
   return (
     <div {...surface}>
       {breadcrumbs && (!timeline || loading) && (
-        <div className="even-trace-execution-header">{breadcrumbs}</div>
+        <div className="eve-lens-trace-execution-header">{breadcrumbs}</div>
       )}
       {content}
     </div>
@@ -575,7 +575,7 @@ function Raw(props) {
 
   return (
     <div
-      className="even-trace-viewer-raw"
+      className="eve-lens-trace-viewer-raw"
       data-trace-surface="raw"
       onScrollCapture={(event) => {
         if (event.target.tagName === "PRE")

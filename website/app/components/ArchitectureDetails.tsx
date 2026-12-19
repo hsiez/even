@@ -78,7 +78,7 @@ export function DiscoveryDiagram({ orientation }: DiagramProps) {
   );
 }
 
-function LibraryBoxDepth({ library }: { library: "eve" | "reader" }) {
+function LibraryBoxDepth({ library }: { library: "eve" | "eve-lens" }) {
   const shade = useId();
   return (
     <span
@@ -100,17 +100,17 @@ function ReuseDiagram() {
   return (
     <div className="architecture-details-plane architecture-details-libraries">
       <div
-        className="architecture-details-library-overlap reader-diagram-box reader-diagram-even-box"
+        className="architecture-details-library-overlap eve-lens-diagram-box eve-lens-diagram-workbench-box"
         role="group"
-        aria-label="Eve and eve-reader overlap"
+        aria-label="Eve and Eve Lens overlap"
       >
         <LibraryBoxDepth library="eve" />
-        <LibraryBoxDepth library="reader" />
+        <LibraryBoxDepth library="eve-lens" />
         <span className="architecture-details-library-face" data-library="eve">
           Eve
         </span>
-        <span className="architecture-details-library-face" data-library="reader">
-          eve-reader
+        <span className="architecture-details-library-face" data-library="eve-lens">
+          Eve Lens
         </span>
         <span
           className="architecture-details-library-cutout"
@@ -144,7 +144,7 @@ function IndexDiagram() {
 
   return (
     <svg
-      className="reader-diagram architecture-details-scene"
+      className="eve-lens-diagram architecture-details-scene"
       viewBox={`${centerX - width + unit} ${rimY - height * 0.38} ${width} ${height + unit}`}
       aria-hidden="true"
     >
@@ -199,19 +199,19 @@ export const architectureDetails: readonly ArchitectureDetail[] = [
   {
     title: "Built on EVE",
     description:
-      "eve-reader leverages EVE’s libraries, such as the trace reader and agent client.",
+      "Eve Lens leverages Eve’s libraries, such as the trace reader and agent client.",
     Diagram: ReuseDiagram,
   },
   {
     title: "Agent discovery",
     description:
-      "eve-reader finds agents in your EVE project and makes them accessible through the UI.",
+      "Eve Lens finds agents in your Eve project and makes them accessible through the UI.",
     Diagram: DiscoveryDiagram,
   },
   {
     title: "Investigate thru traces",
     description:
-      "eve-reader indexes local trace files in SQLite, making them searchable and organized.",
+      "Eve Lens indexes local trace files in SQLite, making them searchable and organized.",
     Diagram: IndexDiagram,
   },
 ];
@@ -228,11 +228,11 @@ export function ArchitectureDetails({
   return (
     <section
       className="architecture-details"
-      aria-labelledby="reader-ecosystem-heading"
+      aria-labelledby="eve-lens-ecosystem-heading"
     >
       <h2
-        className={hideHeading ? "even-visually-hidden" : undefined}
-        id="reader-ecosystem-heading"
+        className={hideHeading ? "eve-lens-visually-hidden" : undefined}
+        id="eve-lens-ecosystem-heading"
       >
         {heading}
       </h2>

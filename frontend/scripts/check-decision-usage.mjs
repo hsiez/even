@@ -27,7 +27,7 @@ export async function checkDecisionUsage(page, base, theme) {
       `${theme}: ${message}`,
     );
 
-  await open("primitives-button--variants-and-sizes", ".even-button");
+  await open("primitives-button--variants-and-sizes", ".eve-lens-button");
   const ghost = page.getByRole("button", {
     name: "ghost default",
     exact: true,
@@ -51,13 +51,13 @@ export async function checkDecisionUsage(page, base, theme) {
     await page.mouse.up();
   }
   const padding = await style(ghost, "paddingTop");
-  await override("--even-space-gap-tight", "2rem");
+  await override("--eve-lens-space-gap-tight", "2rem");
   assert.equal(
     await style(ghost, "paddingTop"),
     padding,
     "Changing gaps must not change control padding",
   );
-  await override("--even-space-inset-tight", "0.75rem");
+  await override("--eve-lens-space-inset-tight", "0.75rem");
   assert.equal(
     await style(ghost, "paddingTop"),
     "12px",
@@ -66,7 +66,7 @@ export async function checkDecisionUsage(page, base, theme) {
 
   await open("workbench-tracetable--selected-row", "tr[data-selected]");
   const row = page.locator("tr[data-selected]");
-  const operation = row.locator(".even-trace-operation-action");
+  const operation = row.locator(".eve-lens-trace-operation-action");
   for (const state of ["rest", "hover", "focus"]) {
     if (state === "rest") await page.mouse.move(0, 0);
     if (state === "hover") await operation.hover();
@@ -98,7 +98,7 @@ export async function checkDecisionUsage(page, base, theme) {
       0,
       "Full-cell action exposes the selected row surface",
     );
-    const status = row.locator(".even-trace-status");
+    const status = row.locator(".eve-lens-trace-status");
     colorMatches(
       await style(status, "color"),
       "status.error.text",
@@ -119,8 +119,8 @@ export async function checkDecisionUsage(page, base, theme) {
       );
     }
   }
-  await override("--even-focus-ring", "#ff00ff");
-  const handle = page.locator(".even-column-resizer").first();
+  await override("--eve-lens-focus-ring", "#ff00ff");
+  const handle = page.locator(".eve-lens-column-resizer").first();
   await handle.hover();
   const edge = await handle.evaluate(
     (node) => getComputedStyle(node, "::after").borderInlineEndColor,
@@ -131,36 +131,36 @@ export async function checkDecisionUsage(page, base, theme) {
     "Pointer edge is independent of keyboard focus",
   );
 
-  await open("primitives-tabs--default", ".even-tab[data-active]");
-  const tab = page.locator(".even-tab[data-active]");
-  await override("--even-focus-ring", "#ff00ff");
+  await open("primitives-tabs--default", ".eve-lens-tab[data-active]");
+  const tab = page.locator(".eve-lens-tab[data-active]");
+  await override("--eve-lens-focus-ring", "#ff00ff");
   colorMatches(
     await style(tab, "borderBottomColor"),
     "selection.indicator",
     "Persistent selection is independent of keyboard focus",
   );
 
-  await open("primitives-textfield--error", ".even-input");
-  await override("--even-status-error-text", "#008000");
+  await open("primitives-textfield--error", ".eve-lens-input");
+  await override("--eve-lens-status-error-text", "#008000");
   colorMatches(
-    await style(page.locator(".even-input"), "borderTopColor"),
+    await style(page.locator(".eve-lens-input"), "borderTopColor"),
     "border.invalid",
     "Invalid boundary is independent of error text",
   );
 
   await open(
     "workbench-tracetoolbar--default",
-    ".even-trace-toolbar > .even-field",
+    ".eve-lens-trace-toolbar > .eve-lens-field",
   );
-  const field = page.locator(".even-trace-toolbar > .even-field");
+  const field = page.locator(".eve-lens-trace-toolbar > .eve-lens-field");
   const basis = await style(field, "flexBasis");
-  await override("--even-size-navigation-item-maximum", "32rem");
+  await override("--eve-lens-size-navigation-item-maximum", "32rem");
   assert.equal(
     await style(field, "flexBasis"),
     basis,
     "Tab width must not change field sizing",
   );
-  await override("--even-size-field-preferred", "20rem");
+  await override("--eve-lens-size-field-preferred", "20rem");
   assert.equal(
     await style(field, "flexBasis"),
     "320px",
@@ -168,8 +168,8 @@ export async function checkDecisionUsage(page, base, theme) {
   );
 
   for (const [id, selector] of [
-    ["workbench-payloadviewer--default", ".even-payload pre"],
-    ["workbench-attributelist--default", ".even-detail-section pre"],
+    ["workbench-payloadviewer--default", ".eve-lens-payload pre"],
+    ["workbench-attributelist--default", ".eve-lens-detail-section pre"],
   ]) {
     await open(id, selector);
     const code = page.locator(selector).first();
@@ -177,7 +177,7 @@ export async function checkDecisionUsage(page, base, theme) {
       (await style(code, "fontFamily")).includes("Geist Mono Variable"),
       "Technical content uses the shared data font",
     );
-    await override("--even-font-data", '"Courier New", monospace');
+    await override("--eve-lens-font-data", '"Courier New", monospace');
     assert.ok(
       (await style(code, "fontFamily")).includes("Courier New"),
       "Technical content follows data-font changes",
@@ -185,20 +185,20 @@ export async function checkDecisionUsage(page, base, theme) {
   }
 
   for (const [id, selector, action] of [
-    ["primitives-dialog--initially-open", ".even-dialog-popup"],
-    ["primitives-menu--initially-open", ".even-menu-popup"],
-    ["primitives-popover--initially-open", ".even-popover-popup"],
-    ["primitives-select--default", ".even-select-popup", "select"],
-    ["primitives-tooltip--default", ".even-tooltip-popup", "tooltip"],
+    ["primitives-dialog--initially-open", ".eve-lens-dialog-popup"],
+    ["primitives-menu--initially-open", ".eve-lens-menu-popup"],
+    ["primitives-popover--initially-open", ".eve-lens-popover-popup"],
+    ["primitives-select--default", ".eve-lens-select-popup", "select"],
+    ["primitives-tooltip--default", ".eve-lens-tooltip-popup", "tooltip"],
   ]) {
-    await open(id, ".even-button");
+    await open(id, ".eve-lens-button");
     if (action === "select") await page.getByRole("combobox").click();
     if (action === "tooltip")
       await page.getByRole("button", { name: "Refresh traces" }).hover();
     const popup = page.locator(selector);
     await popup.waitFor();
     await popup.evaluate((node) =>
-      node.style.setProperty("--even-size-border-control", "2px"),
+      node.style.setProperty("--eve-lens-size-border-control", "2px"),
     );
     assert.equal(
       await style(popup, "borderTopWidth"),
@@ -206,12 +206,12 @@ export async function checkDecisionUsage(page, base, theme) {
       "Floating surface borders follow the shared stroke decision",
     );
     await popup.evaluate((node) =>
-      node.style.removeProperty("--even-size-border-control"),
+      node.style.removeProperty("--eve-lens-size-border-control"),
     );
     const shadow = await style(popup, "boxShadow");
     const expected = await popup.evaluate((node) => {
       const probe = document.createElement("span");
-      probe.style.boxShadow = "var(--even-shadow-floating)";
+      probe.style.boxShadow = "var(--eve-lens-shadow-floating)";
       node.append(probe);
       const value = getComputedStyle(probe).boxShadow;
       probe.remove();
@@ -232,7 +232,7 @@ export async function checkDecisionUsage(page, base, theme) {
       ink.alpha > 0 && ink.alpha < 1,
       "Cast shadows remain translucent",
     );
-    await override("--even-shadow-floating", "none");
+    await override("--eve-lens-shadow-floating", "none");
     assert.equal(
       await style(popup, "boxShadow"),
       "none",

@@ -4,7 +4,7 @@ import { Suspense, useState, type ReactNode } from "react";
 import { OverlayTheme } from "../../../frontend/src/components/overlayTheme";
 import { DemoExperience } from "./DemoExperience";
 
-export function ReaderSite({
+export function EveLensSite({
   intro,
   children,
 }: {
@@ -14,14 +14,14 @@ export function ReaderSite({
   const [theme, setTheme] = useState("dark");
 
   return (
-    <div className="reader-site">
+    <div className="eve-lens-site">
       {intro}
       <section
-        className="reader-demo-section"
-        aria-labelledby="reader-demo-heading"
-        data-even-theme={theme}
+        className="eve-lens-demo-section"
+        aria-labelledby="eve-lens-demo-heading"
+        data-eve-lens-theme={theme}
       >
-        <h2 id="reader-demo-heading" className="even-visually-hidden">
+        <h2 id="eve-lens-demo-heading" className="eve-lens-visually-hidden">
           Interactive demo with sample data
         </h2>
         <OverlayTheme value={theme}>

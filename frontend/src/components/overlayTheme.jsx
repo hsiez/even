@@ -6,8 +6,8 @@ export function OverlayPortal({ portal: Portal, children }) {
   const theme = useContext(OverlayTheme);
   return (
     <Portal
-      className="even-overlay-portal"
-      data-even-theme={theme || undefined}
+      className="eve-lens-overlay-portal"
+      data-eve-lens-theme={theme || undefined}
     >
       {children}
     </Portal>

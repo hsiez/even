@@ -4,7 +4,7 @@ import {
   defaultScene,
   diagramBoxes,
   diagramFloorTiles,
-  evenAreaSize,
+  eveLensAreaSize,
   nodeSizes,
   platform,
   platformSize,
@@ -12,19 +12,19 @@ import {
 import { layoutIsometricGrid } from "../../../../website/app/components/isometricGrid";
 
 const nodes = Object.keys(nodeSizes);
-const parts = [...nodes, "evenArea"];
-const evenGroup = ["evenArea", "browser", "index", "server"];
+const parts = [...nodes, "eveLensArea"];
+const eveLensGroup = ["eveLensArea", "browser", "index", "server"];
 
 function bounds(part, [left, top]) {
   const [width, depth] =
-    part === "evenArea" ? evenAreaSize : nodeSizes[part][0];
+    part === "eveLensArea" ? eveLensAreaSize : nodeSizes[part][0];
   return { left, top, right: left + width, bottom: top + depth };
 }
 
 export function moveDiagramPart(placement, part, [columns, rows]) {
   if (!columns && !rows) return placement;
 
-  const moving = part === "evenArea" ? evenGroup : [part];
+  const moving = part === "eveLensArea" ? eveLensGroup : [part];
   const footprints = moving.map((item) => bounds(item, placement[item]));
   const minColumn = Math.min(...footprints.map((box) => box.left));
   const maxColumn = Math.max(...footprints.map((box) => box.right));
@@ -48,7 +48,7 @@ export function moveDiagramPart(placement, part, [columns, rows]) {
 
   const stationary = nodes.filter((item) => !moving.includes(item));
   const overlaps = moving.some((item) => {
-    if (item === "evenArea") return false;
+    if (item === "eveLensArea") return false;
     const box = bounds(item, next[item]);
     return stationary.some((other) => {
       const obstacle = bounds(other, next[other]);
@@ -216,7 +216,7 @@ export function editorScene(placement) {
 
   return {
     boxes: diagramBoxes(placement),
-    floorTiles: diagramFloorTiles(placement.evenArea),
+    floorTiles: diagramFloorTiles(placement.eveLensArea),
     grid,
     links: [...new Set([...connectors.values()].map(({ forward }) => forward))],
     order,

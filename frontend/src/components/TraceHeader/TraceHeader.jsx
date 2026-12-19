@@ -10,7 +10,7 @@ import "./TraceHeader.css";
 function MetricGroup({ label, children }) {
   const id = useId();
   return (
-    <div className="even-home-trace-page-metric-group">
+    <div className="eve-lens-home-trace-page-metric-group">
       <span id={id}>{label}</span>
       <dl aria-labelledby={id}>{children}</dl>
     </div>
@@ -21,11 +21,11 @@ function TraceIdentifierMetric({ label, value }) {
   const shortId =
     value.length > 8 ? `${value.slice(0, 4)}…${value.slice(-4)}` : value;
   return (
-    <div className="even-home-trace-page-identifier">
-      <dt className="even-home-trace-page-metric-label">{label}</dt>{" "}
+    <div className="eve-lens-home-trace-page-identifier">
+      <dt className="eve-lens-home-trace-page-metric-label">{label}</dt>{" "}
       <dd>
         <CopyButton
-          className="even-home-trace-page-id"
+          className="eve-lens-home-trace-page-id"
           label={shortId}
           value={value}
           feedback="tooltip"
@@ -41,13 +41,13 @@ function TraceMetric({ trace, label, field, unit, suffix }) {
   if (field === "costUsd" && metric.text === "—") return null;
   return (
     <div>
-      <dt className="even-visually-hidden">{label}</dt>
+      <dt className="eve-lens-visually-hidden">{label}</dt>
       <MetricValue as="dd" metric={metric}>
         {unit && ` ${unit}`}
         {suffix && (
           <>
             {" "}
-            <span className="even-home-trace-page-metric-label">{suffix}</span>
+            <span className="eve-lens-home-trace-page-metric-label">{suffix}</span>
           </>
         )}
       </MetricValue>
@@ -57,19 +57,19 @@ function TraceMetric({ trace, label, field, unit, suffix }) {
 
 export function TraceHeader({ trace }) {
   return (
-    <header className="even-home-trace-page-header">
-      <h1 className="even-trace-title">
+    <header className="eve-lens-home-trace-page-header">
+      <h1 className="eve-lens-trace-title">
         {trace.label ?? "Recorded execution"}
       </h1>
       <TraceStatus errorCount={trace.errorSpanCount} mode="errors" />
       <div
-        className="even-home-trace-page-metadata"
+        className="eve-lens-home-trace-page-metadata"
         role="group"
         aria-label="Trace stats"
       >
         <MetricGroup label="Timing">
           <div>
-            <dt className="even-visually-hidden">Time</dt>
+            <dt className="eve-lens-visually-hidden">Time</dt>
             <dd>
               <Timestamp
                 value={trace.startedAt}
@@ -79,11 +79,11 @@ export function TraceHeader({ trace }) {
             </dd>
           </div>
           <div>
-            <dt className="even-visually-hidden">Duration</dt>
+            <dt className="eve-lens-visually-hidden">Duration</dt>
             <dd>
               <Duration
                 milliseconds={trace.durationMs}
-                unitClassName="even-home-trace-page-metric-label"
+                unitClassName="eve-lens-home-trace-page-metric-label"
               />
             </dd>
           </div>

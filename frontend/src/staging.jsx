@@ -14,7 +14,7 @@ function StagingApp() {
   const sequence = useRef(previewTraces.length);
   const [theme, setTheme] = useState("dark");
   function chooseTheme(nextTheme) {
-    document.documentElement.dataset.evenTheme = nextTheme;
+    document.documentElement.dataset.eveLensTheme = nextTheme;
     setTheme(nextTheme);
   }
   return (

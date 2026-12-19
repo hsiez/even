@@ -36,12 +36,12 @@ const colorFunctions =
   /^(rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color|device-cmyk)$/i;
 const colorWords = new Set(Object.keys(colors));
 const runtimeVariables = new Set([
-  "--even-tab-count",
-  "--even-active-tab-width",
-  "--even-tab-viewport-start",
-  "--even-tab-viewport-width",
-  "--even-tab-close-offset",
-  "--even-tab-row-height",
+  "--eve-lens-tab-count",
+  "--eve-lens-active-tab-width",
+  "--eve-lens-tab-viewport-start",
+  "--eve-lens-tab-viewport-width",
+  "--eve-lens-tab-close-offset",
+  "--eve-lens-tab-row-height",
 ]);
 export function cssProperty(name) {
   return name.startsWith("--")
@@ -59,7 +59,7 @@ export function designProblems(
   if (
     prop === "font" &&
     !/^(inherit|initial|unset|revert|revert-layer)$/.test(String(value)) &&
-    !/var\(--even-font-/.test(String(value))
+    !/var\(--eve-lens-font-/.test(String(value))
   )
     problems.add("Use a font-family decision in font shorthands.");
   valueParser(String(value)).walk((node) => {
@@ -78,11 +78,11 @@ export function designProblems(
     if (word.startsWith("--")) {
       if (
         options.has(word) ||
-        /^--even-(?:color|dimension|duration|easing|options)-/.test(word)
+        /^--eve-lens-(?:color|dimension|duration|easing|options)-/.test(word)
       )
         problems.add("Use a decision token, not a foundation option.");
       else if (
-        word.startsWith("--even-") &&
+        word.startsWith("--eve-lens-") &&
         !decisions.has(word) &&
         !knownLocals.has(word) &&
         !runtimeVariables.has(word)

@@ -7,7 +7,7 @@ export function AgentNavigation({
 }) {
   const base = `${basePath}/${encodeURIComponent(agentId)}`;
   return (
-    <ul className="even-agent-navigation">
+    <ul className="eve-lens-agent-navigation">
       {[
         ["traces", "Traces"],
         ["playground", "Playground"],

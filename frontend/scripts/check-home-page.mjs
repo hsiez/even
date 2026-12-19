@@ -9,9 +9,9 @@ export async function checkHomePage(page, base, theme, axe) {
   for (const width of [390, 1600]) {
     await page.setViewportSize({ width, height: 900 });
     const panel = await page.getByRole("tabpanel").boundingBox();
-    const controls = await page.locator(".even-home-controls").boundingBox();
+    const controls = await page.locator(".eve-lens-home-controls").boundingBox();
     const grid = await page
-      .locator(".even-trace-empty-state canvas")
+      .locator(".eve-lens-trace-empty-state canvas")
       .boundingBox();
     assert.ok(
       Math.abs(grid.y - controls.y - controls.height) <= 2,
@@ -30,12 +30,12 @@ export async function checkHomePage(page, base, theme, axe) {
   await page
     .getByRole("heading", { name: "Workspace traces", exact: true })
     .waitFor();
-  const resultCount = page.locator(".even-home-results-status");
+  const resultCount = page.locator(".eve-lens-home-results-status");
   assert.match(await resultCount.innerText(), /12 traces/);
   await page.getByRole("button", { name: "Generate sample trace" }).click();
   assert.match(await resultCount.innerText(), /13 traces/);
   assert.equal(
-    await page.locator(".even-trace-operation-action").count(),
+    await page.locator(".eve-lens-trace-operation-action").count(),
     13,
     "Generating a sample adds one row",
   );
@@ -69,9 +69,9 @@ export async function checkHomePage(page, base, theme, axe) {
   );
 
   await search.evaluate((node) => {
-    node.style.setProperty("--even-size-border-control", "2px");
-    node.style.setProperty("--even-size-focus-inset", "3px");
-    node.style.setProperty("--even-size-focus-outline", "4px");
+    node.style.setProperty("--eve-lens-size-border-control", "2px");
+    node.style.setProperty("--eve-lens-size-focus-inset", "3px");
+    node.style.setProperty("--eve-lens-size-focus-outline", "4px");
   });
   const customized = await search.evaluate((node) => {
     const style = getComputedStyle(node);
@@ -99,9 +99,9 @@ export async function checkHomePage(page, base, theme, axe) {
   await page.emulateMedia({ forcedColors: "none" });
   await search.evaluate((node) => {
     for (const name of [
-      "--even-size-border-control",
-      "--even-size-focus-inset",
-      "--even-size-focus-outline",
+      "--eve-lens-size-border-control",
+      "--eve-lens-size-focus-inset",
+      "--eve-lens-size-focus-outline",
     ])
       node.style.removeProperty(name);
   });
@@ -222,7 +222,7 @@ export async function checkHomeControls(page, base, theme) {
     await page.goto(
       `${base}/iframe.html?id=pages-homepage--tabbed-explorers&viewMode=story&globals=theme:${theme}`,
     );
-    const bar = page.locator(".even-workbench-tab-bar");
+    const bar = page.locator(".eve-lens-workbench-tab-bar");
     const projectMenu = bar.getByRole("button", { name: "Project menu" });
     await projectMenu.waitFor();
     assert.equal(
@@ -237,14 +237,14 @@ export async function checkHomeControls(page, base, theme) {
         bounds.x ===
           (await bar.evaluate((node) =>
             parseFloat(
-              getComputedStyle(node.closest(".even-workbench-tabs"))
+              getComputedStyle(node.closest(".eve-lens-workbench-tabs"))
                 .marginInlineStart,
             ),
           )),
       "The tab bar fills the workbench width",
     );
     const input = page.getByRole("combobox", { name: "Search traces" });
-    const icon = page.locator(".even-trace-search-icon");
+    const icon = page.locator(".eve-lens-trace-search-icon");
     const geometry = await icon.evaluate((node) => {
       const input = node.parentElement.querySelector("input");
       const iconBox = node.getBoundingClientRect();
@@ -283,7 +283,7 @@ export async function checkHomeControls(page, base, theme) {
       });
       await radio.click();
       await page.waitForFunction(
-        (next) => document.documentElement.dataset.evenTheme === next,
+        (next) => document.documentElement.dataset.eveLensTheme === next,
         next,
       );
       assert.equal(await radio.getAttribute("aria-checked"), "true");
@@ -299,12 +299,12 @@ export async function checkHomeControls(page, base, theme) {
       await projectMenu.evaluate((node) => node === document.activeElement),
     );
     await input.click();
-    const popup = page.locator(".even-trace-search-popup");
+    const popup = page.locator(".eve-lens-trace-search-popup");
     await popup.waitFor();
     assert.equal(
       await popup.evaluate((node) => {
         const probe = document.createElement("span");
-        probe.style.background = "var(--even-surface-page)";
+        probe.style.background = "var(--eve-lens-surface-page)";
         document.body.append(probe);
         const matches =
           getComputedStyle(node).backgroundColor ===
@@ -382,7 +382,7 @@ async function checkTabbedExplorers(page, base, theme, axe) {
   await page.getByRole("tab", { name: "Traces 2", exact: true }).click();
   assert.equal(await search.inputValue(), "has:error");
   await page.screenshot({
-    path: `/tmp/even-workbench-tabs-overview-${theme}.png`,
+    path: `/tmp/eve-lens-workbench-tabs-overview-${theme}.png`,
   });
   await page
     .getByRole("button", { name: "Close Traces 2", exact: true })
@@ -417,7 +417,7 @@ async function checkTabbedExplorers(page, base, theme, axe) {
     ),
     [],
   );
-  await page.screenshot({ path: `/tmp/even-workbench-tabs-${theme}.png` });
+  await page.screenshot({ path: `/tmp/eve-lens-workbench-tabs-${theme}.png` });
 
   await page.setViewportSize({ width: 390, height: 900 });
   for (let n = 0; n < 8; n++) await add("Open traces dashboard");
@@ -434,14 +434,14 @@ async function checkTabbedExplorers(page, base, theme, axe) {
   );
   await page.waitForFunction(
     (node) =>
-      !node.closest(".even-workbench-tab-track").hasAttribute("data-creating"),
+      !node.closest(".eve-lens-workbench-tab-track").hasAttribute("data-creating"),
     await selected.elementHandle(),
   );
   assert.ok(
     await selected.evaluate((node) => {
       const rect = node.getBoundingClientRect();
       const list = node
-        .closest(".even-workbench-tab-scroll")
+        .closest(".eve-lens-workbench-tab-scroll")
         .getBoundingClientRect();
       return rect.left >= list.left && rect.right <= list.right;
     }),
@@ -449,7 +449,7 @@ async function checkTabbedExplorers(page, base, theme, axe) {
   );
   assert.ok(await page.getByRole("button", { name: "New tab" }).isVisible());
   await page.screenshot({
-    path: `/tmp/even-workbench-tabs-narrow-${theme}.png`,
+    path: `/tmp/eve-lens-workbench-tabs-narrow-${theme}.png`,
   });
   await selected.press("Home");
   assert.equal(
@@ -467,7 +467,7 @@ async function checkSearchPrototype(page, base, theme, axe) {
   );
   const search = page.getByRole("combobox", { name: "Search traces" });
   await search.waitFor();
-  const count = page.locator(".even-home-results-status");
+  const count = page.locator(".eve-lens-home-results-status");
   assert.match(await count.innerText(), /1 trace/);
   await search.fill("tool:read_logs has:error");
   await search.press("Escape");
@@ -576,7 +576,7 @@ async function checkSearchPrototype(page, base, theme, axe) {
     });
     const message = await page
       .getByRole("search")
-      .locator(".even-notice-message")
+      .locator(".eve-lens-notice-message")
       .boundingBox();
     assert.ok(
       Math.abs(message.x - textStart) < 1,
@@ -638,7 +638,7 @@ async function checkSearchPrototype(page, base, theme, axe) {
   );
   await search.press("Enter");
   await page.getByRole("heading", { name: "Workspace traces" }).click();
-  const tokens = page.locator(".even-trace-search-tokens");
+  const tokens = page.locator(".eve-lens-trace-search-tokens");
   const clear = page.getByRole("button", { name: "Clear search" });
   assert.equal(await search.inputValue(), longQuery);
   assert.ok(

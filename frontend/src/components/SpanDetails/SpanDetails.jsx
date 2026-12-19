@@ -8,7 +8,7 @@ import { spanTiming } from "../SpanWaterfall/SpanWaterfall";
 export function SpanDetails({ span }) {
   if (!span) return <p>Select a span to inspect.</p>;
   return (
-    <section className="even-detail-section" aria-label="Span details">
+    <section className="eve-lens-detail-section" aria-label="Span details">
       <h3>{span.name}</h3>
       <dl>
         <dt>Span ID</dt>

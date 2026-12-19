@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 
 const documents = new WeakMap();
-const attribute = "data-even-motion-input";
+const attribute = "data-eve-lens-motion-input";
 
 export function isKeyboardMotion(element) {
   return (

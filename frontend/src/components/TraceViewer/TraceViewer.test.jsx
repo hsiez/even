@@ -261,7 +261,7 @@ test("shares selection and navigation between the tree and timeline", async () =
   const step = screen.getByRole("button", { name: /^Step 0 [0-9]/ });
   const depth = (row) =>
     row
-      .querySelector(".even-span-timeline-label")
+      .querySelector(".eve-lens-span-timeline-label")
       .style.getPropertyValue("--timeline-step-depth");
   expect(operation).toHaveAttribute("aria-pressed", "true");
   expect(operation).toHaveAccessibleDescription(/Tool\. In Step 0\./);
@@ -281,18 +281,18 @@ test("shares selection and navigation between the tree and timeline", async () =
   const timelineRegion = () =>
     screen.getByRole("region", { name: "Span timing" });
   const firstTick = () =>
-    timelineRegion().querySelector(".even-span-timeline-tick").textContent;
+    timelineRegion().querySelector(".eve-lens-span-timeline-tick").textContent;
   const rootTick = firstTick();
   const subagent = screen.getByRole("button", {
     name: "Research 480 ms",
     exact: true,
   });
   expect(subagent).toHaveAccessibleDescription(/Opens agent execution/);
-  expect(subagent.querySelector(".even-trace-open-icon")).toBeInTheDocument();
+  expect(subagent.querySelector(".eve-lens-trace-open-icon")).toBeInTheDocument();
   expect(
     screen
       .getByRole("button", { name: "Delegate to Research 500 ms", exact: true })
-      .querySelector(".even-trace-open-icon"),
+      .querySelector(".eve-lens-trace-open-icon"),
   ).toBeNull();
   await user.click(subagent);
   expect(firstTick()).toBe("960");

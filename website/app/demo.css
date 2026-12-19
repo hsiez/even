@@ -1,562 +1,562 @@
-.reader-site {
-  --reader-page-gutter: var(--even-space-inset-spacious);
-  --reader-section-spacing: clamp(
-    var(--even-space-gap-major),
+.eve-lens-site {
+  --site-page-gutter: var(--eve-lens-space-inset-spacious);
+  --site-section-spacing: clamp(
+    var(--eve-lens-space-gap-major),
     6vw,
-    var(--even-space-gap-page-section)
+    var(--eve-lens-space-gap-page-section)
   );
-  container: reader-site / inline-size;
+  container: eve-lens-site / inline-size;
   min-height: 100dvh;
-  padding-block-start: var(--reader-section-spacing);
-  padding-inline: var(--reader-page-gutter);
-  background: var(--even-surface-page);
-  color: var(--even-text-primary);
+  padding-block-start: var(--site-section-spacing);
+  padding-inline: var(--site-page-gutter);
+  background: var(--eve-lens-surface-page);
+  color: var(--eve-lens-text-primary);
 }
 
-.reader-intro,
-.reader-demo-section,
-.reader-details {
+.eve-lens-intro,
+.eve-lens-demo-section,
+.eve-lens-details {
   margin-inline: auto;
 }
 
-.reader-intro {
+.eve-lens-intro {
   display: grid;
-  max-inline-size: var(--even-size-marketing-demo-width);
-  gap: var(--even-space-gap-section);
-  margin-block-end: var(--even-space-gap-showcase);
+  max-inline-size: var(--eve-lens-size-marketing-demo-width);
+  gap: var(--eve-lens-space-gap-section);
+  margin-block-end: var(--eve-lens-space-gap-showcase);
   text-align: center;
 }
 
-.reader-intro-copy {
+.eve-lens-intro-copy {
   display: grid;
-  gap: var(--even-space-gap-group);
+  gap: var(--eve-lens-space-gap-group);
 }
 
-.reader-demo-section,
-.reader-details {
-  inline-size: min(100%, var(--even-size-marketing-demo-width));
+.eve-lens-demo-section,
+.eve-lens-details {
+  inline-size: min(100%, var(--eve-lens-size-marketing-demo-width));
 }
 
-.reader-demo-section {
+.eve-lens-demo-section {
   block-size: clamp(
-    var(--even-size-marketing-demo-min-height),
+    var(--eve-lens-size-marketing-demo-min-height),
     82dvh,
-    var(--even-size-marketing-demo-max-height)
+    var(--eve-lens-size-marketing-demo-max-height)
   );
   overflow: hidden;
-  padding-inline: var(--even-space-inset-default);
-  border: var(--even-size-border-control) solid var(--even-border-default);
+  padding-inline: var(--eve-lens-space-inset-default);
+  border: var(--eve-lens-size-border-control) solid var(--eve-lens-border-default);
   border-radius: calc(
-    var(--even-size-radius-panel) + var(--even-space-inset-default) +
-      var(--even-size-border-control)
+    var(--eve-lens-size-radius-panel) + var(--eve-lens-space-inset-default) +
+      var(--eve-lens-size-border-control)
   );
-  background: var(--even-surface-page);
+  background: var(--eve-lens-surface-page);
 }
 
-@container reader-site (width < 60rem) {
-  .reader-demo-section {
+@container eve-lens-site (width < 60rem) {
+  .eve-lens-demo-section {
     inline-size: auto;
-    margin-inline: calc(-1 * var(--reader-page-gutter));
+    margin-inline: calc(-1 * var(--site-page-gutter));
     border-inline: 0;
     border-radius: 0;
   }
 }
 
-.even-reader-demo.even-home {
+.eve-lens-demo.eve-lens-home {
   width: 100%;
   height: 100%;
   min-height: 0;
 }
 
-.even-reader-demo .even-workbench-tabs {
+.eve-lens-demo .eve-lens-workbench-tabs {
   margin-inline: 0;
 }
 
-.reader-intro h1 {
+.eve-lens-intro h1 {
   margin: 0;
   font-size: clamp(
-    var(--even-font-size-marketing-heading-compact),
-    calc(var(--even-font-size-marketing-heading-fluid-base) + 2.5vw),
-    var(--even-font-size-marketing-heading)
+    var(--eve-lens-font-size-marketing-heading-compact),
+    calc(var(--eve-lens-font-size-marketing-heading-fluid-base) + 2.5vw),
+    var(--eve-lens-font-size-marketing-heading)
   );
-  font-weight: var(--even-font-weight-marketing-heading);
-  line-height: var(--even-font-line-height-marketing-heading);
+  font-weight: var(--eve-lens-font-weight-marketing-heading);
+  line-height: var(--eve-lens-font-line-height-marketing-heading);
   text-wrap: balance;
 }
 
-.reader-intro-copy > p {
+.eve-lens-intro-copy > p {
   margin: 0;
-  color: var(--even-text-secondary);
-  font-size: var(--even-font-size-marketing-subtitle);
-  font-weight: var(--even-font-weight-marketing-subtitle);
-  line-height: var(--even-font-line-height-body);
+  color: var(--eve-lens-text-secondary);
+  font-size: var(--eve-lens-font-size-marketing-subtitle);
+  font-weight: var(--eve-lens-font-weight-marketing-subtitle);
+  line-height: var(--eve-lens-font-line-height-body);
   text-wrap: pretty;
 }
 
-.reader-install {
+.eve-lens-install {
   display: grid;
-  gap: var(--even-space-gap-related);
+  gap: var(--eve-lens-space-gap-related);
 }
 
-.reader-install > p {
+.eve-lens-install > p {
   margin: 0;
-  color: var(--even-text-muted);
-  font-size: var(--even-font-size-ui);
-  line-height: var(--even-font-line-height-body);
+  color: var(--eve-lens-text-muted);
+  font-size: var(--eve-lens-font-size-ui);
+  line-height: var(--eve-lens-font-line-height-body);
 }
 
-.reader-install-actions {
+.eve-lens-install-actions {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   justify-self: center;
   align-items: start;
-  gap: var(--even-space-gap-related);
+  gap: var(--eve-lens-space-gap-related);
 }
 
-.reader-command-card {
+.eve-lens-command-card {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto;
   justify-self: start;
   align-items: center;
-  column-gap: var(--even-space-gap-tight);
-  padding: var(--even-space-inset-tight) var(--even-space-inset-compact);
-  border: var(--even-size-border-control) solid var(--even-border-default);
-  border-radius: var(--even-size-radius-panel);
-  background: var(--even-surface-secondary);
+  column-gap: var(--eve-lens-space-gap-tight);
+  padding: var(--eve-lens-space-inset-tight) var(--eve-lens-space-inset-compact);
+  border: var(--eve-lens-size-border-control) solid var(--eve-lens-border-default);
+  border-radius: var(--eve-lens-size-radius-panel);
+  background: var(--eve-lens-surface-secondary);
 }
 
-.reader-command-card::after {
+.eve-lens-command-card::after {
   content: "";
   grid-area: 1 / 2;
   align-self: stretch;
-  margin-block: calc(-1 * var(--even-space-inset-tight));
+  margin-block: calc(-1 * var(--eve-lens-space-inset-tight));
   margin-inline-start: calc(
-    (var(--even-size-control-small) - var(--even-size-icon-compact)) / 2
+    (var(--eve-lens-size-control-small) - var(--eve-lens-size-icon-compact)) / 2
   );
-  border-inline-start: var(--even-size-border-control) dotted var(--even-border-default);
+  border-inline-start: var(--eve-lens-size-border-control) dotted var(--eve-lens-border-default);
 }
 
-.reader-command-card code {
+.eve-lens-command-card code {
   min-width: 0;
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: var(--even-space-gap-tight) var(--even-space-gap-related);
-  font-family: var(--even-font-data);
-  font-size: var(--even-font-size-ui);
-  line-height: var(--even-font-line-height-body);
+  gap: var(--eve-lens-space-gap-tight) var(--eve-lens-space-gap-related);
+  font-family: var(--eve-lens-font-data);
+  font-size: var(--eve-lens-font-size-ui);
+  line-height: var(--eve-lens-font-line-height-body);
   text-align: start;
 }
 
-.reader-command-path {
-  color: var(--even-text-muted);
+.eve-lens-command-path {
+  color: var(--eve-lens-text-muted);
   white-space: nowrap;
 }
 
-.reader-command-program {
-  color: var(--even-syntax-command);
+.eve-lens-command-program {
+  color: var(--eve-lens-syntax-command);
 }
 
-.reader-command-arguments {
-  color: var(--even-syntax-argument);
+.eve-lens-command-arguments {
+  color: var(--eve-lens-syntax-argument);
   overflow-wrap: anywhere;
   min-width: 0;
 }
 
-.reader-fork-link:focus-visible {
-  outline: var(--even-size-focus-outline) solid var(--even-focus-ring);
-  outline-offset: var(--even-size-border-control);
+.eve-lens-fork-link:focus-visible {
+  outline: var(--eve-lens-size-focus-outline) solid var(--eve-lens-focus-ring);
+  outline-offset: var(--eve-lens-size-border-control);
 }
 
-.reader-fork-link {
+.eve-lens-fork-link {
   display: grid;
   place-items: center;
-  padding: var(--even-space-inset-compact);
-  border: var(--even-size-border-control) solid var(--even-border-default);
-  border-radius: var(--even-size-radius-panel);
-  background: var(--even-surface-secondary);
-  color: var(--even-text-primary);
+  padding: var(--eve-lens-space-inset-compact);
+  border: var(--eve-lens-size-border-control) solid var(--eve-lens-border-default);
+  border-radius: var(--eve-lens-size-radius-panel);
+  background: var(--eve-lens-surface-secondary);
+  color: var(--eve-lens-text-primary);
 }
 
-.reader-fork-link:hover {
-  background: var(--even-surface-hover);
+.eve-lens-fork-link:hover {
+  background: var(--eve-lens-surface-hover);
 }
 
-.reader-fork-link > svg {
-  inline-size: var(--even-size-icon-default);
-  block-size: var(--even-size-icon-default);
+.eve-lens-fork-link > svg {
+  inline-size: var(--eve-lens-size-icon-default);
+  block-size: var(--eve-lens-size-icon-default);
 }
 
-.reader-command-card > .even-copy-error {
+.eve-lens-command-card > .eve-lens-copy-error {
   grid-column: 1 / -1;
-  margin-block-start: var(--even-space-gap-related);
+  margin-block-start: var(--eve-lens-space-gap-related);
 }
 
-.reader-details {
+.eve-lens-details {
   display: grid;
-  --reader-feature-gap: clamp(
-    var(--even-space-gap-major) + var(--even-space-gap-section) + var(--even-space-gap-group),
-    9vw + var(--even-space-gap-group),
-    var(--even-space-gap-feature-section)
+  --site-feature-gap: clamp(
+    var(--eve-lens-space-gap-major) + var(--eve-lens-space-gap-section) + var(--eve-lens-space-gap-group),
+    9vw + var(--eve-lens-space-gap-group),
+    var(--eve-lens-space-gap-feature-section)
   );
-  gap: var(--reader-feature-gap);
-  padding-block-start: var(--reader-feature-gap);
-  padding-block-end: var(--reader-section-spacing);
+  gap: var(--site-feature-gap);
+  padding-block-start: var(--site-feature-gap);
+  padding-block-end: var(--site-section-spacing);
 }
 
-.reader-architecture {
+.eve-lens-architecture {
   display: grid;
   align-items: center;
-  row-gap: calc(var(--even-space-gap-major) + var(--even-space-gap-group));
-  column-gap: var(--even-space-gap-section);
+  row-gap: calc(var(--eve-lens-space-gap-major) + var(--eve-lens-space-gap-group));
+  column-gap: var(--eve-lens-space-gap-section);
 }
 
-.reader-architecture p {
-  max-inline-size: var(--even-size-panel-wide);
-  font-weight: var(--even-font-weight-marketing-subtitle);
+.eve-lens-architecture p {
+  max-inline-size: var(--eve-lens-size-panel-wide);
+  font-weight: var(--eve-lens-font-weight-marketing-subtitle);
   text-wrap: pretty;
 }
 
-.reader-architecture p + p {
-  margin-block-start: var(--even-space-gap-group);
+.eve-lens-architecture p + p {
+  margin-block-start: var(--eve-lens-space-gap-group);
 }
 
-@container reader-site (width >= 60rem) {
-  .reader-architecture {
+@container eve-lens-site (width >= 60rem) {
+  .eve-lens-architecture {
     grid-template-columns: 2fr 3fr;
   }
 }
 
-.reader-details h2,
+.eve-lens-details h2,
 .architecture-details > h2 {
-  margin: 0 0 var(--even-space-gap-section);
+  margin: 0 0 var(--eve-lens-space-gap-section);
   font-size: clamp(
-    var(--even-font-size-marketing-section-heading),
+    var(--eve-lens-font-size-marketing-section-heading),
     4vw,
-    var(--even-font-size-marketing-heading-compact)
+    var(--eve-lens-font-size-marketing-heading-compact)
   );
-  font-weight: var(--even-font-weight-marketing-heading);
-  line-height: var(--even-font-line-height-marketing-heading);
+  font-weight: var(--eve-lens-font-weight-marketing-heading);
+  line-height: var(--eve-lens-font-line-height-marketing-heading);
   text-wrap: balance;
 }
 
-.reader-details p {
+.eve-lens-details p {
   margin: 0;
-  color: var(--even-text-secondary);
-  line-height: var(--even-font-line-height-body);
+  color: var(--eve-lens-text-secondary);
+  line-height: var(--eve-lens-font-line-height-body);
 }
 
-.reader-machine {
+.eve-lens-machine {
   display: grid;
   margin: 0;
 }
 
-.reader-diagram {
+.eve-lens-diagram {
   display: block;
   inline-size: 100%;
-  max-inline-size: var(--even-size-panel-wide);
+  max-inline-size: var(--eve-lens-size-panel-wide);
   block-size: auto;
   justify-self: center;
 }
 
-.reader-diagram polygon,
-.reader-diagram path,
-.reader-diagram rect,
-.reader-diagram circle,
-.reader-diagram ellipse {
-  stroke-width: var(--even-size-border-control);
+.eve-lens-diagram polygon,
+.eve-lens-diagram path,
+.eve-lens-diagram rect,
+.eve-lens-diagram circle,
+.eve-lens-diagram ellipse {
+  stroke-width: var(--eve-lens-size-border-control);
   stroke-linecap: round;
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
 }
 
-.reader-diagram-base {
-  --diagram-top: var(--even-surface-page);
-  --diagram-front: var(--even-surface-page);
-  --diagram-side: var(--even-surface-page);
+.eve-lens-diagram-base {
+  --diagram-top: var(--eve-lens-surface-page);
+  --diagram-front: var(--eve-lens-surface-page);
+  --diagram-side: var(--eve-lens-surface-page);
 }
 
-.reader-diagram-box {
-  --diagram-top: var(--even-surface-page);
-  --diagram-front: var(--even-surface-control);
-  --diagram-side: var(--even-surface-hover);
+.eve-lens-diagram-box {
+  --diagram-top: var(--eve-lens-surface-page);
+  --diagram-front: var(--eve-lens-surface-control);
+  --diagram-side: var(--eve-lens-surface-hover);
 }
 
-.reader-diagram-even-box {
-  --diagram-front: var(--even-surface-page);
-  --diagram-side: var(--even-surface-page);
+.eve-lens-diagram-workbench-box {
+  --diagram-front: var(--eve-lens-surface-page);
+  --diagram-side: var(--eve-lens-surface-page);
 }
 
-.reader-diagram-front,
-.reader-diagram-side,
-.reader-diagram-top,
-.reader-diagram-browser-outline,
-.reader-diagram-enclosure,
-.reader-diagram-folder,
-.reader-diagram-inset,
-.reader-diagram-cylinder-ring,
-.reader-diagram-chip-grid {
-  stroke: var(--even-border-muted);
+.eve-lens-diagram-front,
+.eve-lens-diagram-side,
+.eve-lens-diagram-top,
+.eve-lens-diagram-browser-outline,
+.eve-lens-diagram-enclosure,
+.eve-lens-diagram-folder,
+.eve-lens-diagram-inset,
+.eve-lens-diagram-cylinder-ring,
+.eve-lens-diagram-chip-grid {
+  stroke: var(--eve-lens-border-muted);
 }
 
-.reader-diagram-front {
+.eve-lens-diagram-front {
   fill: var(--diagram-front);
 }
 
-.reader-diagram-side,
-.reader-diagram-server-shade {
+.eve-lens-diagram-side,
+.eve-lens-diagram-server-shade {
   fill: var(--diagram-side);
 }
 
-.reader-diagram-top {
+.eve-lens-diagram-top {
   fill: var(--diagram-top);
 }
 
-.reader-diagram-enclosure {
+.eve-lens-diagram-enclosure {
   fill: var(--diagram-side);
 }
 
-.reader-diagram-filesystem .reader-diagram-enclosure,
-.reader-diagram-chip .reader-diagram-enclosure {
+.eve-lens-diagram-filesystem .eve-lens-diagram-enclosure,
+.eve-lens-diagram-chip .eve-lens-diagram-enclosure {
   fill-opacity: 0.8;
 }
 
-.reader-diagram-folder,
-.reader-diagram-cylinder-ring,
-.reader-diagram-chip-grid {
+.eve-lens-diagram-folder,
+.eve-lens-diagram-cylinder-ring,
+.eve-lens-diagram-chip-grid {
   fill: none;
 }
 
-.reader-diagram-folder,
-.reader-diagram-cylinder-ring {
+.eve-lens-diagram-folder,
+.eve-lens-diagram-cylinder-ring {
   stroke-opacity: 0.55;
 }
 
-.reader-diagram-chip-grid,
-.reader-diagram-chip-core {
+.eve-lens-diagram-chip-grid,
+.eve-lens-diagram-chip-core {
   stroke-opacity: 0.35;
 }
 
-.reader-diagram-folder:last-child,
-.reader-diagram-inset {
-  fill: var(--even-surface-control);
+.eve-lens-diagram-folder:last-child,
+.eve-lens-diagram-inset {
+  fill: var(--eve-lens-surface-control);
   fill-opacity: 0.35;
 }
 
-.reader-diagram-server-light,
-.reader-diagram-server-slot {
-  fill: var(--even-icon-muted);
+.eve-lens-diagram-server-light,
+.eve-lens-diagram-server-slot {
+  fill: var(--eve-lens-icon-muted);
 }
 
-.reader-diagram-grid {
+.eve-lens-diagram-grid {
   fill: none;
-  stroke: var(--even-border-default);
+  stroke: var(--eve-lens-border-default);
 }
 
-.reader-diagram-even-tiles {
-  fill: var(--even-surface-hover);
+.eve-lens-diagram-workbench-tiles {
+  fill: var(--eve-lens-surface-hover);
 }
 
-.reader-diagram-base .reader-diagram-grid {
+.eve-lens-diagram-base .eve-lens-diagram-grid {
   stroke-linecap: butt;
   vector-effect: none;
 }
 
-.reader-diagram-links {
+.eve-lens-diagram-links {
   fill: none;
-  stroke: var(--even-border-muted);
+  stroke: var(--eve-lens-border-muted);
 }
 
-.reader-diagram-links path {
-  stroke-width: var(--even-size-border-strong);
+.eve-lens-diagram-links path {
+  stroke-width: var(--eve-lens-size-border-strong);
   vector-effect: none;
 }
 
-.reader-diagram-browser-toolbar {
-  fill: var(--even-surface-active);
+.eve-lens-diagram-browser-toolbar {
+  fill: var(--eve-lens-surface-active);
 }
 
-.reader-diagram-browser,
-.reader-diagram-server-shade {
-  --diagram-side: var(--even-surface-control);
+.eve-lens-diagram-browser,
+.eve-lens-diagram-server-shade {
+  --diagram-side: var(--eve-lens-surface-control);
 }
 
-.reader-diagram-surface-shade stop {
-  stop-color: var(--even-surface-control);
+.eve-lens-diagram-surface-shade stop {
+  stop-color: var(--eve-lens-surface-control);
 }
 
-.reader-diagram-browser :is(.reader-diagram-front, .reader-diagram-top, .reader-diagram-side) {
+.eve-lens-diagram-browser :is(.eve-lens-diagram-front, .eve-lens-diagram-top, .eve-lens-diagram-side) {
   stroke: none;
 }
 
-.reader-diagram-browser-corner {
+.eve-lens-diagram-browser-corner {
   fill: var(--diagram-front);
 }
 
-.reader-diagram-browser-outline {
+.eve-lens-diagram-browser-outline {
   fill: none;
 }
 
-.reader-diagram-browser-close {
-  fill: var(--even-status-error-border);
+.eve-lens-diagram-browser-close {
+  fill: var(--eve-lens-status-error-border);
 }
 
-.reader-diagram-browser-minimize {
-  fill: var(--even-status-warning-border);
+.eve-lens-diagram-browser-minimize {
+  fill: var(--eve-lens-status-warning-border);
 }
 
-.reader-diagram-browser-expand {
-  fill: var(--even-status-success-border);
+.eve-lens-diagram-browser-expand {
+  fill: var(--eve-lens-status-success-border);
 }
 
-.reader-diagram-browser-chat {
+.eve-lens-diagram-browser-chat {
   fill: none;
-  stroke: var(--even-border-muted);
+  stroke: var(--eve-lens-border-muted);
 }
 
-.reader-diagram-browser-field {
-  fill: var(--even-surface-control);
+.eve-lens-diagram-browser-field {
+  fill: var(--eve-lens-surface-control);
 }
 
-.reader-diagram-search-icon {
-  color: var(--even-text-secondary);
-  transition: opacity var(--reader-entrance-duration) var(--even-motion-easing-exit);
+.eve-lens-diagram-search-icon {
+  color: var(--eve-lens-text-secondary);
+  transition: opacity var(--site-entrance-duration) var(--eve-lens-motion-easing-exit);
 }
 
-.reader-diagram-search-icon :is(path, circle) {
-  stroke-width: var(--even-size-border-strong);
+.eve-lens-diagram-search-icon :is(path, circle) {
+  stroke-width: var(--eve-lens-size-border-strong);
 }
 
-.reader-diagram-browser-search[data-result] .reader-diagram-search-icon {
+.eve-lens-diagram-browser-search[data-result] .eve-lens-diagram-search-icon {
   opacity: 0;
 }
 
-.reader-diagram-trace-result {
-  color: var(--even-trace-result-ink);
+.eve-lens-diagram-trace-result {
+  color: var(--eve-lens-trace-result-ink);
   fill: none;
   stroke: currentColor;
-  animation: reader-diagram-reveal var(--reader-entrance-duration)
-    var(--even-motion-easing-enter) both;
+  animation: eve-lens-diagram-reveal var(--site-entrance-duration)
+    var(--eve-lens-motion-easing-enter) both;
 }
 
-.reader-diagram-trace-result circle {
+.eve-lens-diagram-trace-result circle {
   fill: currentColor;
 }
 
-.reader-diagram-chat-message {
-  fill: var(--even-surface-active);
+.eve-lens-diagram-chat-message {
+  fill: var(--eve-lens-surface-active);
   stroke: none;
 }
 
-.reader-diagram-chat-sent {
-  fill: var(--even-outgoing-message-surface);
+.eve-lens-diagram-chat-sent {
+  fill: var(--eve-lens-outgoing-message-surface);
 }
 
 @media (max-width: 48rem) {
-  .reader-site {
-    --reader-page-gutter: var(--even-space-inset-default);
+  .eve-lens-site {
+    --site-page-gutter: var(--eve-lens-space-inset-default);
   }
 }
 
-.reader-diagram-stage {
-  --reader-entrance-duration: var(--even-motion-duration-enter);
-  --reader-pulse-segment-duration: var(--even-motion-duration-move-large);
-  --reader-pulse-arrival: calc(var(--reader-pulse-segments, 0) * var(--reader-pulse-segment-duration));
+.eve-lens-diagram-stage {
+  --site-entrance-duration: var(--eve-lens-motion-duration-enter);
+  --site-pulse-segment-duration: var(--eve-lens-motion-duration-move-large);
+  --site-pulse-arrival: calc(var(--site-pulse-segments, 0) * var(--site-pulse-segment-duration));
   position: relative;
   container-type: inline-size;
   inline-size: 100%;
-  max-inline-size: var(--even-size-panel-wide);
+  max-inline-size: var(--eve-lens-size-panel-wide);
   justify-self: center;
 }
 
-.reader-diagram-box[data-active] {
-  --diagram-top: var(--even-status-info-surface);
+.eve-lens-diagram-box[data-active] {
+  --diagram-top: var(--eve-lens-status-info-surface);
 }
 
-.reader-diagram-box[data-active] :is(
-  .reader-diagram-top,
-  .reader-diagram-front,
-  .reader-diagram-side,
-  .reader-diagram-browser-outline,
-  .reader-diagram-enclosure,
-  .reader-diagram-folder,
-  .reader-diagram-cylinder-ring,
-  .reader-diagram-inset
+.eve-lens-diagram-box[data-active] :is(
+  .eve-lens-diagram-top,
+  .eve-lens-diagram-front,
+  .eve-lens-diagram-side,
+  .eve-lens-diagram-browser-outline,
+  .eve-lens-diagram-enclosure,
+  .eve-lens-diagram-folder,
+  .eve-lens-diagram-cylinder-ring,
+  .eve-lens-diagram-inset
 ) {
-  stroke: var(--even-status-info-border);
+  stroke: var(--eve-lens-status-info-border);
 }
 
-.reader-diagram-box.reader-diagram-browser[data-active] :is(
-  .reader-diagram-top,
-  .reader-diagram-front,
-  .reader-diagram-side
+.eve-lens-diagram-box.eve-lens-diagram-browser[data-active] :is(
+  .eve-lens-diagram-top,
+  .eve-lens-diagram-front,
+  .eve-lens-diagram-side
 ) {
   stroke: none;
 }
 
-.reader-diagram-browser[data-active] {
-  --diagram-front: var(--even-status-info-surface);
+.eve-lens-diagram-browser[data-active] {
+  --diagram-front: var(--eve-lens-status-info-surface);
 }
 
-.reader-diagram-box[data-active] .reader-diagram-enclosure,
-.reader-diagram-filesystem[data-active] .reader-diagram-folder:last-child {
-  fill: var(--even-status-info-surface);
+.eve-lens-diagram-box[data-active] .eve-lens-diagram-enclosure,
+.eve-lens-diagram-filesystem[data-active] .eve-lens-diagram-folder:last-child {
+  fill: var(--eve-lens-status-info-surface);
 }
 
-.reader-diagram-folder[data-recording="leaving"] {
-  animation: reader-diagram-folder-exit var(--even-motion-duration-exit-large)
-    var(--even-motion-easing-exit-large) both;
-  animation-delay: var(--reader-pulse-arrival);
+.eve-lens-diagram-folder[data-recording="leaving"] {
+  animation: eve-lens-diagram-folder-exit var(--eve-lens-motion-duration-exit-large)
+    var(--eve-lens-motion-easing-exit-large) both;
+  animation-delay: var(--site-pulse-arrival);
 }
 
-.reader-diagram-folder[data-recording="shifting"] {
+.eve-lens-diagram-folder[data-recording="shifting"] {
   fill-opacity: 0;
-  animation: reader-diagram-folder-shift var(--even-motion-duration-move)
-    var(--even-motion-easing-move) both;
-  animation-delay: calc(var(--reader-pulse-arrival) + var(--even-motion-duration-exit-large));
+  animation: eve-lens-diagram-folder-shift var(--eve-lens-motion-duration-move)
+    var(--eve-lens-motion-easing-move) both;
+  animation-delay: calc(var(--site-pulse-arrival) + var(--eve-lens-motion-duration-exit-large));
 }
 
-.reader-diagram-filesystem[data-active] .reader-diagram-folder[data-recording="shifting"] {
-  fill: var(--even-status-info-surface);
+.eve-lens-diagram-filesystem[data-active] .eve-lens-diagram-folder[data-recording="shifting"] {
+  fill: var(--eve-lens-status-info-surface);
 }
 
-.reader-diagram-folder[data-recording="shifting"]:nth-last-child(2) {
-  --reader-folder-initial-fill: 0.35;
+.eve-lens-diagram-folder[data-recording="shifting"]:nth-last-child(2) {
+  --site-folder-initial-fill: 0.35;
 }
 
-.reader-diagram-folder[data-recording="entering"] {
+.eve-lens-diagram-folder[data-recording="entering"] {
   fill-opacity: 0.7;
-  animation: reader-diagram-folder-enter var(--even-motion-duration-enter-large)
-    var(--even-motion-easing-enter-large) both;
+  animation: eve-lens-diagram-folder-enter var(--eve-lens-motion-duration-enter-large)
+    var(--eve-lens-motion-easing-enter-large) both;
   animation-delay: calc(
-    var(--reader-pulse-arrival) + var(--even-motion-duration-exit-large) +
-      var(--even-motion-duration-move)
+    var(--site-pulse-arrival) + var(--eve-lens-motion-duration-exit-large) +
+      var(--eve-lens-motion-duration-move)
   );
 }
 
-.reader-diagram-filesystem[data-active] .reader-diagram-folder[data-recording="entering"] {
-  stroke: var(--even-selection-indicator);
-  fill: var(--even-status-info-compact-surface);
+.eve-lens-diagram-filesystem[data-active] .eve-lens-diagram-folder[data-recording="entering"] {
+  stroke: var(--eve-lens-selection-indicator);
+  fill: var(--eve-lens-status-info-compact-surface);
 }
 
-@keyframes reader-diagram-folder-exit {
+@keyframes eve-lens-diagram-folder-exit {
   to {
     opacity: 0;
-    translate: 0 var(--even-space-gap-group);
+    translate: 0 var(--eve-lens-space-gap-group);
   }
 }
 
-@keyframes reader-diagram-folder-shift {
+@keyframes eve-lens-diagram-folder-shift {
   from {
-    translate: var(--reader-folder-shift-x) var(--reader-folder-shift-y);
-    fill-opacity: var(--reader-folder-initial-fill, 0);
+    translate: var(--site-folder-shift-x) var(--site-folder-shift-y);
+    fill-opacity: var(--site-folder-initial-fill, 0);
   }
 }
 
-@keyframes reader-diagram-folder-enter {
+@keyframes eve-lens-diagram-folder-enter {
   from {
     opacity: 0;
-    translate: 0 calc(-1 * var(--even-space-gap-group));
+    translate: 0 calc(-1 * var(--eve-lens-space-gap-group));
   }
 
   to {
@@ -565,78 +565,78 @@
   }
 }
 
-.reader-diagram-filesystem [data-reading] {
-  --reader-folder-rise: calc(-1 * var(--even-space-gap-related));
+.eve-lens-diagram-filesystem [data-reading] {
+  --site-folder-rise: calc(-1 * var(--eve-lens-space-gap-related));
 }
 
-.reader-diagram-filesystem [data-reading] .reader-diagram-folder {
-  stroke: var(--even-border-muted);
-  fill: var(--even-status-info-compact-surface);
+.eve-lens-diagram-filesystem [data-reading] .eve-lens-diagram-folder {
+  stroke: var(--eve-lens-border-muted);
+  fill: var(--eve-lens-status-info-compact-surface);
   fill-opacity: 0;
-  animation: reader-diagram-folder-wave var(--even-motion-duration-move-large)
-    var(--even-motion-easing-move);
+  animation: eve-lens-diagram-folder-wave var(--eve-lens-motion-duration-move-large)
+    var(--eve-lens-motion-easing-move);
   animation-delay: calc(
-    var(--reader-pulse-arrival) +
-      var(--reader-folder-index) * var(--even-motion-duration-enter) / 4
+    var(--site-pulse-arrival) +
+      var(--site-folder-index) * var(--eve-lens-motion-duration-enter) / 4
   );
 }
 
-.reader-diagram-filesystem [data-reading] .reader-diagram-folder:last-child {
-  fill: var(--even-surface-control);
+.eve-lens-diagram-filesystem [data-reading] .eve-lens-diagram-folder:last-child {
+  fill: var(--eve-lens-surface-control);
   fill-opacity: 0.35;
 }
 
-@keyframes reader-diagram-folder-wave {
+@keyframes eve-lens-diagram-folder-wave {
   40%, 60% {
-    translate: 0 var(--reader-folder-rise);
-    stroke: var(--even-status-info-border);
-    fill: var(--even-status-info-compact-surface);
+    translate: 0 var(--site-folder-rise);
+    stroke: var(--eve-lens-status-info-border);
+    fill: var(--eve-lens-status-info-compact-surface);
     fill-opacity: 0.7;
   }
 }
 
-.reader-diagram-server[data-active] :is(.reader-diagram-server-light, .reader-diagram-server-slot) {
-  fill: var(--even-status-info-border);
+.eve-lens-diagram-server[data-active] :is(.eve-lens-diagram-server-light, .eve-lens-diagram-server-slot) {
+  fill: var(--eve-lens-status-info-border);
 }
 
-.reader-diagram-server[data-active] .reader-diagram-server-light {
-  animation: reader-diagram-blink var(--even-motion-duration-move-large)
-    var(--even-motion-easing-feedback) 2;
+.eve-lens-diagram-server[data-active] .eve-lens-diagram-server-light {
+  animation: eve-lens-diagram-blink var(--eve-lens-motion-duration-move-large)
+    var(--eve-lens-motion-easing-feedback) 2;
 }
 
-@keyframes reader-diagram-blink {
+@keyframes eve-lens-diagram-blink {
   50% {
     opacity: 0.25;
   }
 }
 
-.reader-diagram-box[data-active] .reader-diagram-cylinder-rim {
-  fill: var(--even-status-info-border);
+.eve-lens-diagram-box[data-active] .eve-lens-diagram-cylinder-rim {
+  fill: var(--eve-lens-status-info-border);
   fill-opacity: 0;
-  animation: reader-diagram-fill-blink var(--even-motion-duration-move-large)
-    var(--even-motion-easing-feedback) 2;
+  animation: eve-lens-diagram-fill-blink var(--eve-lens-motion-duration-move-large)
+    var(--eve-lens-motion-easing-feedback) 2;
 }
 
-@keyframes reader-diagram-fill-blink {
+@keyframes eve-lens-diagram-fill-blink {
   50% {
     fill-opacity: 0.65;
   }
 }
 
-.reader-diagram-chip[data-active] .reader-diagram-chip-core {
-  fill: var(--even-status-info-border);
+.eve-lens-diagram-chip[data-active] .eve-lens-diagram-chip-core {
+  fill: var(--eve-lens-status-info-border);
   fill-opacity: 0.18;
 }
 
-.reader-diagram-chip-cell {
+.eve-lens-diagram-chip-cell {
   opacity: 0.22;
-  fill: var(--even-status-info-border);
-  animation: reader-diagram-chip-scan var(--even-motion-duration-enter)
-    var(--even-motion-easing-feedback) both;
-  animation-delay: calc(var(--reader-chip-step) * var(--even-motion-duration-feedback) / 2);
+  fill: var(--eve-lens-status-info-border);
+  animation: eve-lens-diagram-chip-scan var(--eve-lens-motion-duration-enter)
+    var(--eve-lens-motion-easing-feedback) both;
+  animation-delay: calc(var(--site-chip-step) * var(--eve-lens-motion-duration-feedback) / 2);
 }
 
-@keyframes reader-diagram-chip-scan {
+@keyframes eve-lens-diagram-chip-scan {
   from {
     opacity: 0;
   }
@@ -646,15 +646,15 @@
   }
 }
 
-.reader-diagram .reader-diagram-transfer {
-  stroke: var(--even-status-info-border);
-  stroke-width: calc(3 * var(--even-size-border-strong));
+.eve-lens-diagram .eve-lens-diagram-transfer {
+  stroke: var(--eve-lens-status-info-border);
+  stroke-width: calc(3 * var(--eve-lens-size-border-strong));
   stroke-dasharray: 16 120;
-  animation: reader-diagram-transfer var(--reader-pulse-arrival)
-    var(--even-motion-easing-activity) both;
+  animation: eve-lens-diagram-transfer var(--site-pulse-arrival)
+    var(--eve-lens-motion-easing-activity) both;
 }
 
-@keyframes reader-diagram-transfer {
+@keyframes eve-lens-diagram-transfer {
   from {
     opacity: 0;
     stroke-dashoffset: 16;
@@ -670,7 +670,7 @@
   }
 }
 
-.reader-diagram-callout-anchor {
+.eve-lens-diagram-callout-anchor {
   position: absolute;
   z-index: 1;
   pointer-events: none;
@@ -678,82 +678,82 @@
   transform-origin: center bottom;
 }
 
-.reader-diagram-callout {
+.eve-lens-diagram-callout {
   display: block;
   inline-size: max-content;
-  max-inline-size: min(32cqw, var(--even-size-tooltip-maximum));
-  padding: var(--even-space-inset-tight) var(--even-space-inset-compact);
-  border: var(--even-size-border-control) solid var(--even-status-info-border);
-  border-radius: var(--even-size-radius-control);
-  background: var(--even-status-info-surface);
-  color: var(--even-status-info-text);
-  font-size: var(--even-font-size-caption);
-  line-height: var(--even-font-line-height-body);
-  --reader-enter-scale: 0.96;
-  animation-delay: var(--reader-pulse-arrival);
+  max-inline-size: min(32cqw, var(--eve-lens-size-tooltip-maximum));
+  padding: var(--eve-lens-space-inset-tight) var(--eve-lens-space-inset-compact);
+  border: var(--eve-lens-size-border-control) solid var(--eve-lens-status-info-border);
+  border-radius: var(--eve-lens-size-radius-control);
+  background: var(--eve-lens-status-info-surface);
+  color: var(--eve-lens-status-info-text);
+  font-size: var(--eve-lens-font-size-caption);
+  line-height: var(--eve-lens-font-line-height-body);
+  --site-enter-scale: 0.96;
+  animation-delay: var(--site-pulse-arrival);
 }
 
-.reader-diagram-chat-sent,
-.reader-diagram-callout {
-  animation-name: reader-diagram-enter;
-  animation-duration: var(--reader-entrance-duration);
-  animation-timing-function: var(--even-motion-easing-enter);
+.eve-lens-diagram-chat-sent,
+.eve-lens-diagram-callout {
+  animation-name: eve-lens-diagram-enter;
+  animation-duration: var(--site-entrance-duration);
+  animation-timing-function: var(--eve-lens-motion-easing-enter);
   animation-fill-mode: both;
 }
 
-@keyframes reader-diagram-enter {
+@keyframes eve-lens-diagram-enter {
   from {
     opacity: 0;
-    translate: 0 var(--even-space-gap-related);
-    scale: var(--reader-enter-scale, 1);
+    translate: 0 var(--eve-lens-space-gap-related);
+    scale: var(--site-enter-scale, 1);
   }
 }
 
-@keyframes reader-diagram-reveal {
+@keyframes eve-lens-diagram-reveal {
   from {
     opacity: 0;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .reader-diagram-stage {
-    --reader-entrance-duration: var(--even-motion-duration-reduced);
-    --reader-pulse-segment-duration: var(--even-motion-duration-reduced);
+  .eve-lens-diagram-stage {
+    --site-entrance-duration: var(--eve-lens-motion-duration-reduced);
+    --site-pulse-segment-duration: var(--eve-lens-motion-duration-reduced);
   }
 
-  .reader-diagram-server[data-active] .reader-diagram-server-light,
-  .reader-diagram-chip-cell,
-  .reader-diagram-box[data-active] .reader-diagram-cylinder-rim {
+  .eve-lens-diagram-server[data-active] .eve-lens-diagram-server-light,
+  .eve-lens-diagram-chip-cell,
+  .eve-lens-diagram-box[data-active] .eve-lens-diagram-cylinder-rim {
     animation: none;
   }
 
-  .reader-diagram-folder[data-recording] {
+  .eve-lens-diagram-folder[data-recording] {
     animation: none;
   }
 
-  .reader-diagram-folder[data-recording="leaving"] {
+  .eve-lens-diagram-folder[data-recording="leaving"] {
     visibility: hidden;
   }
 
-  .reader-diagram-filesystem [data-reading] {
-    --reader-folder-rise: 0;
+  .eve-lens-diagram-filesystem [data-reading] {
+    --site-folder-rise: 0;
   }
 
-  .reader-diagram .reader-diagram-transfer {
+  .eve-lens-diagram .eve-lens-diagram-transfer {
     stroke-dasharray: none;
-    stroke-width: var(--even-size-border-strong);
-    animation-name: reader-diagram-transfer-reduced;
-    animation-timing-function: var(--even-motion-easing-reduced);
+    stroke-width: var(--eve-lens-size-border-strong);
+    animation-name: eve-lens-diagram-transfer-reduced;
+    animation-timing-function: var(--eve-lens-motion-easing-reduced);
   }
 
-  .reader-diagram-chat-sent,
-  .reader-diagram-callout {
-    animation-name: reader-diagram-reveal;
-    animation-timing-function: var(--even-motion-easing-reduced);
+  .eve-lens-diagram-chat-sent,
+  .eve-lens-diagram-callout {
+    animation-name: eve-lens-diagram-reveal;
+    animation-timing-function: var(--eve-lens-motion-easing-reduced);
   }
 }
 
-@keyframes reader-diagram-transfer-reduced {
+@keyframes eve-lens-diagram-transfer-reduced {
   from, to {
     opacity: 0;
   }

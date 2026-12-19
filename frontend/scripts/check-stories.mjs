@@ -102,7 +102,7 @@ try {
       );
       if (story.id === "primitives-markdown--empty") {
         await renderedStory
-          .locator(".even-markdown:empty")
+          .locator(".eve-lens-markdown:empty")
           .waitFor({ state: "attached" });
       } else {
         await renderedStory.waitFor({ state: "visible" });
@@ -301,7 +301,7 @@ try {
     });
     await nestedDialog.waitFor();
     const parentPopup = page
-      .locator(".even-popover-popup")
+      .locator(".eve-lens-popover-popup")
       .filter({ has: page.getByText("Outer popover", { exact: true }) });
     const overlap = await nestedDialog.evaluate(
       (modal, parent) => {
@@ -470,18 +470,18 @@ try {
     );
     await page.getByText("Agent Reloaded", { exact: true }).waitFor();
     await page.waitForFunction(
-      (value) => document.documentElement.dataset.evenTheme === value,
+      (value) => document.documentElement.dataset.eveLensTheme === value,
       theme,
     );
     await page.mouse.move(0, 0);
     const traceRows = page.locator(
-      '.even-trace-table tr[data-row-kind="trace"]',
+      '.eve-lens-trace-table tr[data-row-kind="trace"]',
     );
 
     for (const width of [1280, 390]) {
       await page.setViewportSize({ width, height: 720 });
       const offsets = await page
-        .locator(".even-trace-table")
+        .locator(".eve-lens-trace-table")
         .evaluate((table) => {
           function textBounds(element) {
             const walker = document.createTreeWalker(
@@ -573,7 +573,7 @@ try {
       );
     }
     const divider = await page
-      .locator(".even-trace-reload")
+      .locator(".eve-lens-trace-reload")
       .evaluate((row) => ({
         fill: getComputedStyle(row).backgroundImage,
         above: getComputedStyle(row.previousElementSibling).backgroundColor,
@@ -585,7 +585,7 @@ try {
       "The divider splits at the two neighboring stripe colors",
     );
     assert.equal(
-      await page.locator(".even-trace-reload td").getAttribute("colspan"),
+      await page.locator(".eve-lens-trace-reload td").getAttribute("colspan"),
       "10",
     );
     const operationCell = traceRows.first().locator("td").nth(3);
@@ -637,7 +637,7 @@ try {
     await page.goto(
       `${base}/iframe.html?id=workbench-tracetable--reload-timeline&viewMode=story&globals=theme:${theme}`,
     );
-    const table = page.locator(".even-trace-table");
+    const table = page.locator(".eve-lens-trace-table");
     const operationHandle = page.getByRole("separator", {
       name: "Resize Session column",
       exact: true,
@@ -655,7 +655,7 @@ try {
       await document.fonts.ready;
     });
     const dataFont = await table.evaluate((node) => {
-      const operation = node.querySelector(".even-trace-operation-action");
+      const operation = node.querySelector(".eve-lens-trace-operation-action");
       const agent = node.querySelector('td[data-column-id="agent"]');
       const duration = node.querySelector(
         '[data-row-kind="trace"] td:nth-child(2)',
@@ -738,7 +738,7 @@ try {
     await table.locator("thead tr").hover({ position: { x: 4, y: 4 } });
     assert.deepEqual(
       await table
-        .locator(".even-column-resizer")
+        .locator(".eve-lens-column-resizer")
         .evaluateAll((nodes) =>
           nodes.map((node) => getComputedStyle(node, "::after").opacity),
         ),
@@ -886,11 +886,11 @@ try {
       .getByRole("separator", { name: "Resize Session column" })
       .waitFor();
     const narrow = await page
-      .locator(".even-table-scroll")
+      .locator(".eve-lens-table-scroll")
       .evaluate((viewport) => {
         const node = viewport.querySelector("table");
         const operationText = node.querySelector(
-          '[data-row-kind="trace"] .even-trace-operation-action .even-trace-cell-content',
+          '[data-row-kind="trace"] .eve-lens-trace-operation-action .eve-lens-trace-cell-content',
         );
         return {
           contained: document.documentElement.scrollWidth <= window.innerWidth,
@@ -930,7 +930,7 @@ try {
       name: "Investigate deployment failure across production",
       exact: true,
     });
-    const operationText = ellipsisOperation.locator(".even-trace-cell-content");
+    const operationText = ellipsisOperation.locator(".eve-lens-trace-cell-content");
     assert.equal(
       await operationText.evaluate(
         (node) => node.scrollWidth > node.clientWidth,
@@ -1024,7 +1024,7 @@ try {
     );
     await page.evaluate(() =>
       document.documentElement.style.setProperty(
-        "--even-size-control-compact",
+        "--eve-lens-size-control-compact",
         "3rem",
       ),
     );
@@ -1035,7 +1035,7 @@ try {
     );
     await page.evaluate(() =>
       document.documentElement.style.removeProperty(
-        "--even-size-control-compact",
+        "--eve-lens-size-control-compact",
       ),
     );
     await primary.focus();
@@ -1139,12 +1139,12 @@ try {
     assert.equal(
       await page.evaluate(() => {
         const root = document.documentElement;
-        const theme = root.dataset.evenTheme;
-        delete root.dataset.evenTheme;
+        const theme = root.dataset.eveLensTheme;
+        delete root.dataset.eveLensTheme;
         const value = getComputedStyle(document.body).getPropertyValue(
-          "--even-text-primary",
+          "--eve-lens-text-primary",
         );
-        root.dataset.evenTheme = theme;
+        root.dataset.eveLensTheme = theme;
         return value;
       }),
       "",
@@ -1169,7 +1169,7 @@ try {
         ),
       ];
       const renderedPalette = await page
-        .locator(`section[data-even-theme="${theme}"]`)
+        .locator(`section[data-eve-lens-theme="${theme}"]`)
         .evaluate(
           (scope, checks) =>
             checks.map((check) => {
@@ -1201,7 +1201,7 @@ try {
       });
 
       const composites = await page
-        .locator(`section[data-even-theme="${theme}"]`)
+        .locator(`section[data-eve-lens-theme="${theme}"]`)
         .evaluate((scope) => {
           const canvas = document.createElement("canvas");
           canvas.width = 1;
@@ -1213,12 +1213,12 @@ try {
             sample.style.backgroundColor = `var(${variable})`;
             return getComputedStyle(sample).backgroundColor;
           };
-          const background = read("--even-palette-background-1");
+          const background = read("--eve-lens-palette-background-1");
           const results = Array.from({ length: 10 }, (_, index) => {
             context.clearRect(0, 0, 1, 1);
             context.fillStyle = background;
             context.fillRect(0, 0, 1, 1);
-            context.fillStyle = read(`--even-palette-gray-alpha-${index + 1}`);
+            context.fillStyle = read(`--eve-lens-palette-gray-alpha-${index + 1}`);
             context.fillRect(0, 0, 1, 1);
             return [...context.getImageData(0, 0, 1, 1).data];
           });
@@ -1237,7 +1237,7 @@ try {
         );
       });
       const actual = await page
-        .locator(`section[data-even-theme="${theme}"]`)
+        .locator(`section[data-eve-lens-theme="${theme}"]`)
         .evaluate(
           (scope, pairs) =>
             pairs.map((pair) => {
@@ -1294,11 +1294,11 @@ try {
   const dimensionMeasurements = await page.evaluate(() => {
     const previous = document.documentElement.style.fontSize;
     const scope = document.createElement("div");
-    scope.dataset.evenTheme = "light";
+    scope.dataset.eveLensTheme = "light";
     const sample = document.createElement("div");
-    sample.style.width = "var(--even-space-gap-related)";
-    sample.style.minHeight = "var(--even-size-control-default)";
-    sample.style.border = "var(--even-size-border-control) solid transparent";
+    sample.style.width = "var(--eve-lens-space-gap-related)";
+    sample.style.minHeight = "var(--eve-lens-size-control-default)";
+    sample.style.border = "var(--eve-lens-size-border-control) solid transparent";
     scope.append(sample);
     document.body.append(scope);
     try {
@@ -1327,10 +1327,10 @@ try {
 
   const nested = await page.evaluate(() => {
     const outer = document.createElement("div");
-    outer.dataset.evenTheme = "dark";
+    outer.dataset.eveLensTheme = "dark";
     const inner = document.createElement("div");
-    inner.dataset.evenTheme = "light";
-    inner.style.color = "var(--even-text-primary)";
+    inner.dataset.eveLensTheme = "light";
+    inner.style.color = "var(--eve-lens-text-primary)";
     outer.append(inner);
     document.body.append(outer);
     const result = getComputedStyle(inner).color;
@@ -1343,7 +1343,7 @@ try {
       "OK",
     ) < 0.01,
   );
-  if (process.env.EVEN_COLOR_SCREENSHOT) {
+  if (process.env.EVE_LENS_COLOR_SCREENSHOT) {
     await page.setViewportSize({ width: 1800, height: 1100 });
     await page.goto(
       `${base}/iframe.html?id=foundations-colors--dark&viewMode=story`,
@@ -1351,7 +1351,7 @@ try {
     await page
       .getByRole("region", { name: "dark color tokens", exact: true })
       .waitFor();
-    await page.screenshot({ path: process.env.EVEN_COLOR_SCREENSHOT });
+    await page.screenshot({ path: process.env.EVE_LENS_COLOR_SCREENSHOT });
   }
   console.log(
     "Verified color CSS scope, nested themes, and semantic contrast in sRGB and P3.",

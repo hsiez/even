@@ -74,7 +74,7 @@ export function Timestamp({
     .join("; ");
   if (!interactive)
     return (
-      <time className="even-timestamp" dateTime={date.toISOString()}>
+      <time className="eve-lens-timestamp" dateTime={date.toISOString()}>
         {display}
       </time>
     );
@@ -84,7 +84,7 @@ export function Timestamp({
         render={(props) => (
           <time
             {...props}
-            className="even-timestamp"
+            className="eve-lens-timestamp"
             data-emphasis={emphasis}
             dateTime={date.toISOString()}
             tabIndex={0}
@@ -98,8 +98,8 @@ export function Timestamp({
                 key={index}
                 className={
                   ["hour", "minute", "second", "dayPeriod"].includes(type)
-                    ? "even-timestamp-clock"
-                    : "even-timestamp-context"
+                    ? "eve-lens-timestamp-clock"
+                    : "eve-lens-timestamp-context"
                 }
               >
                 {value}
@@ -107,8 +107,8 @@ export function Timestamp({
             ))
           : display}
       </Tooltip.Trigger>
-      <Tooltip.Content className="even-timestamp-tooltip">
-        <dl className="even-timestamp-details">
+      <Tooltip.Content className="eve-lens-timestamp-tooltip">
+        <dl className="eve-lens-timestamp-details">
           {tooltipDetail && (
             <div>
               <dt>{tooltipDetail.label}</dt>

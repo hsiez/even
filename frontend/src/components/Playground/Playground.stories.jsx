@@ -235,11 +235,11 @@ function ChatSimulator() {
   const snapshot = simulationSnapshot(state);
   return (
     <div
-      className="even-chat-simulator"
+      className="eve-lens-chat-simulator"
       data-motion={reducedMotion ? "reduced" : undefined}
     >
       <section
-        className="even-chat-simulator-controls"
+        className="eve-lens-chat-simulator-controls"
         aria-label="Chat simulation controls"
       >
         <h2>Chat flow simulator</h2>
@@ -247,7 +247,7 @@ function ChatSimulator() {
           Synthetic Eve-shaped snapshots. Advance or jump between checkpoints to
           inspect the chat. No agent runs or network calls.
         </p>
-        <div className="even-chat-simulator-actions">
+        <div className="eve-lens-chat-simulator-actions">
           <Select
             label="Scenario"
             options={simulationScenarios}

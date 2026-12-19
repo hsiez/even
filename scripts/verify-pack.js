@@ -8,7 +8,7 @@ import { createInterface } from 'node:readline';
 
 const [project] = process.argv.slice(2);
 if (!project) {
-  const folder = await mkdtemp(join(tmpdir(), 'even-pack-'));
+  const folder = await mkdtemp(join(tmpdir(), 'eve-lens-pack-'));
   try {
     const [packed] = JSON.parse(execFileSync('npm', ['pack', '--json', '--pack-destination', folder], { encoding: 'utf8' }));
     execFileSync(process.execPath, [
@@ -18,7 +18,10 @@ if (!project) {
     await rm(folder, { recursive: true, force: true });
   }
 } else {
-  const child = spawn(join(project, 'node_modules/.bin/even'), ['--project', project, '--no-open'], {
+  const cli = join(project, 'node_modules/.bin/eve-lens');
+  const { default: manifest } = await import('../package.json', { with: { type: 'json' } });
+  assert.equal(execFileSync(cli, ['--version'], { encoding: 'utf8' }).trim(), manifest.version);
+  const child = spawn(cli, ['start', '--project', project, '--no-open'], {
     stdio: ['ignore', 'pipe', 'inherit'],
     signal: AbortSignal.timeout(30_000),
     killSignal: 'SIGKILL',

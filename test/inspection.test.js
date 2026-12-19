@@ -7,12 +7,12 @@ import { startServer } from '../src/server.js';
 import { loadEve, isWithin } from '../src/eve-adapter.js';
 
 test('real Eve inspection never evaluates authored modules or creates runtime state', {
-  skip: !process.env.EVEN_TEST_NODE_MODULES,
+  skip: !process.env.EVE_LENS_TEST_NODE_MODULES,
 }, async t => {
-  const project = await mkdtemp(join(tmpdir(), 'even-inspection-'));
+  const project = await mkdtemp(join(tmpdir(), 'eve-lens-inspection-'));
   t.after(() => rm(project, { recursive: true, force: true }));
   await cp(new URL('./fixtures/project/', import.meta.url), project, { recursive: true });
-  await symlink(resolve(process.env.EVEN_TEST_NODE_MODULES), join(project, 'node_modules'));
+  await symlink(resolve(process.env.EVE_LENS_TEST_NODE_MODULES), join(project, 'node_modules'));
   await writeFile(join(project, 'agent/agent.js'), 'throw new Error("AUTHORED MODULE EXECUTED"); export default {};');
   const before = await readdir(project);
   const adapter = await loadEve(project);
@@ -38,16 +38,16 @@ test('real Eve inspection never evaluates authored modules or creates runtime st
 
 
 test('empty and malformed traces are omitted and detail returns 404 until a valid span exists', {
-  skip: !process.env.EVEN_TEST_NODE_MODULES,
+  skip: !process.env.EVE_LENS_TEST_NODE_MODULES,
 }, async t => {
-  const project = await mkdtemp(join(tmpdir(), 'even-empty-traces-'));
+  const project = await mkdtemp(join(tmpdir(), 'eve-lens-empty-traces-'));
   let server;
   t.after(async () => {
     await server?.close();
     await rm(project, { recursive: true, force: true });
   });
   await cp(new URL('./fixtures/project/', import.meta.url), project, { recursive: true });
-  await symlink(resolve(process.env.EVEN_TEST_NODE_MODULES), join(project, 'node_modules'));
+  await symlink(resolve(process.env.EVE_LENS_TEST_NODE_MODULES), join(project, 'node_modules'));
   const emptyId = 'a'.repeat(32);
   const malformedId = 'b'.repeat(32);
   const segments = id => join(project, '.eve/traces/v1', id, 'segments');

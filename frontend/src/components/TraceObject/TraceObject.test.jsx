@@ -20,7 +20,7 @@ test("exposes category text to assistive technology and preserves explicit subag
     />,
   );
   expect(screen.getByText("Model", { exact: true })).toHaveClass(
-    "even-visually-hidden",
+    "eve-lens-visually-hidden",
   );
   for (const name of [
     "read_file",
@@ -40,7 +40,7 @@ test("exposes category text to assistive technology and preserves explicit subag
       />,
     );
     expect(screen.getByText("Tool", { exact: true })).toHaveClass(
-      "even-visually-hidden",
+      "eve-lens-visually-hidden",
     );
     expect(screen.getByText(name)).toBeVisible();
   }
@@ -56,7 +56,7 @@ test("exposes category text to assistive technology and preserves explicit subag
       />,
     );
     expect(screen.getByText(category, { exact: true })).toHaveClass(
-      "even-visually-hidden",
+      "eve-lens-visually-hidden",
     );
   }
   rerender(
@@ -66,6 +66,6 @@ test("exposes category text to assistive technology and preserves explicit subag
     />,
   );
   expect(screen.getByText("Subagent", { exact: true })).toHaveClass(
-    "even-visually-hidden",
+    "eve-lens-visually-hidden",
   );
 });

@@ -5,9 +5,9 @@ export async function checkTracePage(page, base, theme, axe) {
   await page.goto(
     `${base}/iframe.html?id=pages-homepage--full-trace-walkthrough&viewMode=story&globals=theme:${theme}`,
   );
-  const columns = page.locator(".even-trace-table thead th");
+  const columns = page.locator(".eve-lens-trace-table thead th");
   await columns.last().waitFor();
-  const closedResults = await page.locator(".even-home-results").boundingBox();
+  const closedResults = await page.locator(".eve-lens-home-results").boundingBox();
   const closedRows = await page
     .getByRole("region", { name: "Recorded trace results" })
     .boundingBox();
@@ -38,7 +38,7 @@ export async function checkTracePage(page, base, theme, axe) {
   await page.getByRole("button", { name: "Close trace inspector" }).click();
   await page.setViewportSize({ width: 1280, height: 900 });
   const status = page
-    .locator('.even-trace-status[data-state="unknown"]')
+    .locator('.eve-lens-trace-status[data-state="unknown"]')
     .first();
   const statusOverflow = await status.evaluate((node) => {
     const badge = node.getBoundingClientRect();
@@ -64,8 +64,8 @@ export async function checkTracePage(page, base, theme, axe) {
   const emptyCell = page.getByRole("cell", { name: /No matching traces/ });
   await emptyCell.waitFor();
   const emptyLayout = await emptyCell.evaluate((cell) => {
-    const scrollRegion = cell.closest(".even-table-scroll");
-    const results = scrollRegion.closest(".even-home-results");
+    const scrollRegion = cell.closest(".eve-lens-table-scroll");
+    const results = scrollRegion.closest(".eve-lens-home-results");
     const viewport = scrollRegion.getBoundingClientRect();
     return {
       cellBottom: cell.getBoundingClientRect().bottom,
@@ -138,20 +138,20 @@ export async function checkTracePage(page, base, theme, axe) {
     });
     const frame = await preview.boundingBox();
     const bounds = await table.boundingBox();
-    const results = await page.locator(".even-home-results").boundingBox();
+    const results = await page.locator(".eve-lens-home-results").boundingBox();
     assert.ok(
       Math.abs(bounds.x - results.x) <= 1,
       "Rows reach the table area's left edge",
     );
     const controls = await page
-      .locator(".even-home-explorer .even-home-control-area")
+      .locator(".eve-lens-home-explorer .eve-lens-home-control-area")
       .boundingBox();
     assert.ok(Math.abs(frame.y - results.y) <= 1);
     assert.ok(
       Math.abs(frame.y + frame.height - results.y - results.height) <= 1,
     );
     assert.ok(controls.y + controls.height <= frame.y + 1);
-    const explorer = await page.locator(".even-home-explorer").boundingBox();
+    const explorer = await page.locator(".eve-lens-home-explorer").boundingBox();
     assert.ok(
       Math.abs(controls.x + controls.width - explorer.x - explorer.width) <= 1,
       "Controls span the inset explorer through the drawer edge",
@@ -160,7 +160,7 @@ export async function checkTracePage(page, base, theme, axe) {
     const panelHeader = preview.locator("header");
     const heading = await panelHeader.boundingBox();
     const tableHeading = await page
-      .locator(".even-trace-table thead")
+      .locator(".eve-lens-trace-table thead")
       .boundingBox();
     assert.ok(Math.abs(heading.y - tableHeading.y) <= 1);
     assert.ok(
@@ -295,13 +295,13 @@ export async function checkTracePage(page, base, theme, axe) {
     "The side-by-side panel controls share one top inset",
   );
   const geometry = await page
-    .locator(".even-home-trace-page")
+    .locator(".eve-lens-home-trace-page")
     .evaluate((node) => {
       const header = node.querySelector("header");
-      const viewer = node.querySelector(".even-trace-viewer");
+      const viewer = node.querySelector(".eve-lens-trace-viewer");
       const probe = document.createElement("span");
-      probe.style.paddingInline = "var(--even-space-inset-spacious)";
-      probe.style.backgroundColor = "var(--even-surface-secondary)";
+      probe.style.paddingInline = "var(--eve-lens-space-inset-spacious)";
+      probe.style.backgroundColor = "var(--eve-lens-surface-secondary)";
       header.append(probe);
       const expected = getComputedStyle(probe);
       const actual = getComputedStyle(header);
@@ -377,7 +377,7 @@ export async function checkTracePage(page, base, theme, axe) {
       () => document.documentElement.scrollWidth <= innerWidth,
     );
     const viewer = await page
-      .locator(".even-home-trace-page-viewer")
+      .locator(".eve-lens-home-trace-page-viewer")
       .boundingBox();
     assert.ok(
       viewer.height > 0 && viewer.y + viewer.height <= viewport.height + 1,
@@ -432,7 +432,7 @@ export async function checkTracePage(page, base, theme, axe) {
   await page.setViewportSize({ width: 667, height: 375 });
   await page.getByRole("button", { name: "Timeline", exact: true }).click();
   const timeline = page.locator(
-    '.even-home-trace-page-viewer[data-view-mode="timeline"]',
+    '.eve-lens-home-trace-page-viewer[data-view-mode="timeline"]',
   );
   await timeline.waitFor();
   assert.ok(

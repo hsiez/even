@@ -1,83 +1,83 @@
-.even-home-trace-page-header {
+.eve-lens-home-trace-page-header {
   container: trace-header / inline-size;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: var(--even-space-gap-related);
-  padding-block: var(--even-space-inset-default) var(--even-space-inset-compact);
-  padding-inline: var(--even-space-inset-spacious);
-  background: var(--even-surface-secondary);
-  border-block-end: var(--even-size-border-control) solid
-    var(--even-border-default);
+  gap: var(--eve-lens-space-gap-related);
+  padding-block: var(--eve-lens-space-inset-default) var(--eve-lens-space-inset-compact);
+  padding-inline: var(--eve-lens-space-inset-spacious);
+  background: var(--eve-lens-surface-secondary);
+  border-block-end: var(--eve-lens-size-border-control) solid
+    var(--eve-lens-border-default);
 }
-.even-home-trace-page-metadata {
+.eve-lens-home-trace-page-metadata {
   grid-column: 1 / -1;
-  font-size: var(--even-font-size-caption);
-  column-gap: var(--even-space-gap-section);
+  font-size: var(--eve-lens-font-size-caption);
+  column-gap: var(--eve-lens-space-gap-section);
 }
-.even-home-trace-page-metadata,
-.even-home-trace-page-metadata dl {
+.eve-lens-home-trace-page-metadata,
+.eve-lens-home-trace-page-metadata dl {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  row-gap: var(--even-space-gap-related);
+  row-gap: var(--eve-lens-space-gap-related);
   min-width: 0;
 }
-.even-home-trace-page-metric-group {
+.eve-lens-home-trace-page-metric-group {
   min-width: 0;
 }
-.even-home-trace-page-metric-group > span {
+.eve-lens-home-trace-page-metric-group > span {
   display: block;
-  color: var(--even-text-muted);
+  color: var(--eve-lens-text-muted);
   font-size: 0.6875rem;
   font-weight: 500;
 }
-.even-home-trace-page-metadata dl {
-  min-height: var(--even-size-control-small);
+.eve-lens-home-trace-page-metadata dl {
+  min-height: var(--eve-lens-size-control-small);
   align-content: center;
   margin: 0;
-  column-gap: var(--even-space-gap-related);
+  column-gap: var(--eve-lens-space-gap-related);
 }
 @container trace-header (min-width: 60rem) {
-  .even-home-trace-page-metadata {
-    column-gap: var(--even-space-gap-major);
+  .eve-lens-home-trace-page-metadata {
+    column-gap: var(--eve-lens-space-gap-major);
   }
-  .even-home-trace-page-metadata dl {
-    column-gap: var(--even-space-gap-group);
+  .eve-lens-home-trace-page-metadata dl {
+    column-gap: var(--eve-lens-space-gap-group);
   }
 }
-.even-home-trace-page-metadata dl > div {
+.eve-lens-home-trace-page-metadata dl > div {
   min-width: 0;
   max-width: 100%;
 }
-.even-home-trace-page-metadata dd {
+.eve-lens-home-trace-page-metadata dd {
   margin: 0;
   overflow-wrap: anywhere;
 }
-.even-home-trace-page-metric-label {
-  color: var(--even-text-muted);
+.eve-lens-home-trace-page-metric-label {
+  color: var(--eve-lens-text-muted);
 }
-.even-home-trace-page-header > .even-trace-status {
+.eve-lens-home-trace-page-header > .eve-lens-trace-status {
   padding-block: 0;
-  font-size: var(--even-font-size-caption);
+  font-size: var(--eve-lens-font-size-caption);
 }
-.even-home-trace-page-identifier > :is(dt, dd) {
+.eve-lens-home-trace-page-identifier > :is(dt, dd) {
   display: inline;
 }
-.even-home-trace-page-id {
-  min-height: var(--even-size-control-small);
-  padding: 0 var(--even-space-inset-tight);
+.eve-lens-home-trace-page-id {
+  min-height: var(--eve-lens-size-control-small);
+  padding: 0 var(--eve-lens-space-inset-tight);
   border: 0;
-  font-family: var(--even-font-data);
+  font-family: var(--eve-lens-font-data);
   font-size: inherit;
   font-weight: inherit;
   line-height: inherit;
 }
-.even-home-trace-page-id + .even-copy-error {
-  margin-inline-start: var(--even-space-gap-tight);
+.eve-lens-home-trace-page-id + .eve-lens-copy-error {
+  margin-inline-start: var(--eve-lens-space-gap-tight);
 }
 @media (max-width: 48rem) {
-  .even-home-trace-page-header {
-    padding-inline: var(--even-space-inset-default);
+  .eve-lens-home-trace-page-header {
+    padding-inline: var(--eve-lens-space-inset-default);
   }
 }

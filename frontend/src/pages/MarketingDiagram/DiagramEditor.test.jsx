@@ -25,10 +25,10 @@ test("nudging the browser updates its grid coordinates and reset restores them",
   expect(position).toHaveTextContent("Column 6, row 13.5");
 });
 
-test("moving the tiled area carries Even's components and reroutes the connectors", () => {
-  const placement = moveDiagramPart(defaultPlacement, "evenArea", [1, -1]);
+test("moving the tiled area carries Eve Lens's components and reroutes the connectors", () => {
+  const placement = moveDiagramPart(defaultPlacement, "eveLensArea", [1, -1]);
   expect(placement).toMatchObject({
-    evenArea: [4, 5],
+    eveLensArea: [4, 5],
     browser: [7, 12.5],
     server: [10, 8],
     index: [6, 7],

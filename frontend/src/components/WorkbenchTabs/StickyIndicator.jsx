@@ -4,7 +4,7 @@ import { Tabs as BaseTabs } from "@base-ui/react/tabs";
 export function StickyIndicator({ viewportRef }) {
   function moving(event) {
     const indicator = event.currentTarget;
-    const track = indicator.closest(".even-workbench-tab-track");
+    const track = indicator.closest(".eve-lens-workbench-tab-track");
     if (
       event.target === indicator &&
       event.propertyName === "transform" &&
@@ -14,7 +14,7 @@ export function StickyIndicator({ viewportRef }) {
   }
   function stopped(event) {
     const indicator = event.currentTarget;
-    const track = indicator.closest(".even-workbench-tab-track");
+    const track = indicator.closest(".eve-lens-workbench-tab-track");
     if (event.target === indicator && event.propertyName === "transform")
       track.removeAttribute("data-indicator-moving");
   }
@@ -47,7 +47,7 @@ export function StickyIndicator({ viewportRef }) {
       onTransitionRun={moving}
       onTransitionEnd={stopped}
       onTransitionCancel={stopped}
-      className="even-workbench-tab-indicator"
+      className="eve-lens-workbench-tab-indicator"
       aria-hidden="true"
       data-scroll-position={position}
     />

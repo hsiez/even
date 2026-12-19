@@ -41,14 +41,14 @@ export async function startServer(adapter, { port = 0, eveHeaders, traceSearch =
     if (!pathname.startsWith('/api/')) return serveBrowser(request, response, pathname, browserDirectory);
     const actual = Buffer.from(request.headers.authorization ?? '');
     const bearer = actual.length === expected.length && timingSafeEqual(actual, expected);
-    const cookieName = 'even_browser_' + app.server.address().port;
+    const cookieName = 'eve_lens_browser_' + app.server.address().port;
     const cookies = (request.headers.cookie ?? '').split(';').map(value => value.trim()).filter(value => value.startsWith(cookieName + '='));
     const cookie = Buffer.from(cookies.length === 1 ? cookies[0].slice(cookieName.length + 1) : '');
     const sameOriginBrowser = request.headers['sec-fetch-site'] === 'same-origin' || request.headers.origin === origin;
     const browserSession = sameOriginBrowser && cookie.length === browserExpected.length && timingSafeEqual(cookie, browserExpected);
 
     if (!(request.headers.authorization !== undefined ? bearer : browserSession)) {
-      return json(response, 401, { error: 'Even authentication required' });
+      return json(response, 401, { error: 'Eve Lens authentication required' });
     }
     next();
   });
@@ -58,7 +58,7 @@ export async function startServer(adapter, { port = 0, eveHeaders, traceSearch =
       return json(response, 401, { error: 'Launch bearer token required' });
     }
 
-    response.setHeader('set-cookie', 'even_browser_' + app.server.address().port + '=' + browserSecret + '; Path=/api/v1; HttpOnly; SameSite=Strict');
+    response.setHeader('set-cookie', 'eve_lens_browser_' + app.server.address().port + '=' + browserSecret + '; Path=/api/v1; HttpOnly; SameSite=Strict');
     json(response, 200, { connected: true });
   });
   app.get('/api/v1/agents', async (_request, response) => {
@@ -163,7 +163,7 @@ export async function startServer(adapter, { port = 0, eveHeaders, traceSearch =
       );
       const query = new URL(request.url, 'http://localhost').search;
       const input = hasBody ? Readable.toWeb(request) : undefined;
-      const preview = input && request.headers['x-even-preview'] === 'attachment' && !suffix.slice(1).includes('/') ? previews.capture(input) : undefined;
+      const preview = input && request.headers['x-eve-lens-preview'] === 'attachment' && !suffix.slice(1).includes('/') ? previews.capture(input) : undefined;
       const upstream = await sessions.forward(request.params.agentId, '/eve/v1/session' + suffix + query, {
         method: request.method,
         body: preview?.stream ?? input,

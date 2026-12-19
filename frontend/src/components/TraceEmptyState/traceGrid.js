@@ -108,8 +108,8 @@ export function mountGrid(canvas, message) {
   observer.observe(message);
   const theme = new MutationObserver(recolor);
   theme.observe(
-    canvas.closest("[data-even-theme]") ?? document.documentElement,
-    { attributes: true, attributeFilter: ["data-even-theme"] },
+    canvas.closest("[data-eve-lens-theme]") ?? document.documentElement,
+    { attributes: true, attributeFilter: ["data-eve-lens-theme"] },
   );
   const controller = new AbortController();
   const options = { signal: controller.signal };

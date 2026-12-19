@@ -4,7 +4,7 @@ import { Button } from "../Button/Button";
 export function FilterBar({ filters, onRemove, onClear }) {
   if (!filters.length) return null;
   return (
-    <section className="even-filter-bar" aria-label="Active filters">
+    <section className="eve-lens-filter-bar" aria-label="Active filters">
       <ul>
         {filters.map((filter) => (
           <li key={filter.id}>

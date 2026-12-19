@@ -63,19 +63,19 @@ function Cuboid({
 
   return (
     <g
-      className={base ? "reader-diagram-base" : "reader-diagram-box"}
+      className={base ? "eve-lens-diagram-base" : "eve-lens-diagram-box"}
       data-active={active || undefined}
     >
       <polygon
-        className="reader-diagram-front"
+        className="eve-lens-diagram-front"
         points={points(left, near, lowerNear, lowerLeft)}
       />
       <polygon
-        className="reader-diagram-side"
+        className="eve-lens-diagram-side"
         points={points(near, right, lowerRight, lowerNear)}
       />
       <polygon
-        className="reader-diagram-top"
+        className="eve-lens-diagram-top"
         points={points(far, right, near, left)}
       />
       <g transform={topPlane(x, y, top)}>{children}</g>
@@ -85,7 +85,7 @@ function Cuboid({
 
 export function DiagramSurfaceShade({ id, end }: { id: string; end?: string }) {
   return (
-    <linearGradient id={id} className="reader-diagram-surface-shade" x2={end}>
+    <linearGradient id={id} className="eve-lens-diagram-surface-shade" x2={end}>
       <stop offset="45%" stopOpacity={0} />
       <stop offset="100%" />
     </linearGradient>
@@ -114,12 +114,12 @@ export function DatabaseCylinder({
   const lowerOutline = `V ${bottomY} A ${radiusX} ${radiusY} 0 0 1 ${leftX} ${bottomY} Z`;
   return (
     <g
-      className="reader-diagram-box reader-diagram-even-box"
+      className="eve-lens-diagram-box eve-lens-diagram-workbench-box"
       data-active={active || undefined}
     >
       <DiagramSurfaceShade id={bodyShade} end={shadeEnd} />
       <path
-        className="reader-diagram-enclosure"
+        className="eve-lens-diagram-enclosure"
         d={`M ${leftX} ${topY}
           A ${radiusX} ${radiusY} 0 0 1 ${rightX} ${topY} ${lowerOutline}`}
       />
@@ -129,7 +129,7 @@ export function DatabaseCylinder({
           A ${radiusX} ${radiusY} 0 0 0 ${rightX} ${topY} ${lowerOutline}`}
       />
       <ellipse
-        className="reader-diagram-cylinder-ring reader-diagram-cylinder-rim"
+        className="eve-lens-diagram-cylinder-ring eve-lens-diagram-cylinder-rim"
         cx={centerX}
         cy={topY}
         rx={radiusX * rimScale}
@@ -331,11 +331,11 @@ function Filesystem({
 
   return (
     <g
-      className="reader-diagram-box reader-diagram-filesystem"
+      className="eve-lens-diagram-box eve-lens-diagram-filesystem"
       data-active={active || undefined}
     >
       <path
-        className="reader-diagram-enclosure"
+        className="eve-lens-diagram-enclosure"
         d={enclosurePath(box, radius, {
           front: {
             edge: rightCorner.start,
@@ -351,8 +351,8 @@ function Filesystem({
         style={
           recording
             ? ({
-                "--reader-folder-shift-x": `${folderSpacing * diagonal}px`,
-                "--reader-folder-shift-y": `${folderSpacing / 2}px`,
+                "--site-folder-shift-x": `${folderSpacing * diagonal}px`,
+                "--site-folder-shift-y": `${folderSpacing / 2}px`,
               } as CSSProperties)
             : undefined
         }
@@ -366,9 +366,9 @@ function Filesystem({
           return (
             <path
               key={motion === "leaving" ? "outgoing" : slot}
-              className="reader-diagram-folder"
+              className="eve-lens-diagram-folder"
               data-recording={motion}
-              style={{ "--reader-folder-index": slot } as CSSProperties}
+              style={{ "--site-folder-index": slot } as CSSProperties}
               transform={`matrix(${diagonal} -0.5 0 1 ${left} ${top})`}
               d={folderPath}
             />
@@ -391,15 +391,15 @@ function ServerRack({ box, active }: { box: Box; active?: boolean }) {
 
   return (
     <g
-      className="reader-diagram-box reader-diagram-even-box reader-diagram-server"
+      className="eve-lens-diagram-box eve-lens-diagram-workbench-box eve-lens-diagram-server"
       data-active={active || undefined}
     >
       <clipPath id={enclosureClip}>
         <path d={enclosure} />
       </clipPath>
-      <path className="reader-diagram-enclosure" d={enclosure} />
+      <path className="eve-lens-diagram-enclosure" d={enclosure} />
       <polygon
-        className="reader-diagram-server-shade"
+        className="eve-lens-diagram-server-shade"
         clipPath={`url(#${enclosureClip})`}
         points={points(
           project(x + width, y + depth, height),
@@ -410,12 +410,12 @@ function ServerRack({ box, active }: { box: Box; active?: boolean }) {
       />
       <g transform={frontPlane(x, y + depth - unit / 2, height / 2)}>
         <circle
-          className="reader-diagram-server-light"
+          className="eve-lens-diagram-server-light"
           cx={inset + lightRadius}
           r={lightRadius}
         />
         <rect
-          className="reader-diagram-server-slot"
+          className="eve-lens-diagram-server-slot"
           x={slotStart}
           y={-slotRadius}
           width={slotWidth}
@@ -449,13 +449,13 @@ function ProcessorChip({ box, active }: { box: Box; active?: boolean }) {
 
   return (
     <g
-      className="reader-diagram-box reader-diagram-chip"
+      className="eve-lens-diagram-box eve-lens-diagram-chip"
       data-active={active || undefined}
     >
-      <path className="reader-diagram-enclosure" d={enclosurePath(box, unit)} />
+      <path className="eve-lens-diagram-enclosure" d={enclosurePath(box, unit)} />
       <g transform={topPlane(x + inset, y + inset, height)}>
         <rect
-          className="reader-diagram-inset reader-diagram-chip-core"
+          className="eve-lens-diagram-inset eve-lens-diagram-chip-core"
           width={coreSize}
           height={coreSize}
           rx={unit / 2}
@@ -463,16 +463,16 @@ function ProcessorChip({ box, active }: { box: Box; active?: boolean }) {
         {active && chipSpiral.map(([column, row], index) => (
           <rect
             key={`${column}-${row}`}
-            className="reader-diagram-chip-cell"
+            className="eve-lens-diagram-chip-cell"
             x={column * gridStep + cellInset}
             y={row * gridStep + cellInset}
             width={gridStep - 2 * cellInset}
             height={gridStep - 2 * cellInset}
             rx={unit / 4}
-            style={{ "--reader-chip-step": index } as CSSProperties}
+            style={{ "--site-chip-step": index } as CSSProperties}
           />
         ))}
-        <path className="reader-diagram-chip-grid" d={grid} />
+        <path className="eve-lens-diagram-chip-grid" d={grid} />
       </g>
     </g>
   );
@@ -498,9 +498,9 @@ function BrowserChat({
   const outgoingY = composerY - unit - bubbleHeight;
 
   return (
-    <g aria-hidden="true" className="reader-diagram-browser-chat">
+    <g aria-hidden="true" className="eve-lens-diagram-browser-chat">
       <rect
-        className="reader-diagram-chat-message"
+        className="eve-lens-diagram-chat-message"
         x={unit}
         y={incomingY}
         width={5 * unit}
@@ -508,7 +508,7 @@ function BrowserChat({
         rx={unit / 2}
       />
       <rect
-        className="reader-diagram-browser-field"
+        className="eve-lens-diagram-browser-field"
         x={unit}
         y={composerY}
         width={composerWidth}
@@ -520,7 +520,7 @@ function BrowserChat({
       )}
       {sent && (
         <rect
-          className="reader-diagram-chat-message reader-diagram-chat-sent"
+          className="eve-lens-diagram-chat-message eve-lens-diagram-chat-sent"
           x={outgoingX}
           y={outgoingY}
           width={outgoingWidth}
@@ -554,17 +554,17 @@ function BrowserTraceSearch({
   return (
     <g
       aria-hidden="true"
-      className="reader-diagram-browser-search"
+      className="eve-lens-diagram-browser-search"
       data-result={showResult || undefined}
     >
       <SearchIcon
-        className="reader-diagram-search-icon"
+        className="eve-lens-diagram-search-icon"
         x={centerX - iconSize / 2}
         y={centerY - iconSize / 2}
         size={iconSize}
       />
       {showResult && (
-        <g className="reader-diagram-trace-result">
+        <g className="eve-lens-diagram-trace-result">
           <path
             d={`M ${centerX} ${rootY} V ${leafY}
               M ${left} ${leafY} V ${centerY} H ${right} V ${leafY}`}
@@ -603,59 +603,59 @@ function BrowserWindow({
 
   return (
     <g
-      className="reader-diagram-box reader-diagram-even-box reader-diagram-browser"
+      className="eve-lens-diagram-box eve-lens-diagram-workbench-box eve-lens-diagram-browser"
       data-active={active || undefined}
       transform={frontPlane(x, y + depth, height)}
     >
       <path
-        className="reader-diagram-top"
+        className="eve-lens-diagram-top"
         d={`M ${nearTopLeft} L ${farTopLeft} ${corner} 1 ${depth + radius} ${-depth}
           H ${backRight - radius} L ${width - radius} 0 H ${radius}
           ${corner} 0 ${nearTopLeft} Z`}
       />
       <path
-        className="reader-diagram-browser-corner"
+        className="eve-lens-diagram-browser-corner"
         d={`M ${width - radius} 0 L ${backRight - radius} ${-depth}
           ${corner} 1 ${backRight} ${radius - depth} L ${width} ${radius}
           ${corner} 0 ${width - radius} 0 Z`}
       />
       <path
-        className="reader-diagram-side"
+        className="eve-lens-diagram-side"
         d={`M ${width} ${radius} L ${backRight} ${radius - depth}
           V ${height - depth - radius} ${corner} 1 ${farBottomRight}
           L ${nearBottomRight} ${corner} 0 ${width} ${height - radius} Z`}
       />
       <path
-        className="reader-diagram-browser-outline"
+        className="eve-lens-diagram-browser-outline"
         d={`M ${nearTopLeft} L ${farTopLeft} ${corner} 1 ${depth + radius} ${-depth}
           H ${backRight - radius} ${corner} 1 ${backRight} ${radius - depth}
           V ${height - depth - radius} ${corner} 1 ${farBottomRight} L ${nearBottomRight}`}
       />
       <rect
-        className="reader-diagram-front"
+        className="eve-lens-diagram-front"
         width={width}
         height={height}
         rx={radius}
       />
       <path
-        className="reader-diagram-browser-toolbar"
+        className="eve-lens-diagram-browser-toolbar"
         d={`M 0 ${toolbarHeight} V ${radius} ${corner} 1 ${radius} 0 H ${width - radius}
           ${corner} 1 ${width} ${radius} V ${toolbarHeight} Z`}
       />
       <rect
-        className="reader-diagram-browser-outline"
+        className="eve-lens-diagram-browser-outline"
         width={width}
         height={height}
         rx={radius}
       />
-      <circle className="reader-diagram-browser-close" cx="9" cy="8" r="3" />
+      <circle className="eve-lens-diagram-browser-close" cx="9" cy="8" r="3" />
       <circle
-        className="reader-diagram-browser-minimize"
+        className="eve-lens-diagram-browser-minimize"
         cx="18"
         cy="8"
         r="3"
       />
-      <circle className="reader-diagram-browser-expand" cx="27" cy="8" r="3" />
+      <circle className="eve-lens-diagram-browser-expand" cx="27" cy="8" r="3" />
       {search && (
         <BrowserTraceSearch
           width={width}
@@ -735,7 +735,7 @@ export const MachineDiagramSvg = memo(function MachineDiagramSvg({
 
   return (
     <svg
-      className="reader-diagram"
+      className="eve-lens-diagram"
       viewBox={Object.values(frame).join(" ")}
       role="img"
       aria-label="Isometric diagram of the local machine"
@@ -743,22 +743,22 @@ export const MachineDiagramSvg = memo(function MachineDiagramSvg({
       {...pointerEvents}
     >
       <desc id={descriptionId}>
-        The tiled area groups eve-reader’s browser client, Polka server, and
+        The tiled area groups Eve Lens’s browser client, Polka server, and
         SQLite index. The animation follows a chat request from the browser
-        through Polka to the Eve runtime, then shows how eve-reader searches
+        through Polka to the Eve runtime, then shows how Eve Lens searches
         for the trace Eve saved to disk.
       </desc>
       <Cuboid box={platform} base>
         <path
-          className="reader-diagram-even-tiles"
+          className="eve-lens-diagram-workbench-tiles"
           d={floorTiles}
-          data-diagram-part="evenArea"
-          data-selected={selection === "evenArea" || undefined}
+          data-diagram-part="eveLensArea"
+          data-selected={selection === "eveLensArea" || undefined}
         />
-        <path className="reader-diagram-grid" d={grid} />
+        <path className="eve-lens-diagram-grid" d={grid} />
       </Cuboid>
       <g
-        className="reader-diagram-links"
+        className="eve-lens-diagram-links"
         data-diagram-plane=""
         transform={topPlane(0, 0, 0)}
       >
@@ -768,7 +768,7 @@ export const MachineDiagramSvg = memo(function MachineDiagramSvg({
         {pulsePath && (
           <path
             key={beatKey}
-            className="reader-diagram-transfer"
+            className="eve-lens-diagram-transfer"
             d={pulsePath}
             pathLength={100}
           />

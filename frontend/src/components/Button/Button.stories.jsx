@@ -30,14 +30,14 @@ export const VariantsAndSizes = {
   render: function Example() {
     const [lastAction, setLastAction] = useState("");
     return (
-      <div style={{ display: "grid", gap: "var(--even-space-gap-group)" }}>
+      <div style={{ display: "grid", gap: "var(--eve-lens-space-gap-group)" }}>
         {["compact", "default", "comfortable"].map((size) => (
           <div
             key={size}
             style={{
               display: "flex",
               flexWrap: "wrap",
-              gap: "var(--even-space-gap-related)",
+              gap: "var(--eve-lens-space-gap-related)",
             }}
           >
             {["primary", "secondary", "ghost"].map((variant) => (

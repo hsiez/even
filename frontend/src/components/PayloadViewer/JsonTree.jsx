@@ -7,7 +7,7 @@ function JsonLine({ depth, newline = depth > 0, children }) {
   return (
     <>
       {newline && `\n${"  ".repeat(depth)}`}
-      <span className="even-json-line" style={{ "--json-depth": depth }}>
+      <span className="eve-lens-json-line" style={{ "--json-depth": depth }}>
         {children}
       </span>
     </>
@@ -72,13 +72,13 @@ function JsonBranch({ value, name, path, depth = 0, comma = false }) {
 
   return (
     <Collapsible.Root
-      className="even-json-branch"
+      className="eve-lens-json-branch"
       render={<span />}
       defaultOpen
     >
       <JsonLine depth={depth}>
         <Collapsible.Trigger
-          className="even-json-branch-trigger"
+          className="eve-lens-json-branch-trigger"
           aria-label={`Toggle ${path}`}
           data-delimiter={closing}
         >
@@ -87,7 +87,7 @@ function JsonBranch({ value, name, path, depth = 0, comma = false }) {
         </Collapsible.Trigger>
       </JsonLine>
       <Collapsible.Panel
-        className="even-json-branch-panel"
+        className="eve-lens-json-branch-panel"
         render={<span />}
         keepMounted
       >
@@ -99,7 +99,7 @@ function JsonBranch({ value, name, path, depth = 0, comma = false }) {
 
 export function JsonTree({ value }) {
   return (
-    <span className="even-json-tree">
+    <span className="eve-lens-json-tree">
       <JsonBranch value={value} path="" />
     </span>
   );

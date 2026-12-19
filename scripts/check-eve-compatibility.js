@@ -11,7 +11,7 @@ const repo = fileURLToPath(new URL('../', import.meta.url));
 const fixture = join(repo, 'test/fixtures/project');
 const registryVersion = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
 const stableVersion = /^\d+\.\d+\.\d+$/;
-const integrationTests = ['test/inspection.test.js', 'test/integration.test.js', 'test/eve-client.test.js', 'test/traces.test.js'];
+const integrationTests = ['test/inspection.test.js', 'test/integration.test.js', 'test/eve-client.test.js', 'test/traces.test.js', 'test/workspace.test.js'];
 
 function run(command, args, options = {}) {
   const result = spawnSync(command, args, {
@@ -94,7 +94,7 @@ async function prepareTests(workspace, version, workbench, tests) {
 }
 
 async function probe(version, baseline, tarball) {
-  const workspace = await mkdtemp(join(tmpdir(), 'even-eve-compat-'));
+  const workspace = await mkdtemp(join(tmpdir(), 'eve-lens-eve-compat-'));
   try {
     const project = join(workspace, 'dependencies');
     const modules = await install(version, project, baseline, tarball);
@@ -106,7 +106,7 @@ async function probe(version, baseline, tarball) {
       CI: process.env.CI,
       HOME: workspace,
       NODE_OPTIONS: '--import=' + pathToFileURL(join(workspace, 'test/helpers/eve-compatibility-network.js')).href,
-      EVEN_TEST_NODE_MODULES: modules,
+      EVE_LENS_TEST_NODE_MODULES: modules,
     };
     const result = run(process.execPath, [join(repo, 'scripts/run-eve-tests.js'), ...tests], { cwd: workspace, env });
     process.stdout.write(result.stdout);

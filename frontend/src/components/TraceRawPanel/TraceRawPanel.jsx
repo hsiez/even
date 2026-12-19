@@ -43,11 +43,11 @@ function SpanPayload({ span, usage, contentRef, onClose }) {
       showCopyButton={false}
       toolbar={
         <>
-          <div className="even-trace-raw-heading">
+          <div className="eve-lens-trace-raw-heading">
             <span>JSON</span>
             <span aria-hidden="true">·</span>
             <div
-              className="even-trace-raw-metrics"
+              className="eve-lens-trace-raw-metrics"
               role="group"
               aria-label="Selected span metrics"
             >
@@ -60,7 +60,7 @@ function SpanPayload({ span, usage, contentRef, onClose }) {
               )}
             </div>
           </div>
-          <div className="even-trace-raw-copy">
+          <div className="eve-lens-trace-raw-copy">
             <CopyButton
               iconOnly
               variant="secondary"
@@ -104,7 +104,7 @@ export function TraceRawPanel({
   return (
     <section
       {...props}
-      className={classes("even-trace-raw-panel", className)}
+      className={classes("eve-lens-trace-raw-panel", className)}
       aria-label="Raw span inspector"
       aria-busy={loading || undefined}
     >
@@ -130,7 +130,7 @@ export function TraceRawPanel({
           onClose={onClose}
         />
       ) : (
-        <p className="even-trace-empty">
+        <p className="eve-lens-trace-empty">
           Select a span in the execution path to inspect its JSON.
         </p>
       )}

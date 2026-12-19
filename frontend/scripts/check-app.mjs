@@ -15,18 +15,18 @@ import { chromium } from "playwright";
 import { loadEve } from "../../src/eve-adapter.js";
 import { startServer } from "../../src/server.js";
 
-if (!process.env.EVEN_TEST_NODE_MODULES)
+if (!process.env.EVE_LENS_TEST_NODE_MODULES)
   throw new Error(
-    "Set EVEN_TEST_NODE_MODULES to an Eve 1.0.0-rc.6 installation.",
+    "Set EVE_LENS_TEST_NODE_MODULES to an Eve 1.21.0 installation.",
   );
-const project = await mkdtemp(join(tmpdir(), "even-app-browser-"));
+const project = await mkdtemp(join(tmpdir(), "eve-lens-app-browser-"));
 let browser, server;
 try {
   await cp(new URL("../../test/fixtures/project/", import.meta.url), project, {
     recursive: true,
   });
   await symlink(
-    resolve(process.env.EVEN_TEST_NODE_MODULES),
+    resolve(process.env.EVE_LENS_TEST_NODE_MODULES),
     join(project, "node_modules"),
   );
   await writeFile(
@@ -101,7 +101,7 @@ try {
   assert.equal(await page.getByLabel("Launch token").count(), 0);
   const cookies = await page.context().cookies();
   const sessionCookie = cookies.find((cookie) =>
-    cookie.name.startsWith("even_browser_"),
+    cookie.name.startsWith("eve_lens_browser_"),
   );
   assert.ok(sessionCookie?.httpOnly);
   assert.equal(sessionCookie.sameSite, "Strict");
@@ -164,18 +164,18 @@ try {
   );
   const storage = await page.evaluate(() => ({
     local: localStorage.length,
-    snapshot: sessionStorage.getItem("even.workspace.v1"),
+    snapshot: sessionStorage.getItem("eve-lens.workspace.v1"),
   }));
   assert.equal(storage.local, 0);
   assert.ok(storage.snapshot);
   assert.ok(!storage.snapshot.includes(server.token));
   assert.ok(!storage.snapshot.includes("recorded-1"));
-  assert.equal(await page.locator(".even-trace-operation-action").count(), 50);
+  assert.equal(await page.locator(".eve-lens-trace-operation-action").count(), 50);
   const tablePresentation = await page
-    .locator('.even-trace-table tbody tr[data-row-kind="trace"]')
+    .locator('.eve-lens-trace-table tbody tr[data-row-kind="trace"]')
     .first()
     .evaluate((row) => {
-      const operation = row.querySelector(".even-trace-operation-action");
+      const operation = row.querySelector(".eve-lens-trace-operation-action");
       return {
         weight: getComputedStyle(operation).fontWeight,
         agentFont: getComputedStyle(
@@ -202,14 +202,14 @@ try {
   await page.getByRole("button", { name: "Load more", exact: true }).click();
   await page.waitForFunction(
     () =>
-      document.querySelectorAll(".even-trace-operation-action").length === 52,
+      document.querySelectorAll(".eve-lens-trace-operation-action").length === 52,
   );
   const search = page.getByRole("combobox", { name: "Search traces" });
   await search.fill("output:1234567890123456789");
   await search.press("Escape");
   const operation = page.getByRole("button", { name: /Recorded lookup 1\b/ });
   await operation.waitFor();
-  assert.equal(await page.locator(".even-trace-operation-action").count(), 1);
+  assert.equal(await page.locator(".eve-lens-trace-operation-action").count(), 1);
   await operation.click();
   const inspector = page.getByRole("complementary", {
     name: "Trace inspector",
@@ -229,7 +229,7 @@ try {
     ),
     [],
   );
-  await page.screenshot({ path: "/tmp/even-live-workbench-dark.png" });
+  await page.screenshot({ path: "/tmp/eve-lens-live-workbench-dark.png" });
 
   const table = await page
     .getByRole("table", { name: "Recorded traces" })
@@ -362,7 +362,7 @@ try {
   );
   await page.waitForFunction(() =>
     /^Recorded lookup 52\b/.test(
-      document.querySelector(".even-trace-operation-action")?.textContent ?? "",
+      document.querySelector(".eve-lens-trace-operation-action")?.textContent ?? "",
     ),
   );
   await page.getByRole("button", { name: "Project menu" }).click();
@@ -370,10 +370,10 @@ try {
   await page.mouse.move(0, 0);
   await page.keyboard.press("Escape");
   await page.getByRole("menu").waitFor({ state: "hidden" });
-  await page.locator('html[data-even-theme="light"]').waitFor();
+  await page.locator('html[data-eve-lens-theme="light"]').waitFor();
   await page.keyboard.press("Escape");
-  await page.locator(".even-tooltip-popup").waitFor({ state: "hidden" });
-  await page.screenshot({ path: "/tmp/even-live-workbench-light.png" });
+  await page.locator(".eve-lens-tooltip-popup").waitFor({ state: "hidden" });
+  await page.screenshot({ path: "/tmp/eve-lens-live-workbench-light.png" });
   const write = await page.evaluate(async () => {
     const response = await fetch("/api/v1/sessions", {
       method: "POST",
@@ -399,7 +399,7 @@ try {
   await page.reload();
   await page.getByRole("tab", { name: "Traces", selected: true }).waitFor();
   assert.equal(
-    await page.locator("html").getAttribute("data-even-theme"),
+    await page.locator("html").getAttribute("data-eve-lens-theme"),
     "light",
   );
   await page.getByRole("button", { name: "Project menu" }).click();

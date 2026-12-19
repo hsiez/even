@@ -7,11 +7,11 @@ import "./ResizeHandle.stories.css";
 export default { title: "Primitives/ResizeHandle", component: ResizeHandle };
 
 function measure(handle) {
-  const root = handle.closest(".even-resize-story");
+  const root = handle.closest(".eve-lens-resize-story");
   return paneMeasurements(
     root,
-    root.querySelector(".even-resize-story-primary"),
-    root.querySelector(".even-resize-story-secondary"),
+    root.querySelector(".eve-lens-resize-story-primary"),
+    root.querySelector(".eve-lens-resize-story-secondary"),
   );
 }
 function Example({ edge = "end" }) {
@@ -19,7 +19,7 @@ function Example({ edge = "end" }) {
   const preview = useCallback(
     (value, { element, reason }) => {
       previewPaneSize(
-        element.closest(".even-resize-story"),
+        element.closest(".eve-lens-resize-story"),
         "--example-pane-width",
         reason === "cancel" ? width : value,
       );
@@ -37,10 +37,10 @@ function Example({ edge = "end" }) {
         role="region"
         aria-label="Resizable pane example"
         tabIndex={0}
-        className="even-resize-story-scroll"
+        className="eve-lens-resize-story-scroll"
       >
         <div
-          className="even-resize-story"
+          className="eve-lens-resize-story"
           style={
             width === undefined
               ? undefined
@@ -48,7 +48,7 @@ function Example({ edge = "end" }) {
           }
           data-edge={edge}
         >
-          <div className="even-resize-story-primary">Adjustable pane</div>
+          <div className="eve-lens-resize-story-primary">Adjustable pane</div>
           <ResizeHandle
             aria-label="Resize example pane"
             edge={edge}
@@ -56,7 +56,7 @@ function Example({ edge = "end" }) {
             onValueChange={preview}
             onValueCommit={(value) => setWidth(value)}
           />
-          <div className="even-resize-story-secondary">Remaining pane</div>
+          <div className="eve-lens-resize-story-secondary">Remaining pane</div>
         </div>
       </div>
     </>

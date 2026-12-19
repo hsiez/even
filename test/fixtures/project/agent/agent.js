@@ -8,12 +8,12 @@ export default defineAgent({
   modelContextWindowTokens: 8192,
   model: {
     specificationVersion: 'v3',
-    provider: 'even-contract',
+    provider: 'eve-lens-contract',
     modelId: 'deterministic',
     supportedUrls: {},
     async doGenerate() {
       return {
-        content: [{ type: 'text', text: 'Even fixture reply' }],
+        content: [{ type: 'text', text: 'Eve Lens fixture reply' }],
         finishReason: { unified: 'stop', raw: 'stop' },
         usage, warnings: [],
       };
@@ -25,7 +25,7 @@ export default defineAgent({
             for (const event of [
               { type: 'stream-start', warnings: [] },
               { type: 'text-start', id: 'text' },
-              { type: 'text-delta', id: 'text', delta: 'Even fixture reply' },
+              { type: 'text-delta', id: 'text', delta: 'Eve Lens fixture reply' },
               { type: 'text-end', id: 'text' },
               { type: 'finish', finishReason: { unified: 'stop', raw: 'stop' }, usage },
             ]) controller.enqueue(event);

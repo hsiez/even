@@ -6,12 +6,12 @@ import { join, resolve } from 'node:path';
 import { loadEve } from '../src/eve-adapter.js';
 
 test('Eve trace store follows linked spools, reads new segments, and filters exact session identity', {
-  skip: !process.env.EVEN_TEST_NODE_MODULES,
+  skip: !process.env.EVE_LENS_TEST_NODE_MODULES,
 }, async t => {
-  const root = await mkdtemp(join(tmpdir(), 'even-traces-'));
+  const root = await mkdtemp(join(tmpdir(), 'eve-lens-traces-'));
   t.after(() => rm(root, { recursive: true, force: true }));
   await cp(new URL('./fixtures/project/', import.meta.url), root, { recursive: true });
-  await symlink(resolve(process.env.EVEN_TEST_NODE_MODULES), join(root, 'node_modules'));
+  await symlink(resolve(process.env.EVE_LENS_TEST_NODE_MODULES), join(root, 'node_modules'));
   const id = 'a'.repeat(32);
   const segments = join(root, 'outside/traces/v1', id, 'segments');
   await mkdir(segments, { recursive: true });

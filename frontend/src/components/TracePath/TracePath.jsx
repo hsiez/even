@@ -30,17 +30,17 @@ export function TracePath({
   return (
     <section
       {...props}
-      className={classes("even-trace-path", className)}
+      className={classes("eve-lens-trace-path", className)}
       aria-label={label}
     >
       {!visibleSpans.length ? (
-        <p className="even-trace-empty">
+        <p className="eve-lens-trace-empty">
           {spans.length
             ? "No operations recorded in this execution."
             : "No spans recorded."}
         </p>
       ) : (
-        <div className="even-trace-path-content" ref={contentRef}>
+        <div className="eve-lens-trace-path-content" ref={contentRef}>
           <SpanWaterfall
             spans={visibleSpans}
             selectedSpanId={selectedSpanId}
@@ -53,7 +53,7 @@ export function TracePath({
             <SpanWaterfall.Tree
               onActivateSpan={onSelectSpan}
               label={label}
-              className="even-trace-path-tree"
+              className="eve-lens-trace-path-tree"
               getLabel={(span) => describeSpan(span).label}
               showFailureIcon={false}
               renderToggle={marker}
@@ -78,7 +78,7 @@ export function TracePath({
                     {describeSpan(span).activation &&
                       span.spanId !== currentActivationId && (
                         <OpenExecutionIcon
-                          className="even-trace-open-icon"
+                          className="eve-lens-trace-open-icon"
                           aria-hidden="true"
                           focusable="false"
                         />
@@ -96,11 +96,11 @@ export function TracePath({
 
 function marker(span) {
   return (
-    <span className="even-trace-path-node" aria-hidden="true">
+    <span className="eve-lens-trace-path-node" aria-hidden="true">
       {spanFailed(span) ? (
         <FailureIcon />
       ) : (
-        <span className="even-trace-path-marker" />
+        <span className="eve-lens-trace-path-marker" />
       )}
     </span>
   );

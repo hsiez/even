@@ -1,7 +1,7 @@
 import stylelint from "stylelint";
 import { designProblems, isDesignPreview } from "./design-policy.mjs";
 
-const name = "even/decision-values";
+const name = "eve-lens/decision-values";
 export default stylelint.createPlugin(name, (enabled) => (root, result) => {
   if (!enabled) return;
   const file = root.source?.input.file ?? "";
@@ -18,12 +18,12 @@ export default stylelint.createPlugin(name, (enabled) => (root, result) => {
     const hidden =
       file.endsWith("/pages/HomePage/HomePage.css") &&
       [
-        ".even-home .even-trace-table caption",
-        ".even-home-results-status",
+        ".eve-lens-home .eve-lens-trace-table caption",
+        ".eve-lens-home-results-status",
       ].includes(selector);
     const tableCell =
       file.endsWith("/components/components.css") &&
-      selector === ":where(.even-trace-table .even-trace-operation)";
+      selector === ":where(.eve-lens-trace-table .eve-lens-trace-operation)";
     if (
       node.value === "1px" &&
       ((hidden && /^(width|height)$/.test(node.prop)) ||

@@ -18,23 +18,23 @@ export function TraceObject({
   return (
     <span
       {...props}
-      className={classes("even-trace-object", className)}
+      className={classes("eve-lens-trace-object", className)}
       data-category={step ? "Step" : (category ?? description.kind)}
       data-category-appearance={categoryAppearance}
     >
       {!step && (
         <span
           className={classes(
-            "even-trace-object-category",
-            !showBadge && "even-visually-hidden",
+            "eve-lens-trace-object-category",
+            !showBadge && "eve-lens-visually-hidden",
           )}
         >
           {category ?? description.kind}
         </span>
       )}{" "}
-      <span className="even-trace-path-name">
+      <span className="eve-lens-trace-path-name">
         {Icon && <Icon aria-hidden="true" focusable="false" />}
-        <span className="even-trace-path-name-text">{description.label}</span>
+        <span className="eve-lens-trace-path-name-text">{description.label}</span>
       </span>
     </span>
   );

@@ -24,7 +24,7 @@ export function ConnectedApp({
     readLinkedTrace(browser),
   );
   const [theme, setTheme] = useState(
-    () => document.documentElement.dataset.evenTheme ?? "dark",
+    () => document.documentElement.dataset.eveLensTheme ?? "dark",
   );
   const client = useMemo(() => clientFactory(), [clientFactory]);
   const current =
@@ -67,7 +67,7 @@ export function ConnectedApp({
         }
       : undefined;
   function chooseTheme(nextTheme) {
-    document.documentElement.dataset.evenTheme = nextTheme;
+    document.documentElement.dataset.eveLensTheme = nextTheme;
     setTheme(nextTheme);
     saveThemePreference(browser, nextTheme);
   }
@@ -103,8 +103,8 @@ export function ConnectedApp({
   }, [client, attempt, initialize]);
   if (error)
     return (
-      <main className="even-connection" aria-label="Even workspace">
-        <h1>Even</h1>
+      <main className="eve-lens-connection" aria-label="Eve Lens workspace">
+        <h1>Eve Lens</h1>
         <Notice
           variant="blocked"
           urgent
@@ -120,8 +120,8 @@ export function ConnectedApp({
     );
   if (inventory && !inventory.agents.length)
     return (
-      <main className="even-empty-workspace">
-        <h1>Even</h1>
+      <main className="eve-lens-empty-workspace">
+        <h1>Eve Lens</h1>
         <TraceEmptyState
           action={
             <a href={agentSetupUrl} target="_blank" rel="noopener noreferrer">
@@ -129,7 +129,7 @@ export function ConnectedApp({
             </a>
           }
         >
-          <span className="even-empty-title">No agents in workspace</span>
+          <span className="eve-lens-empty-title">No agents in workspace</span>
           {inventory.projectPath && <code>{inventory.projectPath}</code>}
         </TraceEmptyState>
       </main>

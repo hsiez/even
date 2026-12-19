@@ -34,7 +34,7 @@ export const Chat = {
           display: "flex",
           flexDirection: "column",
           justifyContent: "center",
-          padding: "var(--even-space-inset-default)",
+          padding: "var(--eve-lens-space-inset-default)",
         }}
       >
         <Story />

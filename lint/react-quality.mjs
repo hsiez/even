@@ -1,13 +1,13 @@
 import web from "eslint-plugin-react-web-api";
-import even from "./eslint-plugin.mjs";
+import eveLens from "./eslint-plugin.mjs";
 
 export const reactQuality = {
-  plugins: { even, "react-web-api": web },
+  plugins: { "eve-lens": eveLens, "react-web-api": web },
   rules: {
-    "even/decision-values": "error",
-    "even/reviewed-effects": "error",
-    "even/no-deferred-state-effects": "error",
-    "even/no-ref-mirroring-effects": "error",
+    "eve-lens/decision-values": "error",
+    "eve-lens/reviewed-effects": "error",
+    "eve-lens/no-deferred-state-effects": "error",
+    "eve-lens/no-ref-mirroring-effects": "error",
     "react-hooks/rules-of-hooks": "error",
     "react-hooks/exhaustive-deps": "error",
     "react-hooks/set-state-in-effect": "error",

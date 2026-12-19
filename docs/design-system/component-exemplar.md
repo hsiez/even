@@ -11,18 +11,18 @@ import React from 'react';
 import { Collapsible } from '@base-ui/react/collapsible';
 import { styledPart } from '../presentation';
 
-const Root = styledPart(Collapsible.Root, "even-disclosure");
-const StyledPanel = styledPart(Collapsible.Panel, "even-disclosure-panel");
+const Root = styledPart(Collapsible.Root, "eve-lens-disclosure");
+const StyledPanel = styledPart(Collapsible.Panel, "eve-lens-disclosure-panel");
 function Panel(props) {
   return <StyledPanel keepMounted {...props} />;
 }
 export const Disclosure = Object.assign(Root, {
-  Trigger: styledPart(Collapsible.Trigger, "even-button even-disclosure-trigger"),
+  Trigger: styledPart(Collapsible.Trigger, "eve-lens-button eve-lens-disclosure-trigger"),
   Panel,
 });
 ```
 
-`styledPart` only adds a default class, preserving refs, Base UI state-based `className` callbacks, styles, and events. It adds no interaction state or context. CSS in the `even-components` layer uses decision tokens; ordinary consumer CSS can override it.
+`styledPart` only adds a default class, preserving refs, Base UI state-based `className` callbacks, styles, and events. It adds no interaction state or context. CSS in the `eve-lens-components` layer uses decision tokens; ordinary consumer CSS can override it.
 
 Consumers arrange the parts without prop-drilling state:
 

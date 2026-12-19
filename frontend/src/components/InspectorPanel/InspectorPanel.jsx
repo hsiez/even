@@ -38,7 +38,7 @@ function Root({
     <Context.Provider value={{ onClose, id }}>
       <aside
         {...props}
-        className={classes("even-inspector", props.className)}
+        className={classes("eve-lens-inspector", props.className)}
         ref={attach}
         tabIndex={-1}
         aria-label={label}
@@ -53,7 +53,7 @@ function Header(props) {
   return (
     <header
       {...props}
-      className={classes("even-inspector-header", props.className)}
+      className={classes("eve-lens-inspector-header", props.className)}
     />
   );
 }
@@ -62,7 +62,7 @@ function Body(props) {
   return (
     <div
       {...props}
-      className={classes("even-inspector-body", props.className)}
+      className={classes("eve-lens-inspector-body", props.className)}
     />
   );
 }
@@ -71,7 +71,7 @@ function Close({ children = "Close inspector", onClick, ...props }) {
   return (
     <button
       {...props}
-      className={classes("even-button", props.className)}
+      className={classes("eve-lens-button", props.className)}
       type="button"
       onClick={(event) => {
         onClick?.(event);

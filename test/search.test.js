@@ -53,7 +53,7 @@ const missing = async (work) => {
 };
 
 async function fixture(t) {
-  const root = await mkdtemp(join(tmpdir(), 'even-search-unit-'));
+  const root = await mkdtemp(join(tmpdir(), 'eve-lens-search-unit-'));
   let index;
   t.after(async () => {
     index?.close();

@@ -32,22 +32,22 @@ export function Notice({
   return (
     <Element
       {...props}
-      className={classes("even-notice", props.className)}
+      className={classes("eve-lens-notice", props.className)}
       data-variant={variant}
       data-severity={severity}
       role={urgent ? "alert" : (props.role ?? "status")}
     >
-      <Icon className="even-notice-icon" aria-hidden="true" focusable="false" />
-      <Element className="even-notice-message">{children}</Element>
-      {action && <Element className="even-notice-actions">{action}</Element>}
+      <Icon className="eve-lens-notice-icon" aria-hidden="true" focusable="false" />
+      <Element className="eve-lens-notice-message">{children}</Element>
+      {action && <Element className="eve-lens-notice-actions">{action}</Element>}
     </Element>
   );
 }
 
 function Banner({ action, ...props }) {
   return (
-    <Collapsible.Root defaultOpen className="even-banner">
-      <Collapsible.Panel className="even-banner-panel">
+    <Collapsible.Root defaultOpen className="eve-lens-banner">
+      <Collapsible.Panel className="eve-lens-banner-panel">
         <Notice
           {...props}
           action={

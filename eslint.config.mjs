@@ -2,7 +2,7 @@ import js from "@eslint/js";
 import globals from "globals";
 import hooks from "eslint-plugin-react-hooks";
 import { reactQuality } from "./lint/react-quality.mjs";
-import even from "./lint/eslint-plugin.mjs";
+import eveLens from "./lint/eslint-plugin.mjs";
 
 export default [
   {
@@ -12,7 +12,7 @@ export default [
       "**/storybook-static/**",
       "**/.next/**",
       "**/generated/**",
-      "**/.even/**",
+      "**/.eve-lens/**",
       "examples/live-agent/.eve/**",
       "**/coverage/**",
     ],
@@ -30,11 +30,11 @@ export default [
       noInlineConfig: true,
       reportUnusedDisableDirectives: "error",
     },
-    plugins: { even },
+    plugins: { "eve-lens": eveLens },
     rules: {
       ...js.configs.recommended.rules,
-      "even/no-comments": "error",
-      "even/jsx-uses-vars": "error",
+      "eve-lens/no-comments": "error",
+      "eve-lens/jsx-uses-vars": "error",
       "no-unused-vars": [
         "error",
         {

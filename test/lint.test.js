@@ -4,7 +4,7 @@ import { Linter, ESLint } from "eslint";
 import stylelint from "stylelint";
 import hooks from "eslint-plugin-react-hooks";
 import web from "eslint-plugin-react-web-api";
-import even from "../lint/eslint-plugin.mjs";
+import eveLens from "../lint/eslint-plugin.mjs";
 import { designProblems } from "../lint/design-policy.mjs";
 import { effectRules } from "../lint/effect-rules.mjs";
 
@@ -16,28 +16,28 @@ const lint = (code, rules) =>
         sourceType: "module",
         parserOptions: { ecmaFeatures: { jsx: true } },
       },
-      plugins: { even, hooks, web },
+      plugins: { "eve-lens": eveLens, hooks, web },
       rules,
     },
   ]);
 
 test("design values allow decisions and measured geometry, reject literals, options and unknown aliases", () => {
   for (const value of [
-    "var(--even-space-inset-default)",
-    "calc(100% - var(--even-size-border-control))",
+    "var(--eve-lens-space-inset-default)",
+    "calc(100% - var(--eve-lens-size-border-control))",
     "0",
     "min(100%, 70vw)",
   ])
     assert.deepEqual(designProblems("width", value), []);
   for (const [property, value] of [
     ["padding", "12px"],
-    ["border", "1px solid var(--even-border-default)"],
+    ["border", "1px solid var(--eve-lens-border-default)"],
     ["color", "rebeccapurple"],
     ["color", "rgb(0 0 0)"],
     ["color", "#123456"],
-    ["color", "var(--even-color-blue-6)"],
-    ["gap", "var(--even-space-inset-typo)"],
-    ["padding", "calc(var(--even-space-inset-default) + 3px)"],
+    ["color", "var(--eve-lens-color-blue-6)"],
+    ["gap", "var(--eve-lens-space-inset-typo)"],
+    ["padding", "calc(var(--eve-lens-space-inset-default) + 3px)"],
     ["font-family", '"Arial"'],
     ["transition", "transform 250ms ease-out"],
   ])
@@ -45,12 +45,12 @@ test("design values allow decisions and measured geometry, reject literals, opti
 });
 
 test("JavaScript token lint follows conditional objects, identifiers, spreads and DOM style writes", () => {
-  const rules = { "even/decision-values": "error" };
+  const rules = { "eve-lens/decision-values": "error" };
   const bad = `const base = { padding: 12 }; const style = { ...base, color: "red" }; const View = () => <div style={true ? style : {gap: "5px"}} />; document.body.style.borderRadius = "3px"; document.body.style.setProperty("color", "hotpink"); document.body.style.cssText = "padding: 9px";`;
   assert.equal(lint(bad, rules).length, 6);
   assert.deepEqual(
     lint(
-      `const View = ({width}) => <div style={{width, padding: "var(--even-space-inset-default)", opacity: 0.5, gridRow: 1}} />`,
+      `const View = ({width}) => <div style={{width, padding: "var(--eve-lens-space-inset-default)", opacity: 0.5, gridRow: 1}} />`,
       rules,
     ),
     [],
@@ -58,7 +58,7 @@ test("JavaScript token lint follows conditional objects, identifiers, spreads an
 });
 
 test("comment lint distinguishes comments from strings, URLs, payloads and the CLI shebang", () => {
-  const rules = { "even/no-comments": "error" };
+  const rules = { "eve-lens/no-comments": "error" };
   assert.equal(
     lint("// explanation\nconst x = 1; /* explanation */", rules).length,
     2,
@@ -72,7 +72,7 @@ test("comment lint distinguishes comments from strings, URLs, payloads and the C
   );
   const linter = new Linter();
   const result = linter.verifyAndFix("const x = 1/* explain */+2;", [
-    { plugins: { even }, rules },
+    { plugins: { "eve-lens": eveLens }, rules },
   ]);
   assert.equal(result.messages.length, 0);
   assert.match(result.output, /1\s+\+2/);
@@ -103,7 +103,7 @@ test("React lint catches dependency omissions, state-reset effects and leaked ti
 });
 
 test("new effects require review even when the React import is aliased or namespaced", () => {
-  const rules = { "even/reviewed-effects": "error" };
+  const rules = { "eve-lens/reviewed-effects": "error" };
   for (const code of [
     'import {useEffect as effect} from "react"; function View(){effect(()=>{},[])}',
     'import * as R from "react"; function View(){R.useLayoutEffect(()=>{},[])}',
@@ -112,7 +112,7 @@ test("new effects require review even when the React import is aliased or namesp
 });
 
 test("deferred-state lint rejects timers, microtasks, frame callbacks and local aliases inside effects", () => {
-  const rules = { "even/no-deferred-state-effects": "error" };
+  const rules = { "eve-lens/no-deferred-state-effects": "error" };
   const setup = (body) =>
     `import React, {useEffect as effect, useLayoutEffect, useState, useReducer} from "react"; function View({value}) { const [state,setState]=useState(0); const [other,dispatch]=useReducer((s)=>s,0); ${body} return state; }`;
   for (const body of [
@@ -128,14 +128,14 @@ test("deferred-state lint rejects timers, microtasks, frame callbacks and local 
   ])
     assert.ok(
       lint(setup(body), rules).some(
-        (message) => message.ruleId === "even/no-deferred-state-effects",
+        (message) => message.ruleId === "eve-lens/no-deferred-state-effects",
       ),
       body,
     );
 });
 
 test("deferred-state lint preserves browser subscriptions, request debounce, event handlers and shadowed functions", () => {
-  const rules = { "even/no-deferred-state-effects": "error" };
+  const rules = { "eve-lens/no-deferred-state-effects": "error" };
   for (const code of [
     'import {useEffect,useState} from "react"; function View(){const [state,setState]=useState(0); useEffect(()=>{const observer=new ResizeObserver(([entry])=>setState(entry.contentRect.width));observer.observe(document.body);return()=>observer.disconnect()},[]);return state}',
     'import {useEffect,useState} from "react"; function View({url}){const [state,setState]=useState(); useEffect(()=>{const controller=new AbortController(); async function load(){setState({loading:true});const response=await fetch(url,{signal:controller.signal});setState(await response.json())} const timer=setTimeout(load,200);return()=>{clearTimeout(timer);controller.abort()}},[url]);return state}',
@@ -147,7 +147,7 @@ test("deferred-state lint preserves browser subscriptions, request debounce, eve
 });
 
 test("ref-mirroring lint rejects internal copies while preserving DOM work and resource setup", () => {
-  const rules = { "even/no-ref-mirroring-effects": "error" };
+  const rules = { "eve-lens/no-ref-mirroring-effects": "error" };
   const bad =
     'import {useEffect,useRef} from "react"; function View({value}){const latest=useRef(value);useEffect(()=>{latest.current=value},[value]);return null}';
   assert.equal(lint(bad, rules).length, 1);
@@ -210,7 +210,7 @@ test("actual lint configuration covers JSX, scripts, backend and comments withou
       filePath,
     });
     assert.ok(
-      result.messages.some((message) => message.ruleId === "even/no-comments"),
+      result.messages.some((message) => message.ruleId === "eve-lens/no-comments"),
     );
     assert.ok(result.messages.some((message) => message.ruleId === "no-undef"));
   }
@@ -227,12 +227,12 @@ test("the actual gate catches a deferred state reset even in an existing reviewe
   );
   assert.ok(
     result.messages.some(
-      (message) => message.ruleId === "even/no-deferred-state-effects",
+      (message) => message.ruleId === "eve-lens/no-deferred-state-effects",
     ),
   );
   assert.ok(
     !result.messages.some(
-      (message) => message.ruleId === "even/reviewed-effects",
+      (message) => message.ruleId === "eve-lens/reviewed-effects",
     ),
   );
 });

@@ -35,11 +35,11 @@ const startedAt = (trace) =>
   trace.startedAt == null ? NaN : Date.parse(trace.startedAt);
 
 function measureDrawer(handle) {
-  const root = handle.closest(".even-home-explorer");
+  const root = handle.closest(".eve-lens-home-explorer");
   return paneMeasurements(
     root,
-    root.querySelector(".even-home-trace-drawer"),
-    root.querySelector(".even-home-results"),
+    root.querySelector(".eve-lens-home-trace-drawer"),
+    root.querySelector(".eve-lens-home-results"),
   );
 }
 
@@ -83,7 +83,7 @@ export function TraceExplorer({
   const previewDrawer = useCallback(
     (value, { element, reason }) => {
       previewPaneSize(
-        element.closest(".even-home-explorer"),
+        element.closest(".eve-lens-home-explorer"),
         "--trace-drawer-width",
         reason === "cancel" ? drawerWidth : value,
       );
@@ -222,7 +222,7 @@ export function TraceExplorer({
       <span>
         <Button
           variant="ghost"
-          className="even-message-action"
+          className="eve-lens-message-action"
           onClick={() => {
             searchInput.current?.focus();
             setSearchPopup("browse");
@@ -233,7 +233,7 @@ export function TraceExplorer({
         or{" "}
         <Button
           variant="ghost"
-          className="even-message-action"
+          className="eve-lens-message-action"
           aria-label="Clear filters"
           onClick={() => {
             searchInput.current?.focus();
@@ -267,11 +267,11 @@ export function TraceExplorer({
     <WorkbenchTabs.Panel value={tabId}>
       {active && (
         <>
-          <header className="even-home-header even-home-control-area">
-            <h1 className="even-trace-title">Workspace traces</h1>
+          <header className="eve-lens-home-header eve-lens-home-control-area">
+            <h1 className="eve-lens-trace-title">Workspace traces</h1>
           </header>
           <div
-            className={`even-home-explorer${onOpenTrace ? " even-home-explorer-drawer-layout" : ""}`}
+            className={`eve-lens-home-explorer${onOpenTrace ? " eve-lens-home-explorer-drawer-layout" : ""}`}
             data-drawer-open={(onOpenTrace && !!selected) || undefined}
             style={
               drawerWidth === undefined
@@ -284,9 +284,9 @@ export function TraceExplorer({
                 scroll.current.top = event.target.scrollTop;
             }}
           >
-            <div className="even-home-explorer-content" ref={attachContent}>
-              <div className="even-home-control-area">
-                <div className="even-home-controls">
+            <div className="eve-lens-home-explorer-content" ref={attachContent}>
+              <div className="eve-lens-home-control-area">
+                <div className="eve-lens-home-controls">
                   <TraceToolbar
                     searchControl={
                       <TraceSearch
@@ -335,11 +335,11 @@ export function TraceExplorer({
                 </div>
               </div>
               <section
-                className="even-home-results"
+                className="eve-lens-home-results"
                 aria-label="Trace explorer"
               >
                 {!parsed.error && !error && (
-                  <p className="even-home-results-status" role="status">
+                  <p className="eve-lens-home-results-status" role="status">
                     {searching ? (
                       "Searching traces…"
                     ) : (
@@ -460,7 +460,7 @@ export function TraceExplorer({
                     />
                   )}
                 {dataSource && remote.nextCursor && !error && (
-                  <footer className="even-home-results-pagination">
+                  <footer className="eve-lens-home-results-pagination">
                     {remote.pageError ? (
                       <Notice
                         variant="inline"
@@ -494,7 +494,7 @@ export function TraceExplorer({
             <InspectorPanel
               id={drawerId}
               open={!!selected}
-              className={onOpenTrace ? "even-home-trace-drawer" : undefined}
+              className={onOpenTrace ? "eve-lens-home-trace-drawer" : undefined}
               label={onOpenTrace ? "Trace inspector" : undefined}
               aria-description={onOpenTrace ? selected?.label : undefined}
               autoFocus={focusInspector}
@@ -504,10 +504,10 @@ export function TraceExplorer({
               }
             >
               {onOpenTrace ? (
-                <InspectorPanel.Body className="even-home-trace-drawer-body">
+                <InspectorPanel.Body className="eve-lens-home-trace-drawer-body">
                   {detail.unavailable && (
                     <IconButton
-                      className="even-home-missing-close"
+                      className="eve-lens-home-missing-close"
                       label="Close drawer"
                       size="compact"
                       variant="ghost"
@@ -519,7 +519,7 @@ export function TraceExplorer({
                   {selected && (
                     <TraceViewer
                       key={selected.traceId}
-                      className="even-home-trace-drawer-viewer"
+                      className="eve-lens-home-trace-drawer-viewer"
                       trace={selected}
                       resizable
                       outlineWidth={outlineWidth}
@@ -543,10 +543,10 @@ export function TraceExplorer({
                         )
                       }
                       header={
-                        <header className="even-home-trace-drawer-header">
+                        <header className="eve-lens-home-trace-drawer-header">
                           <TraceViewer.Breadcrumbs />
                           <Toolbar.Root
-                            className="even-home-trace-drawer-actions"
+                            className="eve-lens-home-trace-drawer-actions"
                             aria-label="Trace panel actions"
                           >
                             <Toolbar.Button
@@ -571,7 +571,7 @@ export function TraceExplorer({
                               }
                             >
                               <ExpandTraceIcon
-                                className="even-home-trace-expand-icon"
+                                className="eve-lens-home-trace-expand-icon"
                                 aria-hidden="true"
                                 focusable="false"
                               />
@@ -608,7 +608,7 @@ export function TraceExplorer({
                   <InspectorPanel.Body>
                     {selected && (
                       <>
-                        <p className="even-home-inspector-title">
+                        <p className="eve-lens-home-inspector-title">
                           {selected.label ?? selected.traceId}
                         </p>
                         {detail.loading && (
@@ -665,7 +665,7 @@ export function TraceExplorer({
                                   matchesByTrace.get(selected.traceId) ?? []
                                 ).some((match) => match.spanId) && (
                                   <section
-                                    className="even-home-match-evidence"
+                                    className="eve-lens-home-match-evidence"
                                     aria-label="Search match evidence"
                                   >
                                     <h3>Why this trace matched</h3>
@@ -737,7 +737,7 @@ export function TraceExplorer({
             </InspectorPanel>
             {onOpenTrace && selected && (
               <ResizeHandle
-                className="even-home-drawer-resizer"
+                className="eve-lens-home-drawer-resizer"
                 aria-label="Resize trace drawer"
                 aria-controls={drawerId}
                 edge="start"

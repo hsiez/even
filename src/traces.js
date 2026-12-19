@@ -6,8 +6,8 @@ export function createTraceReader(internal) {
 
   const helpers = () => Promise.all([
     internal('cli/dev/tui/traces/trace-store.js'),
-    internal('tracing/local/trace-summary.js'),
-    internal('tracing/local/trace-query.js'),
+    internal('instrumentation/tracing/local/trace-summary.js'),
+    internal('instrumentation/tracing/local/trace-query.js'),
   ]);
   return async (appRoot, requestedId, sessionId) => {
 

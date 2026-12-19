@@ -13,7 +13,7 @@ export default {
   component: ArchitectureDetails,
   decorators: [
     (Story) => (
-      <div className="reader-site architecture-details-preview">
+      <div className="eve-lens-site architecture-details-preview">
         <Story />
       </div>
     ),

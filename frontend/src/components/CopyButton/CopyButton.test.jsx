@@ -103,7 +103,7 @@ test("the Copy hint becomes a one-second confirmation after copying", async () =
     });
     expect(hint()).toBeNull();
     expect(confirmation()).toHaveAttribute("data-side", "top");
-    expect(screen.getByRole("status")).toHaveClass("even-visually-hidden");
+    expect(screen.getByRole("status")).toHaveClass("eve-lens-visually-hidden");
     await act(() => vi.advanceTimersByTimeAsync(500));
     await act(async () => {
       fireEvent.click(control);

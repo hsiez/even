@@ -6,7 +6,7 @@ import { TraceStatus } from "../TraceStatus/TraceStatus";
 import { CopyButton } from "../CopyButton/CopyButton";
 export function TraceSummary({ trace }) {
   return (
-    <section className="even-detail-section" aria-label="Trace summary">
+    <section className="eve-lens-detail-section" aria-label="Trace summary">
       <h2>{trace.label ?? "Recorded execution"}</h2>
       <dl>
         <dt>Trace ID</dt>

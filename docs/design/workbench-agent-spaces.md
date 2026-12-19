@@ -2,7 +2,7 @@
 
 Historical design for the earlier agent-space layout. See the [workbench tab contracts](../../frontend/README.md#workbench-tabs) for the current project-wide navigation.
 
-Even opens an agent space from the sidebar. The main area contains tabs that users can open and close: trace explorers and chat playgrounds. Each agent starts with a pinned Traces tab, keeping inspection at the center of the experience while allowing several investigations and conversations to remain open.
+Eve Lens opens an agent space from the sidebar. The main area contains tabs that users can open and close: trace explorers and chat playgrounds. Each agent starts with a pinned Traces tab, keeping inspection at the center of the experience while allowing several investigations and conversations to remain open.
 
 Tab management belongs to the frontend. Eve remains responsible for execution and sessions; the backend supplies inventory, search, trace details, reload observations, and session events.
 
@@ -46,7 +46,7 @@ A tab ID is a UI identity, a session ID identifies an Eve session, and a trace I
 
 Initially, **View session traces** opens an additional explorer in the same agent space, prefilled with `session:<sessionId>`. Reuse that session's existing destination tab if it is still open. This shows all matching recorded traces for the session. A message-level **View execution** action is available only when verified event or trace data provides an explicit association; never guess from the newest trace or elapsed time.
 
-Closing a playground does not promise to stop the agent. The current API has no session deletion or execution cancellation route. Sessions created during the current Even launch remain available through the existing session listing; tab closure does not reset their context. Reopening an existing session can be added separately from creating a fresh playground.
+Closing a playground does not promise to stop the agent. The current API has no session deletion or execution cancellation route. Sessions created during the current Eve Lens launch remain available through the existing session listing; tab closure does not reset their context. Reopening an existing session can be added separately from creating a fresh playground.
 
 ## Frontend design
 
@@ -123,7 +123,7 @@ These contracts are defined in [OpenAPI](../../openapi.yaml) and the [backend RE
 
 ### Browser hosting and authentication
 
-Stack alignment now provides the browser frontend and APIs from the same local Even server. The simulated preview remains separate for component development.
+Stack alignment now provides the browser frontend and APIs from the same local Eve Lens server. The simulated preview remains separate for component development.
 
 The CLI opens a browser link automatically. The app removes its credential fragment before rendering, exchanges it for a temporary HttpOnly session cookie, and discards the bearer credential. Refreshes and additional tabs stay connected automatically. Built HTML contains no credential and cannot establish a session without the initial authenticated exchange. Programmatic API clients retain bearer authentication; development previews do not receive broad cross-origin access.
 

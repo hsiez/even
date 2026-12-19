@@ -3,15 +3,15 @@ import { LocalMachineDiagram } from "./LocalMachineDiagram";
 
 export function WorkbenchArchitecture() {
   return (
-    <div className="reader-details">
+    <div className="eve-lens-details">
       <section
-        className="reader-architecture"
-        aria-labelledby="reader-architecture-heading"
+        className="eve-lens-architecture"
+        aria-labelledby="eve-lens-architecture-heading"
       >
         <div>
-          <h2 id="reader-architecture-heading">Inside eve-reader</h2>
+          <h2 id="eve-lens-architecture-heading">Inside Eve Lens</h2>
           <p>
-            eve-reader runs locally with a small Polka server, a SQLite search
+            Eve Lens runs locally with a small Polka server, a SQLite search
             index, and a browser client for chatting with agents and exploring
             traces.
           </p>

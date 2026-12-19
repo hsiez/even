@@ -31,8 +31,8 @@ export function MotionGrid({
   const title = largeOnly ? "Large-area motion decisions" : `Motion ${kind}`;
   return (
     <section
-      className="even-color-grid even-motion-grid"
-      data-even-theme={theme}
+      className="eve-lens-color-grid eve-lens-motion-grid"
+      data-eve-lens-theme={theme}
       data-reduced={reduced || undefined}
       aria-label={`Motion tokens (${theme}, ${kind})`}
     >
@@ -47,15 +47,15 @@ export function MotionGrid({
         an interaction delay, separate from visual transition timing.
       </p>
       {kind !== "options" && (
-        <div className="even-motion-grid__previews">
+        <div className="eve-lens-motion-grid__previews">
           {previews.map((purpose) => (
             <div
               key={purpose}
-              className="even-motion-grid__preview"
+              className="eve-lens-motion-grid__preview"
               data-large={purpose.endsWith("-large") || undefined}
               style={{
-                "--preview-duration": `var(--even-motion-duration-${purpose})`,
-                "--preview-easing": `var(--even-motion-easing-${purpose})`,
+                "--preview-duration": `var(--eve-lens-motion-duration-${purpose})`,
+                "--preview-easing": `var(--eve-lens-motion-easing-${purpose})`,
               }}
             >
               <Button
@@ -69,9 +69,9 @@ export function MotionGrid({
               >
                 Preview {purpose}
               </Button>
-              <div className="even-motion-grid__lane" aria-hidden="true">
+              <div className="eve-lens-motion-grid__lane" aria-hidden="true">
                 <span
-                  className="even-motion-grid__sample"
+                  className="eve-lens-motion-grid__sample"
                   data-purpose={purpose.replace("-large", "")}
                   data-active={!!active[purpose]}
                 />

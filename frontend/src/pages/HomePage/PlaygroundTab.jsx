@@ -28,13 +28,13 @@ export function PlaygroundTab({
   }
   if (restoring)
     return (
-      <div className="even-home-live-playground">
+      <div className="eve-lens-home-live-playground">
         <Playground sessionStarted status="resuming" />
       </div>
     );
   if (!baseUrlForAgent)
     return (
-      <section className="even-home-playground" aria-label="Playground preview">
+      <section className="eve-lens-home-playground" aria-label="Playground preview">
         <h2>Chat playground</h2>
         <Notice>
           Layout preview · Live conversations are not connected in this fixture.
@@ -55,7 +55,7 @@ export function PlaygroundTab({
     <AgentSelector appearance="path" agents={agents} value={agentId} readOnly />
   );
   return (
-    <div className="even-home-live-playground">
+    <div className="eve-lens-home-live-playground">
       {agentId ? (
         <ConnectedPlayground
           key={agentId}

@@ -58,7 +58,7 @@ const components = {
   table({ children }) {
     return (
       <div
-        className="even-markdown-table"
+        className="eve-lens-markdown-table"
         role="region"
         aria-label="Markdown table"
         tabIndex={0}
@@ -76,11 +76,11 @@ export const Markdown = memo(function Markdown({
 }) {
   const id = useId();
   return (
-    <div {...props} className={classes("even-markdown", className)}>
+    <div {...props} className={classes("eve-lens-markdown", className)}>
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         components={components}
-        remarkRehypeOptions={{ clobberPrefix: `even-markdown-${id}-` }}
+        remarkRehypeOptions={{ clobberPrefix: `eve-lens-markdown-${id}-` }}
         skipHtml
         urlTransform={safeUrl}
       >

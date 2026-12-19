@@ -10,7 +10,7 @@ export default {
     docs: {
       description: {
         component:
-          "Compact activity composition adapted from shadcn/ui Trace. Base UI Collapsible owns disclosure behavior; Even decisions supply presentation. Synthetic data only.",
+          "Compact activity composition adapted from shadcn/ui Trace. Base UI Collapsible owns disclosure behavior; Eve Lens decisions supply presentation. Synthetic data only.",
       },
     },
   },

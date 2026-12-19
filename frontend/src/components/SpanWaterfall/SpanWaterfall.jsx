@@ -199,7 +199,7 @@ function Tree({
                   })
                 : getLabel(span)}
               {showFailureIcon && spanFailed(span) && (
-                <FailureIcon className="even-failure-icon" aria-hidden="true" />
+                <FailureIcon className="eve-lens-failure-icon" aria-hidden="true" />
               )}
             </span>
           </div>
@@ -215,7 +215,7 @@ function Tree({
   return (
     <ul
       {...props}
-      className={classes("even-span-tree", className)}
+      className={classes("eve-lens-span-tree", className)}
       role="tree"
       aria-label={label}
       onKeyDown={(event) => {
@@ -324,13 +324,13 @@ function useTimelineViewport(duration, offset) {
   const attachZoom = useCallback(
     (node) => {
       if (!node || !canZoom) return;
-      const ruler = node.querySelector(".even-span-timeline-ruler");
+      const ruler = node.querySelector(".eve-lens-span-timeline-ruler");
       let frame;
       let pending = [];
 
       function wheel(event) {
         const overRuler = ruler.contains(event.target);
-        const overTrack = event.target.closest(".even-span-timeline-track");
+        const overTrack = event.target.closest(".eve-lens-span-timeline-track");
         const pinch = event.ctrlKey;
         const horizontal = Math.abs(event.deltaX) > Math.abs(event.deltaY);
         const zoom = pinch || (overRuler && !event.shiftKey && !horizontal);
@@ -482,7 +482,7 @@ function measureTimelineSplit(handle) {
     elements: [
       split,
       limits,
-      split.parentElement.querySelector(".even-span-timeline-ruler"),
+      split.parentElement.querySelector(".eve-lens-span-timeline-ruler"),
     ],
   };
 }
@@ -497,17 +497,17 @@ function TimelineLabel({ label, stepDepth, Icon, EndIcon }) {
   }, [label]);
   return (
     <span
-      className="even-span-timeline-label"
+      className="eve-lens-span-timeline-label"
       style={{ "--timeline-step-depth": stepDepth }}
       aria-hidden="true"
     >
       {Icon && <Icon focusable="false" />}
-      <span className="even-span-timeline-label-visible" dir="auto">
+      <span className="eve-lens-span-timeline-label-visible" dir="auto">
         <span>{label.slice(0, split)}</span>
         <span>{label.slice(split)}</span>
       </span>
       {EndIcon && (
-        <EndIcon className="even-trace-open-icon" focusable="false" />
+        <EndIcon className="eve-lens-trace-open-icon" focusable="false" />
       )}
     </span>
   );
@@ -531,7 +531,7 @@ function Timeline({
   const previewWidth = useCallback(
     (width, { element, reason }) => {
       previewPaneSize(
-        element.closest(".even-span-timeline"),
+        element.closest(".eve-lens-span-timeline"),
         "--timeline-operations-width",
         reason === "cancel" ? requestedWidth : width,
       );
@@ -569,7 +569,7 @@ function Timeline({
   const [rulerLayout, setRulerLayout] = useState();
   const attachRuler = useCallback((node) => {
     if (!node) return;
-    const unitLabel = node.querySelector(".even-span-timeline-unit");
+    const unitLabel = node.querySelector(".eve-lens-span-timeline-unit");
     const measure = () => {
       const width = node.clientWidth;
       if (width === 0) return;
@@ -595,9 +595,9 @@ function Timeline({
     return (
       <>
         {operationsHeader && (
-          <div className="even-trace-execution-header">{operationsHeader}</div>
+          <div className="eve-lens-trace-execution-header">{operationsHeader}</div>
         )}
-        <p className="even-trace-empty">No spans recorded.</p>
+        <p className="eve-lens-trace-empty">No spans recorded.</p>
       </>
     );
 
@@ -619,7 +619,7 @@ function Timeline({
 
   return (
     <section
-      className="even-span-timeline"
+      className="eve-lens-span-timeline"
       dir="ltr"
       aria-label="Span timing"
       aria-description={
@@ -644,10 +644,10 @@ function Timeline({
         }),
       }}
     >
-      <div className="even-span-timeline-split">
-        <span className="even-span-timeline-split-limits" aria-hidden="true" />
+      <div className="eve-lens-span-timeline-split">
+        <span className="eve-lens-span-timeline-split-limits" aria-hidden="true" />
         <ResizeHandle
-          className="even-span-timeline-resizer"
+          className="eve-lens-span-timeline-resizer"
           aria-label="Resize timeline operations"
           aria-controls={listId}
           measure={measureTimelineSplit}
@@ -660,12 +660,12 @@ function Timeline({
       </div>
       <div
         className={classes(
-          "even-span-timeline-header",
-          operationsHeader && "even-trace-execution-header",
+          "eve-lens-span-timeline-header",
+          operationsHeader && "eve-lens-trace-execution-header",
         )}
       >
         {operationsHeader && (
-          <div className="even-span-timeline-operations-header">
+          <div className="eve-lens-span-timeline-operations-header">
             {operationsHeader}
           </div>
         )}
@@ -673,14 +673,14 @@ function Timeline({
           <Tooltip.Trigger
             render={
               <span
-                className="even-span-timeline-ruler"
+                className="eve-lens-span-timeline-ruler"
                 aria-hidden="true"
                 ref={attachRuler}
               />
             }
           >
             {showScopeStart && (
-              <span className="even-span-timeline-tick" data-scope-start="">
+              <span className="eve-lens-span-timeline-tick" data-scope-start="">
                 {tickLabel(scopeOffset)}
               </span>
             )}
@@ -702,7 +702,7 @@ function Timeline({
                   return (
                     <span
                       key={time}
-                      className="even-span-timeline-tick"
+                      className="eve-lens-span-timeline-tick"
                       style={{ "--timeline-tick-position": percent(offset) }}
                     >
                       {label}
@@ -710,7 +710,7 @@ function Timeline({
                   );
                 })}
             <span
-              className="even-span-timeline-unit"
+              className="eve-lens-span-timeline-unit"
               hidden={duration === undefined}
             >
               {duration !== undefined && unit}
@@ -719,11 +719,11 @@ function Timeline({
           <Tooltip.Content>Zoom timeline</Tooltip.Content>
         </Tooltip>
       </div>
-      <div className="even-span-timeline-body">
+      <div className="eve-lens-span-timeline-body">
         {interval && (
-          <div className="even-span-timeline-grid" aria-hidden="true" />
+          <div className="eve-lens-span-timeline-grid" aria-hidden="true" />
         )}
-        <ul id={listId} className="even-span-timeline-list" role="list">
+        <ul id={listId} className="eve-lens-span-timeline-list" role="list">
           {entries.map(({ span, timing, parentStep, stepDepth }, index) => {
             const spanStart = timing?.offsetMs;
             const spanEnd = timing && spanStart + timing.durationMs;
@@ -761,7 +761,7 @@ function Timeline({
                 <Button
                   variant="ghost"
                   size="compact"
-                  className="even-span-timeline-row"
+                  className="eve-lens-span-timeline-row"
                   data-span-id={span.spanId}
                   data-error={failed || undefined}
                   aria-label={
@@ -776,7 +776,7 @@ function Timeline({
                     onActivateSpan?.(span.spanId);
                   }}
                 >
-                  <span className="even-span-timeline-entry">
+                  <span className="eve-lens-span-timeline-entry">
                     <TimelineLabel
                       label={label}
                       stepDepth={stepDepth}
@@ -784,12 +784,12 @@ function Timeline({
                       EndIcon={getEndIcon?.(span)}
                     />{" "}
                     <span
-                      className="even-span-timeline-duration"
+                      className="eve-lens-span-timeline-duration"
                       aria-hidden="true"
                     >
                       {failed && (
                         <FailureIcon
-                          className="even-failure-icon"
+                          className="eve-lens-failure-icon"
                           aria-hidden="true"
                         />
                       )}
@@ -797,17 +797,17 @@ function Timeline({
                       {durationUnit && (
                         <>
                           {" "}
-                          <span className="even-span-timeline-duration-unit">
+                          <span className="eve-lens-span-timeline-duration-unit">
                             {durationUnit}
                           </span>
                         </>
                       )}
                     </span>
                   </span>
-                  <span className="even-span-timeline-track" aria-hidden="true">
+                  <span className="eve-lens-span-timeline-track" aria-hidden="true">
                     {visible && (
                       <span
-                        className="even-span-timeline-bar"
+                        className="eve-lens-span-timeline-bar"
                         data-instant={instant || undefined}
                         data-clipped-start={clippedStart || undefined}
                         data-clipped-end={clippedEnd || undefined}

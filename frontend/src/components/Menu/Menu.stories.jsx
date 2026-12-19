@@ -69,7 +69,7 @@ export const RadioItems = {
                     {theme === "light" ? "Light" : "Dark"}
                     <Menu.RadioItemIndicator keepMounted aria-hidden="true">
                       <SelectedIcon
-                        className="even-menu-icon"
+                        className="eve-lens-menu-icon"
                         focusable="false"
                       />
                     </Menu.RadioItemIndicator>

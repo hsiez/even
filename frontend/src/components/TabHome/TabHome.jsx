@@ -38,21 +38,21 @@ export function TabHome({
       aria-labelledby={labelledBy("heading")}
       {...props}
       data-session-icon-size={sessionIconSize}
-      className={classes("even-tab-home", className)}
+      className={classes("eve-lens-tab-home", className)}
     >
       {label && (
-        <span id={`${id}-context`} className="even-visually-hidden">
+        <span id={`${id}-context`} className="eve-lens-visually-hidden">
           {label}
         </span>
       )}
-      <div className="even-tab-home-content">
-        <span id={`${id}-heading`} className="even-visually-hidden">
+      <div className="eve-lens-tab-home-content">
+        <span id={`${id}-heading`} className="eve-lens-visually-hidden">
           New tab
         </span>
-        <div className="even-tab-home-start">
-          <div className="even-tab-home-choices">
+        <div className="eve-lens-tab-home-start">
+          <div className="eve-lens-tab-home-choices">
             <Button
-              className="even-tab-home-choice"
+              className="eve-lens-tab-home-choice"
               disabled={!onChoose || workspaceLoading}
               onClick={() => onChoose("traces")}
             >
@@ -61,7 +61,7 @@ export function TabHome({
             </Button>
             <div>
               <Button
-                className="even-tab-home-choice"
+                className="eve-lens-tab-home-choice"
                 aria-describedby={unavailable ? id + "-reason" : undefined}
                 disabled={chatDisabled}
                 onClick={openChat}
@@ -70,7 +70,7 @@ export function TabHome({
                 <strong>New Chat</strong>
               </Button>
               {unavailable && (
-                <div className="even-chat-help">
+                <div className="eve-lens-chat-help">
                   <span id={id + "-reason"}>No agents in workspace.</span>
                   <a
                     href={agentSetupUrl}
@@ -114,12 +114,12 @@ export function TabHome({
                   No sessions yet
                 </TraceEmptyState>
               )}
-            <ul className="even-tab-home-sessions">
+            <ul className="eve-lens-tab-home-sessions">
               {visibleSessions.map((session) => (
                 <li key={`${session.agentId}:${session.id}`}>
                   <Button
                     variant="ghost"
-                    className="even-tab-home-session"
+                    className="eve-lens-tab-home-session"
                     data-session-id={session.id}
                     disabled={!onChoose}
                     onClick={() =>

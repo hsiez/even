@@ -21,7 +21,7 @@ export const Collapsed = {
 };
 export const LongTitles = {
   render: () => (
-    <div style={{ maxWidth: "var(--even-size-panel-preferred)" }}>
+    <div style={{ maxWidth: "var(--eve-lens-size-panel-preferred)" }}>
       <TracePath
         spans={rootPathSpans.map((span) =>
           span.spanId === "logs"

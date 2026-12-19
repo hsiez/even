@@ -1,8 +1,8 @@
-# Trace search for Even
+# Trace search for Eve Lens
 
-Research date: November 16, 2026. Tested against Eve `1.0.0-rc.6`, the version supported by Even, on Node `24.20.0`.
+Research date: November 16, 2026. Tested against Eve `1.0.0-rc.6`, the version supported by Eve Lens, on Node `24.20.0`.
 
-Even can make search useful by finding an operation inside a trace and taking the user directly to the evidence. Keep Eve's trace files as the source of truth and build a local, disposable search index alongside them. Reuse Eve's parsing and operation helpers; no Eve patch is required.
+Eve Lens can make search useful by finding an operation inside a trace and taking the user directly to the evidence. Keep Eve's trace files as the source of truth and build a local, disposable search index alongside them. Reuse Eve's parsing and operation helpers; no Eve patch is required.
 
 The important product decision is what a match means. A trace containing a tool and an error does not necessarily contain a failed call to that tool. Likewise, text repeated in a later model prompt is different from the tool result that originally produced it.
 
@@ -10,7 +10,7 @@ The important product decision is what a match means. A trace containing a tool 
 
 The installed package contains useful building blocks:
 
-| Capability | Existing Eve behavior | Work for Even |
+| Capability | Existing Eve behavior | Work for Eve Lens |
 | --- | --- | --- |
 | Reading traces | OTLP JSON reader, segment discovery, assembled traces | Reuse through the version checked adapter |
 | Structural filters | Agent, session, tool, and presence of error spans | Expose with clear scope |
@@ -21,7 +21,7 @@ The installed package contains useful building blocks:
 
 `queryLocalTraceSummaries` explicitly filters whole traces. Its `failedOnly` filter means a trace contains error spans; it does not establish that the activation ultimately failed. Its totals remain trace wide after filtering.
 
-Even's current `src/traces.js` reads assembled traces through Eve's TUI store. That remains useful for inspecting one trace. For indexing history, use Eve's lower level reader helpers with bounded batches: the TUI store retains assembled spans in memory without an eviction bound.
+Eve Lens's current `src/traces.js` reads assembled traces through Eve's TUI store. That remains useful for inspecting one trace. For indexing history, use Eve's lower level reader helpers with bounded batches: the TUI store retains assembled spans in memory without an eviction bound.
 
 ## Findings from actual sessions
 
@@ -89,14 +89,14 @@ The proposed data path is:
 ```text
 Eve span files
   → Eve reader and canonical operation helpers
-  → Even search projection in SQLite
+  → Eve Lens search projection in SQLite
   → paginated matches with source span and excerpt
   → existing trace inspector focused on the match
 ```
 
 SQLite offers ordinary indexed columns for exact metadata and FTS5 for text, prefixes, ranking, and excerpts. This keeps the first implementation local to the backend. [SQLite FTS5 documentation](https://www.sqlite.org/fts5.html)
 
-| Approach | Good fit | Limitation for Even |
+| Approach | Good fit | Limitation for Eve Lens |
 | --- | --- | --- |
 | Scan files for every query | Early format investigation and manual debugging | Repeated parsing, growing query cost, difficult pagination |
 | Keep a projection in memory | Small staging fixtures and query parser experiments | Rebuilds on restart; retained payloads grow with history |

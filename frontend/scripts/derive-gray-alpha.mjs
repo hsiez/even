@@ -51,7 +51,7 @@ for (const theme of ["light", "dark"])
     }
     const output = {
       $extensions: {
-        "com.even.derivation": {
+        "com.eve-lens.derivation": {
           source,
           scale: "options.color.neutral",
           canvas: "options.color.background.1",

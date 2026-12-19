@@ -45,7 +45,7 @@ export function TraceTable({
     <div
       ref={scrollRef}
       onScroll={onScroll}
-      className="even-table-scroll"
+      className="eve-lens-table-scroll"
       tabIndex={0}
       role="region"
       aria-label={regionLabel}
@@ -53,7 +53,7 @@ export function TraceTable({
       <table
         ref={tableRef}
         id={tableId}
-        className="even-table even-trace-table"
+        className="eve-lens-table eve-lens-trace-table"
         data-appearance={appearance}
         data-density={density}
         data-typography={typography}
@@ -86,12 +86,12 @@ export function TraceTable({
                 }
               >
                 <span
-                  className="even-trace-header-content"
+                  className="eve-lens-trace-header-content"
                   id={`${tableId}-${column.id}-label`}
                 >
                   {column.sortable && onSortChange ? (
                     <Button
-                      className="even-trace-text-action"
+                      className="eve-lens-trace-text-action"
                       variant="ghost"
                       size="compact"
                       onClick={() =>
@@ -126,7 +126,7 @@ export function TraceTable({
           {rows.length === 0 && emptyMessage && (
             <tr data-row-kind="empty">
               <td colSpan={columns.length}>
-                <div className="even-trace-empty-message">{emptyMessage}</div>
+                <div className="eve-lens-trace-empty-message">{emptyMessage}</div>
               </td>
             </tr>
           )}
@@ -138,10 +138,10 @@ export function TraceTable({
                   data-row-kind="reload"
                   data-stripe={row.stripe}
                   data-next-stripe={row.nextStripe}
-                  className="even-trace-reload"
+                  className="eve-lens-trace-reload"
                 >
                   <td colSpan={columns.length}>
-                    <div className="even-trace-reload-content">
+                    <div className="eve-lens-trace-reload-content">
                       <span>
                         <strong>Agent Reloaded</strong>
                         {" · "}
@@ -192,34 +192,34 @@ export function TraceTable({
                 <td data-column-id="agent">
                   <CellOverflow>{traceAgentName(trace)}</CellOverflow>
                 </td>
-                <td data-column-id="operation" className="even-trace-operation">
+                <td data-column-id="operation" className="eve-lens-trace-operation">
                   <Button
                     ref={
                       selectedTraceId === trace.traceId
                         ? selectedOperationRef
                         : undefined
                     }
-                    className="even-trace-operation-action"
+                    className="eve-lens-trace-operation-action"
                     variant="ghost"
                     size="compact"
                     data-has-detail={!!renderOperationDetail || undefined}
                     aria-pressed={selectedTraceId === trace.traceId}
                     onClick={() => onSelectTrace?.(trace.traceId)}
                   >
-                    <span className="even-trace-operation-label">
+                    <span className="eve-lens-trace-operation-label">
                       <CellOverflow>
                         {trace.label ?? trace.traceId}
                       </CellOverflow>
                       {hasErrors && (
                         <FailureIcon
-                          className="even-failure-icon"
+                          className="eve-lens-failure-icon"
                           aria-hidden="true"
                         />
                       )}
                     </span>
                     {renderOperationDetail && (
                       <span
-                        className="even-trace-operation-detail"
+                        className="eve-lens-trace-operation-detail"
                         id={`${tableId}-${trace.traceId}-detail`}
                       >
                         {renderOperationDetail(trace)}
@@ -261,7 +261,7 @@ export function TraceTable({
                     );
                   },
                 )}
-                <td className="even-trace-outcome" data-column-id="status">
+                <td className="eve-lens-trace-outcome" data-column-id="status">
                   <TraceStatus
                     errorCount={trace.errorSpanCount}
                     mode="errors"

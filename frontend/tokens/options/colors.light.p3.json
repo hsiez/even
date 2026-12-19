@@ -1,7 +1,7 @@
 {
   "$description": "Custom light palette v1.1.0: original OKLCH values within Display P3.",
   "$extensions": {
-    "com.even.provenance": {
+    "com.eve-lens.provenance": {
       "name": "P3-first OKLCH palette",
       "version": "1.1.0",
       "bundle": "palette-bundle 2/palette.json",

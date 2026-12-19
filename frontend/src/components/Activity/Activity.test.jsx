@@ -15,7 +15,7 @@ test("exposes active work without duplicating title text or replacing caller sty
     </Activity.Line>,
   );
   expect(screen.getAllByText("Read deployment logs")).toHaveLength(1);
-  expect(ref.current).toHaveClass("even-activity-title", "custom-title");
+  expect(ref.current).toHaveClass("eve-lens-activity-title", "custom-title");
   expect(ref.current.closest('[aria-busy="true"]')).not.toBeNull();
   expect(ref.current.querySelector('[aria-hidden="true"]')).toHaveAttribute(
     "data-text",
@@ -116,7 +116,7 @@ test("preserves controlled state, Base UI cancellation, refs and state styling c
     expect.objectContaining({ cancel: expect.any(Function) }),
   );
   expect(ref.current).toBe(screen.getByRole("button"));
-  expect(ref.current).toHaveClass("even-activity-trigger", "collapsed");
+  expect(ref.current).toHaveClass("eve-lens-activity-trigger", "collapsed");
   expect(screen.getByText("Details")).not.toBeVisible();
 });
 

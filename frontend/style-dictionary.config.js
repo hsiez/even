@@ -6,14 +6,14 @@ const sourcePath = (name) =>
 
 export function tokenCssName(path) {
   if (path[0] === "options" && path[1] === "color")
-    return ["even", "palette", ...path.slice(2)].join("-");
+    return ["eve-lens", "palette", ...path.slice(2)].join("-");
   if (path[0] === "options" && path[1] === "onFill")
-    return ["even", "palette", ...path.slice(2), "foreground"].join("-");
+    return ["eve-lens", "palette", ...path.slice(2), "foreground"].join("-");
   if (path[0] === "options" && path[1] === "dimension")
-    return ["even", "dimension", ...path.slice(2)].join("-");
+    return ["eve-lens", "dimension", ...path.slice(2)].join("-");
   if (path[0] === "decision" && path[1] === "color")
-    return ["even", ...path.slice(2)].join("-");
-  return ["even", ...path.slice(1)].join("-");
+    return ["eve-lens", ...path.slice(2)].join("-");
+  return ["eve-lens", ...path.slice(1)].join("-");
 }
 
 export function createTokenConfig({ theme = "light", gamut = "srgb" } = {}) {
@@ -49,11 +49,11 @@ export function createTokenConfig({ theme = "light", gamut = "srgb" } = {}) {
     },
     hooks: {
       transforms: {
-        "even/name": {
+        "eve-lens/name": {
           type: "name",
           transform: (token) => tokenCssName(token.path),
         },
-        "even/color-css": {
+        "eve-lens/color-css": {
           type: "value",
           filter: (token) => token.$type === "color",
           transform: (token) => {
@@ -74,8 +74,8 @@ export function createTokenConfig({ theme = "light", gamut = "srgb" } = {}) {
     platforms: {
       css: {
         transforms: [
-          "even/name",
-          "even/color-css",
+          "eve-lens/name",
+          "eve-lens/color-css",
           "size/rem",
           "fontFamily/css",
           "shadow/css/shorthand",
@@ -96,7 +96,7 @@ export function createTokenConfig({ theme = "light", gamut = "srgb" } = {}) {
                 }
               : {}),
             options: {
-              selector: `[data-even-theme="${theme}"]`,
+              selector: `[data-eve-lens-theme="${theme}"]`,
               showFileHeader: false,
               outputReferences: true,
             },

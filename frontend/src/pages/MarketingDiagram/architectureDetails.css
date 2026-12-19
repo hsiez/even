@@ -1,9 +1,9 @@
 .architecture-details-preview {
-  max-inline-size: var(--even-size-marketing-demo-width);
+  max-inline-size: var(--eve-lens-size-marketing-demo-width);
   margin-inline: auto;
-  padding-block: var(--even-space-gap-showcase);
+  padding-block: var(--eve-lens-space-gap-showcase);
 }
 
 .architecture-details-preview figure:only-child {
-  max-inline-size: var(--even-size-panel-wide);
+  max-inline-size: var(--eve-lens-size-panel-wide);
 }

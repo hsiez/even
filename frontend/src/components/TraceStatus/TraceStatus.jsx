@@ -21,7 +21,7 @@ export function TraceStatus({
         : "Completion unknown";
   return (
     <span
-      className="even-trace-status"
+      className="eve-lens-trace-status"
       data-state={
         hasErrors
           ? "error"

@@ -1,10 +1,10 @@
 .architecture-details {
   --architecture-plane-angle: 21deg;
-  --architecture-card-border: var(--even-size-border-control) solid var(--even-border-default);
+  --architecture-card-border: var(--eve-lens-size-border-control) solid var(--eve-lens-border-default);
 
   container: architecture-details / inline-size;
   display: grid;
-  gap: var(--even-space-gap-section);
+  gap: var(--eve-lens-space-gap-section);
 }
 
 .architecture-details :is(h2, h3, p, figure) {
@@ -12,25 +12,25 @@
 }
 
 .architecture-details h3 {
-  font-size: var(--even-font-size-marketing-card-heading);
+  font-size: var(--eve-lens-font-size-marketing-card-heading);
   font-weight: 400;
   text-wrap: balance;
 }
 
 .architecture-details p {
-  color: var(--even-text-secondary);
+  color: var(--eve-lens-text-secondary);
   font-weight: 300;
-  line-height: var(--even-font-line-height-body);
+  line-height: var(--eve-lens-font-line-height-body);
   text-wrap: pretty;
 }
 
 .architecture-details-grid {
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: minmax(min(100%, var(--even-size-panel-minimum)), 1fr);
+  grid-auto-columns: minmax(min(100%, var(--eve-lens-size-panel-minimum)), 1fr);
   grid-template-rows: auto auto;
-  column-gap: var(--even-space-gap-section);
-  row-gap: var(--even-space-gap-group);
+  column-gap: var(--eve-lens-space-gap-section);
+  row-gap: var(--eve-lens-space-gap-group);
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -48,7 +48,7 @@
   min-inline-size: 0;
   overflow: hidden;
   border: var(--architecture-card-border);
-  border-radius: var(--even-size-radius-panel);
+  border-radius: var(--eve-lens-size-radius-panel);
 }
 
 @container architecture-details (width < 60rem) {
@@ -56,7 +56,7 @@
     --architecture-illustration-scale: 0.85;
 
     column-gap: 0;
-    margin-inline: calc(-1 * var(--reader-page-gutter, 0px));
+    margin-inline: calc(-1 * var(--site-page-gutter, 0px));
     border-block: var(--architecture-card-border);
   }
 
@@ -74,7 +74,7 @@
   }
 
   .architecture-details-grid > figure:not(:only-child) > .architecture-details-tree {
-    padding-block-start: var(--even-space-inset-default);
+    padding-block-start: var(--eve-lens-space-inset-default);
   }
 
   .architecture-details-grid > figure:not(:only-child)
@@ -90,7 +90,7 @@
 
 .architecture-details figure > :first-child:not(.architecture-details-tree) {
   align-self: center;
-  margin-block-start: var(--even-space-inset-default);
+  margin-block-start: var(--eve-lens-space-inset-default);
 }
 
 .architecture-details figcaption {
@@ -98,21 +98,21 @@
   z-index: 1;
   display: grid;
   align-content: start;
-  gap: var(--even-space-gap-related);
-  padding-block: var(--even-space-inset-compact) var(--even-space-inset-spacious);
-  padding-inline: var(--even-space-inset-spacious);
+  gap: var(--eve-lens-space-gap-related);
+  padding-block: var(--eve-lens-space-inset-compact) var(--eve-lens-space-inset-spacious);
+  padding-inline: var(--eve-lens-space-inset-spacious);
 }
 
 .architecture-details figcaption::before {
   --architecture-caption-fade: calc(
-    var(--even-space-gap-major) + var(--even-space-inset-default)
+    var(--eve-lens-space-gap-major) + var(--eve-lens-space-inset-default)
   );
 
   position: absolute;
   z-index: -1;
   inset: calc(-1 * var(--architecture-caption-fade)) 0 0;
-  background: color-mix(in oklab, var(--even-surface-page) 60%, transparent);
-  backdrop-filter: blur(var(--even-size-glow-soft));
+  background: color-mix(in oklab, var(--eve-lens-surface-page) 60%, transparent);
+  backdrop-filter: blur(var(--eve-lens-size-glow-soft));
   mask-image: linear-gradient(
     to bottom,
     transparent,
@@ -129,7 +129,7 @@
 }
 
 .architecture-details-index-glow stop {
-  stop-color: var(--even-icon-muted);
+  stop-color: var(--eve-lens-icon-muted);
 }
 
 .architecture-details-plane {
@@ -137,7 +137,7 @@
   place-items: center;
   box-sizing: border-box;
   aspect-ratio: 360 / 184;
-  padding-block: var(--even-space-inset-default);
+  padding-block: var(--eve-lens-space-inset-default);
 }
 
 .architecture-details-tree ul {
@@ -149,7 +149,7 @@
 .architecture-details-tree {
   align-self: stretch;
   inline-size: 100%;
-  padding-block-start: calc(2 * var(--even-space-inset-default));
+  padding-block-start: calc(2 * var(--eve-lens-space-inset-default));
   overflow: clip;
 }
 
@@ -167,30 +167,30 @@
 .architecture-details-tree-shade {
   position: absolute;
   z-index: -1;
-  inset: calc(-1 * var(--even-space-inset-compact));
-  inline-size: calc(100% + 2 * var(--even-space-inset-compact));
-  block-size: calc(100% + 2 * var(--even-space-inset-compact));
+  inset: calc(-1 * var(--eve-lens-space-inset-compact));
+  inline-size: calc(100% + 2 * var(--eve-lens-space-inset-compact));
+  block-size: calc(100% + 2 * var(--eve-lens-space-inset-compact));
   pointer-events: none;
 }
 
 .architecture-details-tree-frame::before,
 .architecture-details-tree-frame::after {
   position: absolute;
-  border: 0 solid var(--even-border-muted);
+  border: 0 solid var(--eve-lens-border-muted);
   pointer-events: none;
   content: "";
 }
 
 .architecture-details-tree-frame::before {
-  inset-block: calc(-1 * var(--even-space-inset-compact));
+  inset-block: calc(-1 * var(--eve-lens-space-inset-compact));
   inset-inline: -100vw;
-  border-block-width: var(--even-size-border-control);
+  border-block-width: var(--eve-lens-size-border-control);
 }
 
 .architecture-details-tree-frame::after {
   inset-block: -100vw;
-  inset-inline: calc(-1 * var(--even-space-inset-compact));
-  border-inline-width: var(--even-size-border-control);
+  inset-inline: calc(-1 * var(--eve-lens-space-inset-compact));
+  border-inline-width: var(--eve-lens-size-border-control);
 }
 
 .architecture-details-tree[data-orientation="reference"] .architecture-details-tree-frame {
@@ -202,12 +202,12 @@
 }
 
 .architecture-details-tree ul ul {
-  margin-inline-start: var(--even-space-inset-default);
+  margin-inline-start: var(--eve-lens-space-inset-default);
 }
 
 .architecture-details-tree ul ul > li {
   position: relative;
-  padding-inline-start: var(--even-space-inset-default);
+  padding-inline-start: var(--eve-lens-space-inset-default);
 }
 
 .architecture-details-tree ul ul > li::before,
@@ -215,16 +215,16 @@
   position: absolute;
   inset-block-start: 0;
   inset-inline-start: 0;
-  border-inline-start: var(--even-size-border-control) solid
-    var(--even-hierarchy-guide);
+  border-inline-start: var(--eve-lens-size-border-control) solid
+    var(--eve-lens-hierarchy-guide);
   content: "";
 }
 
 .architecture-details-tree ul ul > li::before {
-  inline-size: var(--even-space-gap-related);
-  block-size: calc(var(--even-size-control-compact) / 2);
-  border-block-end: var(--even-size-border-control) solid
-    var(--even-hierarchy-guide);
+  inline-size: var(--eve-lens-space-gap-related);
+  block-size: calc(var(--eve-lens-size-control-compact) / 2);
+  border-block-end: var(--eve-lens-size-border-control) solid
+    var(--eve-lens-hierarchy-guide);
 }
 
 .architecture-details-tree ul ul > li:not(:last-child)::after {
@@ -234,39 +234,39 @@
 .architecture-details-item {
   display: flex;
   align-items: center;
-  gap: var(--even-space-gap-related);
-  min-block-size: var(--even-size-control-compact);
-  padding-inline: var(--even-space-inset-compact);
-  color: var(--even-text-secondary);
-  font-family: var(--even-font-data);
-  font-size: var(--even-font-size-ui);
+  gap: var(--eve-lens-space-gap-related);
+  min-block-size: var(--eve-lens-size-control-compact);
+  padding-inline: var(--eve-lens-space-inset-compact);
+  color: var(--eve-lens-text-secondary);
+  font-family: var(--eve-lens-font-data);
+  font-size: var(--eve-lens-font-size-ui);
   font-weight: 300;
 }
 
 .architecture-details-item[data-highlighted] {
   inline-size: fit-content;
-  background: linear-gradient(var(--even-surface-active), var(--even-surface-active))
-    center / 100% calc(100% - 2 * var(--even-space-inset-tight)) no-repeat;
-  color: var(--even-text-primary);
+  background: linear-gradient(var(--eve-lens-surface-active), var(--eve-lens-surface-active))
+    center / 100% calc(100% - 2 * var(--eve-lens-space-inset-tight)) no-repeat;
+  color: var(--eve-lens-text-primary);
 }
 
 .architecture-details-item svg {
   flex: none;
-  inline-size: var(--even-size-icon-default);
-  block-size: var(--even-size-icon-default);
+  inline-size: var(--eve-lens-size-icon-default);
+  block-size: var(--eve-lens-size-icon-default);
 }
 
 .architecture-details-libraries {
-  --architecture-library-depth: var(--even-space-inset-default);
+  --architecture-library-depth: var(--eve-lens-space-inset-default);
 
-  padding-block: var(--even-space-inset-tight)
-    calc(var(--even-space-inset-tight) + var(--architecture-library-depth));
+  padding-block: var(--eve-lens-space-inset-tight)
+    calc(var(--eve-lens-space-inset-tight) + var(--architecture-library-depth));
 }
 
 .architecture-details-library-overlap {
-  --architecture-overlap-offset: var(--even-size-control-compact);
+  --architecture-overlap-offset: var(--eve-lens-size-control-compact);
   --architecture-overlap-size: calc(
-    3 * var(--even-size-control-compact) + var(--even-space-inset-compact)
+    3 * var(--eve-lens-size-control-compact) + var(--eve-lens-space-inset-compact)
   );
   --architecture-overlap-tracks: var(--architecture-overlap-offset)
     var(--architecture-overlap-size) var(--architecture-overlap-offset);
@@ -278,23 +278,23 @@
   grid-template:
     var(--architecture-overlap-tracks) /
     var(--architecture-overlap-tracks);
-  font-family: var(--even-font-data);
-  font-size: var(--even-font-size-ui);
+  font-family: var(--eve-lens-font-data);
+  font-size: var(--eve-lens-font-size-ui);
 }
 
 .architecture-details-library-overlap > [data-library="eve"] {
   grid-area: 1 / 1 / 3 / 3;
 }
 
-.architecture-details-library-overlap > [data-library="reader"] {
+.architecture-details-library-overlap > [data-library="eve-lens"] {
   grid-area: 2 / 2 / 4 / 4;
 }
 
 .architecture-details-library-face {
   isolation: isolate;
   display: grid;
-  padding: var(--even-space-inset-tight) var(--even-space-inset-compact);
-  color: var(--even-text-muted);
+  padding: var(--eve-lens-space-inset-tight) var(--eve-lens-space-inset-compact);
+  color: var(--eve-lens-text-muted);
   white-space: nowrap;
 }
 
@@ -318,8 +318,8 @@
   inset-inline-end: 100%;
   box-sizing: border-box;
   inline-size: var(--architecture-library-side-shift);
-  border-inline-start: var(--even-size-border-control) solid var(--even-border-muted);
-  background: var(--even-surface-control);
+  border-inline-start: var(--eve-lens-size-border-control) solid var(--eve-lens-border-muted);
+  background: var(--eve-lens-surface-control);
   clip-path: polygon(
     100% 0,
     100% calc(100% - var(--architecture-library-depth)),
@@ -335,7 +335,7 @@
   box-sizing: border-box;
   inline-size: calc(100% + var(--architecture-library-side-shift));
   block-size: var(--architecture-library-depth);
-  border-block-end: var(--even-size-border-control) solid var(--even-border-muted);
+  border-block-end: var(--eve-lens-size-border-control) solid var(--eve-lens-border-muted);
   background: var(--diagram-front);
   pointer-events: none;
   clip-path: polygon(
@@ -350,14 +350,14 @@
   inline-size: calc(var(--architecture-overlap-offset) + var(--architecture-library-side-shift));
 }
 
-.architecture-details-library-depth[data-library="reader"]::before {
+.architecture-details-library-depth[data-library="eve-lens"]::before {
   inset-block-start: var(--architecture-overlap-size);
 }
 
 .architecture-details-library-face::before {
   z-index: -1;
   inset: 0;
-  border: var(--even-size-border-control) solid var(--even-border-muted);
+  border: var(--eve-lens-size-border-control) solid var(--eve-lens-border-muted);
   background: var(--diagram-top);
 }
 
@@ -376,11 +376,11 @@
   );
 }
 
-.architecture-details-library-face[data-library="reader"] {
+.architecture-details-library-face[data-library="eve-lens"] {
   place-items: end;
 }
 
-.architecture-details-library-face[data-library="reader"]::before {
+.architecture-details-library-face[data-library="eve-lens"]::before {
   --architecture-overlap-edge: calc(100% - var(--architecture-overlap-offset));
 
   clip-path: polygon(
@@ -396,14 +396,14 @@
 .architecture-details-library-cutout {
   z-index: 1;
   grid-area: 2 / 2 / 3 / 3;
-  border: var(--even-size-border-control) dashed var(--even-border-muted);
+  border: var(--eve-lens-size-border-control) dashed var(--eve-lens-border-muted);
 }
 
 .architecture-details-library-cutout::before {
   inset-block-start: 0;
   inset-inline: 0;
   block-size: var(--architecture-library-depth);
-  background: var(--even-surface-control);
+  background: var(--eve-lens-surface-control);
   clip-path: polygon(
     0 0,
     100% 0,
@@ -416,7 +416,7 @@
   inset-block: 0;
   inset-inline-end: 0;
   inline-size: var(--architecture-library-side-shift);
-  background: var(--even-surface-secondary);
+  background: var(--eve-lens-surface-secondary);
   clip-path: polygon(
     100% 0,
     100% 100%,

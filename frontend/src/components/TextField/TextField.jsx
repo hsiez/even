@@ -8,19 +8,19 @@ export function TextField(fieldProps) {
   const { label, description, error, className, ...props } = fieldProps;
   return (
     <Field.Root
-      className="even-field"
+      className="eve-lens-field"
       invalid={!!error}
       disabled={props.disabled}
     >
-      <Field.Label className="even-label">{label}</Field.Label>
-      <Input {...props} className={classes("even-input", className)} />
+      <Field.Label className="eve-lens-label">{label}</Field.Label>
+      <Input {...props} className={classes("eve-lens-input", className)} />
       {description && (
-        <Field.Description className="even-help">
+        <Field.Description className="eve-lens-help">
           {description}
         </Field.Description>
       )}
       {"error" in fieldProps && (
-        <div className="even-feedback-slot">
+        <div className="eve-lens-feedback-slot">
           {error && (
             <Field.Error match render={<Notice variant="inline" />}>
               {error}

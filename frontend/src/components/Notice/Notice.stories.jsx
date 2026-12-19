@@ -44,7 +44,7 @@ export const Inline = {
 
 export const SeverityScale = {
   render: () => (
-    <div style={{ display: "grid", gap: "var(--even-space-gap-related)" }}>
+    <div style={{ display: "grid", gap: "var(--eve-lens-space-gap-related)" }}>
       <Notice>Only recorded operations are shown.</Notice>
       <Notice variant="warning">Refresh failed. Showing saved traces.</Notice>
       <Notice variant="issue">Could not load trace. Try again.</Notice>

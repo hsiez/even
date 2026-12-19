@@ -17,7 +17,7 @@ const parts = [
   { value: "index", label: "SQLite" },
   { value: "runtime", label: "Eve runtime" },
   { value: "files", label: "Filesystem" },
-  { value: "evenArea", label: "Even area and components" },
+  { value: "eveLensArea", label: "Eve Lens area and components" },
 ];
 
 const nudges = [
@@ -94,7 +94,7 @@ export function DiagramEditor() {
     <section className="diagram-editor" aria-label="Diagram layout editor">
       <p>
         Drag components to reposition them on the grid. Drag the gray tiles to
-        move the Even group.
+        move the Eve Lens group.
       </p>
       <div className="diagram-editor-controls">
         <Select

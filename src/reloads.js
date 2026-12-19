@@ -1,35 +1,27 @@
+import { probeServer } from './development-server.js';
 import { randomUUID } from 'node:crypto';
 
-export function createReloadMonitor(adapter, { intervalMs = 1000 } = {}) {
+export function createReloadMonitor(adapter, { intervalMs = 1000, request = fetch } = {}) {
   const entries = new Map();
   let closed = false;
-  let helpers;
-
-  async function readRevision(appRoot) {
-    helpers ??= Promise.all([
-      adapter.internal('internal/nitro/host/dev-server-state.js'),
-      adapter.internal('services/dev-client/runtime-artifacts.js'),
-    ]);
-    const [{ DevelopmentServerState }, { readDevelopmentRuntimeArtifactsRevision }] = await helpers;
-    const address = await new DevelopmentServerState({ appRoot }).read();
-    if (!address) return;
-    const url = new URL(address);
-    if (url.protocol !== 'http:' || !['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname) || url.username || url.password) return;
-    return readDevelopmentRuntimeArtifactsRevision({ serverUrl: url.href, timeoutMs: 1000 });
+  async function readSample(appRoot) {
+    const { DevelopmentServerState } = await adapter.internal('internal/nitro/host/dev-server-state.js');
+    const record = await new DevelopmentServerState({ appRoot }).read();
+    const revision = await probeServer(adapter.internal, record, request);
+    if (revision) return { id: record.id, revision };
   }
 
   function sample(entry) {
     if (entry.pending) return entry.pending;
     clearTimeout(entry.timer);
     entry.pending = (async () => {
-      let revision;
-      try { revision = await readRevision(entry.appRoot); } catch { revision = undefined; }
-      entry.available = typeof revision === 'string' && revision.length > 0;
+      const current = await readSample(entry.appRoot).catch(() => undefined);
+      entry.available = Boolean(current);
       if (!entry.available) return;
-      if (entry.revision !== undefined && revision !== entry.revision) {
+      if (entry.sample?.id === current.id && current.revision !== entry.sample.revision) {
         entry.reloads.push({ id: randomUUID(), type: 'agent.reloaded', observedAt: new Date().toISOString() });
       }
-      entry.revision = revision;
+      entry.sample = current;
     })().finally(() => {
       entry.pending = undefined;
       if (!closed) entry.timer = setTimeout(() => { void sample(entry); }, intervalMs).unref();

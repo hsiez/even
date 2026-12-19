@@ -8,11 +8,11 @@ let index;
 async function initialize() {
   const adapter = await loadEve(workerData.project);
   const modules = await Promise.all([
-    adapter.internal('tracing/local/trace-reader.js'),
-    adapter.internal('tracing/local/trace-summary.js'),
-    adapter.internal('tracing/local/trace-operations.js'),
+    adapter.internal('instrumentation/tracing/local/trace-reader.js'),
+    adapter.internal('instrumentation/tracing/local/trace-summary.js'),
+    adapter.internal('instrumentation/tracing/local/trace-operations.js'),
   ]);
-  const directory = join(adapter.project, '.even');
+  const directory = join(adapter.project, '.eve-lens');
   await mkdir(directory, { recursive: true, mode: 0o700 });
   if ((await lstat(directory)).isSymbolicLink())
     throw new Error('Search cache directory must not be a symbolic link.');

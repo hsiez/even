@@ -17,7 +17,7 @@ export function TraceToolbar({
   searchControl,
 }) {
   return (
-    <section className="even-trace-toolbar" aria-label="Trace controls">
+    <section className="eve-lens-trace-toolbar" aria-label="Trace controls">
       {searchControl ?? (
         <>
           <TextField
@@ -34,7 +34,7 @@ export function TraceToolbar({
       {(onRefresh || refreshing) && (
         <IconButton label="Refresh" pending={refreshing} onClick={onRefresh}>
           <RefreshIcon
-            className="even-refresh-icon"
+            className="eve-lens-refresh-icon"
             data-refreshing={refreshing || undefined}
             size="100%"
             aria-hidden="true"

@@ -5,14 +5,14 @@ import { OverlayPortal } from "../overlayTheme";
 import { styledPart } from "../presentation";
 import { useMotionInput } from "../motionInput";
 
-const Popup = styledPart(BaseMenu.Popup, "even-popup even-menu-popup");
+const Popup = styledPart(BaseMenu.Popup, "eve-lens-popup eve-lens-menu-popup");
 
 function Content({ children, side = "bottom", align = "start", ...props }) {
   useMotionInput();
   return (
     <OverlayPortal portal={BaseMenu.Portal}>
       <BaseMenu.Positioner
-        className="even-positioner"
+        className="eve-lens-positioner"
         side={side}
         align={align}
       >
@@ -26,17 +26,17 @@ export const Menu = Object.assign(
     return <BaseMenu.Root {...props} />;
   },
   {
-    Trigger: styledPart(BaseMenu.Trigger, "even-button"),
+    Trigger: styledPart(BaseMenu.Trigger, "eve-lens-button"),
     Content,
-    Item: styledPart(BaseMenu.Item, "even-menu-item"),
+    Item: styledPart(BaseMenu.Item, "eve-lens-menu-item"),
     RadioGroup: BaseMenu.RadioGroup,
-    RadioItem: styledPart(BaseMenu.RadioItem, "even-menu-item"),
+    RadioItem: styledPart(BaseMenu.RadioItem, "eve-lens-menu-item"),
     RadioItemIndicator: styledPart(
       BaseMenu.RadioItemIndicator,
-      "even-menu-indicator",
+      "eve-lens-menu-indicator",
     ),
     Group: BaseMenu.Group,
-    GroupLabel: styledPart(BaseMenu.GroupLabel, "even-menu-label"),
-    Separator: styledPart(BaseMenu.Separator, "even-separator"),
+    GroupLabel: styledPart(BaseMenu.GroupLabel, "eve-lens-menu-label"),
+    Separator: styledPart(BaseMenu.Separator, "eve-lens-separator"),
   },
 );

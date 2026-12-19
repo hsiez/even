@@ -13,8 +13,8 @@ test("website TypeScript enforces design decisions and reviews effects", async (
     { filePath: "website/app/components/LintFixture.tsx" },
   );
   const rules = result.messages.map(({ ruleId }) => ruleId);
-  assert.ok(rules.includes("even/decision-values"));
-  assert.ok(rules.includes("even/reviewed-effects"));
+  assert.ok(rules.includes("eve-lens/decision-values"));
+  assert.ok(rules.includes("eve-lens/reviewed-effects"));
 });
 
 test("standalone website lint finds the same reviewed effect sites", async () => {

@@ -17,7 +17,7 @@ export function Button({
     <BaseButton
       type="button"
       {...props}
-      className={classes("even-button", className)}
+      className={classes("eve-lens-button", className)}
       data-variant={variant}
       data-size={size}
       disabled={disabled || pending}

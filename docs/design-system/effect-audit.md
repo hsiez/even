@@ -30,7 +30,7 @@ Current sequence:
 
 ```jsx
 useEffect(() => {
-  document.documentElement.dataset.evenTheme = theme;
+  document.documentElement.dataset.eveLensTheme = theme;
 }, [theme]);
 ```
 
@@ -38,7 +38,7 @@ Proposed handler:
 
 ```jsx
 function chooseTheme(nextTheme) {
-  document.documentElement.dataset.evenTheme = nextTheme;
+  document.documentElement.dataset.eveLensTheme = nextTheme;
   setTheme(nextTheme);
 }
 ```

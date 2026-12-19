@@ -18,7 +18,7 @@ export function JsonText({ text }) {
           : "punctuation";
     parts.push(text.slice(cursor, match.index));
     parts.push(
-      <span className={`even-json-${kind}`} key={match.index}>
+      <span className={`eve-lens-json-${kind}`} key={match.index}>
         {value}
       </span>,
     );

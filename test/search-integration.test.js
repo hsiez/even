@@ -48,9 +48,9 @@ const rawSpan = (trace, n, name, attrs = {}, parent, code = 0) => ({
 
 test(
   'worker-backed search retries initialization after a temporary SQLite lock',
-  { skip: !process.env.EVEN_TEST_NODE_MODULES, timeout: 20000 },
+  { skip: !process.env.EVE_LENS_TEST_NODE_MODULES, timeout: 20000 },
   async (t) => {
-    const project = await mkdtemp(join(tmpdir(), 'even-search-retry-'));
+    const project = await mkdtemp(join(tmpdir(), 'eve-lens-search-retry-'));
     let server, blocking;
     t.after(async () => {
       await server?.close();
@@ -61,15 +61,15 @@ test(
       recursive: true,
     });
     await symlink(
-      resolve(process.env.EVEN_TEST_NODE_MODULES),
+      resolve(process.env.EVE_LENS_TEST_NODE_MODULES),
       join(project, 'node_modules')
     );
     await writeFile(
       join(project, 'agent/agent.js'),
       'throw new Error("SEARCH MUST NOT EXECUTE AUTHORED MODULES"); export default {};'
     );
-    await mkdir(join(project, '.even'));
-    blocking = new DatabaseSync(join(project, '.even/search-v1.sqlite'));
+    await mkdir(join(project, '.eve-lens'));
+    blocking = new DatabaseSync(join(project, '.eve-lens/search-v1.sqlite'));
     blocking.exec('BEGIN EXCLUSIVE; CREATE TABLE locked_startup (id INTEGER);');
     server = await startServer(await loadEve(project));
     const search = () =>
@@ -94,9 +94,9 @@ test(
 
 test(
   'installed Eve parsing, operation pairing and worker-backed HTTP search remain passive and durable',
-  { skip: !process.env.EVEN_TEST_NODE_MODULES },
+  { skip: !process.env.EVE_LENS_TEST_NODE_MODULES },
   async (t) => {
-    const project = await mkdtemp(join(tmpdir(), 'even-search-real-'));
+    const project = await mkdtemp(join(tmpdir(), 'eve-lens-search-real-'));
     let server;
     t.after(async () => {
       await server?.close();
@@ -106,7 +106,7 @@ test(
       recursive: true,
     });
     await symlink(
-      resolve(process.env.EVEN_TEST_NODE_MODULES),
+      resolve(process.env.EVE_LENS_TEST_NODE_MODULES),
       join(project, 'node_modules')
     );
     await writeFile(
@@ -239,7 +239,7 @@ test(
       (await fetch(server.url + '/api/v1/traces/search')).status,
       401
     );
-    await assert.rejects(access(join(project, '.even')));
+    await assert.rejects(access(join(project, '.eve-lens')));
     const failed = await search('tool:read_logs tool.status:error');
     assert.equal(failed.total, 1);
     assert.equal(failed.results[0].trace.toolCalls, 1);
@@ -268,7 +268,7 @@ test(
     );
     assert.ok(concurrent.every((result) => result.total === 1));
     assert.equal(
-      (await stat(join(project, '.even/search-v1.sqlite'))).mode & 0o777,
+      (await stat(join(project, '.eve-lens/search-v1.sqlite'))).mode & 0o777,
       0o600
     );
     assert.deepEqual(await readdir(join(project, '.eve')), ['traces']);

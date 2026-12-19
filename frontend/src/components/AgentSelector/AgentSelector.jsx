@@ -5,9 +5,9 @@ import { AgentSelectionIcon } from "../icons";
 
 function AgentPathPrefix({ multiple }) {
   return (
-    <span className="even-agent-path-prefix">
+    <span className="eve-lens-agent-path-prefix">
       eve-workspace /
-      {multiple && <span className="even-agent-path-directory"> agents /</span>}
+      {multiple && <span className="eve-lens-agent-path-directory"> agents /</span>}
     </span>
   );
 }
@@ -25,29 +25,29 @@ export function AgentSelector({
   const path = appearance === "path";
   if (appearance === "compact" && known && agents.length === 1)
     return (
-      <div className="even-agent-path" data-selected={known || undefined}>
-        <span className="even-agent-path-name">
+      <div className="eve-lens-agent-path" data-selected={known || undefined}>
+        <span className="eve-lens-agent-path-name">
           {selected.name ?? selected.id}
         </span>
       </div>
     );
   if (path && readOnly)
     return (
-      <div className="even-agent-path" data-readonly={readOnly || undefined}>
+      <div className="eve-lens-agent-path" data-readonly={readOnly || undefined}>
         {known ? (
           <>
             <AgentPathPrefix multiple={agents.length > 1} />
             {agents.length > 1 ? (
               <Tooltip>
                 <Tooltip.Trigger
-                  render={<span className="even-agent-path-name" />}
+                  render={<span className="eve-lens-agent-path-name" />}
                 >
                   {value}
                 </Tooltip.Trigger>
                 <Tooltip.Content>{value}</Tooltip.Content>
               </Tooltip>
             ) : (
-              <span className="even-agent-path-name">agent</span>
+              <span className="eve-lens-agent-path-name">agent</span>
             )}
           </>
         ) : (
@@ -59,7 +59,7 @@ export function AgentSelector({
     <Select
       label="Agent"
       hideLabel
-      className="even-agent-path-trigger"
+      className="eve-lens-agent-path-trigger"
       indicator={<AgentSelectionIcon />}
       alignItemWithTrigger={false}
       value={known ? value : null}
@@ -74,7 +74,7 @@ export function AgentSelector({
     />
   );
   return (
-    <div className="even-agent-path" data-selected={known || undefined}>
+    <div className="eve-lens-agent-path" data-selected={known || undefined}>
       {path && <AgentPathPrefix multiple={agents.length !== 1} />}
       {control}
     </div>

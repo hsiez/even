@@ -23,7 +23,7 @@ export const Tool = {
 };
 export const LongName = {
   render: () => (
-    <div style={{ maxWidth: "var(--even-size-panel-minimum)" }}>
+    <div style={{ maxWidth: "var(--eve-lens-size-panel-minimum)" }}>
       <TraceObject
         span={{
           ...span("custom"),
@@ -40,8 +40,8 @@ function CategoryCatalogueExample({ categoryAppearance }) {
       aria-label="Operation categories"
       style={{
         display: "grid",
-        gap: "var(--even-space-gap-related)",
-        maxWidth: "var(--even-size-field-preferred)",
+        gap: "var(--eve-lens-space-gap-related)",
+        maxWidth: "var(--eve-lens-size-field-preferred)",
       }}
     >
       {[

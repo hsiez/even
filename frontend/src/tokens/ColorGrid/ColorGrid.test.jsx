@@ -14,7 +14,7 @@ test("shows both theme scopes, palette provenance, roles and validated pairings"
     const region = screen.getByRole("region", {
       name: `${theme} color tokens`,
     });
-    expect(region).toHaveAttribute("data-even-theme", theme);
+    expect(region).toHaveAttribute("data-eve-lens-theme", theme);
     expect(
       within(region).getByRole("link", {
         name: "Role structure reference: Geist colors",

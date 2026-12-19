@@ -50,14 +50,14 @@ test("preserves caller styling, refs and Base UI state classes with visual varia
   const { rerender } = render(view(false));
   const button = screen.getByRole("button", { name: "Run" });
   expect(ref.current).toBe(button);
-  expect(button).toHaveClass("even-button", "consumer-ready");
+  expect(button).toHaveClass("eve-lens-button", "consumer-ready");
   expect(button.style.minWidth).toBe("12rem");
   expect(button).toHaveAttribute("data-variant", "primary");
   expect(button).toHaveAttribute("data-size", "compact");
   await user.click(button);
   expect(click).toHaveBeenCalledTimes(1);
   rerender(view(true));
-  expect(button).toHaveClass("even-button", "consumer-disabled");
+  expect(button).toHaveClass("eve-lens-button", "consumer-disabled");
   await user.click(button);
   expect(click).toHaveBeenCalledTimes(1);
 });

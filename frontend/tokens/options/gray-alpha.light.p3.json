@@ -1,6 +1,6 @@
 {
   "$extensions": {
-    "com.even.derivation": {
+    "com.eve-lens.derivation": {
       "source": "colors.light.p3.json",
       "scale": "options.color.neutral",
       "canvas": "options.color.background.1",

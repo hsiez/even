@@ -103,7 +103,7 @@ test("preserves request errors without asking users for credentials", async () =
     fetch: async () => ({
       ok: false,
       status: 401,
-      json: async () => ({ error: "Even authentication required" }),
+      json: async () => ({ error: "Eve Lens authentication required" }),
     }),
   });
   await expect(client.inventory()).rejects.toMatchObject({ status: 401 });

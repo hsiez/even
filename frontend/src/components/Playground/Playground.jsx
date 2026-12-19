@@ -138,33 +138,33 @@ export function Playground({
   return (
     <section
       {...props}
-      className={classes("even-playground", className)}
+      className={classes("eve-lens-playground", className)}
       data-layout={welcome ? "welcome" : "conversation"}
       aria-label={props["aria-label"] ?? "Chat playground"}
     >
       {hasConversation &&
         (conversationHeader || showTraces || loadingHistory) && (
-          <header className="even-playground-header">
-            <div className="even-playground-header-row">
-              <div className="even-playground-header-context">
+          <header className="eve-lens-playground-header">
+            <div className="eve-lens-playground-header-row">
+              <div className="eve-lens-playground-header-context">
                 {conversationHeader ??
                   (loadingHistory && (
                     <span
-                      className="even-playground-path-placeholder"
+                      className="eve-lens-playground-path-placeholder"
                       aria-hidden="true"
                     />
                   ))}
               </div>
               {showTraces && (
                 <Button
-                  className="even-playground-header-traces"
+                  className="eve-lens-playground-header-traces"
                   variant="ghost"
                   size="compact"
                   onClick={() => onOpenSessionTraces(sessionId)}
                 >
                   Traces
                   <OpenExecutionIcon
-                    className="even-playground-header-trace-icon"
+                    className="eve-lens-playground-header-trace-icon"
                     aria-hidden="true"
                   />
                 </Button>
@@ -172,8 +172,8 @@ export function Playground({
             </div>
           </header>
         )}
-      <div className="even-playground-layout">
-        <div className="even-playground-chat">
+      <div className="eve-lens-playground-layout">
+        <div className="eve-lens-playground-chat">
           <Conversation
             appearance="chat"
             headingLevel={2}
@@ -206,14 +206,14 @@ export function Playground({
               />
             )}
           />
-          <footer className="even-playground-footer">
+          <footer className="eve-lens-playground-footer">
             {welcome && welcomeContext && (
-              <div className="even-playground-welcome-context">
+              <div className="eve-lens-playground-welcome-context">
                 {welcomeContext}
               </div>
             )}
             <div
-              className={`even-playground-activity${showActivity ? "" : " even-visually-hidden"}`}
+              className={`eve-lens-playground-activity${showActivity ? "" : " eve-lens-visually-hidden"}`}
             >
               <span role="status" aria-live="polite">
                 {activityLabel(activity, status)}
@@ -301,7 +301,7 @@ function MessageActions({ message }) {
   if (!message.executionAction && !reply) return null;
   return (
     <div
-      className="even-message-actions"
+      className="eve-lens-message-actions"
       role="group"
       aria-label="Reply actions"
     >
@@ -340,7 +340,7 @@ function MessageParts({
       : [];
   return (
     <div
-      className="even-message-parts"
+      className="eve-lens-message-parts"
       data-has-attachments={hasAttachments || undefined}
     >
       {background.length > 0 && (
@@ -368,7 +368,7 @@ function MessageParts({
             return message.role === "assistant" ? (
               <Markdown key={key}>{part.text}</Markdown>
             ) : hasAttachments ? (
-              <div className="even-message-text-bubble" key={key}>
+              <div className="eve-lens-message-text-bubble" key={key}>
                 <UserText text={part.text} />
               </div>
             ) : (
@@ -422,7 +422,7 @@ function MessageParts({
         }
       })}
       {message.metadata?.status === "submitted" && (
-        <p className="even-message-note">Sending…</p>
+        <p className="eve-lens-message-note">Sending…</p>
       )}
       {message.metadata?.result !== undefined && (
         <PayloadViewer
@@ -446,7 +446,7 @@ function WorkSummary({ turn, streaming, children }) {
       : undefined;
   return (
     <Activity.Item
-      className="even-work-summary"
+      className="eve-lens-work-summary"
       open={readerOpen ?? !!running}
       onOpenChange={(next, details) => {
         if (!details.isCanceled) setReaderOpen(next);
@@ -506,9 +506,9 @@ const CallActivity = memo(function CallActivity(part) {
         <Activity.Description
           className={
             part.state === "cancelled"
-              ? "even-call-cancelled"
+              ? "eve-lens-call-cancelled"
               : presentation.status === "running"
-                ? "even-visually-hidden"
+                ? "eve-lens-visually-hidden"
                 : undefined
           }
         >
@@ -517,7 +517,7 @@ const CallActivity = memo(function CallActivity(part) {
       )}
     </Activity.Line>
   );
-  if (!hasDetails) return <div className="even-call-summary">{line}</div>;
+  if (!hasDetails) return <div className="eve-lens-call-summary">{line}</div>;
   return (
     <Activity.Item>
       <Activity.Trigger>{line}</Activity.Trigger>
@@ -534,11 +534,11 @@ const CallActivity = memo(function CallActivity(part) {
           typeof part.output === "string" &&
           part.output !== "" ? (
             <section
-              className="even-payload"
+              className="eve-lens-payload"
               aria-label={`${part.name} output`}
             >
               <Markdown>{part.output}</Markdown>
-              <div className="even-trace-raw-copy">
+              <div className="eve-lens-trace-raw-copy">
                 <CopyButton
                   iconOnly
                   variant="secondary"

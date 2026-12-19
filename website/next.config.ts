@@ -6,7 +6,7 @@ const projectDirectory = path.dirname(fileURLToPath(import.meta.url));
 
 const nextConfig: NextConfig = {
   allowedDevOrigins: ["127.0.0.1"],
-  transpilePackages: ["even-ui"],
+  transpilePackages: ["eve-lens-ui"],
   experimental: {
     agentFeedback: true,
   },

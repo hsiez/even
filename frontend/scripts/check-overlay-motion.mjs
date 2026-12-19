@@ -5,7 +5,7 @@ export async function checkOverlayMotion(page, base, theme) {
     {
       story: "primitives-dialog--default",
       trigger: "Open settings",
-      popup: ".even-dialog-popup",
+      popup: ".eve-lens-dialog-popup",
       close: "Close settings",
       enter: 350,
       exit: 300,
@@ -13,7 +13,7 @@ export async function checkOverlayMotion(page, base, theme) {
     {
       story: "primitives-popover--default",
       trigger: "Filter options",
-      popup: ".even-popover-popup",
+      popup: ".eve-lens-popover-popup",
       close: "Apply filters",
       enter: 200,
       exit: 150,
@@ -21,7 +21,7 @@ export async function checkOverlayMotion(page, base, theme) {
     {
       story: "primitives-menu--default",
       trigger: "Trace actions",
-      popup: ".even-menu-popup",
+      popup: ".eve-lens-menu-popup",
       close: "Copy trace ID",
       enter: 200,
       exit: 150,
@@ -81,12 +81,12 @@ export async function checkOverlayMotion(page, base, theme) {
       entry.opacity > 0 && entry.opacity < 1,
       "Entry has an intermediate visible state",
     );
-    if (surface.popup !== ".even-dialog-popup") {
+    if (surface.popup !== ".eve-lens-dialog-popup") {
       const origin = entry.origin.split(" ").map(parseFloat);
       assert.ok(origin[1] < 1, "Floating surface grows from its trigger edge");
     } else {
       const backdrop = await page
-        .locator(".even-dialog-backdrop")
+        .locator(".eve-lens-dialog-backdrop")
         .evaluate((node) =>
           node
             .getAnimations()
@@ -98,11 +98,11 @@ export async function checkOverlayMotion(page, base, theme) {
       );
     }
     await page.screenshot({
-      path: `/tmp/even-overlay-motion-${surface.story}-${theme}.png`,
+      path: `/tmp/eve-lens-overlay-motion-${surface.story}-${theme}.png`,
     });
     await finish();
     await page
-      .getByRole(surface.popup === ".even-menu-popup" ? "menuitem" : "button", {
+      .getByRole(surface.popup === ".eve-lens-menu-popup" ? "menuitem" : "button", {
         name: surface.close,
         exact: true,
       })
@@ -139,7 +139,7 @@ export async function checkOverlayMotion(page, base, theme) {
     await page.goto(url);
     await trigger.click();
     await popup.waitFor();
-    if (surface.popup === ".even-dialog-popup") {
+    if (surface.popup === ".eve-lens-dialog-popup") {
       await waitForMotion(surface.popup);
       const reduced = await pose(surface.popup);
       assert.equal(reduced.transform, "none");
@@ -171,8 +171,8 @@ export async function checkOverlayMotion(page, base, theme) {
     exact: true,
   });
   await trigger.click();
-  await waitForMotion(".even-menu-popup");
-  await pose(".even-menu-popup");
+  await waitForMotion(".eve-lens-menu-popup");
+  await pose(".eve-lens-menu-popup");
   await trigger.click();
   await trigger.click();
   await page.getByRole("menu").waitFor();

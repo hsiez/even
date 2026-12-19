@@ -1,7 +1,7 @@
-html[data-even-theme] {
-  background: var(--even-surface-page);
-  color: var(--even-text-primary);
-  font-family: var(--even-font-ui);
+html[data-eve-lens-theme] {
+  background: var(--eve-lens-surface-page);
+  color: var(--eve-lens-text-primary);
+  font-family: var(--eve-lens-font-ui);
 }
 body {
   margin: 0;

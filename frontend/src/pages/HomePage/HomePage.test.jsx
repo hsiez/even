@@ -109,7 +109,7 @@ test("keeps the table beside the trace drawer before promoting its location into
   resize.focus();
   await user.keyboard("{Home}");
   const width = resize.getAttribute("aria-valuenow");
-  fireEvent.scroll(container.querySelector(".even-home-explorer"), {
+  fireEvent.scroll(container.querySelector(".eve-lens-home-explorer"), {
     target: { scrollTop: 120 },
   });
   fireEvent.scroll(
@@ -191,7 +191,7 @@ test("keeps the table beside the trace drawer before promoting its location into
   expect(
     screen.getByRole("separator", { name: "Resize Session column" }),
   ).toHaveAttribute("aria-valuenow", width);
-  expect(container.querySelector(".even-home-explorer").scrollTop).toBe(120);
+  expect(container.querySelector(".eve-lens-home-explorer").scrollTop).toBe(120);
   expect(
     screen.getByRole("region", { name: "Recorded trace results" }).scrollLeft,
   ).toBe(80);

@@ -6,7 +6,7 @@ import "./preview.css";
 
 function Theme({ theme, children }) {
   useEffect(() => {
-    document.documentElement.dataset.evenTheme = theme;
+    document.documentElement.dataset.eveLensTheme = theme;
   }, [theme]);
   return children;
 }
@@ -14,7 +14,7 @@ function Theme({ theme, children }) {
 export default {
   globalTypes: {
     theme: {
-      description: "Even theme (including portalled content)",
+      description: "Eve Lens theme (including portalled content)",
       toolbar: {
         icon: "circlehollow",
         items: [

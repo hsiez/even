@@ -15,7 +15,7 @@ export function ResultsState({
     return (
       <div aria-busy="true">
         {retainingResults || children ? (
-          <span className="even-visually-hidden" role="status">
+          <span className="eve-lens-visually-hidden" role="status">
             Loading results…
           </span>
         ) : (

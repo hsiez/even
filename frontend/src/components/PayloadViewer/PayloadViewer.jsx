@@ -34,13 +34,13 @@ export const PayloadViewer = memo(function PayloadViewer({
   );
   if (value === undefined)
     return (
-      <section className="even-payload" aria-label={label}>
+      <section className="eve-lens-payload" aria-label={label}>
         <p>Not captured.</p>
       </section>
     );
   return (
-    <section className="even-payload" aria-label={label}>
-      {toolbar && <div className="even-payload-toolbar">{toolbar}</div>}
+    <section className="eve-lens-payload" aria-label={label}>
+      {toolbar && <div className="eve-lens-payload-toolbar">{toolbar}</div>}
       {text === "" ? (
         <p>Empty content.</p>
       ) : (
@@ -61,7 +61,7 @@ export const PayloadViewer = memo(function PayloadViewer({
       )}
       {showCopyButton &&
         (copyKind ? (
-          <div className="even-trace-raw-copy">
+          <div className="eve-lens-trace-raw-copy">
             <CopyButton
               iconOnly
               size="small"

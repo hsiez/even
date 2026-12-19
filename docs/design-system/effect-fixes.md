@@ -10,7 +10,7 @@ Before, selecting a theme updated React state; an effect later updated the docum
 
 ```jsx
 useEffect(() => {
-  document.documentElement.dataset.evenTheme = theme;
+  document.documentElement.dataset.eveLensTheme = theme;
 }, [theme]);
 ```
 
@@ -18,7 +18,7 @@ After, the selection handler performs both parts of the action:
 
 ```jsx
 function chooseTheme(nextTheme) {
-  document.documentElement.dataset.evenTheme = nextTheme;
+  document.documentElement.dataset.eveLensTheme = nextTheme;
   setTheme(nextTheme);
 }
 ```
@@ -66,7 +66,7 @@ Before, the explorer searched markup after selection changed:
 ```jsx
 useLayoutEffect(() => {
   operationRef.current = viewRef.current?.querySelector(
-    '.even-trace-operation-action[aria-pressed="true"]',
+    '.eve-lens-trace-operation-action[aria-pressed="true"]',
   );
 }, [active, selection?.traceId, filtered.length]);
 ```
@@ -142,8 +142,8 @@ The gate still checks hook ordering, dependencies, synchronous state resets and 
 
 | Rule                             | What it catches                                                                                                                                                         |
 | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `even/no-deferred-state-effects` | React-only state updates deferred through timers, animation frames, microtasks or an empty `Promise.resolve().then(...)`, including common local helper/setter aliases. |
-| `even/no-ref-mirroring-effects`  | Effects whose only work is copying ordinary values into React refs.                                                                                                     |
+| `eve-lens/no-deferred-state-effects` | React-only state updates deferred through timers, animation frames, microtasks or an empty `Promise.resolve().then(...)`, including common local helper/setter aliases. |
+| `eve-lens/no-ref-mirroring-effects`  | Effects whose only work is copying ordinary values into React refs.                                                                                                     |
 | `react-hooks/refs`               | Known React refs read or written during rendering.                                                                                                                      |
 
 For example, this previously escaped the synchronous-state rule even when its timeout was cleared:

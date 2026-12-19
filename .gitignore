@@ -2,8 +2,9 @@ node_modules/
 website/.next/
 website/website/.next/
 *.tgz
+.eve-lens/
 .even/
-.even-startup.lock/
+.eve-lens-startup.lock/
 frontend/storybook-static/
 frontend/coverage/
 frontend/dist/

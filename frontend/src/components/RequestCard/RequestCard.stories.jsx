@@ -27,7 +27,7 @@ export const Closed = {
 };
 export const Narrow = {
   render: () => (
-    <div style={{ maxWidth: "var(--even-size-panel-minimum)" }}>
+    <div style={{ maxWidth: "var(--eve-lens-size-panel-minimum)" }}>
       <RequestCard
         icon={SignInIcon}
         title="Connect your deployment account"

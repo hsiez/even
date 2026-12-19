@@ -78,7 +78,7 @@ test("footnotes stay within their own message when several replies reuse the sam
       <Markdown>{value}</Markdown>
     </>,
   );
-  const messages = container.querySelectorAll(".even-markdown");
+  const messages = container.querySelectorAll(".eve-lens-markdown");
   const ids = [...messages].map((message) => {
     const reference = message.querySelector("a[data-footnote-ref]");
     const id = decodeURIComponent(reference.getAttribute("href").slice(1));

@@ -112,7 +112,7 @@ test("radio groups preserve checked state, keyboard selection, cancellation and 
 test("a portaled menu tracks the theme of its own host", async () => {
   function Example({ theme }) {
     return (
-      <section aria-label="Embedded app" data-even-theme={theme}>
+      <section aria-label="Embedded app" data-eve-lens-theme={theme}>
         <OverlayTheme value={theme}>
           <Menu defaultOpen>
             <Menu.Content aria-label="Embedded menu">
@@ -127,13 +127,13 @@ test("a portaled menu tracks the theme of its own host", async () => {
   const host = screen.getByRole("region", { name: "Embedded app" });
   const menu = await screen.findByRole("menu", { name: "Embedded menu" });
   expect(host).not.toContainElement(menu);
-  expect(menu.closest("[data-even-theme]")).toHaveAttribute(
-    "data-even-theme",
+  expect(menu.closest("[data-eve-lens-theme]")).toHaveAttribute(
+    "data-eve-lens-theme",
     "light",
   );
   rerender(<Example theme="dark" />);
-  expect(menu.closest("[data-even-theme]")).toHaveAttribute(
-    "data-even-theme",
+  expect(menu.closest("[data-eve-lens-theme]")).toHaveAttribute(
+    "data-eve-lens-theme",
     "dark",
   );
 });

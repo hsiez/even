@@ -13,23 +13,23 @@ function ThemeHelmet({ tone, className, ...props }) {
     <svg
       viewBox="0 0 24 24"
       {...props}
-      className={classes("even-theme-helmet", className)}
+      className={classes("eve-lens-theme-helmet", className)}
       data-tone={tone}
     >
-      <path className="even-theme-helmet-shell" d={shell} strokeWidth="1.4" />
+      <path className="eve-lens-theme-helmet-shell" d={shell} strokeWidth="1.4" />
       <path
-        className="even-theme-helmet-detail"
+        className="eve-lens-theme-helmet-detail"
         d={faceplate}
         fillRule="evenodd"
       />
       <path
-        className="even-theme-helmet-grille"
+        className="eve-lens-theme-helmet-grille"
         d={grille}
         strokeWidth="0.82"
         strokeLinecap="round"
       />
       <circle
-        className="even-theme-helmet-detail"
+        className="eve-lens-theme-helmet-detail"
         cx="16.85"
         cy="20.1"
         r="0.9"

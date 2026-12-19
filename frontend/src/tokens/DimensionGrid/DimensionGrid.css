@@ -1,16 +1,16 @@
-.even-dimension-grid__bar {
+.eve-lens-dimension-grid__bar {
   display: block;
   block-size: 0.75rem;
-  background: var(--even-text-primary);
+  background: var(--eve-lens-text-primary);
   margin-block: 0.25rem;
 }
-.even-dimension-grid__radius {
+.eve-lens-dimension-grid__radius {
   display: block;
-  inline-size: min(100%, var(--even-size-control-comfortable));
-  block-size: var(--even-size-icon-large);
-  background: var(--even-text-primary);
-  margin-block: var(--even-space-gap-tight);
+  inline-size: min(100%, var(--eve-lens-size-control-comfortable));
+  block-size: var(--eve-lens-size-icon-large);
+  background: var(--eve-lens-text-primary);
+  margin-block: var(--eve-lens-space-gap-tight);
 }
-.even-dimension-grid td:last-child {
+.eve-lens-dimension-grid td:last-child {
   inline-size: 55%;
 }

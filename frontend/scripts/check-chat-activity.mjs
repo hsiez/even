@@ -266,10 +266,10 @@ export async function checkChatActivity(page, base, theme, axe) {
     exact: true,
   });
   await visibleFailure(failedCall);
-  const failedLine = failedCall.locator(".even-activity-line");
+  const failedLine = failedCall.locator(".eve-lens-activity-line");
   const errorColor = await failedCall.evaluate((node) => {
     const probe = document.createElement("span");
-    probe.style.color = "var(--even-status-error-text)";
+    probe.style.color = "var(--eve-lens-status-error-text)";
     node.append(probe);
     const color = getComputedStyle(probe).color;
     probe.remove();
@@ -328,24 +328,24 @@ export async function checkChatActivity(page, base, theme, axe) {
   await audit();
   await checkDisclosureReading(page, open, audit);
   await open("workbench-playground--flow-simulator");
-  const simulator = page.locator(".even-chat-simulator");
+  const simulator = page.locator(".eve-lens-chat-simulator");
   assert.equal((await simulator.boundingBox()).height, 900);
   const choose = async (label, option) => {
     await page.getByRole("combobox", { name: label, exact: true }).click();
     await page.getByRole("option", { name: option, exact: true }).click();
   };
   const activeLines = simulator.locator(
-    '.even-activity-line[aria-busy="true"]:visible',
+    '.eve-lens-activity-line[aria-busy="true"]:visible',
   );
   await page
     .getByRole("button", { name: "Start scenario", exact: true })
     .click();
   assert.equal(await activeLines.count(), 1);
   assert.equal(
-    await activeLines.locator(".even-activity-title").innerText(),
+    await activeLines.locator(".eve-lens-activity-title").innerText(),
     "Reasoning",
   );
-  const glow = activeLines.locator(".even-activity-glow").first();
+  const glow = activeLines.locator(".eve-lens-activity-glow").first();
   const motion = await glow.evaluate((node) => {
     const animation = node.getAnimations()[0];
     animation.pause();
@@ -370,8 +370,8 @@ export async function checkChatActivity(page, base, theme, axe) {
   assert.equal(motion.hidden, "true");
   assert.ok(
     await simulator
-      .locator(".even-playground-activity")
-      .evaluate((node) => node.classList.contains("even-visually-hidden")),
+      .locator(".eve-lens-playground-activity")
+      .evaluate((node) => node.classList.contains("eve-lens-visually-hidden")),
   );
   await page
     .getByRole("button", { name: "Reduced motion", exact: true })
@@ -402,7 +402,7 @@ export async function checkChatActivity(page, base, theme, axe) {
   );
   assert.equal(
     await activeLines
-      .locator(".even-activity-title")
+      .locator(".eve-lens-activity-title")
       .evaluate((node) => getComputedStyle(node).textDecorationLine),
     "underline",
   );
@@ -415,9 +415,9 @@ export async function checkChatActivity(page, base, theme, axe) {
   assert.equal(await activeLines.count(), 2);
   assert.ok(
     await activeLines
-      .locator(".even-activity-description")
+      .locator(".eve-lens-activity-description")
       .evaluateAll((nodes) =>
-        nodes.every((node) => node.classList.contains("even-visually-hidden")),
+        nodes.every((node) => node.classList.contains("eve-lens-visually-hidden")),
       ),
   );
   await audit();
@@ -426,13 +426,13 @@ export async function checkChatActivity(page, base, theme, axe) {
     .click();
   assert.equal(await activeLines.count(), 1);
   assert.equal(
-    await activeLines.locator(".even-activity-title").innerText(),
+    await activeLines.locator(".eve-lens-activity-title").innerText(),
     "Search deployment guidance",
   );
   await choose("Checkpoint", "A subagent works");
   assert.equal(await activeLines.count(), 1);
   assert.equal(
-    await activeLines.locator(".even-activity-title").innerText(),
+    await activeLines.locator(".eve-lens-activity-title").innerText(),
     "Check project permissions",
   );
   await choose("Checkpoint", "Approval needed");
@@ -511,7 +511,7 @@ export async function checkChatActivity(page, base, theme, axe) {
     "Multiple turns scroll within the conversation",
   );
   const composerBounds = await simulator
-    .locator(".even-composer")
+    .locator(".eve-lens-composer")
     .boundingBox();
   assert.ok(composerBounds.y + composerBounds.height <= 900);
   await audit();
@@ -529,7 +529,7 @@ export async function checkChatActivity(page, base, theme, axe) {
   ]) {
     await open(id);
     await page
-      .locator(".even-activity-item, .even-interaction-request, .even-composer")
+      .locator(".eve-lens-activity-item, .eve-lens-interaction-request, .eve-lens-composer")
       .first()
       .waitFor();
     if (id === "workbench-playground--child-agent-markdown") {
@@ -567,7 +567,7 @@ export async function checkChatActivity(page, base, theme, axe) {
       const start = await cards.first().boundingBox();
       assert.ok(
         await row.evaluate((node) => {
-          const viewport = node.closest(".even-composer-attachment-shelf");
+          const viewport = node.closest(".eve-lens-composer-attachment-shelf");
           const composer = viewport.closest("form");
           const box = composer.getBoundingClientRect();
           const shelf = viewport.getBoundingClientRect();
@@ -595,7 +595,7 @@ export async function checkChatActivity(page, base, theme, axe) {
       for (const progress of [0.35, 0.8, 0.2, 1]) {
         assert.ok(
           await row.evaluate(async (node, position) => {
-            const viewport = node.closest(".even-composer-attachment-shelf");
+            const viewport = node.closest(".eve-lens-composer-attachment-shelf");
             viewport.scrollLeft =
               (viewport.scrollWidth - viewport.clientWidth) * position;
             await new Promise((resolve) =>
@@ -631,7 +631,7 @@ async function checkAttachmentConversation(page, open) {
   await open("workbench-playground--attachments-in-conversation");
   const log = page.getByRole("log", { name: "Messages" });
   const draft = page.getByRole("textbox", { name: "Message", exact: true });
-  const shelf = page.locator(".even-composer-attachment-shelf");
+  const shelf = page.locator(".eve-lens-composer-attachment-shelf");
   const send = page.getByRole("button", { name: "Send message", exact: true });
   const bottomGap = () =>
     log.evaluate(
@@ -685,7 +685,7 @@ async function checkAttachmentConversation(page, open) {
     .getByRole("form", { name: "Message composer" })
     .boundingBox();
   const controls = await send.boundingBox();
-  const chat = await page.locator(".even-playground").boundingBox();
+  const chat = await page.locator(".eve-lens-playground").boundingBox();
   assert.ok(transcript.height >= 64, "The transcript retains a reading area");
   assert.ok(
     Math.abs(composer.y - (transcript.y + transcript.height)) < 1,
@@ -694,7 +694,7 @@ async function checkAttachmentConversation(page, open) {
   assert.ok(controls.y + controls.height <= chat.y + chat.height);
   assert.equal(
     await page
-      .locator(".even-playground-chat")
+      .locator(".eve-lens-playground-chat")
       .evaluate((node) => node.scrollTop),
     0,
     "Focusing the draft leaves the outer chat in place",

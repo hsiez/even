@@ -66,7 +66,7 @@ function Toast({
   const [x, y] = calloutAnchors[anchor];
   return (
     <div
-      className="reader-diagram-callout-anchor"
+      className="eve-lens-diagram-callout-anchor"
       data-anchor={anchor}
       style={{
         insetInlineStart: `${((x - viewBox.x) / viewBox.width) * 100}%`,
@@ -74,7 +74,7 @@ function Toast({
       }}
     >
       <span
-        className="reader-diagram-callout"
+        className="eve-lens-diagram-callout"
         onAnimationStart={onShow}
         onAnimationEnd={onSettled}
       >
@@ -120,12 +120,12 @@ function MachineIllustration({
     .join(" ");
 
   return (
-    <figure className="reader-machine">
+    <figure className="eve-lens-machine">
       <div
-        className="reader-diagram-stage"
+        className="eve-lens-diagram-stage"
         style={
           pulse &&
-          ({ "--reader-pulse-segments": pulse.route.length } as CSSProperties)
+          ({ "--site-pulse-segments": pulse.route.length } as CSSProperties)
         }
       >
         <MachineDiagramSvg

@@ -25,8 +25,8 @@ export function ColorGrid({ theme = "light", style, label }) {
     throw new Error("ColorGrid theme must be light or dark.");
   return (
     <section
-      className="even-color-grid"
-      data-even-theme={theme}
+      className="eve-lens-color-grid"
+      data-eve-lens-theme={theme}
       style={style}
       aria-label={label ?? `${theme} color tokens`}
     >
@@ -50,7 +50,7 @@ export function ColorGrid({ theme = "light", style, label }) {
         </a>
       </header>
       <div
-        className="even-color-grid__scroll"
+        className="eve-lens-color-grid__scroll"
         role="region"
         aria-label={`${label ?? theme} palette grid`}
         tabIndex={0}
@@ -88,13 +88,13 @@ export function ColorGrid({ theme = "light", style, label }) {
                           <div
                             className={
                               family === "gray-alpha"
-                                ? "even-color-grid__alpha-base"
+                                ? "eve-lens-color-grid__alpha-base"
                                 : undefined
                             }
                             aria-hidden="true"
                           >
                             <div
-                              className="even-color-grid__swatch"
+                              className="eve-lens-color-grid__swatch"
                               style={{
                                 backgroundColor: `var(${paletteVariable(family, step)})`,
                               }}
@@ -168,7 +168,7 @@ export function ColorGrid({ theme = "light", style, label }) {
                     </td>
                     <td>
                       <span
-                        className="even-color-grid__pair"
+                        className="eve-lens-color-grid__pair"
                         style={{
                           backgroundColor: `var(${paletteVariable(family, step)})`,
                           color: `var(${onFillVariable(family, step)})`,
@@ -288,7 +288,7 @@ export function ColorGrid({ theme = "light", style, label }) {
                   >
                     {pair.minimum === 4.5 ? (
                       <span
-                        className="even-color-grid__pair"
+                        className="eve-lens-color-grid__pair"
                         style={{
                           color: `var(${semanticVariable(pair.foreground)})`,
                           backgroundColor: `var(${semanticVariable(pair.background)})`,
@@ -298,11 +298,11 @@ export function ColorGrid({ theme = "light", style, label }) {
                       </span>
                     ) : (
                       <span
-                        className="even-color-grid__boundary"
+                        className="eve-lens-color-grid__boundary"
                         style={{
                           color:
                             pair.background === "illustration.dark"
-                              ? "var(--even-illustration-light)"
+                              ? "var(--eve-lens-illustration-light)"
                               : undefined,
                           backgroundColor: `var(${semanticVariable(pair.background)})`,
                           borderColor: `var(${semanticVariable(pair.foreground)})`,

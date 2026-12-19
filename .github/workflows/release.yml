@@ -10,7 +10,17 @@ on:
       - 'scripts/*release*.js'
       - 'scripts/check-eve-compatibility.js'
       - 'scripts/run-eve-tests.js'
-      - 'scripts/compatibility-index.js'
+      - 'src/compatibility-index.js'
+      - 'src/installation.js'
+      - 'src/install-command.js'
+      - 'src/launch-upgrade.js'
+      - 'src/cli.js'
+      - 'src/terminal.js'
+      - 'src/trace-banner.js'
+      - 'src/cli-help.js'
+      - 'src/eve-adapter.js'
+      - 'test/installer.test.js'
+      - 'test/release-plan.test.js'
       - 'test/search-integration.test.js'
       - 'scripts/verify-pack.js'
       - 'src/eve-project.js'
@@ -108,7 +118,9 @@ jobs:
       - name: Install and verify the same tarball against every supported Eve version
         run: |
           filename=$(jq -er '.[0].filename' "$RUNNER_TEMP/release/pack.json")
-          npm run test:eve-compatibility -- --tarball "$RUNNER_TEMP/release/$filename"
+          export EVE_LENS_TARBALL="$RUNNER_TEMP/release/$filename"
+          node --test test/installer.test.js test/release-plan.test.js
+          npm run test:eve-compatibility -- --tarball "$EVE_LENS_TARBALL"
       - uses: actions/upload-artifact@v4
         with:
           name: verified-workbench

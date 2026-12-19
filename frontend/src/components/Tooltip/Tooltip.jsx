@@ -4,13 +4,13 @@ import { Tooltip as BaseTooltip } from "@base-ui/react/tooltip";
 import { OverlayPortal } from "../overlayTheme";
 import { classes, styledPart } from "../presentation";
 
-const Popup = styledPart(BaseTooltip.Popup, "even-popup even-tooltip-popup");
+const Popup = styledPart(BaseTooltip.Popup, "eve-lens-popup eve-lens-tooltip-popup");
 
 function Trigger({ className, render, ...props }) {
   return (
     <BaseTooltip.Trigger
       {...props}
-      className={render ? className : classes("even-button", className)}
+      className={render ? className : classes("eve-lens-button", className)}
       render={render}
     />
   );
@@ -20,12 +20,12 @@ function Content({ children, side = "top", align = "center", ...props }) {
   return (
     <OverlayPortal portal={BaseTooltip.Portal}>
       <BaseTooltip.Positioner
-        className="even-positioner even-tooltip-positioner"
+        className="eve-lens-positioner eve-lens-tooltip-positioner"
         side={side}
         align={align}
       >
         <Popup {...props}>{children}</Popup>
-        <BaseTooltip.Arrow className="even-tooltip-arrow" />
+        <BaseTooltip.Arrow className="eve-lens-tooltip-arrow" />
       </BaseTooltip.Positioner>
     </OverlayPortal>
   );

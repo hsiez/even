@@ -50,7 +50,7 @@ test("shows orphaned and cyclic spans and calculates nanosecond timing accuratel
   const tool = screen.getByRole("button", {
     name: /^Read deployment logs [0-9]/,
   });
-  const duration = tool.querySelector(".even-span-timeline-duration");
+  const duration = tool.querySelector(".eve-lens-span-timeline-duration");
   expect(duration).toBeVisible();
   expect(duration).toHaveTextContent("3.20 s");
 });
@@ -164,7 +164,7 @@ test("plots overlap on a shared scale and keeps untimed spans selectable", async
     "50%",
   );
   expect(
-    [...timeline.querySelectorAll(".even-span-timeline-tick")].map((tick) => [
+    [...timeline.querySelectorAll(".eve-lens-span-timeline-tick")].map((tick) => [
       tick.textContent,
       tick.style.getPropertyValue("--timeline-tick-position"),
     ]),
@@ -173,20 +173,20 @@ test("plots overlap on a shared scale and keeps untimed spans selectable", async
     ["1000", "100%"],
   ]);
 
-  expect(timeline.querySelector(".even-span-timeline-unit")).toHaveTextContent(
+  expect(timeline.querySelector(".eve-lens-span-timeline-unit")).toHaveTextContent(
     "ms",
   );
   const [first, second, partial] = screen.getAllByRole("button");
   expect(first).toHaveAccessibleName("First 500 ms");
   expect(second).toHaveAccessibleDescription("Starts at 250 ms.");
   expect(
-    second.querySelector(".even-span-timeline-duration"),
+    second.querySelector(".eve-lens-span-timeline-duration"),
   ).toHaveTextContent("500 ms");
-  const bar = second.querySelector(".even-span-timeline-bar");
+  const bar = second.querySelector(".eve-lens-span-timeline-bar");
   expect(bar.style.getPropertyValue("--span-start")).toBe("25%");
   expect(bar.style.getPropertyValue("--span-duration")).toBe("50%");
   expect(partial).toHaveAccessibleDescription("Timing unavailable.");
-  expect(partial.querySelector(".even-span-timeline-bar")).toBeNull();
+  expect(partial.querySelector(".eve-lens-span-timeline-bar")).toBeNull();
   await user.click(partial);
   expect(partial).toHaveAttribute("aria-pressed", "true");
 });
@@ -214,21 +214,21 @@ test("zooms around the pointer, pans the time window, and changes tick units", a
     </SpanWaterfall>,
   );
   const timeline = screen.getByRole("region", { name: "Span timing" });
-  const ruler = timeline.querySelector(".even-span-timeline-ruler");
+  const ruler = timeline.querySelector(".eve-lens-span-timeline-ruler");
   const ticks = () =>
-    [...ruler.querySelectorAll(".even-span-timeline-tick")].map(
+    [...ruler.querySelectorAll(".eve-lens-span-timeline-tick")].map(
       (tick) => tick.textContent,
     );
   const middle = screen.getByRole("button", { name: /^Middle [0-9]/ });
   const barStart = () =>
     Number.parseFloat(
       middle
-        .querySelector(".even-span-timeline-bar")
+        .querySelector(".eve-lens-span-timeline-bar")
         .style.getPropertyValue("--span-start"),
     );
   ruler.getBoundingClientRect = () => ({ left: 0, width: 1000 });
 
-  const unit = timeline.querySelector(".even-span-timeline-unit");
+  const unit = timeline.querySelector(".eve-lens-span-timeline-unit");
   expect(unit).toHaveTextContent(/^s$/);
   expect(ticks()).toEqual(["2", "4"]);
   expect(fireEvent.wheel(middle, { deltaY: -500, clientX: 500 })).toBe(true);
@@ -284,7 +284,7 @@ test("marks bar ends that continue past the visible timeline", async () => {
   const fits = screen.getByRole("button", {
     name: /^Fits the zoomed window [0-9]/,
   });
-  const bar = (row) => row.querySelector(".even-span-timeline-bar");
+  const bar = (row) => row.querySelector(".eve-lens-span-timeline-bar");
 
   timeline.focus();
   await user.keyboard("=");
@@ -330,7 +330,7 @@ test("brings offscreen operations back into view at the current zoom", async () 
   const timeline = screen.getByRole("region", { name: "Span timing" });
   const early = screen.getByRole("button", { name: /^Early operation [0-9]/ });
   const late = screen.getByRole("button", { name: /^Late operation [0-9]/ });
-  const bar = (row) => row.querySelector(".even-span-timeline-bar");
+  const bar = (row) => row.querySelector(".eve-lens-span-timeline-bar");
   const phase = () => timeline.style.getPropertyValue("--timeline-first-tick");
   const tickSpacing = () =>
     timeline.style.getPropertyValue("--timeline-tick-spacing");

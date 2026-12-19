@@ -28,9 +28,9 @@ const sizes = [
     description:
       "160px max · 36px tab height · 28 × 28px close target · 20px highlight",
     style: {
-      "--even-size-navigation-item-maximum": "10rem",
-      "--even-size-control-default": "2.25rem",
-      "--even-size-control-compact": "1.75rem",
+      "--eve-lens-size-navigation-item-maximum": "10rem",
+      "--eve-lens-size-control-default": "2.25rem",
+      "--eve-lens-size-control-compact": "1.75rem",
     },
   },
   {
@@ -39,9 +39,9 @@ const sizes = [
     description:
       "144px max · 32px tab height · 24 × 24px close target · 16px highlight",
     style: {
-      "--even-size-navigation-item-maximum": "9rem",
-      "--even-size-control-default": "2rem",
-      "--even-size-control-compact": "1.5rem",
+      "--eve-lens-size-navigation-item-maximum": "9rem",
+      "--eve-lens-size-control-default": "2rem",
+      "--eve-lens-size-control-compact": "1.5rem",
     },
   },
 ];
@@ -49,7 +49,7 @@ const sizes = [
 function DesignFrame({ size }) {
   return (
     <div
-      className="even-tabs-design-frame"
+      className="eve-lens-tabs-design-frame"
       data-preview-size={size.value}
       style={size.style}
     >
@@ -139,13 +139,13 @@ function Example({
           <IconButton
             label="New trace tab"
             tooltip="New tab"
-            className="even-workbench-new even-workbench-tab-action"
+            className="eve-lens-workbench-new eve-lens-workbench-tab-action"
             variant="ghost"
             size="compact"
             onClick={() => createTab("traces")}
           >
             <AddIcon
-              className="even-workbench-add-icon"
+              className="eve-lens-workbench-add-icon"
               aria-hidden="true"
               focusable="false"
             />
@@ -160,7 +160,7 @@ function Example({
       {tabs.map((tab) => (
         <WorkbenchTabs.Panel key={tab.id} value={tab.id} keepMounted={false}>
           {design ? (
-            <div className="even-tabs-design-content">
+            <div className="eve-lens-tabs-design-content">
               <h2>{tab.label}</h2>
               <p>
                 This panel belongs to the selected tab. Fixture content only.
@@ -178,7 +178,7 @@ function Example({
 export const Default = { render: () => <Example count={3} /> };
 export const Overflow = {
   render: () => (
-    <div className="even-tabs-design-frame" data-preview-size="current">
+    <div className="eve-lens-tabs-design-frame" data-preview-size="current">
       <Example
         design
         initialTabs={Array.from({ length: 60 }, (_, index) => ({
@@ -201,14 +201,14 @@ export const DesignSandbox = {
     const size = sizes.find((option) => option.value === value);
     return (
       <section
-        className="even-tabs-design-sandbox"
+        className="eve-lens-tabs-design-sandbox"
         aria-label="Tab design sandbox"
       >
         <p>
           Compare sizes using Tab size. Add or close tabs, resize the frame from
           its bottom-right corner, and compare themes.
         </p>
-        <div className="even-tabs-design-controls">
+        <div className="eve-lens-tabs-design-controls">
           <Select
             label="Tab size"
             value={value}
@@ -226,14 +226,14 @@ export const DesignSandbox = {
 export const ImmediateCreation = {
   render: () => (
     <section
-      className="even-tabs-design-sandbox"
+      className="eve-lens-tabs-design-sandbox"
       aria-label="Immediate tab creation sandbox"
     >
       <p>
         Click + to add a trace tab directly. Add several tabs or resize the
         frame to review creation and overflow. Fixture content only.
       </p>
-      <div className="even-tabs-design-frame" data-preview-size="current">
+      <div className="eve-lens-tabs-design-frame" data-preview-size="current">
         <Example
           design
           immediateCreation
@@ -248,7 +248,7 @@ export const ImmediateCreation = {
 export const SizeComparison = {
   render: () => (
     <section
-      className="even-tabs-size-comparison"
+      className="eve-lens-tabs-size-comparison"
       aria-label="Tab size comparison"
     >
       <p>

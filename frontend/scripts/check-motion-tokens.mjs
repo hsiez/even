@@ -4,12 +4,12 @@ export async function checkMotionTokens(page, base, theme) {
   const tabsUrl = `${base}/iframe.html?id=workbench-workbenchtabs--design-sandbox&viewMode=story&globals=theme:${theme}`;
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto(tabsUrl);
-  const track = page.locator(".even-workbench-tab-track");
+  const track = page.locator(".eve-lens-workbench-tab-track");
   await track.evaluate((node) => {
-    node.style.setProperty("--even-motion-duration-enter", "0.32s");
-    node.style.setProperty("--even-motion-duration-move", "110ms");
-    node.style.setProperty("--even-motion-easing-enter", "linear");
-    node.style.setProperty("--even-motion-easing-move", "linear");
+    node.style.setProperty("--eve-lens-motion-duration-enter", "0.32s");
+    node.style.setProperty("--eve-lens-motion-duration-move", "110ms");
+    node.style.setProperty("--eve-lens-motion-easing-enter", "linear");
+    node.style.setProperty("--eve-lens-motion-easing-move", "linear");
   });
   await page.getByRole("button", { name: "New tab", exact: true }).click();
   await page
@@ -19,17 +19,17 @@ export async function checkMotionTokens(page, base, theme) {
   const timing = await track.evaluate((node) => {
     const animations = node.getAnimations({ subtree: true });
     const enter = animations.find(
-      (animation) => animation.id === "even-tab-enter",
+      (animation) => animation.id === "eve-lens-tab-enter",
     );
     const focus = animations.find(
-      (animation) => animation.id === "even-tab-create-focus",
+      (animation) => animation.id === "eve-lens-tab-create-focus",
     );
     const result = {
       enter: enter.effect.getTiming().duration,
       easing: enter.effect.getTiming().easing,
       focus: focus.effect.getTiming().duration,
-      css: getComputedStyle(node.querySelector(".even-workbench-tab-indicator"))
-        .getPropertyValue("--even-motion-duration-move")
+      css: getComputedStyle(node.querySelector(".eve-lens-workbench-tab-indicator"))
+        .getPropertyValue("--eve-lens-motion-duration-move")
         .trim(),
     };
     animations.forEach((animation) => animation.finish());
@@ -43,8 +43,8 @@ export async function checkMotionTokens(page, base, theme) {
   });
 
   await track.evaluate((node) => {
-    node.style.setProperty("--even-motion-duration-enter", "0s");
-    node.style.setProperty("--even-motion-duration-move", "0s");
+    node.style.setProperty("--eve-lens-motion-duration-enter", "0s");
+    node.style.setProperty("--eve-lens-motion-duration-move", "0s");
   });
   await page.getByRole("button", { name: "New tab", exact: true }).click();
   await page
@@ -58,7 +58,7 @@ export async function checkMotionTokens(page, base, theme) {
       (node) =>
         node
           .getAnimations({ subtree: true })
-          .filter((a) => a.id.startsWith("even-tab-")).length,
+          .filter((a) => a.id.startsWith("eve-lens-tab-")).length,
     ),
     0,
   );
@@ -74,7 +74,7 @@ export async function checkMotionTokens(page, base, theme) {
   );
   assert.equal(
     await track
-      .locator(".even-workbench-tab-indicator")
+      .locator(".eve-lens-workbench-tab-indicator")
       .evaluate((node) => getComputedStyle(node).transitionDuration),
     "0s",
   );
@@ -112,7 +112,7 @@ export async function checkMotionTokens(page, base, theme) {
     properties: "opacity",
     duration: "0.1s",
   });
-  await page.screenshot({ path: `/tmp/even-motion-reduced-${theme}.png` });
+  await page.screenshot({ path: `/tmp/eve-lens-motion-reduced-${theme}.png` });
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto(
     `${base}/iframe.html?id=foundations-motion--large-areas&viewMode=story&globals=theme:${theme}`,
@@ -143,7 +143,7 @@ export async function checkMotionTokens(page, base, theme) {
     })),
     { transform: "none", properties: "opacity" },
   );
-  await page.screenshot({ path: `/tmp/even-motion-large-${theme}.png` });
+  await page.screenshot({ path: `/tmp/eve-lens-motion-large-${theme}.png` });
   await page.emulateMedia({ reducedMotion: "no-preference" });
   console.log(
     `Verified ${theme} shared CSS/WAAPI motion overrides, zero durations, keyboard navigation/creation and reduced-motion preview.`,

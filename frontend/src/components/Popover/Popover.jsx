@@ -5,14 +5,14 @@ import { OverlayPortal } from "../overlayTheme";
 import { styledPart } from "../presentation";
 import { useMotionInput } from "../motionInput";
 
-const Popup = styledPart(BasePopover.Popup, "even-popup even-popover-popup");
+const Popup = styledPart(BasePopover.Popup, "eve-lens-popup eve-lens-popover-popup");
 
 function Content({ children, side = "bottom", align = "start", ...props }) {
   useMotionInput();
   return (
     <OverlayPortal portal={BasePopover.Portal}>
       <BasePopover.Positioner
-        className="even-positioner"
+        className="eve-lens-positioner"
         side={side}
         align={align}
       >
@@ -26,10 +26,10 @@ export const Popover = Object.assign(
     return <BasePopover.Root {...props} />;
   },
   {
-    Trigger: styledPart(BasePopover.Trigger, "even-button"),
+    Trigger: styledPart(BasePopover.Trigger, "eve-lens-button"),
     Content,
-    Title: styledPart(BasePopover.Title, "even-popup-title"),
-    Description: styledPart(BasePopover.Description, "even-help"),
-    Close: styledPart(BasePopover.Close, "even-button"),
+    Title: styledPart(BasePopover.Title, "eve-lens-popup-title"),
+    Description: styledPart(BasePopover.Description, "eve-lens-help"),
+    Close: styledPart(BasePopover.Close, "eve-lens-button"),
   },
 );

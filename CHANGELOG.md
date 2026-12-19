@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+The first local build targets stable Eve 1.21.0. It uses Eve’s in-process development server, compiled channel metadata and local trace reader.
+
 ### Added
 
 - Preview sent images, PDFs, documents, and code files from the chat transcript.
@@ -33,4 +35,4 @@
 - Attachment preparation validates metadata first, reads files sequentially, and abandons preparation when its composer closes.
 - The simulator fills the viewport without borrowing a panel-width token for height, and parent work disclosures no longer have a vertical border.
 
-The integration targets Eve 1.0.0-rc.6. Eve remains responsible for session state, event reduction, execution, encoding, and final upload validation. The workbench adds no agent tools or extensions. The reviewed effect count remains nine.
+The integration targets Eve 1.21.0. Eve remains responsible for session state, event reduction, execution, encoding, and final upload validation. The workbench adds no agent tools or extensions. The reviewed effect count remains nine.

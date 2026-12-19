@@ -37,7 +37,7 @@ export function UserText({ text }) {
   if (blocks.length === 1) return <p>{text}</p>;
   return blocks.map((block, index) =>
     index % 2 ? (
-      <pre className="even-message-preview-excerpt" key={index}>
+      <pre className="eve-lens-message-preview-excerpt" key={index}>
         <code>{previewExcerpt(block.trimEnd())}</code>
       </pre>
     ) : (
@@ -75,8 +75,8 @@ export function AttachmentCard({ part, localBytes, panelId, open, onOpen }) {
     <Button
       className={
         showImage
-          ? "even-attachment-card even-attachment-image-card"
-          : "even-attachment-card"
+          ? "eve-lens-attachment-card eve-lens-attachment-image-card"
+          : "eve-lens-attachment-card"
       }
       aria-label={showImage ? title : undefined}
       aria-describedby={showImage ? undefined : typeId}
@@ -90,16 +90,16 @@ export function AttachmentCard({ part, localBytes, panelId, open, onOpen }) {
       ) : (
         <>
           <span
-            className="even-attachment-card-media"
+            className="eve-lens-attachment-card-media"
             data-file-category={category}
             aria-hidden="true"
           >
             <Icon focusable="false" />
           </span>
-          <span className="even-attachment-card-label">
-            <span className="even-attachment-card-title">{title}</span>
+          <span className="eve-lens-attachment-card-label">
+            <span className="eve-lens-attachment-card-title">{title}</span>
             <span
-              className="even-attachment-card-type"
+              className="eve-lens-attachment-card-type"
               id={typeId}
               aria-hidden="true"
             >
@@ -133,7 +133,7 @@ export function AttachmentInspector({
     <InspectorPanel
       id={id}
       label={title}
-      className="even-attachment-inspector"
+      className="eve-lens-attachment-inspector"
       onClose={onClose}
       returnFocusRef={returnFocusRef}
       onKeyDown={(event) => {
@@ -144,9 +144,9 @@ export function AttachmentInspector({
       }}
     >
       <InspectorPanel.Body>
-        <div className="even-attachment-details">
+        <div className="eve-lens-attachment-details">
           <span>{title}</span>
-          <div className="even-attachment-actions">
+          <div className="eve-lens-attachment-actions">
             {bytes && (
               <IconButton
                 label="Download file"
@@ -349,10 +349,10 @@ function TextPreview({ bytes, code }) {
 
 function Excerpt({ text, code }) {
   return code ? (
-    <pre className="even-message-preview-excerpt">
+    <pre className="eve-lens-message-preview-excerpt">
       <code>{text}</code>
     </pre>
   ) : (
-    <p className="even-message-preview-text">{text}</p>
+    <p className="eve-lens-message-preview-text">{text}</p>
   );
 }

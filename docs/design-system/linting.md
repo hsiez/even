@@ -1,6 +1,6 @@
 # Code quality gates
 
-Run `npm ci`, `npm --prefix frontend ci`, and `npm --prefix website ci` from the repository root to install the dependencies for the lint gates. The lint workflow uses Node 24, and the tooling requires Node 24.15 or newer within that release line. Lint dependencies are development-only and are not included in Even's published runtime files.
+Run `npm ci`, `npm --prefix frontend ci`, and `npm --prefix website ci` from the repository root to install the dependencies for the lint gates. The lint workflow uses Node 24, and the tooling requires Node 24.15 or newer within that release line. Lint dependencies are development-only and are not included in Eve Lens's published runtime files.
 
 ```sh
 npm run lint
@@ -31,7 +31,7 @@ Before removing a test, name the retained check that would catch the same regres
 
 ## Design rules
 
-CSS and JavaScript inline styles share the policy in `lint/design-policy.mjs`. The generated manifest supplies the real decision and option names. The policy rejects literal colors, nonzero authored lengths for layout, explicit motion durations/easings, raw font families, direct foundation options and unknown Even custom-property references. It checks token fallbacks and literals inside `calc()` as well as standalone values. CSS syntax and duplicate-property checks run alongside the policy.
+CSS and JavaScript inline styles share the policy in `lint/design-policy.mjs`. The generated manifest supplies the real decision and option names. The policy rejects literal colors, nonzero authored lengths for layout, explicit motion durations/easings, raw font families, direct foundation options and unknown Eve Lens custom-property references. It checks token fallbacks and literals inside `calc()` as well as standalone values. CSS syntax and duplicate-property checks run alongside the policy.
 
 JavaScript coverage includes JSX style objects, local named/conditional/spread style objects, static DOM style assignments, `style.setProperty`, static `style.cssText`, and Web Animations keyframe/options objects. Numeric React layout styles count as authored pixels. Runtime measurements, data-dependent values and resolved timing objects are allowed. The checker does not evaluate arbitrary functions or imported style factories; those require review. It cannot determine whether a valid decision is semantically appropriate: borrowing a panel radius for a pill still needs human review and the rendered decision-usage checks.
 
@@ -48,7 +48,7 @@ The intentional boundaries are:
 | Mask ink                                                                                        | Black/white in a CSS mask represent alpha geometry, not a displayed palette color.                                                                                  |
 | 1px screen-reader-only geometry and the trace-operation cell's definite-height sizing mechanism | These are browser/accessibility mechanisms, not visual design sizes. Exceptions are restricted to those existing selectors and properties.                          |
 
-Internal CSS properties may derive from decisions and measured geometry. Runtime tab variables are explicitly listed, rather than permitting every unknown `--even-*` name. Adding a new visual purpose belongs in decision JSON followed by `npm --prefix frontend run tokens:generate`.
+Internal CSS properties may derive from decisions and measured geometry. Runtime tab variables are explicitly listed, rather than permitting every unknown `--eve-lens-*` name. Adding a new visual purpose belongs in decision JSON followed by `npm --prefix frontend run tokens:generate`.
 
 ## JavaScript and effects
 
@@ -56,7 +56,7 @@ The [baseline effect audit](effect-audit.md) classifies the original 22 sites as
 
 ESLint checks authored backend, frontend, configuration, scripts, stories and tests. The marketing app runs the same design and effect rules on TypeScript through its Next.js lint configuration. It enforces basic JavaScript correctness and unused bindings. React rules enforce hook ordering, dependencies and the prohibition on synchronous state resets inside effects. Lifecycle rules check for leaked timeouts, intervals, event listeners, resize/intersection observers and fetches in React code. Inline ESLint and Stylelint disables cannot bypass the gate.
 
-`react-hooks/refs` rejects known ref reads/writes during rendering. `even/no-ref-mirroring-effects` rejects effects that only copy ordinary values into refs. `even/no-deferred-state-effects` detects common React-only state updates deferred through timers, frames, microtasks and empty resolved-Promise callbacks, including local aliases/helpers. The original cleared-1ms-timeout bypass now fails even in an existing reviewed effect. Real debounced requests and observer callbacks remain supported. A timed UI state update needs `timedStateReason` in its site review; a necessary imperative mirror needs `refMirrorReason`. These reasons never override the other rules.
+`react-hooks/refs` rejects known ref reads/writes during rendering. `eve-lens/no-ref-mirroring-effects` rejects effects that only copy ordinary values into refs. `eve-lens/no-deferred-state-effects` detects common React-only state updates deferred through timers, frames, microtasks and empty resolved-Promise callbacks, including local aliases/helpers. The original cleared-1ms-timeout bypass now fails even in an existing reviewed effect. Real debounced requests and observer callbacks remain supported. A timed UI state update needs `timedStateReason` in its site review; a necessary imperative mirror needs `refMirrorReason`. These reasons never override the other rules.
 
 These are bounded source checks, not proofs about arbitrary helpers, custom hooks or async behavior. A genuinely asynchronous request is not treated as a state-only deferral. Inspect state ownership and the reason for timing during review, and do not add an exception merely to keep a derived-state reset.
 

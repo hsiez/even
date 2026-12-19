@@ -205,8 +205,8 @@ export function MessageComposer({
     }
   }
   return (
-    <div className="even-compose-area">
-      <div className="even-feedback-slot">
+    <div className="eve-lens-compose-area">
+      <div className="eve-lens-feedback-slot">
         {feedback && (
           <Notice
             id={`${id}-error`}
@@ -235,11 +235,11 @@ export function MessageComposer({
       </div>
       <form
         ref={attachForm}
-        className="even-composer"
+        className="eve-lens-composer"
         aria-label="Message composer"
         onSubmit={submit}
       >
-        <label className="even-visually-hidden" htmlFor={id}>
+        <label className="eve-lens-visually-hidden" htmlFor={id}>
           Message
         </label>
         {allowAttachments && (
@@ -265,10 +265,10 @@ export function MessageComposer({
                 {(tooltipsPaused) =>
                   files.map(({ id: fileId, file }) => (
                     <li key={fileId}>
-                      <div className="even-composer-attachment-content">
+                      <div className="eve-lens-composer-attachment-content">
                         <Tooltip disabled={tooltipsPaused}>
                           <Tooltip.Trigger
-                            render={<span className="even-composer-filename" />}
+                            render={<span className="eve-lens-composer-filename" />}
                           >
                             {file.name}
                           </Tooltip.Trigger>
@@ -298,7 +298,7 @@ export function MessageComposer({
           </>
         )}
         <textarea
-          className="even-input"
+          className="eve-lens-input"
           id={id}
           rows={1}
           placeholder="Ask a question or give your agent a task…"
@@ -324,18 +324,18 @@ export function MessageComposer({
             }
           }}
         />
-        <p id={`${id}-help`} className="even-visually-hidden">
+        <p id={`${id}-help`} className="eve-lens-visually-hidden">
           {turnActive
             ? "Agent turn active. Use Stop to interrupt. Your draft is kept."
             : "Enter to send. Shift+Enter for a new line."}
         </p>
 
         <div
-          className="even-composer-controls"
+          className="eve-lens-composer-controls"
           role="group"
           aria-label="Message controls"
         >
-          <div className="even-composer-tools">
+          <div className="eve-lens-composer-tools">
             {allowAttachments && (
               <IconButton
                 ref={attachButton}
@@ -349,11 +349,11 @@ export function MessageComposer({
             )}
             {tools}
           </div>
-          <div className="even-composer-actions">
+          <div className="eve-lens-composer-actions">
             {actions}
             <IconButton
               {...actionProps}
-              className="even-composer-action"
+              className="eve-lens-composer-action"
               label={turnActive ? "Stop" : "Send message"}
             >
               {turnActive ? (

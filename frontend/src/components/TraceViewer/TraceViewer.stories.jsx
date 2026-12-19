@@ -10,10 +10,10 @@ export default { title: "Trace viewer/TraceViewer", component: TraceViewer };
 function Frame({ children }) {
   return (
     <>
-      <p className="even-trace-viewer-story-note">
+      <p className="eve-lens-trace-viewer-story-note">
         Synthetic trace fixture · execution inspection · no agent is executed.
       </p>
-      <div className="even-trace-viewer-story">{children}</div>
+      <div className="eve-lens-trace-viewer-story">{children}</div>
     </>
   );
 }

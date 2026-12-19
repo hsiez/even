@@ -47,7 +47,7 @@ export function TraceSearch({
   return (
     <form
       ref={field}
-      className={classes("even-trace-search even-field", className)}
+      className={classes("eve-lens-trace-search eve-lens-field", className)}
       style={style}
       role="search"
       aria-label={label}
@@ -76,18 +76,18 @@ export function TraceSearch({
         disabled={disabled}
       >
         <div
-          className="even-trace-search-input"
+          className="eve-lens-trace-search-input"
           data-tokenized={showTokens || undefined}
         >
           <SearchIcon
-            className="even-trace-search-icon"
+            className="eve-lens-trace-search-icon"
             aria-hidden="true"
             focusable="false"
           />
           <Autocomplete.Input
             {...inputProps}
             id={id}
-            className={classes("even-input", inputProps.className)}
+            className={classes("eve-lens-input", inputProps.className)}
             placeholder={inputProps.placeholder ?? "Search traces..."}
             aria-label={label}
             aria-invalid={!!error}
@@ -99,14 +99,14 @@ export function TraceSearch({
             maxLength={2000}
           />
           {showTokens && (
-            <div className="even-trace-search-tokens">
+            <div className="eve-lens-trace-search-tokens">
               {tokens.map((token) =>
                 token.field === "text" ? (
                   <span key={token.start} aria-hidden="true">
                     {token.raw}
                   </span>
                 ) : (
-                  <span className="even-trace-search-token" key={token.start}>
+                  <span className="eve-lens-trace-search-token" key={token.start}>
                     <Tooltip>
                       <Tooltip.Trigger
                         render={<label htmlFor={id} aria-hidden="true" />}
@@ -136,7 +136,7 @@ export function TraceSearch({
             </div>
           )}
           <Autocomplete.Clear
-            className="even-trace-search-clear"
+            className="eve-lens-trace-search-clear"
             render={<IconButton label="Clear search" size="small" />}
             tabIndex={0}
           >
@@ -146,15 +146,15 @@ export function TraceSearch({
         <OverlayPortal portal={Autocomplete.Portal}>
           <Autocomplete.Positioner
             anchor={field}
-            className="even-positioner"
+            className="eve-lens-positioner"
             sideOffset={4}
             align="start"
           >
-            <Autocomplete.Popup className="even-popup even-trace-search-popup">
+            <Autocomplete.Popup className="eve-lens-popup eve-lens-trace-search-popup">
               <Autocomplete.List aria-label="Search suggestions">
                 {groups.map(({ label, items }) => (
                   <Autocomplete.Group key={label} items={items}>
-                    <Autocomplete.GroupLabel className="even-trace-search-heading">
+                    <Autocomplete.GroupLabel className="eve-lens-trace-search-heading">
                       {label}
                     </Autocomplete.GroupLabel>
                     <Autocomplete.Collection>
@@ -162,7 +162,7 @@ export function TraceSearch({
                         <Autocomplete.Item
                           key={item.query}
                           value={item}
-                          className="even-trace-search-item"
+                          className="eve-lens-trace-search-item"
                         >
                           {item.query}
                         </Autocomplete.Item>
@@ -171,7 +171,7 @@ export function TraceSearch({
                   </Autocomplete.Group>
                 ))}
               </Autocomplete.List>
-              <Autocomplete.Empty className="even-help">
+              <Autocomplete.Empty className="eve-lens-help">
                 Keep typing, or press Enter to search.
               </Autocomplete.Empty>
             </Autocomplete.Popup>
@@ -181,7 +181,7 @@ export function TraceSearch({
       <button type="submit" hidden>
         Search
       </button>
-      <div className="even-feedback-slot">
+      <div className="eve-lens-feedback-slot">
         {error && (
           <Notice variant="inline" aria-live="polite" id={`${id}-error`}>
             {error}

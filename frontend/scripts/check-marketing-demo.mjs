@@ -7,7 +7,7 @@ try {
   const page = await browser.newPage({ reducedMotion: "reduce" });
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
-  const demo = page.locator(".even-reader-demo:visible");
+  const demo = page.locator(".eve-lens-demo:visible");
   const button = (name) => demo.getByRole("button", { name, exact: true });
   const tab = (name) => demo.getByRole("tab", { name, exact: true });
   for (const width of [1280, 390]) {
@@ -21,7 +21,7 @@ try {
       assert.ok(await stats.getByLabel(label, { exact: true }).isVisible());
     }
     await button("New tab").click();
-    const launcher = demo.locator(".even-tab-home:visible");
+    const launcher = demo.locator(".eve-lens-tab-home:visible");
     await launcher.waitFor();
     await page.addScriptTag({ content: axe.source });
     const issues = await launcher.evaluate(async (node) =>

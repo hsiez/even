@@ -1,3 +1,4 @@
+import { probeServer } from './development-server.js';
 import { createEveClient } from './eve-client.js';
 import { startRuntime } from './runtime.js';
 
@@ -16,8 +17,8 @@ export function createSessions(adapter, { eveHeaders, runtimeFactory = startRunt
       entry.promise = (async () => {
         const ready = await runtime.ready;
         entry.status = ready.ownership;
-        entry.url = ready.url;
-        return createEveClient(adapter, ready.url, eveHeaders);
+        entry.record = ready;
+        return createEveClient(adapter, ready, eveHeaders);
       })().catch(async error => {
         entry.status = 'failed';
         await runtime.close();
@@ -25,12 +26,12 @@ export function createSessions(adapter, { eveHeaders, runtimeFactory = startRunt
         throw error;
       });
     }
-    if (!entry.runtime.alive) throw new Error('Eve connection has stopped. Restart Even to execute again.');
+    if (!entry.runtime.alive) throw new Error('Eve connection has stopped. Restart Eve Lens to execute again.');
     return { client: await entry.promise, agent };
   }
   function get(id) {
     const entry = sessions.get(id);
-    if (!entry) throw Object.assign(new Error('Session not found in this Even launch.'), { status: 404 });
+    if (!entry) throw Object.assign(new Error('Session not found in this Eve Lens launch.'), { status: 404 });
     return entry.session;
   }
   return {
@@ -44,14 +45,11 @@ export function createSessions(adapter, { eveHeaders, runtimeFactory = startRunt
       const entry = connections.get(agentId);
       if (!entry) return { state: 'disconnected', ownership: null };
       if (entry.status === 'starting') return { state: 'starting', ownership: null };
-      const { readDevelopmentRuntimeArtifactsRevision } = await adapter.internal('services/dev-client/runtime-artifacts.js');
-      const revision = entry.runtime.alive
-        ? await readDevelopmentRuntimeArtifactsRevision({ serverUrl: entry.url, timeoutMs: 1000 })
-        : undefined;
+      const revision = entry.runtime.alive ? await probeServer(adapter.internal, entry.record) : undefined;
       return {
         state: revision === undefined ? 'unavailable' : 'ready',
         ownership: entry.status,
-        url: entry.url,
+        url: entry.record.url,
       };
     },
     list(agentId) {
@@ -78,7 +76,7 @@ export function createSessions(adapter, { eveHeaders, runtimeFactory = startRunt
       )))) throw Object.assign(new Error('Unsupported Eve playground route.'), { status: 404 });
       if (!creating) {
         const entry = sessions.get(decodeURIComponent(match[1]));
-        if (!entry || entry.agentId !== agent.id) throw Object.assign(new Error('Session not found in this Even launch.'), { status: 404 });
+        if (!entry || entry.agentId !== agent.id) throw Object.assign(new Error('Session not found in this Eve Lens launch.'), { status: 404 });
       }
       const { client } = await connection(agent.id);
       const response = await client.fetch(path, options);

@@ -4,7 +4,7 @@ import { ResizeHandle } from "../ResizeHandle/ResizeHandle";
 export function ColumnResizeHandle({ column, tableId, onResize }) {
   return (
     <ResizeHandle
-      className="even-column-resizer"
+      className="eve-lens-column-resizer"
       aria-label={`Resize ${column.label} column`}
       aria-controls={tableId}
       value={column.width}

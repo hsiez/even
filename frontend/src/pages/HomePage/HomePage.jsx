@@ -195,10 +195,10 @@ export function HomePage({
     });
   }
   return (
-    <WorkbenchLayout ref={catalogLifetime} className="even-home">
+    <WorkbenchLayout ref={catalogLifetime} className="eve-lens-home">
       {actions && (
-        <div className="even-home-actions-area">
-          <div className="even-home-actions">{actions}</div>
+        <div className="eve-lens-home-actions-area">
+          <div className="eve-lens-home-actions">{actions}</div>
         </div>
       )}
       <WorkbenchTabs
@@ -390,7 +390,7 @@ function ProjectMenu({ theme, onThemeChange }) {
       <Menu.Trigger
         render={
           <IconButton
-            className="even-workbench-tab-action even-home-project-menu"
+            className="eve-lens-workbench-tab-action eve-lens-home-project-menu"
             label="Project menu"
             variant="ghost"
             size="medium"
@@ -403,35 +403,35 @@ function ProjectMenu({ theme, onThemeChange }) {
         <Menu.Group>
           <Menu.GroupLabel>Theme</Menu.GroupLabel>
           <Menu.RadioGroup
-            className="even-home-theme-options"
+            className="eve-lens-home-theme-options"
             value={theme}
             onValueChange={onThemeChange}
             aria-label="Color theme"
           >
             <Menu.RadioItem value="light">
-              <span className="even-menu-item-label">
+              <span className="eve-lens-menu-item-label">
                 <LightThemeIcon
-                  className="even-menu-icon"
+                  className="eve-lens-menu-icon"
                   aria-hidden="true"
                   focusable="false"
                 />
                 Light
               </span>
               <Menu.RadioItemIndicator keepMounted aria-hidden="true">
-                <SelectedIcon className="even-menu-icon" focusable="false" />
+                <SelectedIcon className="eve-lens-menu-icon" focusable="false" />
               </Menu.RadioItemIndicator>
             </Menu.RadioItem>
             <Menu.RadioItem value="dark">
-              <span className="even-menu-item-label">
+              <span className="eve-lens-menu-item-label">
                 <DarkThemeIcon
-                  className="even-menu-icon"
+                  className="eve-lens-menu-icon"
                   aria-hidden="true"
                   focusable="false"
                 />
                 Dark
               </span>
               <Menu.RadioItemIndicator keepMounted aria-hidden="true">
-                <SelectedIcon className="even-menu-icon" focusable="false" />
+                <SelectedIcon className="eve-lens-menu-icon" focusable="false" />
               </Menu.RadioItemIndicator>
             </Menu.RadioItem>
           </Menu.RadioGroup>
@@ -478,16 +478,16 @@ function TraceTab({
     <Button variant="ghost" size="compact" onClick={onBrowseTraces}>
       Dashboard
       <OpenExecutionIcon
-        className="even-home-dashboard-arrow"
+        className="eve-lens-home-dashboard-arrow"
         aria-hidden="true"
       />
     </Button>
   ) : undefined;
   return (
-    <section className="even-home-trace-page" aria-label="Trace details">
+    <section className="eve-lens-home-trace-page" aria-label="Trace details">
       {!detail.error && <TraceHeader trace={trace} />}
       <TraceViewer
-        className="even-home-trace-page-viewer"
+        className="eve-lens-home-trace-page-viewer"
         trace={trace}
         resizable
         withTimeline
@@ -502,7 +502,7 @@ function TraceTab({
         emptyAction={dashboardAction}
       >
         <section
-          className="even-home-trace-page-outline"
+          className="eve-lens-home-trace-page-outline"
           aria-label="Trace outline"
         >
           <TraceViewer.ViewSwitch />

@@ -10,7 +10,7 @@ export type Box = {
   height: number;
 };
 
-export type DiagramPlacement = Record<DiagramNode | "evenArea", Point>;
+export type DiagramPlacement = Record<DiagramNode | "eveLensArea", Point>;
 export type DiagramScene = {
   boxes: Record<DiagramNode, Box>;
   floorTiles: string;
@@ -22,7 +22,7 @@ export type DiagramScene = {
 export const unit = 8;
 export const cellSize = 4 * unit;
 export const platformSize: Point = [15, 14];
-export const evenAreaSize: Point = [10, 8];
+export const eveLensAreaSize: Point = [10, 8];
 export const nodeSizes: Record<DiagramNode, [Point, number]> = {
   index: [[2, 2], 4],
   files: [[5, 2], 6],
@@ -37,7 +37,7 @@ export const defaultPlacement: DiagramPlacement = {
   server: [9, 9],
   files: [8, 1],
   index: [5, 8],
-  evenArea: [3, 6],
+  eveLensArea: [3, 6],
 };
 
 function boxInCells(
@@ -67,7 +67,7 @@ export function diagramBoxes(placement: DiagramPlacement) {
 }
 
 export function diagramFloorTiles([tileColumn, tileRow]: Point) {
-  const [columns, rows] = evenAreaSize;
+  const [columns, rows] = eveLensAreaSize;
   const inset = cellSize / 24;
   const size = cellSize - 2 * inset;
   return Array.from({ length: columns * rows }, (_, index) => {
@@ -116,7 +116,7 @@ export const defaultRoutes = layoutIsometricGrid<DiagramConnector>(
 
 export const defaultScene: DiagramScene = {
   boxes,
-  floorTiles: diagramFloorTiles(defaultPlacement.evenArea),
+  floorTiles: diagramFloorTiles(defaultPlacement.eveLensArea),
   grid: defaultRoutes.grid,
   links: [
     ...(["browser", "files", "index"] as const).flatMap((id) => {

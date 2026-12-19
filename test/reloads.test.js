@@ -7,8 +7,15 @@ function fixture() {
   const revisions = new Map([['/a', 'first'], ['/b', 'other']]);
   const addresses = new Map([['/a', 'http://127.0.0.1:1234/a'], ['/b', 'http://127.0.0.1:1234/b']]);
   const reads = [];
+  const ids = new Map([['/a', '/a'], ['/b', '/b']]);
+  const reported = new Map(ids);
   return {
-    revisions, addresses, reads,
+    revisions, addresses, reads, ids, reported,
+    async request(url) {
+      reads.push(url.href);
+      await delay(2);
+      return Response.json({ serverId: reported.get(url.pathname), revision: revisions.get(url.pathname) });
+    },
     adapter: {
       selectAgent(id) {
         if (!['a', 'b'].includes(id)) throw Object.assign(new Error('Unknown agent'), { status: 400 });
@@ -18,15 +25,11 @@ function fixture() {
         if (path.endsWith('dev-server-state.js')) return {
           DevelopmentServerState: class {
             constructor({ appRoot }) { this.root = appRoot; }
-            async read() { return addresses.get(this.root); }
+            async read() { return { url: addresses.get(this.root), pid: process.pid, id: ids.get(this.root) }; }
           },
         };
-        assert.ok(path.endsWith('runtime-artifacts.js'));
-        return { async readDevelopmentRuntimeArtifactsRevision({ serverUrl }) {
-          reads.push(serverUrl);
-          await delay(2);
-          return revisions.get(new URL(serverUrl).pathname);
-        } };
+        assert.equal(path, 'protocol/routes.js');
+        return { EVE_DEV_RUNTIME_ARTIFACTS_ROUTE_PATH: '' };
       },
     },
   };
@@ -34,7 +37,7 @@ function fixture() {
 
 test('reload observation establishes a baseline and deduplicates concurrent polls, without exposing revisions', async t => {
   const f = fixture();
-  const monitor = createReloadMonitor(f.adapter);
+  const monitor = createReloadMonitor(f.adapter, { request: f.request });
   t.after(() => monitor.close());
   const initial = await monitor.list('a');
   assert.deepEqual(initial.reloads, []);
@@ -56,7 +59,7 @@ test('reload observation establishes a baseline and deduplicates concurrent poll
 
 test('unavailable samples preserve the baseline and remote server records are never fetched', async t => {
   const f = fixture();
-  const monitor = createReloadMonitor(f.adapter);
+  const monitor = createReloadMonitor(f.adapter, { request: f.request });
   t.after(() => monitor.close());
   await monitor.list('a');
   for (const address of [undefined, 'http://example.com/a', 'http://user:password@localhost/a', 'file:///a', 'malformed']) {
@@ -77,7 +80,7 @@ test('unavailable samples preserve the baseline and remote server records are ne
 
 test('background observation captures changes between UI requests and stops on close', async () => {
   const f = fixture();
-  const monitor = createReloadMonitor(f.adapter, { intervalMs: 5 });
+  const monitor = createReloadMonitor(f.adapter, { intervalMs: 5, request: f.request });
   try {
     await monitor.list('a');
     f.revisions.set('/a', 'second');
@@ -93,4 +96,22 @@ test('background observation captures changes between UI requests and stops on c
   await delay(15);
   assert.equal(f.reads.length, count);
   await assert.rejects(monitor.list('a'), /closed/);
+});
+
+test('a reused port cannot produce reloads and a verified replacement starts a new baseline', async t => {
+  const f = fixture();
+  const monitor = createReloadMonitor(f.adapter, { request: f.request });
+  t.after(() => monitor.close());
+  await monitor.list('a');
+  f.revisions.set('/a', 'second');
+  f.reported.set('/a', 'other');
+  const stale = await monitor.list('a');
+  assert.equal(stale.available, false);
+  assert.deepEqual(stale.reloads, []);
+  f.ids.set('/a', 'other');
+  const replacement = await monitor.list('a');
+  assert.equal(replacement.available, true);
+  assert.deepEqual(replacement.reloads, []);
+  f.revisions.set('/a', 'third');
+  assert.equal((await monitor.list('a')).reloads.length, 1);
 });

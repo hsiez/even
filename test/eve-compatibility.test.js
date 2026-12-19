@@ -24,7 +24,7 @@ test('selects the stable tag and the most recently published prerelease without 
 });
 
 test('the compatibility runner fails skipped, empty and failing test files', async t => {
-  const dir = await mkdtemp(join(tmpdir(), 'even-required-tests-'));
+  const dir = await mkdtemp(join(tmpdir(), 'eve-lens-required-tests-'));
   t.after(() => rm(dir, { recursive: true, force: true }));
   const file = join(dir, 'contract.test.mjs');
   const runner = fileURLToPath(new URL('../scripts/run-eve-tests.js', import.meta.url));

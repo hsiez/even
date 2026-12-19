@@ -1,6 +1,6 @@
 import { workspaceReducer } from "./workspaceState";
 
-export const workspaceStorageKey = "even.workspace.v1";
+export const workspaceStorageKey = "eve-lens.workspace.v1";
 export const restoreTabLimit = 24;
 export const restoreByteLimit = 32 * 1024;
 const encoder = new TextEncoder();

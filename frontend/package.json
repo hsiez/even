@@ -1,5 +1,5 @@
 {
-  "name": "even-ui",
+  "name": "eve-lens-ui",
   "private": true,
   "version": "0.1.0",
   "type": "module",
@@ -74,7 +74,7 @@
   "dependencies": {
     "@base-ui/react": "^1.9.0",
     "@fontsource-variable/geist-mono": "5.3.0",
-    "eve": "1.0.0-rc.6",
+    "eve": "1.21.0",
     "fflate": "0.8.4",
     "lucide-react": "1.76.0",
     "pdfjs-dist": "6.5.438",
